@@ -280,7 +280,36 @@ export default function App() {
       ogUrlEl.content = canonicalUrl;
     }
 
-    handleLoadSamplePdf('ssn_pii');
+    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    const presetMap: Record<string, WorkflowPresetId> = {
+      '/court-exhibits': 'court-exhibits',
+      '/discovery-productions': 'discovery-productions',
+      '/redact-ssn-pii': 'redact-ssn-pii',
+      '/confidential-stamps': 'confidential-stamps',
+      '/financial-redaction': 'financial-redaction',
+      '/hipaa-medical-records': 'hipaa-medical',
+    };
+
+    if (path === '/redact-pdf') {
+      setToolMode('redact');
+      setEnableRedactionMode(true);
+    } else if (path === '/sanitize-pdf-metadata') {
+      setToolMode('metadata');
+    } else if (path === '/bates-stamp-pdf') {
+      setToolMode('bates');
+      setEnableBatesNumbering(true);
+    } else if (presetMap[path]) {
+      const activation = applyWorkflowPreset(presetMap[path], batesConfig);
+      setToolMode(activation.mode);
+      setEnableBatesNumbering(activation.mode === 'bates');
+      setEnableRedactionMode(activation.mode === 'redact');
+      setBatesConfig(activation.batesConfig);
+      setRedactionCategory(activation.redactionCategory);
+      setActivePresetId(activation.activePresetId);
+      setStatusMessage(activation.statusBanner);
+    }
+
+    handleLoadSamplePdf(presetMap[path] ? applyWorkflowPreset(presetMap[path], batesConfig).redactionCategory : 'ssn_pii');
     return () => {
       revokeAllObjectUrls();
     };

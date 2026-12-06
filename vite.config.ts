@@ -68,6 +68,8 @@ export default defineConfig(() => {
             /^\/health/,
             /^\/google272431db41c0e72c\.html$/,
             /^\/BingSiteAuth\.xml$/i,
+            /^\/sitemap\.xml$/i,
+            /^\/robots\.txt$/i,
           ],
           runtimeCaching: [
             {
