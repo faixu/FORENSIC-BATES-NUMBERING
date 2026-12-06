@@ -70,7 +70,7 @@ export default defineConfig(() => {
           navigateFallback: 'index.html',
           navigateFallbackAllowlist: [
             /^\/$/,
-            /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|resize-pdf|split-pdf|add-page-numbers-pdf|merge-pdf|image-resizer|png-to-jpg|images-to-pdf|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)\/?$/i,
+            /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|merge-pdf|split-pdf|remove-pdf-pages|extract-pdf-pages|organize-pdf|scan-to-pdf|compress-pdf|repair-pdf|ocr-pdf|jpg-to-pdf|word-to-pdf|powerpoint-to-pdf|excel-to-pdf|html-to-pdf|pdf-to-jpg|pdf-to-word|pdf-to-powerpoint|pdf-to-excel|pdf-to-pdfa|pdf-to-markdown|rotate-pdf|add-page-numbers-pdf|watermark-pdf|crop-pdf|edit-pdf|pdf-forms|sign-pdf|unlock-pdf|protect-pdf|compare-pdf|ai-pdf-summarizer|translate-pdf|resize-pdf|image-resizer|png-to-jpg|images-to-pdf|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)\/?$/i,
           ],
           navigateFallbackDenylist: [
             /^\/api\//,

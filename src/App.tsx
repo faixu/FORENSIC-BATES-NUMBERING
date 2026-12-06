@@ -28,6 +28,7 @@ import {
   Scale,
   ScanSearch,
   Scissors,
+  Search,
   Settings,
   ShieldAlert,
   Sparkles,
@@ -84,8 +85,11 @@ import {
 import { EvidencePhotoPrepWorkspace } from './components/EvidencePhotoPrepWorkspace';
 import { PdfImageToolsWorkspace } from './components/PdfImageToolsWorkspace';
 import {
+  filterMegaMenuCategories,
+  MEGA_MENU_CATEGORIES,
   PDF_IMAGE_TOOL_ROUTES,
   PDF_IMAGE_TOOLS_SEO_REGISTRY,
+  type MegaMenuCategoryTitle,
   type PdfImageToolRoute,
 } from './utils/pdfImageUtilities';
 
@@ -137,9 +141,12 @@ export default function App() {
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
   const [pdfImageMenuOpen, setPdfImageMenuOpen] = useState<boolean>(false);
+  const [megaMenuSearchQuery, setMegaMenuSearchQuery] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [mobileToolsAccordionOpen, setMobileToolsAccordionOpen] = useState<boolean>(true);
   const [mobilePdfImageAccordionOpen, setMobilePdfImageAccordionOpen] = useState<boolean>(true);
+  const [mobileExpandedCategory, setMobileExpandedCategory] =
+    useState<MegaMenuCategoryTitle | 'ALL'>('ALL');
   const [infoModal, setInfoModal] = useState<'privacy' | 'terms' | 'about' | 'contact' | null>(null);
   const [currentRoutePath, setCurrentRoutePath] = useState<string>(() => {
     if (typeof window === 'undefined') return '/';
@@ -1481,7 +1488,7 @@ export default function App() {
               )}
             </div>
 
-            {/* Second Top-Level Header Dropdown: PDF & Image Tools ▾ */}
+            {/* Second Top-Level Header Dropdown: Categorized PDF & Image Tools ▾ Mega-Dropdown */}
             <div ref={pdfImageDropdownRef} className="relative">
               <button
                 type="button"
@@ -1505,142 +1512,79 @@ export default function App() {
                 <div
                   id="pdf-image-tools-dropdown"
                   role="menu"
-                  aria-label="PDF and Image Tools Menu"
-                  className="absolute left-0 mt-2 w-[520px] max-w-[92vw] grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-lg z-40"
+                  aria-label="PDF and Image Tools Mega-Menu"
+                  className="fixed left-1/2 -translate-x-1/2 top-[62px] w-[920px] max-w-[95vw] max-h-[82vh] overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 p-5 bg-white rounded-xl border border-slate-200 shadow-xl z-50"
                 >
-                  {/* Column 1 — PDF UTILITIES */}
-                  <div className="space-y-1">
-                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      PDF UTILITIES
+                  {/* Top Quick-Filter Search Bar */}
+                  <div className="col-span-1 sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div className="relative flex-1 min-w-[240px]">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="search"
+                        value={megaMenuSearchQuery}
+                        onChange={(e) => setMegaMenuSearchQuery(e.target.value)}
+                        placeholder="Filter 30+ PDF & Image tools (e.g., Merge, Compress, OCR, Word, Sign, Compare)..."
+                        aria-label="Filter 30+ PDF & Image tools"
+                        data-testid="mega-menu-search-input"
+                        className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:bg-white"
+                      />
                     </div>
-                    {(
-                      [
-                        {
-                          route: '/resize-pdf' as PdfImageToolRoute,
-                          icon: Maximize2,
-                        },
-                        {
-                          route: '/split-pdf' as PdfImageToolRoute,
-                          icon: Scissors,
-                        },
-                        {
-                          route: '/add-page-numbers-pdf' as PdfImageToolRoute,
-                          icon: Hash,
-                        },
-                        {
-                          route: '/merge-pdf' as PdfImageToolRoute,
-                          icon: Layers,
-                        },
-                      ] as const
-                    ).map((item) => {
-                      const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[item.route];
-                      const IconComp = item.icon;
-                      const isActive = currentRoutePath === item.route;
-                      return (
-                        <a
-                          key={item.route}
-                          href={item.route}
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setPdfImageMenuOpen(false);
-                            navigateToPath(item.route);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <IconComp className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                {cfg.dropdownTitle}
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
-                              {cfg.dropdownSubtext}
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })}
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      100% Client-Side Browser Engine • Zero Server Uploads
+                    </span>
                   </div>
 
-                  {/* Column 2 — IMAGE UTILITIES */}
-                  <div className="space-y-1">
-                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      IMAGE UTILITIES
+                  {/* 6 Categorized Groups */}
+                  {filterMegaMenuCategories(megaMenuSearchQuery).map((group) => (
+                    <div key={group.category} className="space-y-1">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5 px-2.5">
+                        {group.category}
+                      </div>
+                      {group.items.map((item) => {
+                        const isActive = currentRoutePath === item.route;
+                        return (
+                          <a
+                            key={item.route}
+                            href={item.route}
+                            role="menuitem"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setPdfImageMenuOpen(false);
+                              setMegaMenuSearchQuery('');
+                              navigateToPath(item.route);
+                              if (item.route === '/redact-pdf') {
+                                setToolMode('redact');
+                                setEnableRedactionMode(true);
+                              }
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                              isActive
+                                ? 'bg-blue-50/80 text-[#2563EB] ring-1 ring-[#2563EB]/25'
+                                : 'text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#2563EB]'
+                            }`}
+                          >
+                            <span className="w-6 h-6 rounded-md bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                              <FileText className="w-3.5 h-3.5" />
+                            </span>
+                            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                            {isActive && (
+                              <span
+                                aria-label="Active tool"
+                                className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                              />
+                            )}
+                          </a>
+                        );
+                      })}
                     </div>
-                    {(
-                      [
-                        {
-                          route: '/image-resizer' as PdfImageToolRoute,
-                          icon: FileImage,
-                        },
-                        {
-                          route: '/png-to-jpg' as PdfImageToolRoute,
-                          icon: RefreshCw,
-                        },
-                        {
-                          route: '/images-to-pdf' as PdfImageToolRoute,
-                          icon: FileText,
-                        },
-                      ] as const
-                    ).map((item) => {
-                      const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[item.route];
-                      const IconComp = item.icon;
-                      const isActive = currentRoutePath === item.route;
-                      return (
-                        <a
-                          key={item.route}
-                          href={item.route}
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setPdfImageMenuOpen(false);
-                            navigateToPath(item.route);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <IconComp className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                {cfg.dropdownTitle}
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
-                              {cfg.dropdownSubtext}
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })}
-                  </div>
+                  ))}
+
+                  {filterMegaMenuCategories(megaMenuSearchQuery).length === 0 && (
+                    <div className="col-span-1 sm:col-span-2 lg:col-span-3 py-6 text-center text-xs text-slate-500">
+                      No PDF or Image tools matched &ldquo;{megaMenuSearchQuery}&rdquo;.
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -2003,75 +1947,69 @@ export default function App() {
                   id="mobile-pdf-image-accordion-list"
                   className="mt-2 space-y-3 pl-1"
                 >
-                  <div className="space-y-1">
-                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      PDF UTILITIES
-                    </div>
-                    {(['/resize-pdf', '/split-pdf', '/add-page-numbers-pdf', '/merge-pdf'] as PdfImageToolRoute[]).map(
-                      (r) => {
-                        const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[r];
-                        return (
-                          <a
-                            key={r}
-                            href={r}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setMobileMenuOpen(false);
-                              navigateToPath(r);
-                            }}
-                            className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                          >
-                            <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                              <FileText className="w-4 h-4" />
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block text-xs font-semibold text-[#0F172A]">
-                                {cfg.dropdownTitle}
-                              </span>
-                              <span className="block text-[11px] text-[#64748B]">
-                                {cfg.dropdownSubtext}
-                              </span>
-                            </span>
-                          </a>
-                        );
-                      }
-                    )}
+                  <div className="px-2">
+                    <input
+                      type="search"
+                      value={megaMenuSearchQuery}
+                      onChange={(e) => setMegaMenuSearchQuery(e.target.value)}
+                      placeholder="Filter 30+ PDF & Image tools..."
+                      aria-label="Filter PDF and Image tools on mobile"
+                      className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A]"
+                    />
                   </div>
 
-                  <div className="space-y-1">
-                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      IMAGE UTILITIES
-                    </div>
-                    {(['/image-resizer', '/png-to-jpg', '/images-to-pdf'] as PdfImageToolRoute[]).map(
-                      (r) => {
-                        const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[r];
-                        return (
-                          <a
-                            key={r}
-                            href={r}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setMobileMenuOpen(false);
-                              navigateToPath(r);
-                            }}
-                            className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                          >
-                            <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                              <FileImage className="w-4 h-4" />
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block text-xs font-semibold text-[#0F172A]">
-                                {cfg.dropdownTitle}
-                              </span>
-                              <span className="block text-[11px] text-[#64748B]">
-                                {cfg.dropdownSubtext}
-                              </span>
-                            </span>
-                          </a>
-                        );
-                      }
-                    )}
-                  </div>
+                  {filterMegaMenuCategories(megaMenuSearchQuery).map((group) => {
+                    const isCatOpen =
+                      mobileExpandedCategory === 'ALL' ||
+                      mobileExpandedCategory === group.category ||
+                      Boolean(megaMenuSearchQuery.trim());
+                    return (
+                      <div key={group.category} className="space-y-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMobileExpandedCategory((prev) =>
+                              prev === group.category ? 'ALL' : group.category
+                            )
+                          }
+                          className="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-[#0F172A]"
+                        >
+                          <span>{group.category}</span>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 transition-transform ${
+                              isCatOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+                        {isCatOpen && (
+                          <div className="space-y-0.5">
+                            {group.items.map((item) => (
+                              <a
+                                key={item.route}
+                                href={item.route}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setMobileMenuOpen(false);
+                                  setMegaMenuSearchQuery('');
+                                  navigateToPath(item.route);
+                                  if (item.route === '/redact-pdf') {
+                                    setToolMode('redact');
+                                    setEnableRedactionMode(true);
+                                  }
+                                }}
+                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] hover:text-[#2563EB]"
+                              >
+                                <span className="w-6 h-6 rounded-md bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                                  <FileText className="w-3.5 h-3.5" />
+                                </span>
+                                <span className="truncate">{item.label}</span>
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

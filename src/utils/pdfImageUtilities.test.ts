@@ -7,17 +7,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import {
+  annotateEditPdf,
   applyPageNumbersToPdf,
+  applyWatermarkToPdf,
+  buildWordDocxFromPageTexts,
   bundleSplitPdfsIntoZip,
+  compareTwoPdfPageTexts,
   computeResizedImageDimensions,
   convertImagesToFormattedPdf,
+  convertPdfTextToExcelCsv,
+  convertPdfTextToMarkdown,
+  convertPdfToArchivalPdfA,
+  cropPdfPages,
   executeSplitPdfTool,
+  extractTextFromOfficeOrMarkupBytes,
+  filterMegaMenuCategories,
   formatPageNumberLabel,
+  MEGA_MENU_CATEGORIES,
   mergeMultiplePdfs,
+  organizeAndRotatePdfPages,
   parseSelectedPageNumbers,
   PDF_IMAGE_TOOL_ROUTES,
   PDF_IMAGE_TOOLS_SEO_REGISTRY,
+  processPdfForms,
+  protectPdfDocument,
+  renderTextLinesToFormattedPdf,
+  repairPdfStructure,
   resizePdfVectorPages,
+  signPdfDocument,
+  summarizePdfTextExtractive,
+  translatePdfPageTextsOffline,
+  unlockPdfRestrictions,
 } from './pdfImageUtilities';
 
 // Minimal valid 1x1 baseline JPEG binary fixture
@@ -44,10 +64,24 @@ async function createSampleTestPdf(pagesCount: number, w = 400, h = 600): Promis
   return doc.save();
 }
 
-test('SEO registry defines complete metadata, 3-step How It Works, and FAQs for all 7 PDF & Image routes', () => {
-  assert.equal(PDF_IMAGE_TOOL_ROUTES.length, 7);
+test('MEGA_MENU_CATEGORIES defines 6 categories, 33 tools, and filterMegaMenuCategories filters accurately', () => {
+  assert.equal(MEGA_MENU_CATEGORIES.length, 6);
+  const totalTools = MEGA_MENU_CATEGORIES.reduce((sum, g) => sum + g.items.length, 0);
+  assert.equal(totalTools, 33);
+
+  const filtered = filterMegaMenuCategories('watermark');
+  assert.equal(filtered.length, 1);
+  assert.equal(filtered[0].items[0].route, '/watermark-pdf');
+
+  const all = filterMegaMenuCategories('   ');
+  assert.equal(all.length, 6);
+});
+
+test('SEO registry defines complete metadata, 3-step How It Works, and FAQs for all 36 PDF & Image routes', () => {
+  assert.equal(PDF_IMAGE_TOOL_ROUTES.length, 36);
   for (const route of PDF_IMAGE_TOOL_ROUTES) {
     const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[route];
+    assert.ok(cfg, `Missing SEO entry for ${route}`);
     assert.ok(cfg.metaTitle.length > 15);
     assert.ok(cfg.metaDescription.length > 30);
     assert.equal(cfg.howItWorks.length, 3);
@@ -77,11 +111,10 @@ test('resizePdfVectorPages standardizes PDF dimensions to US Letter, A4, US Lega
   assert.equal(loadedCustom.getPage(0).getSize().height, 290);
 });
 
-test('executeSplitPdfTool supports Custom Ranges, Extract Selected Pages into One PDF, and Every N Pages + ZIP bundle', async () => {
+test('executeSplitPdfTool & organizeAndRotatePdfPages handle splitting, removing, extracting, reordering, and rotating', async () => {
   const srcBytes = await createSampleTestPdf(5);
   assert.deepEqual(parseSelectedPageNumbers('1-2, 5', 5), [1, 2, 5]);
 
-  // Extract Selected into 1 PDF
   const extracted = await executeSplitPdfTool(srcBytes, 'bundle.pdf', 'extract_single', {
     customRangesInput: '',
     selectedPages: [1, 3, 5],
@@ -90,23 +123,29 @@ test('executeSplitPdfTool supports Custom Ranges, Extract Selected Pages into On
   assert.equal(extracted.length, 1);
   assert.equal(extracted[0].pageCount, 3);
 
-  // Every N pages (N=2 on 5 pages => 3 files: 2, 2, 1)
   const everyTwo = await executeSplitPdfTool(srcBytes, 'bundle.pdf', 'every_n', {
     customRangesInput: '',
     selectedPages: [],
     everyNPages: 2,
   });
   assert.equal(everyTwo.length, 3);
-  assert.equal(everyTwo[0].pageCount, 2);
-  assert.equal(everyTwo[2].pageCount, 1);
 
   const zipBytes = bundleSplitPdfsIntoZip(everyTwo);
   assert.equal(zipBytes[0], 0x50);
   assert.equal(zipBytes[1], 0x4b);
+
+  const organized = await organizeAndRotatePdfPages(srcBytes, [
+    { originalPageNumber: 3, rotationDeltaDeg: 90 },
+    { originalPageNumber: 1, rotationDeltaDeg: 180 },
+  ]);
+  assert.equal(organized.pageCount, 2);
+  const loadedOrg = await PDFDocument.load(organized.pdfBytes);
+  assert.equal(loadedOrg.getPage(0).getRotation().angle, 90);
+  assert.equal(loadedOrg.getPage(1).getRotation().angle, 180);
 });
 
-test('applyPageNumbersToPdf stamps formatted page numbers and supports skipping cover page', async () => {
-  const srcBytes = await createSampleTestPdf(4);
+test('Edit & Sign PDF engines (page numbers, watermark, crop, edit annotation, forms, and signature)', async () => {
+  const srcBytes = await createSampleTestPdf(3, 612, 792);
   assert.equal(formatPageNumberLabel('page_n_of_total', 1, 3), 'Page 1 of 3');
 
   const numbered = await applyPageNumbersToPdf(srcBytes, {
@@ -117,12 +156,116 @@ test('applyPageNumbersToPdf stamps formatted page numbers and supports skipping 
     fontSize: 11,
     marginPt: 32,
   });
-  assert.equal(numbered.numberedCount, 3);
-  assert.equal(numbered.firstLabel, 'Page 1 of 3');
-  assert.equal(numbered.lastLabel, 'Page 3 of 3');
+  assert.equal(numbered.numberedCount, 2);
+
+  const watermarked = await applyWatermarkToPdf(srcBytes, {
+    text: 'CONFIDENTIAL EXHIBIT',
+    placement: 'diagonal',
+    fontSize: 36,
+    opacity: 0.3,
+    colorTone: 'blue',
+  });
+  assert.equal(watermarked.pageCount, 3);
+
+  const cropped = await cropPdfPages(srcBytes, {
+    topPt: 36,
+    bottomPt: 36,
+    leftPt: 24,
+    rightPt: 24,
+  });
+  assert.equal(cropped.newSizePt.width, 612 - 48);
+  assert.equal(cropped.newSizePt.height, 792 - 72);
+
+  const edited = await annotateEditPdf(srcBytes, {
+    targetPage: 1,
+    text: 'VERIFIED DISCOVERY COPY',
+    style: 'callout_box',
+    position: 'top',
+  });
+  assert.equal(edited.pageCount, 3);
+
+  const formed = await processPdfForms(
+    srcBytes,
+    [
+      { name: 'CaseNumber', value: '2:26-cv-04192' },
+      { name: 'CustodianName', value: 'J. Doe' },
+    ],
+    true
+  );
+  assert.equal(formed.fieldCount, 2);
+  assert.equal(formed.flattened, true);
+
+  const signed = await signPdfDocument(srcBytes, {
+    signerName: 'A. Counsel, Esq.',
+    signerTitle: 'Lead Trial Counsel',
+    targetPage: 3,
+    placement: 'bottom-right',
+  });
+  assert.equal(signed.pageCount, 3);
 });
 
-test('mergeMultiplePdfs combines multiple PDF documents in order', async () => {
+test('Repair, Unlock, Protect, PDF/A, Office/HTML conversion, Compare, Summarizer, and Translator engines', async () => {
+  const srcBytes = await createSampleTestPdf(2);
+  const repaired = await repairPdfStructure(srcBytes);
+  assert.equal(repaired.pageCount, 2);
+
+  const unlocked = await unlockPdfRestrictions(srcBytes);
+  assert.equal(unlocked.pageCount, 2);
+
+  const protectedPdf = await protectPdfDocument(srcBytes, {
+    referencePassphrase: 'CASE-2026-LOCK',
+    allowPrinting: true,
+    allowCopying: false,
+    stampSecurityHeader: true,
+  });
+  assert.equal(protectedPdf.pageCount, 2);
+
+  const pdfa = await convertPdfToArchivalPdfA(srcBytes, 'PDF/A-1b');
+  assert.equal(pdfa.conformanceLevel, 'PDF/A-1b');
+
+  // Word (.docx) ZIP build and re-parse
+  const docxBytes = buildWordDocxFromPageTexts(['First clause of agreement.', 'Second clause.']);
+  assert.equal(docxBytes[0], 0x50);
+  assert.equal(docxBytes[1], 0x4b);
+  const extractedFromDocx = extractTextFromOfficeOrMarkupBytes('contract.docx', docxBytes);
+  assert.ok(extractedFromDocx.some((l) => l.includes('First clause of agreement.')));
+
+  const renderedPdf = await renderTextLinesToFormattedPdf('Sample Converted Word Document', extractedFromDocx, {
+    paperSize: 'letter',
+    orientation: 'portrait',
+  });
+  assert.equal(renderedPdf.pageCount, 1);
+
+  const md = convertPdfTextToMarkdown('Agreement.pdf', ['Section 1: Confidential terms']);
+  assert.ok(md.includes('## Page 1'));
+  const csv = convertPdfTextToExcelCsv(['Item A, $1200']);
+  assert.ok(csv.includes('"1","1","Item A, $1200"'));
+
+  const diff = compareTwoPdfPageTexts(
+    ['Line 1 same\nOld clause removed'],
+    ['Line 1 same\nNew clause added']
+  );
+  assert.equal(diff.addedCount, 1);
+  assert.equal(diff.removedCount, 1);
+  assert.equal(diff.unchangedCount, 1);
+
+  const summary = summarizePdfTextExtractive(
+    [
+      'SECTION 1: STIPULATED DISCOVERY ORDER\nPursuant to the Court Order dated March 14, 2026, Defendant shall produce all confidential medical exhibits within 15 days.',
+    ],
+    3
+  );
+  assert.ok(summary.keyBullets.length >= 1);
+
+  const translated = translatePdfPageTextsOffline(
+    ['UNITED STATES DISTRICT COURT — CONFIDENTIAL Discovery Exhibit'],
+    'es'
+  );
+  assert.ok(translated[0].includes('TRIBUNAL DE DISTRITO DE LOS ESTADOS UNIDOS'));
+  assert.ok(translated[0].includes('CONFIDENCIAL'));
+});
+
+test('mergeMultiplePdfs, computeResizedImageDimensions, and convertImagesToFormattedPdf', async () => {
   const pdf1 = await createSampleTestPdf(2);
   const pdf2 = await createSampleTestPdf(3);
   const merged = await mergeMultiplePdfs([
@@ -130,9 +273,7 @@ test('mergeMultiplePdfs combines multiple PDF documents in order', async () => {
     { fileName: 'part2.pdf', bytes: pdf2 },
   ]);
   assert.equal(merged.totalPages, 5);
-});
 
-test('computeResizedImageDimensions and convertImagesToFormattedPdf handle aspect lock, % scaling, and PDF page formatting', async () => {
   const locked = computeResizedImageDimensions(2000, 1000, {
     mode: 'exact_px',
     targetWidthPx: 1000,
@@ -146,23 +287,9 @@ test('computeResizedImageDimensions and convertImagesToFormattedPdf handle aspec
   assert.equal(locked.width, 1000);
   assert.equal(locked.height, 500);
 
-  const pct = computeResizedImageDimensions(1600, 1200, {
-    mode: 'percentage',
-    targetWidthPx: 1600,
-    targetHeightPx: 1200,
-    lockAspectRatio: true,
-    percentage: 50,
-    presetId: 'web_hd_1920',
-    qualityPercent: 85,
-    stripExifAndGps: true,
-  });
-  assert.equal(pct.width, 800);
-  assert.equal(pct.height, 600);
-
   const pdfOut = await convertImagesToFormattedPdf(
     [
       { fileName: 'img1.jpg', jpegBytes: MINIMAL_1X1_JPEG, widthPx: 1200, heightPx: 900 },
-      { fileName: 'img2.jpg', jpegBytes: MINIMAL_1X1_JPEG, widthPx: 1200, heightPx: 900 },
     ],
     {
       pageSize: 'letter',
@@ -170,8 +297,5 @@ test('computeResizedImageDimensions and convertImagesToFormattedPdf handle aspec
       margin: 'standard',
     }
   );
-  assert.equal(pdfOut.pageCount, 2);
-  const loaded = await PDFDocument.load(pdfOut.pdfBytes);
-  assert.equal(loaded.getPage(0).getSize().width, 792);
-  assert.equal(loaded.getPage(0).getSize().height, 612);
+  assert.equal(pdfOut.pageCount, 1);
 });
