@@ -12,6 +12,7 @@ import {
   type StampAlignment,
   type StampFontFamily,
 } from './src/utils/legalWorkflows';
+import { renderStaticRouteHtml } from './src/data/seoRoutesRegistry';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -523,14 +524,58 @@ export function injectQuery(url, queryToInject) {
         hmr: false,
         watch: null,
       },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+
+    app.use(async (req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        next();
+        return;
+      }
+      const reqPath = req.path;
+      const normalizedPath =
+        reqPath === '/index.html'
+          ? '/'
+          : reqPath.length > 1
+          ? reqPath.replace(/\/+$/, '').toLowerCase()
+          : '/';
+      if (!VALID_SPA_PATHS.has(normalizedPath)) {
+        next();
+        return;
+      }
+      try {
+        const indexPath = path.join(__dirname, 'index.html');
+        const rawTemplate = fs.readFileSync(indexPath, 'utf-8');
+        const routeSpecificHtml = renderStaticRouteHtml(normalizedPath, rawTemplate);
+        const transformed = await vite.transformIndexHtml(req.originalUrl, routeSpecificHtml);
+        res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(transformed);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     const distPath = path.join(__dirname, 'dist');
     app.use(express.static(distPath));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    app.get('*', (req: Request, res: Response) => {
+      const reqPath = req.path;
+      const normalizedPath =
+        reqPath === '/index.html'
+          ? '/'
+          : reqPath.length > 1
+          ? reqPath.replace(/\/+$/, '').toLowerCase()
+          : '/';
+      const baseIndexPath = path.join(distPath, 'index.html');
+      if (fs.existsSync(baseIndexPath)) {
+        const rawTemplate = fs.readFileSync(baseIndexPath, 'utf-8');
+        const routeSpecificHtml = renderStaticRouteHtml(normalizedPath, rawTemplate);
+        res
+          .status(200)
+          .setHeader('Content-Type', 'text/html; charset=utf-8')
+          .send(routeSpecificHtml);
+        return;
+      }
+      res.sendFile(baseIndexPath);
     });
   }
 

@@ -134,3 +134,88 @@ test('toolsRegistry provides comprehensive internal linking, breadcrumbs, and wo
 
   assert.ok(FULL_INTERNAL_LINK_DIRECTORY.length >= 8);
 });
+
+test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descriptions, H1s, Guides Hub, and static prerender HTML across all 55 sitemap routes', async () => {
+  const {
+    ALL_PUBLISHED_SITEMAP_ROUTES,
+    GUIDE_HUB_ARTICLES,
+    buildRouteJsonLdGraph,
+    getRouteSeoPageDefinition,
+    renderStaticRouteHtml,
+  } = await import('../data/seoRoutesRegistry');
+
+  // Priority Fix 2: Homepage SEO title & description
+  const homeDef = getRouteSeoPageDefinition('/');
+  assert.equal(homeDef.title, 'Legal PDF Tools: Bates Stamping and Permanent Redaction');
+  assert.equal(
+    homeDef.description,
+    'Stamp Bates numbers, permanently redact sensitive PDF content, and sanitize metadata in your browser with zero server retention.'
+  );
+
+  // Priority Fix 1: Exact titles for key service pages
+  assert.equal(
+    getRouteSeoPageDefinition('/bates-stamp-pdf').title,
+    'Free Bates Stamp PDF Online | Zero-Upload Bates Numbering'
+  );
+  assert.equal(
+    getRouteSeoPageDefinition('/redact-pdf').title,
+    'Permanent PDF Redaction Online | Remove Hidden Text'
+  );
+  assert.equal(
+    getRouteSeoPageDefinition('/court-exhibits').title,
+    'Court Exhibit PDF Preparation | Bates Stamps and Slip Sheets'
+  );
+  assert.equal(
+    getRouteSeoPageDefinition('/discovery-productions').title,
+    'Discovery Production Bates Numbering | PDF Batch Workflow'
+  );
+
+  // Priority Fix 3: Guides Topical Hub has the 3 required articles and descriptive anchors
+  assert.equal(GUIDE_HUB_ARTICLES.length, 3);
+  assert.equal(GUIDE_HUB_ARTICLES[0].title, 'How to Bates Stamp a PDF for Court Exhibits');
+  assert.equal(GUIDE_HUB_ARTICLES[0].primaryToolLink.anchorText, 'Bates stamp a PDF');
+  assert.equal(GUIDE_HUB_ARTICLES[1].title, 'How to Permanently Redact SSNs and PHI in a PDF');
+  assert.equal(
+    GUIDE_HUB_ARTICLES[1].primaryToolLink.anchorText,
+    'permanently redact sensitive PDF text'
+  );
+  assert.equal(GUIDE_HUB_ARTICLES[2].title, 'PDF Metadata Removal Before Discovery Production');
+  assert.equal(GUIDE_HUB_ARTICLES[2].primaryToolLink.anchorText, 'sanitize PDF metadata');
+
+  // Priority Fix 5: /redact-pdf contextual internal links
+  const redactLinks = getRouteSeoPageDefinition('/redact-pdf').contextualLinks;
+  assert.ok(redactLinks.some((l) => l.route === '/redact-ssn-pii' && l.anchorText === 'Redact SSN and PII'));
+  assert.ok(
+    redactLinks.some((l) => l.route === '/hipaa-medical-records' && l.anchorText === 'HIPAA Medical Records')
+  );
+  assert.ok(
+    redactLinks.some((l) =>
+      l.route.startsWith('/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf')
+    )
+  );
+
+  // Priority Fix 4 & Headings Check: All 55 published sitemap routes have unique titles, descriptions, and H1s
+  const seenTitles = new Set<string>();
+  const seenDescriptions = new Set<string>();
+  const seenH1s = new Set<string>();
+
+  const mockTemplate = `<!doctype html><html><head><title>Default</title><meta name="description" content="Default" /><link rel="canonical" id="canonical-url-link" href="https://www.legalbates.com/" /><meta property="og:title" content="Default" /><meta property="og:description" content="Default" /><meta property="og:url" id="og-url-meta" content="https://www.legalbates.com/" /><meta name="twitter:title" content="Default" /><meta name="twitter:description" content="Default" /><script type="application/ld+json">{}</script></head><body><div id="root"><header></header><main></main><footer></footer></div></body></html>`;
+
+  for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
+    const def = getRouteSeoPageDefinition(route);
+    assert.ok(!seenTitles.has(def.title), `Duplicate title on route ${route}: ${def.title}`);
+    assert.ok(!seenDescriptions.has(def.description), `Duplicate description on route ${route}`);
+    assert.ok(!seenH1s.has(def.h1), `Duplicate H1 on route ${route}: ${def.h1}`);
+    seenTitles.add(def.title);
+    seenDescriptions.add(def.description);
+    seenH1s.add(def.h1);
+
+    const rendered = renderStaticRouteHtml(route, mockTemplate);
+    assert.ok(rendered.includes(`<title>${def.title.replace(/&/g, '&amp;')}</title>`));
+    assert.ok(rendered.includes(`<h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${def.h1.replace(/&/g, '&amp;')}</h1>`));
+
+    const jsonLd = buildRouteJsonLdGraph(route);
+    assert.ok(Array.isArray(jsonLd['@graph']));
+  }
+});
+

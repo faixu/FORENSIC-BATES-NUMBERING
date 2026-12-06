@@ -1,0 +1,1815 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import {
+  PDF_IMAGE_TOOL_ROUTES,
+  PDF_IMAGE_TOOLS_SEO_REGISTRY,
+  type PdfImageToolRoute,
+} from '../utils/pdfImageUtilities';
+import {
+  buildBreadcrumbJsonLdForRoute,
+  getContextualRelatedToolsForRoute,
+} from './toolsRegistry';
+
+export interface ContextualServiceInternalLink {
+  roleLabel: string;
+  anchorText: string;
+  route: string;
+  description: string;
+}
+
+export interface ServiceExampleItem {
+  label: string;
+  codeSample: string;
+  useCase: string;
+}
+
+export interface RouteFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface GuideArticleDefinition {
+  id: string;
+  slug: string;
+  categoryBadge: string;
+  title: string;
+  summary: string;
+  readingTime: string;
+  primaryToolLink: {
+    anchorText: string;
+    route: string;
+  };
+  secondaryLinks: Array<{
+    anchorText: string;
+    route: string;
+  }>;
+  sections: Array<{
+    heading: string;
+    paragraphs: string[];
+    checklist?: string[];
+  }>;
+  keyTakeaway: string;
+}
+
+export interface RouteSeoPageDefinition {
+  route: string;
+  title: string;
+  description: string;
+  h1: string;
+  heroBadge: string;
+  subtitle: string;
+  introParagraphs: string[];
+  primaryActionLabel: string;
+  primaryActionRoute: string;
+  examples: ServiceExampleItem[];
+  contextualLinks: ContextualServiceInternalLink[];
+  faqs: RouteFaqItem[];
+  schemaCategory: string;
+}
+
+export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
+  {
+    id: 'how-to-bates-stamp-a-pdf-for-court-exhibits',
+    slug: 'how-to-bates-stamp-a-pdf-for-court-exhibits',
+    categoryBadge: 'Guide 01 • Court Exhibits & E-Filing',
+    title: 'How to Bates Stamp a PDF for Court Exhibits',
+    summary:
+      'Learn how litigation teams format sequential exhibit prefixes (EXHIBIT-A-0001), reserve safe margin zones, insert US Letter slip-sheets, and stamp PDFs locally in the browser.',
+    readingTime: '5 min read',
+    primaryToolLink: {
+      anchorText: 'Bates stamp a PDF',
+      route: '/bates-stamp-pdf',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Court Exhibit PDF Preparation',
+        route: '/court-exhibits',
+      },
+      {
+        anchorText: 'Exhibit Merger & Slip-Sheets',
+        route: '/merge-court-exhibits',
+      },
+      {
+        anchorText: 'normalize mixed scan margins to US Letter',
+        route: '/normalize-pdf-margins',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. Choose a Clear Exhibit Prefix and Zero-Padding Format',
+        paragraphs: [
+          'State and federal e-filing rules require every page of a motion appendix or trial exhibit packet to carry a unique, unambiguous identifier. For declaration attachments and summary judgment exhibits, standard practice uses an alpha or numeric exhibit prefix such as EXHIBIT-A-0001 or EXH-01-0001 with 4 to 6 zero-padded digits.',
+          'Using fixed zero-padding ensures that exhibit files sort in strict chronological order across Windows, macOS, Relativity, and court docket portals without 10 appearing before 2.',
+        ],
+        checklist: [
+          'Single motion exhibits: EXHIBIT-A-0001 (4-digit zero padding, Times-Roman 11pt)',
+          'Multi-volume trial appendices: APPX-00001 (5-digit zero padding, top-right or bottom-right)',
+          'Deposition exhibits: DEP-EXH-001 (3-digit or 4-digit padding with witness initials)',
+        ],
+      },
+      {
+        heading: '2. Prevent Bates Stamps from Overlapping Footer Text or Signatures',
+        paragraphs: [
+          'Scanned contracts, bank statements, and medical records often extend close to the physical edge of the page. Placing a stamp blindly can obscure signature blocks or prior docket headers.',
+          'Before stamping mixed-size PDFs, inspect page margins in the live preview canvas or normalize pages to US Letter (612×792 pt) with a dedicated 32pt safe margin zone.',
+        ],
+      },
+      {
+        heading: '3. Combine Exhibits with Separator Slip-Sheets and Bookmarks',
+        paragraphs: [
+          'When filing a combined exhibit packet, courts frequently require a full-page separator slip-sheet before each exhibit (e.g., Exhibit A, Exhibit B) along with clickable PDF Outlines (bookmarks) and a prepended Exhibit Index cover page.',
+          'You can assemble your slip-sheets, Table of Contents, and continuous Bates numbering in one pass inside your browser with zero server uploads.',
+        ],
+      },
+    ],
+    keyTakeaway:
+      'Always verify your Bates stamp alignment on page 1 before exporting, keep zero-padding consistent across all exhibits, and strip hidden author metadata prior to e-filing.',
+  },
+  {
+    id: 'how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+    slug: 'how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+    categoryBadge: 'Guide 02 • Forensic PII & HIPAA Redaction',
+    title: 'How to Permanently Redact SSNs and PHI in a PDF',
+    summary:
+      'Understand why drawing black rectangles fails forensic inspection, and how 300-DPI raster flattening permanently removes Social Security Numbers, financial account numbers, and HIPAA Safe Harbor identifiers.',
+    readingTime: '6 min read',
+    primaryToolLink: {
+      anchorText: 'permanently redact sensitive PDF text',
+      route: '/redact-pdf',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Redact SSN and PII',
+        route: '/redact-ssn-pii',
+      },
+      {
+        anchorText: 'HIPAA Medical Records',
+        route: '/hipaa-medical-records',
+      },
+      {
+        anchorText: 'Financial Redaction workflow',
+        route: '/financial-redaction',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. Why Cosmetic Black Boxes Fail Court Redaction Rules',
+        paragraphs: [
+          'One of the most common litigation privacy failures occurs when someone draws a black annotation rectangle over sensitive text in a standard PDF viewer. In the PDF specification, vector text streams remain underneath annotation layers—meaning anyone can highlight, copy-paste, or extract the hidden Social Security Number or privileged paragraph in seconds.',
+          'True permanent redaction requires destroying the underlying text object and replacing the page with a high-resolution flattened image so zero selectable characters remain beneath the redacted region.',
+        ],
+      },
+      {
+        heading: '2. Automated Pattern Scanning for SSNs, Financial PII, and HIPAA 18 Identifiers',
+        paragraphs: [
+          'Manual visual review of a 200-page deposition transcript or medical chart is prone to human fatigue. Automated regex pattern detection scans the extracted PDF text layer to stage redaction bounding boxes around US Social Security Numbers (XXX-XX-XXXX), 12-digit Aadhaar numbers, phone numbers, email addresses, IBAN/ABA routing numbers, and HIPAA Safe Harbor 18 PHI identifiers (MRNs, patient headers, dates, and beneficiary IDs).',
+          'After automated scanning stages the matches, review each bounding box in the live preview and draw additional manual redaction boxes over signatures or handwritten notes.',
+        ],
+        checklist: [
+          'Federal Rule of Civil Procedure 5.2: Redact SSNs, taxpayer IDs, birth dates, minor names, and financial account numbers',
+          'HIPAA Safe Harbor (45 CFR § 164.514(b)): Redact all 18 Protected Health Information (PHI) identifiers',
+          '300-DPI Raster Flattening: Burn opaque black boxes into the pixel buffer and purge the underlying text layer',
+        ],
+      },
+      {
+        heading: '3. Purge Hidden XMP Streams After Redacting',
+        paragraphs: [
+          'Even after text layers are flattened, PDF revision history and XMP XML catalog streams can retain document titles, author names, or previous text fragments. Always run metadata sanitization immediately alongside permanent redaction.',
+        ],
+      },
+    ],
+    keyTakeaway:
+      'Never rely on vector overlay boxes for court redaction. Always flatten redacted pages at 300 DPI, remove the underlying text stream, and test copy-pasting over redacted regions before filing.',
+  },
+  {
+    id: 'pdf-metadata-removal-before-discovery-production',
+    slug: 'pdf-metadata-removal-before-discovery-production',
+    categoryBadge: 'Guide 03 • eDiscovery & Forensic Hygiene',
+    title: 'PDF Metadata Removal Before Discovery Production',
+    summary:
+      'Learn what hidden fields live inside the PDF Document Info dictionary and XMP catalog streams, and how to strip forensic metadata and verify chain-of-custody before serving discovery productions.',
+    readingTime: '5 min read',
+    primaryToolLink: {
+      anchorText: 'sanitize PDF metadata',
+      route: '/sanitize-pdf-metadata',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Discovery Production Bates Numbering',
+        route: '/discovery-productions',
+      },
+      {
+        anchorText: 'Split Discovery Production PDF',
+        route: '/split-discovery-pdf',
+      },
+      {
+        anchorText: 'Privilege & Confidentiality Stamps',
+        route: '/privilege-watermark-pdf',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. What Hidden Data Lives Inside a Legal PDF?',
+        paragraphs: [
+          'Every PDF generated by Microsoft Word, Adobe Acrobat, macOS Quartz, or enterprise scanners embeds two distinct metadata layers: the legacy PDF Document Info dictionary (/Author, /Creator, /Producer, /Title, /Subject, /Keywords, /CreationDate, /ModDate) and the extensible XMP XML packet attached to the document catalog.',
+          'Without sanitization, opposing counsel can inspect these streams to see which associate drafted a brief, what internal file server path hosted the document, or when edits were made.',
+        ],
+        checklist: [
+          'Document Info Dictionary: /Author, /Creator, /Producer, /Title, /Subject, /Keywords',
+          'XMP XML Catalog Stream: Dublin Core creator history, document IDs, and software build tags',
+          'Application PieceInfo Dictionaries: Private editing state left behind by desktop PDF editors',
+        ],
+      },
+      {
+        heading: '2. Combining Continuous Batch Bates Numbering with Metadata Stripping',
+        paragraphs: [
+          'During multi-volume eDiscovery productions (e.g., PROD-0000001 through PROD-0004500), sanitizing metadata manually file-by-file is error-prone. Keeping "Strip Document Info & XMP Metadata on Export" enabled during batch Bates stamping purges both metadata layers across every volume automatically.',
+        ],
+      },
+      {
+        heading: '3. Verifying Zero Exposed Fields and Exporting a Chain-of-Custody Log',
+        paragraphs: [
+          'After exporting your sanitized PDF, verify in the Forensic Metadata Inspector that 0 exposed fields remain and download your chronological Production Audit Log or Chain-of-Custody Certificate PDF for your case file.',
+        ],
+      },
+    ],
+    keyTakeaway:
+      'Purge both the Document Info dictionary and the XMP XML catalog stream before serving discovery productions or filing court briefs so zero internal author or software telemetry leaks.',
+  },
+];
+
+const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
+  '/': {
+    route: '/',
+    title: 'Legal PDF Tools: Bates Stamping and Permanent Redaction',
+    description:
+      'Stamp Bates numbers, permanently redact sensitive PDF content, and sanitize metadata in your browser with zero server retention.',
+    h1: 'Bates Stamp & Permanently Redact PDFs',
+    heroBadge: '100% Client-Side Legal PDF Suite • Zero Server Retention',
+    subtitle:
+      'Stamp Bates numbers, permanently redact sensitive PDF content at 300 DPI, and sanitize hidden metadata in your browser. No server uploads. No signup.',
+    introParagraphs: [
+      'LegalBates (LegalPDFTools) provides litigation attorneys, paralegals, and eDiscovery teams with a zero-upload browser workspace to apply sequential Bates numbering, permanently redact SSNs, financial PII, and HIPAA Safe Harbor identifiers at 300 DPI, and purge hidden PDF Document Info and XMP metadata.',
+      'Every PDF operation executes locally in your browser memory via WebAssembly and HTML5 Canvas so confidential court exhibits, medical records, and discovery productions never touch an external server.',
+    ],
+    primaryActionLabel: 'Stamp & Download PDF',
+    primaryActionRoute: '/bates-stamp-pdf',
+    examples: [
+      {
+        label: 'Court Exhibit Stamping',
+        codeSample: 'EXHIBIT-A-0001 .. EXHIBIT-A-0048',
+        useCase: 'Top-right Times-Roman 11pt numbering for motion appendices & trial exhibits.',
+      },
+      {
+        label: 'Discovery Batch Production',
+        codeSample: 'PROD-0000001 .. PROD-0002450',
+        useCase: '7-digit continuous sequential numbering across multi-file production volumes.',
+      },
+      {
+        label: '300-DPI Permanent Redaction',
+        codeSample: '[REDACTED SSN / HIPAA PHI]',
+        useCase: 'Raster-flattened opaque black boxes with complete underlying text layer removal.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Core Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Configure sequential prefixes, 3–8 digit zero-padding, and margin placement.',
+      },
+      {
+        roleLabel: 'Core Tool',
+        anchorText: 'permanently redact sensitive PDF text',
+        route: '/redact-pdf',
+        description: 'Auto-detect SSNs, financial PII, and HIPAA PHI and flatten at 300 DPI.',
+      },
+      {
+        roleLabel: 'Practice Hub',
+        anchorText: 'Legal PDF Practice Guides',
+        route: '/guides',
+        description: 'Step-by-step tutorials on court exhibit Bates numbering, PHI redaction, and metadata removal.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How does zero-upload browser Bates stamping protect client confidentiality?',
+        answer:
+          'LegalBates executes PDF parsing, Bates stamping, and 300-DPI raster redaction directly inside your browser memory using WebAssembly and HTML5 Canvas. Confidential court exhibits, discovery productions, and medical records are never stored on external servers.',
+      },
+      {
+        question: 'Why is high-DPI raster flattening required for permanent PDF redaction?',
+        answer:
+          'Drawing a black rectangle over text in a basic PDF editor leaves the underlying text stream intact and copy-pasteable. LegalBates burns opaque black boxes into a 300-DPI rasterized page image, removes the underlying text layer, and strips XMP metadata.',
+      },
+      {
+        question: 'Can I apply continuous Bates numbering across multiple discovery production PDFs?',
+        answer:
+          'Yes. Enable Discovery Productions batch mode to calculate continuous sequential Bates ranges across multiple PDFs and export a signed Chain-of-Custody Production Certificate PDF.',
+      },
+    ],
+    schemaCategory: 'Legal Document Processing & eDiscovery Software',
+  },
+
+  '/bates-stamp-pdf': {
+    route: '/bates-stamp-pdf',
+    title: 'Free Bates Stamp PDF Online | Zero-Upload Bates Numbering',
+    description:
+      'Bates stamp PDF documents online for free with zero server uploads. Configure sequential numbering, custom prefixes, 3–8 digit zero-padding, and multi-file discovery batches.',
+    h1: 'Free Bates Stamp PDF Online — Sequential Bates Numbering',
+    heroBadge: 'Discovery & Exhibit Numbering • 100% Client-Side WASM',
+    subtitle:
+      'Apply sequential Bates numbers, custom prefixes (EXH-, PROD-, DEF-), 3 to 8 digit zero-padding, and multi-file discovery batch sequences directly in your browser.',
+    introParagraphs: [
+      'Our free online Bates Stamp PDF tool enables litigation teams to apply sequential page identifiers across single court exhibits or multi-volume discovery productions without uploading confidential client files to third-party servers.',
+      'Customize your prefix and suffix, choose 3 to 8 digits of zero-padding, select Times-Roman, Helvetica, or Courier typography, position stamps in any of 6 margin zones, and strip hidden XMP metadata on export.',
+    ],
+    primaryActionLabel: 'Apply Bates Stamp & Download PDF',
+    primaryActionRoute: '/bates-stamp-pdf',
+    examples: [
+      {
+        label: 'Standard Litigation Production',
+        codeSample: 'ACME-PROD-000001 .. ACME-PROD-000320',
+        useCase: '6-digit zero-padded sequential numbering in bottom-right margin (Helvetica 10pt).',
+      },
+      {
+        label: 'Summary Judgment Exhibit',
+        codeSample: 'EXHIBIT-A-0001 .. EXHIBIT-A-0024',
+        useCase: '4-digit exhibit numbering in top-right margin (Times-Roman 11pt).',
+      },
+      {
+        label: 'Confidential Protective Order Stamp',
+        codeSample: 'CONFIDENTIAL-00001 - SUBJECT TO PROTECTIVE ORDER',
+        useCase: 'Prefix + suffix stamping centered in bottom footer (Courier 11pt).',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Discovery Production Bates Numbering',
+        route: '/discovery-productions',
+        description: 'Run continuous 7-digit PROD- batch numbering across multiple discovery PDFs with a Chain-of-Custody Certificate.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
+        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        description: 'Read our step-by-step guide on prefix formatting, zero-padding, and margin safety.',
+      },
+      {
+        roleLabel: 'Companion Tool',
+        anchorText: 'Court Exhibit PDF Preparation & Slip-Sheets',
+        route: '/court-exhibits',
+        description: 'Prepare court exhibit packets with EXHIBIT-A- stamps and separator slip-sheets.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How do I format prefixes, start numbers, and zero-padding for Bates stamping?',
+        answer:
+          'Enter any custom prefix (such as EXH-, PROD-, or PLTF-), set your starting sequence number (e.g., 1 or 1045), and select 3 to 8 zero-padding digits so labels format cleanly as EXH-00001, EXH-00002, and so on.',
+      },
+      {
+        question: 'Can I stamp multiple PDFs in a single continuous Bates sequence?',
+        answer:
+          'Yes. Enable Multi-File Discovery Batch Mode to upload multiple PDFs at once. LegalBates automatically calculates continuous start and end Bates numbers across every file in the queue.',
+      },
+      {
+        question: 'Are my PDFs uploaded to a server when I apply Bates numbers?',
+        answer:
+          'No. All PDF parsing, font embedding, Bates stamping, and metadata removal run 100% locally inside your browser using WebAssembly.',
+      },
+    ],
+    schemaCategory: 'Legal Bates Numbering & PDF Stamping Utility',
+  },
+
+  '/redact-pdf': {
+    route: '/redact-pdf',
+    title: 'Permanent PDF Redaction Online | Remove Hidden Text',
+    description:
+      'Permanently redact sensitive PDF text online at 300 DPI in your browser. Burn opaque redaction boxes, remove hidden underlying text layers, and purge XMP metadata.',
+    h1: 'Permanent PDF Redaction Online — Remove Hidden Text & PII',
+    heroBadge: '300-DPI Raster Flattening • Complete Text-Layer Removal',
+    subtitle:
+      'Destroy sensitive PDF text permanently in your browser. Auto-detect SSNs, financial accounts, and HIPAA PHI, draw manual redaction boxes, and flatten pages at 300 DPI.',
+    introParagraphs: [
+      'Drawing a black rectangle over text in a conventional PDF editor is not true redaction—the underlying text stream remains selectable and searchable underneath the box. Our Permanent PDF Redaction tool eliminates hidden text leaks by raster-flattening redacted pages at 300 DPI, burning opaque black boxes directly into the pixel buffer, and deleting the underlying text layer.',
+      'Scan documents automatically for US Social Security Numbers, 12-digit Aadhaar numbers, emails, phone numbers, bank accounts, and HIPAA Safe Harbor 18 PHI identifiers, or drag across the preview canvas to draw custom redaction zones.',
+    ],
+    primaryActionLabel: 'Apply Permanent Redaction & Export PDF',
+    primaryActionRoute: '/redact-pdf',
+    examples: [
+      {
+        label: 'FRCP Rule 5.2 Privacy Compliance',
+        codeSample: 'SSN: [REDACTED 300-DPI] • DOB: [REDACTED]',
+        useCase: 'Removes Social Security Numbers, taxpayer IDs, and birth dates before court e-filing.',
+      },
+      {
+        label: 'HIPAA Safe Harbor Medical Charts',
+        codeSample: 'MRN: [REDACTED] • Patient: [REDACTED]',
+        useCase: 'Detects and flattens all 18 HIPAA PHI identifiers across clinical records.',
+      },
+      {
+        label: 'Financial & Wire Ledger Redaction',
+        codeSample: 'ABA: [REDACTED] • IBAN: [REDACTED]',
+        useCase: 'Purges routing numbers, SWIFT codes, and credit card numbers from discovery exhibits.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Redact SSN and PII',
+        route: '/redact-ssn-pii',
+        description: 'Pre-configured automated pattern detection for US SSNs, Aadhaar numbers, emails, and phones.',
+      },
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'HIPAA Medical Records',
+        route: '/hipaa-medical-records',
+        description: 'Automated scanning and 300-DPI permanent redaction for HIPAA Safe Harbor 18 PHI identifiers.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
+        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        description: 'Learn why vector black boxes fail and how 300-DPI raster flattening removes hidden text.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How does permanent PDF redaction remove hidden text underneath black boxes?',
+        answer:
+          'When you export a redacted PDF, LegalBates renders each page with opaque black redaction boxes at 300 DPI, re-encodes the page as a flattened raster image, deletes the vector text layer, and strips Document Info and XMP metadata so redacted words cannot be copied or searched.',
+      },
+      {
+        question: 'Can I combine automated regex PII detection with manual redaction boxes?',
+        answer:
+          'Yes. Run an automated scan for SSNs, financial accounts, or HIPAA identifiers first, then click and drag anywhere on the live PDF canvas to draw additional manual redaction boxes over signatures or paragraphs.',
+      },
+      {
+        question: 'What privacy precautions protect my sensitive PDF during redaction?',
+        answer:
+          'Your PDF never leaves your device. Pattern scanning and 300-DPI raster flattening execute entirely inside your browser memory with zero network uploads.',
+      },
+    ],
+    schemaCategory: 'Forensic PDF Redaction & PII Removal Software',
+  },
+
+  '/court-exhibits': {
+    route: '/court-exhibits',
+    title: 'Court Exhibit PDF Preparation | Bates Stamps and Slip Sheets',
+    description:
+      'Prepare court exhibit PDFs online with EXHIBIT-A- Bates stamps, US Letter separator slip-sheets, Table of Contents cover pages, and clickable PDF bookmarks.',
+    h1: 'Court Exhibit PDF Preparation — Bates Stamps and Slip Sheets',
+    heroBadge: 'Court Filing & Motion Practice • Zero-Upload Browser Engine',
+    subtitle:
+      'Pre-configured court exhibit workflow with EXHIBIT-A- top-right Times-Roman 11pt Bates stamps, separator slip-sheets, and sanitized e-filing metadata.',
+    introParagraphs: [
+      'Preparing motion exhibits, declaration attachments, and trial binders requires strict adherence to local court e-filing rules. Our Court Exhibit PDF Preparation workflow configures classical Times-Roman 11pt top-right Bates stamping (EXHIBIT-A-0001) and pairs directly with our Exhibit Merger & Slip-Sheet generator.',
+      'Standardize scan margins, stamp exhibit page numbers, insert US Letter separator slip-sheets, and generate clickable PDF bookmarks locally in your browser.',
+    ],
+    primaryActionLabel: 'Stamp Court Exhibit PDF',
+    primaryActionRoute: '/court-exhibits',
+    examples: [
+      {
+        label: 'Declaration Exhibit Stamp',
+        codeSample: 'EXHIBIT-A-0001 .. EXHIBIT-A-0018',
+        useCase: 'Times-Roman 11pt top-right placement matching state & federal filing conventions.',
+      },
+      {
+        label: 'Merged Packet with Slip-Sheets',
+        codeSample: 'Index (p. 1) + Exhibit A Slip-Sheet (p. 2) + Exhibit A (pp. 3–10)',
+        useCase: 'Full-page US Letter separator slip-sheets with clickable PDF Outlines.',
+      },
+      {
+        label: 'Normalized US Letter Exhibit',
+        codeSample: '612 × 792 pt (32pt Safe Margin Zone)',
+        useCase: 'Resizes mixed receipts and scans to US Letter so exhibit stamps never overlap text.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Exhibit Merger & Slip-Sheets',
+        route: '/merge-court-exhibits',
+        description: 'Combine multiple exhibit PDFs with US Letter divider slip-sheets, a Table of Contents, and PDF bookmarks.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
+        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        description: 'Step-by-step instructions on exhibit numbering prefixes, margin clearance, and slip-sheets.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Customize any Bates prefix, suffix, font family, and zero-padding sequence.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is the standard Bates stamp format for court exhibits?',
+        answer:
+          'Court exhibits typically use an EXHIBIT-A- or EXH-01- prefix with 4 zero-padded digits (e.g., EXHIBIT-A-0001) rendered in 11pt Times-Roman or Helvetica in the top-right or bottom-right page margin.',
+      },
+      {
+        question: 'Can I insert separator slip-sheets and an Exhibit Index cover page?',
+        answer:
+          'Yes. Use the linked Exhibit Merger & Slip-Sheets tool (/merge-court-exhibits) to insert Classic Centered or Bottom-Right Tab slip-sheets before each exhibit and prepend an automated Table of Contents.',
+      },
+      {
+        question: 'Does this workflow strip hidden PDF metadata before court e-filing?',
+        answer:
+          'Yes. Exporting your stamped court exhibit automatically strips the Document Info dictionary and XMP XML metadata stream unless unchecked.',
+      },
+    ],
+    schemaCategory: 'Court Exhibit PDF Preparation & Stamping Software',
+  },
+
+  '/discovery-productions': {
+    route: '/discovery-productions',
+    title: 'Discovery Production Bates Numbering | PDF Batch Workflow',
+    description:
+      'Run continuous multi-file discovery production Bates numbering with 7-digit PROD- prefixes, XMP metadata removal, and a Chain-of-Custody Certificate PDF.',
+    h1: 'Discovery Production Bates Numbering — PDF Batch Workflow',
+    heroBadge: 'Multi-Volume eDiscovery Batch Engine • Chain-of-Custody Ledger',
+    subtitle:
+      'High-volume discovery production workflow with 7-digit PROD-0000001 sequential numbering across multiple PDFs, forensic metadata stripping, and a Production Certificate PDF.',
+    introParagraphs: [
+      'Responding to Requests for Production (RFPs) requires continuous, gap-free Bates numbering across dozens of custodial PDF volumes along with verifiable chain-of-custody documentation. Our Discovery Production Bates Numbering workflow pre-configures 7-digit zero-padded PROD- prefixes and multi-file batch sequencing.',
+      'Drop multiple discovery PDFs into the queue to inspect exact start and end Bates ranges per file, purge hidden Document Info and XMP metadata, and download a signed Chain-of-Custody Production Certificate PDF.',
+    ],
+    primaryActionLabel: 'Export Discovery Batch & Certificate',
+    primaryActionRoute: '/discovery-productions',
+    examples: [
+      {
+        label: 'Volume 1 Custodial Production',
+        codeSample: 'PROD-0000001 .. PROD-0000450',
+        useCase: 'First discovery volume stamped in bottom-right margin with 7-digit padding.',
+      },
+      {
+        label: 'Volume 2 Continuous Sequence',
+        codeSample: 'PROD-0000451 .. PROD-0000890',
+        useCase: 'Automatically resumes at 0000451 with zero sequence gaps or overlaps.',
+      },
+      {
+        label: 'Chain-of-Custody Certificate',
+        codeSample: 'LegalBates_Production_Certificate_PROD-0000001_to_PROD-0000890.pdf',
+        useCase: 'Formal PDF ledger listing every document filename, page count, and assigned Bates range.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Split Discovery Production PDF by Bates Ranges',
+        route: '/split-discovery-pdf',
+        description: 'Break large incoming discovery PDFs into individual Bates-named files.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'PDF Metadata Removal Before Discovery Production',
+        route: '/guides#pdf-metadata-removal-before-discovery-production',
+        description: 'Learn how to purge hidden author, creator, and XMP streams before serving opposing counsel.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Open the full Bates numbering workspace for custom prefixes and margin controls.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How does continuous multi-file discovery batch numbering work?',
+        answer:
+          'When you queue multiple PDF files in Discovery Productions mode, LegalBates counts the pages in each file and automatically assigns continuous start and end sequence numbers (for example, File 1 gets PROD-0000001 to PROD-0000015, and File 2 starts at PROD-0000016).',
+      },
+      {
+        question: 'What is included in the Chain-of-Custody Production Certificate PDF?',
+        answer:
+          'The exported certificate PDF records the production timestamp, total document and page counts, exact Bates range assigned to each file, typography settings, and confirmation of XMP metadata sanitization.',
+      },
+      {
+        question: 'Can I also export a CSV or JSON production log for Relativity or Concordance?',
+        answer:
+          'Yes. Every batch production populates the Chain-of-Custody Production Audit Log at the bottom of the workspace, which exports directly to CSV or JSON.',
+      },
+    ],
+    schemaCategory: 'eDiscovery Batch Bates Numbering & Production Software',
+  },
+
+  '/sanitize-pdf-metadata': {
+    route: '/sanitize-pdf-metadata',
+    title: 'Sanitize PDF Metadata Online | Strip XMP & Author Data',
+    description:
+      'Forensically strip hidden PDF Document Info fields (Author, Creator, Producer, Dates) and XMP XML catalog streams in your browser with zero server uploads.',
+    h1: 'Sanitize PDF Metadata Online — Strip Hidden Author & XMP Data',
+    heroBadge: 'Forensic PDF Hygiene • Document Info & XMP Stream Purge',
+    subtitle:
+      'Inspect and permanently remove hidden Author, Creator, Producer, CreationDate, ModDate, and XMP XML catalog streams before discovery production or court e-filing.',
+    introParagraphs: [
+      'Before serving discovery productions or filing briefs on public court dockets, legal teams must verify that hidden document properties do not expose associate author names, internal file paths, revision timestamps, or software build telemetry.',
+      'Our Metadata & XMP Sanitization tool inspects your PDF live in the browser, flags every exposed Document Info field and XMP XML stream, and exports a clean, forensically sanitized PDF with 0 exposed metadata fields.',
+    ],
+    primaryActionLabel: 'Sanitize Metadata & Download PDF',
+    primaryActionRoute: '/sanitize-pdf-metadata',
+    examples: [
+      {
+        label: 'Document Info Dictionary Purge',
+        codeSample: '/Author: "" • /Creator: "" • /Producer: ""',
+        useCase: 'Clears all 8 standard Document Info fields and resets creation timestamps.',
+      },
+      {
+        label: 'XMP XML Catalog Stream Removal',
+        codeSample: 'catalog.delete(/Metadata) • catalog.delete(/PieceInfo)',
+        useCase: 'Deletes embedded XML packets and private application editing dictionaries.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Discovery Production Bates Numbering',
+        route: '/discovery-productions',
+        description: 'Combine metadata stripping with continuous 7-digit PROD- batch Bates numbering.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'PDF Metadata Removal Before Discovery Production',
+        route: '/guides#pdf-metadata-removal-before-discovery-production',
+        description: 'Read our forensic guide on hidden PDF dictionaries and XMP catalog streams.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'permanently redact sensitive PDF text',
+        route: '/redact-pdf',
+        description: 'Pair metadata removal with 300-DPI raster-flattened PII and PHI redaction.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'What is the difference between PDF Document Info and XMP metadata?',
+        answer:
+          'Document Info is the legacy key-value dictionary (/Author, /Title, /Creator, /Producer), while XMP (Extensible Metadata Platform) is an XML stream embedded in the PDF catalog that stores detailed editing history. LegalBates purges both.',
+      },
+      {
+        question: 'Does stripping PDF metadata alter visible text or page layout?',
+        answer:
+          'No. Metadata sanitization only removes hidden dictionary keys and catalog XML streams while preserving 100% of your visible page typography and vector graphics.',
+      },
+    ],
+    schemaCategory: 'PDF Metadata Removal & Forensic Sanitization Tool',
+  },
+
+  '/redact-ssn-pii': {
+    route: '/redact-ssn-pii',
+    title: 'Redact SSN and PII from PDF Online | Automated 300-DPI Redaction',
+    description:
+      'Automatically detect and permanently redact US Social Security Numbers (SSNs), Aadhaar numbers, emails, and phone numbers from PDFs at 300 DPI in your browser.',
+    h1: 'Redact SSN and PII from PDF Online — Automated Pattern Redaction',
+    heroBadge: 'FRCP Rule 5.2 Privacy Compliance • Automated Regex Detection',
+    subtitle:
+      'Scan PDFs locally for US Social Security Numbers, 12-digit Aadhaar IDs, email addresses, and phone numbers, and burn permanent 300-DPI redactions.',
+    introParagraphs: [
+      'Federal Rule of Civil Procedure 5.2 and state court privacy rules mandate the redaction of Social Security Numbers, taxpayer identification numbers, and personal contact information prior to public filing.',
+      'This workflow automatically scans your PDF text layer for SSN and PII patterns, stages reviewable redaction boxes on the live canvas, and raster-flattens pages at 300 DPI so zero underlying characters remain.',
+    ],
+    primaryActionLabel: 'Scan & Permanently Redact SSN/PII',
+    primaryActionRoute: '/redact-ssn-pii',
+    examples: [
+      {
+        label: 'US Social Security Numbers',
+        codeSample: 'XXX-XX-XXXX → [300-DPI OPAQUE REDACTION]',
+        useCase: 'Detects dashed and spaced 9-digit SSN patterns across pleadings and tax exhibits.',
+      },
+      {
+        label: 'Email & Phone Contact PII',
+        codeSample: 'witness@domain.com / (555) 234-5678 → [REDACTED]',
+        useCase: 'Strips personal email addresses and telephone numbers from witness statements.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'HIPAA Medical Records Redaction',
+        route: '/hipaa-medical-records',
+        description: 'Extend PII redaction to all 18 HIPAA Safe Harbor Protected Health Information identifiers.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
+        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        description: 'Step-by-step guide to 300-DPI raster redaction and text-layer verification.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'Permanent PDF Redaction Online',
+        route: '/redact-pdf',
+        description: 'Open the full 300-DPI PDF redaction workspace with custom regex and manual box drawing.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can anyone copy-paste a Social Security Number after using this tool?',
+        answer:
+          'No. LegalBates rasterizes redacted pages at 300 DPI and deletes the underlying text layer, making it physically impossible to select, copy, or search the redacted SSN.',
+      },
+      {
+        question: 'Can I review and uncheck false-positive matches before exporting?',
+        answer:
+          'Yes. Every auto-detected SSN or PII match appears in the Staged Redaction List where you can toggle individual boxes on or off before flattening.',
+      },
+    ],
+    schemaCategory: 'SSN & PII PDF Redaction Software',
+  },
+
+  '/confidential-stamps': {
+    route: '/confidential-stamps',
+    title: 'Confidential PDF Stamps & Protective Order Banners | LegalBates',
+    description:
+      'Stamp CONFIDENTIAL, ATTORNEYS EYES ONLY, and protective order headers and footers across PDF pages in your browser with zero server uploads.',
+    h1: 'Confidential PDF Stamps — Protective Order & Privilege Legends',
+    heroBadge: 'Protective Order Compliance • Bold Monospace & Serif Stamps',
+    subtitle:
+      'Apply prominent CONFIDENTIAL and SUBJECT TO PROTECTIVE ORDER legends centered in the bottom margin or header of every PDF page.',
+    introParagraphs: [
+      'Documents produced under a stipulated Protective Order must carry conspicuous confidentiality designations on every page so receiving parties handle sensitive trade secrets and financial records properly.',
+      'Our Confidential Stamps workflow configures high-visibility Courier 14pt bottom-center legends with optional sequential numbering and pairs with our dedicated Privilege & Confidentiality Stamps workspace.',
+    ],
+    primaryActionLabel: 'Apply Confidential Stamp & Export PDF',
+    primaryActionRoute: '/confidential-stamps',
+    examples: [
+      {
+        label: 'Standard Protective Order Footer',
+        codeSample: 'CONFIDENTIAL-00001',
+        useCase: 'Bottom-center Courier 14pt designation across all production pages.',
+      },
+      {
+        label: 'Attorneys’ Eyes Only Banner',
+        codeSample: 'HIGHLY CONFIDENTIAL — ATTORNEYS’ EYES ONLY',
+        useCase: 'High-contrast protective order header/footer via Privilege & Confidentiality Stamps.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Privilege & Confidentiality Stamps (/privilege-watermark-pdf)',
+        route: '/privilege-watermark-pdf',
+        description: 'Apply multi-banner protective order headers, footers, and diagonal watermarks.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
+        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        description: 'Learn how to position confidentiality legends and Bates stamps without overlapping text.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Configure custom prefixes, suffixes, fonts, and margin alignments.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I apply both a CONFIDENTIAL designation and sequential Bates numbers?',
+        answer:
+          'Yes. Use a prefix such as CONFIDENTIAL- with sequential numbering enabled, or use the Privilege & Confidentiality Stamps tool (/privilege-watermark-pdf) to place a protective order banner in the bottom-left and a Bates number in the bottom-right.',
+      },
+    ],
+    schemaCategory: 'Legal Confidentiality & Protective Order PDF Stamping Tool',
+  },
+
+  '/financial-redaction': {
+    route: '/financial-redaction',
+    title: 'Financial PDF Redaction Online | Redact Bank Accounts, ABA & IBAN',
+    description:
+      'Automatically detect and permanently redact bank account numbers, ABA routing numbers, SWIFT codes, IBAN strings, and credit cards from PDFs at 300 DPI.',
+    h1: 'Financial PDF Redaction — Bank Accounts, ABA Routing & Wire Ledgers',
+    heroBadge: 'Financial Discovery Privacy • 300-DPI Flattened Redaction',
+    subtitle:
+      'Auto-detect bank account numbers, 9-digit ABA routing numbers, SWIFT/BIC codes, IBANs, and payment card numbers and permanently flatten PDF pages at 300 DPI.',
+    introParagraphs: [
+      'Commercial litigation, bankruptcy schedules, and family law discovery routinely involve bank statements, escrow ledgers, and wire confirmations that must have account numbers redacted prior to filing.',
+      'Our Financial Redaction workflow automatically highlights financial account patterns across all pages and burns 300-DPI raster redactions with complete text-layer removal.',
+    ],
+    primaryActionLabel: 'Scan & Redact Financial Account Numbers',
+    primaryActionRoute: '/financial-redaction',
+    examples: [
+      {
+        label: 'Wire Transfer & Escrow Ledgers',
+        codeSample: 'ABA Routing: [REDACTED] • Acct: [REDACTED]',
+        useCase: 'Detects 9-digit ABA routing numbers, SWIFT codes, and account sequences.',
+      },
+      {
+        label: 'International IBAN & Card Numbers',
+        codeSample: 'IBAN DE89... → [300-DPI OPAQUE REDACTION]',
+        useCase: 'Strips international bank identifiers and 16-digit card numbers.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Redact SSN and PII',
+        route: '/redact-ssn-pii',
+        description: 'Also scan financial exhibits for taxpayer SSNs, email addresses, and phone numbers.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
+        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        description: 'Understand 300-DPI raster flattening and forensic text-layer removal.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'permanently redact sensitive PDF text',
+        route: '/redact-pdf',
+        description: 'Open the full permanent PDF redaction studio with manual bounding-box drawing.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Which financial identifiers are detected automatically?',
+        answer:
+          'The scanner detects 9-digit ABA routing numbers, international IBAN strings, SWIFT/BIC identifiers, 13–19 digit credit/debit card numbers, and labeled bank account numbers.',
+      },
+    ],
+    schemaCategory: 'Financial PDF Redaction & Account Number Removal Tool',
+  },
+
+  '/hipaa-medical-records': {
+    route: '/hipaa-medical-records',
+    title: 'HIPAA Medical Records PDF Redaction | Safe Harbor 18 PHI Identifiers',
+    description:
+      'Permanently redact HIPAA Safe Harbor 18 PHI identifiers (MRNs, patient names, dates, SSNs, beneficiary IDs) from medical record PDFs at 300 DPI in your browser.',
+    h1: 'HIPAA Medical Records PDF Redaction — Safe Harbor 18 PHI Identifiers',
+    heroBadge: '45 CFR § 164.514(b) Safe Harbor • Zero-Upload Browser Processing',
+    subtitle:
+      'De-identify medical charts and clinical records locally in your browser. Auto-detect HIPAA Safe Harbor 18 PHI identifiers and flatten pages at 300 DPI.',
+    introParagraphs: [
+      'Because medical records contain Protected Health Information (PHI) governed by HIPAA, uploading clinical PDFs to cloud redaction websites creates unnecessary BAA and data-breach exposure. LegalBates executes 100% of HIPAA pattern scanning and 300-DPI raster redaction inside your browser memory.',
+      'Automatically detect Medical Record Numbers (MRNs), patient name headers, dates of birth and service, Social Security Numbers, telephone numbers, and health plan beneficiary IDs.',
+    ],
+    primaryActionLabel: 'Scan & Redact HIPAA PHI Identifiers',
+    primaryActionRoute: '/hipaa-medical-records',
+    examples: [
+      {
+        label: 'Clinical Chart & MRN De-Identification',
+        codeSample: 'Patient Name: [REDACTED] • MRN: [REDACTED]',
+        useCase: 'Removes patient identifiers and medical record numbers at 300 DPI.',
+      },
+      {
+        label: 'Health Plan & Beneficiary IDs',
+        codeSample: 'Beneficiary ID: [REDACTED] • DOB: [REDACTED]',
+        useCase: 'Satisfies 45 CFR § 164.514(b) Safe Harbor de-identification standards.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Redact SSN and PII',
+        route: '/redact-ssn-pii',
+        description: 'Run targeted Social Security Number and personal contact PII detection.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
+        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        description: 'Read our complete guide on HIPAA Safe Harbor 18 identifiers and 300-DPI raster flattening.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'permanently redact sensitive PDF text',
+        route: '/redact-pdf',
+        description: 'Open the full Permanent PDF Redaction workspace.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Do medical record PDFs ever leave my computer during HIPAA redaction?',
+        answer:
+          'Never. All text extraction, PHI regex scanning, and 300-DPI raster flattening occur locally inside your browser tab with zero server transmissions.',
+      },
+      {
+        question: 'What HIPAA Safe Harbor identifiers are scanned?',
+        answer:
+          'The scanner targets patient name labels, Medical Record Numbers (MRNs), dates (DOB, admission, discharge), Social Security Numbers, phone/fax numbers, emails, account/beneficiary numbers, and device serial patterns.',
+      },
+    ],
+    schemaCategory: 'HIPAA PHI PDF Redaction & De-Identification Software',
+  },
+
+  '/merge-court-exhibits': {
+    route: '/merge-court-exhibits',
+    title: 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
+    description:
+      'Merge multiple court exhibit PDFs in your browser with zero server uploads. Auto-insert US Letter separator slip-sheets, prepend an Exhibit Index, and attach PDF bookmarks.',
+    h1: 'Court-Ready PDF Merger & Exhibit Slip-Sheets',
+    heroBadge: 'Exhibit Merger & Slip-Sheet Inserter • Zero Server Uploads',
+    subtitle:
+      'Combine multiple exhibit PDFs, insert US Letter separator slip-sheets (Exhibit A, Exhibit B, Exhibit 1), prepend an Exhibit Index cover page, and attach clickable PDF bookmarks.',
+    introParagraphs: [
+      'Litigation paralegals spend hours manually assembling separate exhibit PDFs, creating cover slip-sheets in Word, calculating page ranges for an Exhibit Index, and adding bookmarks in desktop editors.',
+      'Our Exhibit Merger & Slip-Sheet Inserter automates the entire court packet assembly in one browser pass with optional continuous Bates stamping and CSV Exhibit Index export.',
+    ],
+    primaryActionLabel: 'Merge & Download Court PDF',
+    primaryActionRoute: '/merge-court-exhibits',
+    examples: [
+      {
+        label: 'Summary Judgment Appendix Packet',
+        codeSample: 'Page 1: Exhibit Index • Page 2: Exhibit A Slip-Sheet • Pages 3–12: Exhibit A',
+        useCase: 'Automated Table of Contents cover page + Classic Centered US Letter slip-sheets.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Court Exhibit PDF Preparation',
+        route: '/court-exhibits',
+        description: 'Stamp individual exhibits with EXHIBIT-A-0001 top-right Times-Roman 11pt numbering.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
+        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        description: 'Learn best practices for exhibit slip-sheets, bookmarks, and Bates margin zones.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Open the core sequential Bates numbering workspace.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does the Exhibit Merger attach clickable PDF Bookmarks (Outlines)?',
+        answer:
+          'Yes. Every merged court packet includes native PDF Outlines so judges and clerks can click Exhibit A, Exhibit B, or Exhibit C in the PDF bookmark sidebar to jump straight to that exhibit.',
+      },
+    ],
+    schemaCategory: 'Legal Exhibit Packet Assembly & Slip-Sheet Generator',
+  },
+
+  '/evidence-photo-prep': {
+    route: '/evidence-photo-prep',
+    title: 'Evidence Photo Prep & EXIF Stripper — Court Photo Exhibit PDF Builder | LegalBates',
+    description:
+      'Strip hidden GPS coordinates and camera EXIF metadata from evidence photos (JPG, PNG, WebP) and compile captioned US Letter court exhibit PDFs locally in your browser.',
+    h1: 'Evidence Photo Prep & Forensic EXIF Stripper',
+    heroBadge: 'Court Filing & Exhibits • 100% Client-Side Canvas Engine',
+    subtitle:
+      'Strip hidden GPS coordinates and camera EXIF metadata from evidence photos, add exhibit captions, and export court-ready US Letter PDFs or sanitized JPGs.',
+    introParagraphs: [
+      'Raw smartphone photos contain embedded EXIF metadata including exact GPS latitude/longitude coordinates, device serial numbers, and capture timestamps. Redrawing photos through an HTML5 Canvas strips all hidden EXIF tags while formatting clean US Letter photo exhibits with reserved Bates margins.',
+    ],
+    primaryActionLabel: 'Build Court Photo Exhibit PDF',
+    primaryActionRoute: '/evidence-photo-prep',
+    examples: [
+      {
+        label: '1-Up US Letter Photo Exhibit',
+        codeSample: 'Exhibit 1 — Front Bumper Damage (EXIF & GPS Stripped)',
+        useCase: 'Formatted US Letter PDF page with caption box and bottom Bates stamp clearance.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Image Resizer & Compressor (/image-resizer)',
+        route: '/image-resizer',
+        description: 'Batch resize JPG, PNG, and WebP images by exact pixel dimensions or target KB.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
+        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        description: 'See how to stamp and merge photo exhibits into your court filing packet.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Send your generated Evidence Photo PDF directly into the Bates Stamper.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How does redrawing photos via HTML5 Canvas remove EXIF and GPS data?',
+        answer:
+          'Canvas decoding reads only raw RGB pixel values and discards all APP1/EXIF, GPS, and IPTC metadata headers when re-encoding the sanitized image.',
+      },
+    ],
+    schemaCategory: 'Legal Evidence Photo Preparation & EXIF Removal Tool',
+  },
+
+  '/privilege-watermark-pdf': {
+    route: '/privilege-watermark-pdf',
+    title: 'Privilege & Confidentiality PDF Stamps — Protective Order Banners | LegalBates',
+    description:
+      'Apply CONFIDENTIAL, ATTORNEYS EYES ONLY, and ATTORNEY-CLIENT PRIVILEGED headers, footers, and diagonal watermarks across PDFs in your browser.',
+    h1: 'Privilege & Confidentiality PDF Stamps',
+    heroBadge: 'Discovery & Redaction • Protective Order Compliance',
+    subtitle:
+      'Stamp protective order headers, footers, and diagonal confidentiality watermarks across PDF pages with optional simultaneous Bates numbering.',
+    introParagraphs: [
+      'Mark discovery productions and privileged review sets with standardized protective order banners (CONFIDENTIAL, HIGHLY CONFIDENTIAL — ATTORNEYS’ EYES ONLY, SUBJECT TO PROTECTIVE ORDER) locally in your browser.',
+    ],
+    primaryActionLabel: 'Apply Privilege Stamp & Download PDF',
+    primaryActionRoute: '/privilege-watermark-pdf',
+    examples: [
+      {
+        label: 'Protective Order Footer + Bates Stamp',
+        codeSample: 'CONFIDENTIAL — SUBJECT TO PROTECTIVE ORDER | PROD-00001',
+        useCase: 'Places privilege designation on bottom-left and sequential Bates stamp on bottom-right.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Confidential Stamps Preset',
+        route: '/confidential-stamps',
+        description: 'Quick-launch Courier 14pt bottom-center confidentiality stamping.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'PDF Metadata Removal Before Discovery Production',
+        route: '/guides#pdf-metadata-removal-before-discovery-production',
+        description: 'Ensure privileged author metadata is stripped alongside visible privilege stamps.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Return to the main sequential Bates numbering workspace.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I apply diagonal watermarks as well as header or footer banners?',
+        answer:
+          'Yes. Choose Top Header, Bottom Footer, Top & Bottom Banners, or 45° Diagonal Center Watermark with adjustable opacity and color.',
+      },
+    ],
+    schemaCategory: 'Legal Privilege & Confidentiality PDF Watermarking Tool',
+  },
+
+  '/split-discovery-pdf': {
+    route: '/split-discovery-pdf',
+    title: 'Split Discovery Production PDF by Bates & Page Ranges | LegalBates',
+    description:
+      'Break large multi-document discovery production PDFs into individual Bates-named PDF files by fixed page intervals or custom page ranges in your browser.',
+    h1: 'Split Production by Bates & Bookmarks',
+    heroBadge: 'Court Filing & Exhibits • eDiscovery Production Splitter',
+    subtitle:
+      'Split large omnibus discovery PDFs into individual document files named automatically by their exact starting and ending Bates numbers.',
+    introParagraphs: [
+      'When opposing counsel produces a single 500-page concatenated PDF, paralegals need to break it into discrete document files named by their Bates ranges. Our client-side splitter extracts each range and names every file cleanly.',
+    ],
+    primaryActionLabel: 'Split Discovery PDF',
+    primaryActionRoute: '/split-discovery-pdf',
+    examples: [
+      {
+        label: 'Bates-Named Split Files',
+        codeSample: 'PROD-0001_to_PROD-0005.pdf, PROD-0006_to_PROD-0012.pdf',
+        useCase: 'Splits by custom page ranges and names each output PDF by its Bates interval.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Discovery Production Bates Numbering',
+        route: '/discovery-productions',
+        description: 'Apply continuous 7-digit PROD- Bates numbering across multi-file productions.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'PDF Metadata Removal Before Discovery Production',
+        route: '/guides#pdf-metadata-removal-before-discovery-production',
+        description: 'Learn how to sanitize hidden XMP metadata when splitting or producing PDFs.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Open the core sequential Bates numbering workspace.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How are the split output PDF files named?',
+        answer:
+          'Each extracted PDF is automatically named using your configured Bates prefix and the exact start and end sequence numbers for that segment.',
+      },
+    ],
+    schemaCategory: 'eDiscovery PDF Splitter & Bates File Naming Tool',
+  },
+
+  '/normalize-pdf-margins': {
+    route: '/normalize-pdf-margins',
+    title: 'PDF Page Size & Margin Normalizer — Resize Scans to US Letter | LegalBates',
+    description:
+      'Standardize mixed-size PDF scans, receipts, andA4/Legal pages to US Letter (8.5×11 in) and add safe margin padding so Bates stamps never overlap text.',
+    h1: 'Page Size & Margin Normalizer',
+    heroBadge: 'Court Filing & Exhibits • Vector Page Normalizer',
+    subtitle:
+      'Resize mixed-dimension PDF pages to standard US Letter (612×792 pt) and reserve a clean bottom margin zone so Bates stamps never collide with footer text.',
+    introParagraphs: [
+      'Discovery productions and exhibit packets often mix mobile receipt scans, A4 international contracts, and US Legal pages. Our vector Page Size & Margin Normalizer centers every page onto a standard US Letter canvas with safe margin clearance.',
+    ],
+    primaryActionLabel: 'Normalize PDF Pages & Download',
+    primaryActionRoute: '/normalize-pdf-margins',
+    examples: [
+      {
+        label: 'US Letter Safe Margin Canvas',
+        codeSample: '612 × 792 pt + 36 pt Bottom Bates Margin',
+        useCase: 'Scales existing vector page content inward so bottom Bates numbers have guaranteed white space.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Related Workflow',
+        anchorText: 'Court Exhibit PDF Preparation',
+        route: '/court-exhibits',
+        description: 'Stamp normalized US Letter exhibits with EXHIBIT-A-0001 numbering.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
+        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        description: 'Read why margin normalization prevents Bates numbers from obscuring signatures.',
+      },
+      {
+        roleLabel: 'Main Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Stamp your normalized PDF in the main Bates numbering studio.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does normalizing page margins rasterize or blur my vector PDF text?',
+        answer:
+          'No. Page embedding and scaling use pure vector PDF form XObjects (pdf-lib embedPage), keeping text 100% crisp and searchable.',
+      },
+    ],
+    schemaCategory: 'PDF Page Size & Bates Margin Normalization Utility',
+  },
+
+  '/guides': {
+    route: '/guides',
+    title: 'Legal PDF Guides: Bates Stamping, Redaction & Metadata Removal',
+    description:
+      'Practical litigation & eDiscovery guides: How to Bates Stamp a PDF for Court Exhibits, How to Permanently Redact SSNs and PHI in a PDF, and PDF Metadata Removal Before Discovery Production.',
+    h1: 'Legal PDF Guides: Bates Stamping, Permanent Redaction & Discovery Workflows',
+    heroBadge: 'Litigation & eDiscovery Knowledge Hub • Practice Guides',
+    subtitle:
+      'In-depth tutorials for attorneys, paralegals, and litigation support teams on court exhibit Bates numbering, 300-DPI permanent PII/PHI redaction, and forensic PDF metadata removal.',
+    introParagraphs: [
+      'Explore our complete legal PDF practice guides covering court exhibit preparation, FRCP Rule 5.2 and HIPAA Safe Harbor redaction standards, and eDiscovery metadata hygiene.',
+      'Each guide includes step-by-step checklists, formatting examples, and direct links to our zero-upload browser tools.',
+    ],
+    primaryActionLabel: 'Open Bates Stamp PDF Tool',
+    primaryActionRoute: '/bates-stamp-pdf',
+    examples: [
+      {
+        label: 'Guide 01: Court Exhibit Numbering',
+        codeSample: 'How to Bates Stamp a PDF for Court Exhibits',
+        useCase: 'Covers EXHIBIT-A-0001 prefixes, 32pt safe margins, and separator slip-sheets.',
+      },
+      {
+        label: 'Guide 02: 300-DPI PII & PHI Redaction',
+        codeSample: 'How to Permanently Redact SSNs and PHI in a PDF',
+        useCase: 'Explains why vector black boxes fail and how 300-DPI raster flattening destroys hidden text.',
+      },
+      {
+        label: 'Guide 03: eDiscovery Metadata Hygiene',
+        codeSample: 'PDF Metadata Removal Before Discovery Production',
+        useCase: 'Details how to purge Document Info dictionaries and XMP XML catalog streams.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Featured Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Apply sequential Bates numbers and custom prefixes to court exhibits and productions.',
+      },
+      {
+        roleLabel: 'Featured Tool',
+        anchorText: 'permanently redact sensitive PDF text',
+        route: '/redact-pdf',
+        description: 'Flatten SSN, financial PII, and HIPAA PHI redactions at 300 DPI.',
+      },
+      {
+        roleLabel: 'Featured Tool',
+        anchorText: 'sanitize PDF metadata',
+        route: '/sanitize-pdf-metadata',
+        description: 'Purge hidden Document Info fields and XMP XML streams before production.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Which guide should I read before e-filing motion exhibits?',
+        answer:
+          'Start with "How to Bates Stamp a PDF for Court Exhibits" to configure 4-digit exhibit prefixes, reserve safe margin zones, and assemble US Letter slip-sheets and bookmarks.',
+      },
+      {
+        question: 'How do I verify that redacted SSNs or HIPAA PHI cannot be recovered?',
+        answer:
+          'Follow "How to Permanently Redact SSNs and PHI in a PDF" to flatten pages at 300 DPI, remove the underlying text layer, and purge XMP metadata.',
+      },
+    ],
+    schemaCategory: 'Legal Document Processing & eDiscovery Practice Guides',
+  },
+
+  '/about': {
+    route: '/about',
+    title: 'About LegalBates (LegalPDFTools) | Zero-Upload Legal PDF Architecture',
+    description:
+      'Learn how LegalBates (LegalPDFTools) delivers 100% client-side browser Bates stamping, 300-DPI permanent PDF redaction, and forensic metadata removal with zero server retention.',
+    h1: 'About LegalBates — Zero-Upload Legal PDF Architecture',
+    heroBadge: 'Company & Security Architecture • San Francisco, CA',
+    subtitle:
+      'Built for litigation attorneys, paralegals, and eDiscovery professionals who need courtroom-grade PDF tools without uploading confidential client files to external servers.',
+    introParagraphs: [
+      'LegalBates (LegalPDFTools) was engineered around a strict zero-server-retention guarantee: every PDF Bates stamp, 300-DPI raster redaction, exhibit slip-sheet merge, and XMP metadata purge runs directly inside your browser’s sandboxed WebAssembly and HTML5 Canvas memory.',
+      'Because your documents never leave your device, law firms, corporate legal departments, and healthcare organizations can process privileged discovery, financial schedules, and HIPAA-regulated records without third-party cloud exposure.',
+    ],
+    primaryActionLabel: 'Launch Bates Stamp Workspace',
+    primaryActionRoute: '/bates-stamp-pdf',
+    examples: [],
+    contextualLinks: [
+      {
+        roleLabel: 'Core Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Apply sequential Bates numbering locally in your browser.',
+      },
+      {
+        roleLabel: 'Core Tool',
+        anchorText: 'permanently redact sensitive PDF text',
+        route: '/redact-pdf',
+        description: 'Run 300-DPI raster redaction with complete text-layer removal.',
+      },
+      {
+        roleLabel: 'Practice Hub',
+        anchorText: 'Legal PDF Guides',
+        route: '/guides',
+        description: 'Read our guides on court exhibit stamping, PII redaction, and metadata removal.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Why does LegalBates process files in the browser instead of the cloud?',
+        answer:
+          'Client-side WebAssembly execution eliminates cloud upload latency and guarantees that privileged litigation documents and HIPAA PHI never reside on external servers.',
+      },
+    ],
+    schemaCategory: 'Legal Technology Organization',
+  },
+
+  '/privacy': {
+    route: '/privacy',
+    title: 'Privacy Policy | Zero-Upload Client-Side Guarantee | LegalBates',
+    description:
+      'Read the LegalBates Privacy Policy. 100% of PDF Bates stamping, 300-DPI permanent redaction, and metadata stripping executes locally in your browser with zero file retention.',
+    h1: 'Privacy Policy & Zero-Upload Security Guarantee',
+    heroBadge: 'Zero Server Retention • HIPAA & Attorney-Client Privilege Safe',
+    subtitle:
+      'How LegalBates protects confidential discovery productions, court exhibits, and medical records through 100% local browser execution.',
+    introParagraphs: [
+      'When you drag and drop a PDF or image into LegalBates (LegalPDFTools), the file is read directly into your browser tab’s local ArrayBuffer memory. Your documents are never transmitted to or stored on remote cloud storage.',
+      'All temporary Blob URLs created for file downloads exist strictly inside your browser session and are revoked automatically when you clear the workspace or close the tab.',
+    ],
+    primaryActionLabel: 'Open Zero-Upload PDF Workspace',
+    primaryActionRoute: '/bates-stamp-pdf',
+    examples: [],
+    contextualLinks: [
+      {
+        roleLabel: 'Core Tool',
+        anchorText: 'permanently redact sensitive PDF text',
+        route: '/redact-pdf',
+        description: 'Redact SSNs and HIPAA PHI locally at 300 DPI.',
+      },
+      {
+        roleLabel: 'Core Tool',
+        anchorText: 'sanitize PDF metadata',
+        route: '/sanitize-pdf-metadata',
+        description: 'Purge hidden Author, Creator, and XMP streams locally.',
+      },
+      {
+        roleLabel: 'Relevant Guide',
+        anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
+        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        description: 'Learn how browser-side 300-DPI raster flattening protects sensitive records.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does LegalBates store or log uploaded PDF contents?',
+        answer:
+          'No. PDF files are processed inside your browser via WebAssembly and HTML5 Canvas and are never uploaded to or stored on external servers.',
+      },
+    ],
+    schemaCategory: 'Privacy Policy',
+  },
+
+  '/terms': {
+    route: '/terms',
+    title: 'Terms of Use | LegalBates (LegalPDFTools)',
+    description:
+      'Review the Terms of Use for LegalBates (LegalPDFTools), including practitioner verification responsibilities for Bates numbering, 300-DPI redaction, and court e-filing.',
+    h1: 'Terms of Use & Practitioner Verification Standards',
+    heroBadge: 'Terms of Service • LegalPDFTools',
+    subtitle:
+      'Terms governing use of the LegalBates zero-upload Bates stamping, permanent PDF redaction, and document processing suite.',
+    introParagraphs: [
+      'LegalBates provides automated client-side software utilities for PDF Bates numbering, pattern-assisted 300-DPI raster redaction, exhibit merging, and metadata sanitization. It does not provide legal advice or representation.',
+      'Filing attorneys and paralegals remain responsible for reviewing all exported documents and verifying that automated regex pattern scans and manual redaction boxes cover all required confidential text before court filing or discovery production.',
+    ],
+    primaryActionLabel: 'Return to Bates Stamp PDF Tool',
+    primaryActionRoute: '/bates-stamp-pdf',
+    examples: [],
+    contextualLinks: [
+      {
+        roleLabel: 'Core Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Apply sequential Bates numbering with live visual margin preview.',
+      },
+      {
+        roleLabel: 'Core Tool',
+        anchorText: 'permanently redact sensitive PDF text',
+        route: '/redact-pdf',
+        description: 'Review staged redactions and flatten pages at 300 DPI.',
+      },
+      {
+        roleLabel: 'Practice Hub',
+        anchorText: 'Legal PDF Guides',
+        route: '/guides',
+        description: 'Review court exhibit and redaction verification checklists.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is LegalBates free for commercial law firm and paralegal use?',
+        answer:
+          'Yes. LegalBates is free to use for litigation practice, eDiscovery production, and court exhibit preparation without account registration.',
+      },
+    ],
+    schemaCategory: 'Terms of Service',
+  },
+
+  '/contact': {
+    route: '/contact',
+    title: 'Contact LegalBates Support & Enterprise eDiscovery Team',
+    description:
+      'Contact the LegalBates (LegalPDFTools) engineering and litigation support team for custom Bates numbering presets, enterprise eDiscovery inquiries, or technical support.',
+    h1: 'Contact LegalBates Support & Engineering',
+    heroBadge: 'Direct Support • San Francisco, CA',
+    subtitle:
+      'Reach our legal engineering team at contact@legalbates.com for custom practice presets, court rule formatting questions, or technical feedback.',
+    introParagraphs: [
+      'Have a question about local court exhibit numbering rules, multi-volume discovery batch certificates, or 300-DPI HIPAA redaction workflows? Reach out to our San Francisco team at contact@legalbates.com or +1-800-555-0199.',
+    ],
+    primaryActionLabel: 'Open Bates Stamp PDF Workspace',
+    primaryActionRoute: '/bates-stamp-pdf',
+    examples: [],
+    contextualLinks: [
+      {
+        roleLabel: 'Core Tool',
+        anchorText: 'Bates stamp a PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Open the sequential Bates numbering workspace.',
+      },
+      {
+        roleLabel: 'Practice Hub',
+        anchorText: 'Legal PDF Guides',
+        route: '/guides',
+        description: 'Browse our guides on court exhibit stamping, redaction, and metadata removal.',
+      },
+      {
+        roleLabel: 'Company Info',
+        anchorText: 'About LegalBates',
+        route: '/about',
+        description: 'Learn about our zero-upload WebAssembly architecture.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How can I request a custom court exhibit or redaction preset?',
+        answer:
+          'Email contact@legalbates.com with your jurisdiction’s local rule requirements and prefix specification.',
+      },
+    ],
+    schemaCategory: 'ContactPage',
+  },
+};
+
+/**
+ * Resolves a complete, unique RouteSeoPageDefinition for any route on the site.
+ */
+export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinition {
+  const cleanRoute = (rawRoute || '/').replace(/\/+$/, '').toLowerCase() || '/';
+
+  if (SPECIFIC_ROUTE_SEO_DEFINITIONS[cleanRoute]) {
+    return SPECIFIC_ROUTE_SEO_DEFINITIONS[cleanRoute];
+  }
+
+  const pdfImgSeo = (
+    PDF_IMAGE_TOOLS_SEO_REGISTRY as Record<string, (typeof PDF_IMAGE_TOOLS_SEO_REGISTRY)[PdfImageToolRoute] | undefined>
+  )[cleanRoute];
+
+  if (pdfImgSeo) {
+    const related = getContextualRelatedToolsForRoute(cleanRoute);
+    const guideLink: ContextualServiceInternalLink =
+      cleanRoute.includes('redact') || cleanRoute.includes('protect') || cleanRoute.includes('unlock')
+        ? {
+            roleLabel: 'Relevant Guide',
+            anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
+            route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+            description: 'Learn forensic PDF privacy and 300-DPI redaction best practices.',
+          }
+        : cleanRoute.includes('split') || cleanRoute.includes('compress') || cleanRoute.includes('pdfa')
+        ? {
+            roleLabel: 'Relevant Guide',
+            anchorText: 'PDF Metadata Removal Before Discovery Production',
+            route: '/guides#pdf-metadata-removal-before-discovery-production',
+            description: 'Ensure discovery productions are sanitized of hidden author and XMP metadata.',
+          }
+        : {
+            roleLabel: 'Relevant Guide',
+            anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
+            route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+            description: 'Learn court exhibit numbering, margin formatting, and slip-sheet assembly.',
+          };
+
+    return {
+      route: cleanRoute,
+      title: pdfImgSeo.metaTitle,
+      description: pdfImgSeo.metaDescription,
+      h1: pdfImgSeo.h1,
+      heroBadge: `${pdfImgSeo.heroBadge} • 100% Client-Side Browser Engine`,
+      subtitle: pdfImgSeo.subtitle,
+      introParagraphs: [
+        pdfImgSeo.metaDescription,
+        `Process your files 100% locally inside your browser using LegalBates’ zero-upload WebAssembly and HTML5 Canvas engine. Step 1: ${pdfImgSeo.howItWorks[0].description} Step 2: ${pdfImgSeo.howItWorks[1].description} Step 3: ${pdfImgSeo.howItWorks[2].description}`,
+      ],
+      primaryActionLabel: pdfImgSeo.howItWorks[2]?.title || 'Process & Download File',
+      primaryActionRoute: cleanRoute,
+      examples: pdfImgSeo.howItWorks.map((step, idx) => ({
+        label: `Step 0${idx + 1}: ${step.title}`,
+        codeSample: `${pdfImgSeo.dropdownTitle} — Local Browser Execution`,
+        useCase: step.description,
+      })),
+      contextualLinks: [
+        {
+          roleLabel: 'Related Workflow',
+          anchorText: related[0]?.label || 'Bates Stamp PDF',
+          route: related[0]?.route || '/bates-stamp-pdf',
+          description: related[0]?.subtext || 'Sequential Bates prefixes & page stamps.',
+        },
+        guideLink,
+        {
+          roleLabel: 'Main Legal Tool',
+          anchorText: 'Bates stamp a PDF',
+          route: '/bates-stamp-pdf',
+          description: 'Apply sequential Bates numbers and court exhibit prefixes locally.',
+        },
+      ],
+      faqs: pdfImgSeo.faqs,
+      schemaCategory: pdfImgSeo.heroBadge,
+    };
+  }
+
+  return SPECIFIC_ROUTE_SEO_DEFINITIONS['/'];
+}
+
+/**
+ * Complete list of all 55 real published routes in sitemap.xml.
+ */
+export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
+  '/',
+  '/bates-stamp-pdf',
+  '/redact-pdf',
+  '/sanitize-pdf-metadata',
+  '/privilege-watermark-pdf',
+  '/merge-court-exhibits',
+  '/evidence-photo-prep',
+  '/split-discovery-pdf',
+  '/normalize-pdf-margins',
+  ...PDF_IMAGE_TOOL_ROUTES,
+  '/court-exhibits',
+  '/discovery-productions',
+  '/redact-ssn-pii',
+  '/confidential-stamps',
+  '/financial-redaction',
+  '/hipaa-medical-records',
+  '/guides',
+  '/about',
+  '/privacy',
+  '/terms',
+  '/contact',
+];
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Builds route-specific Schema.org JSON-LD (@graph with BreadcrumbList, WebApplication/Article, and FAQPage).
+ */
+export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown> {
+  const def = getRouteSeoPageDefinition(rawRoute);
+  const canonicalUrl =
+    def.route === '/'
+      ? 'https://www.legalbates.com/'
+      : `https://www.legalbates.com${def.route}`;
+  const breadcrumbSchema = buildBreadcrumbJsonLdForRoute(def.route);
+
+  const graph: Array<Record<string, unknown>> = [
+    breadcrumbSchema,
+    {
+      '@type': def.route === '/guides' ? 'CollectionPage' : 'WebApplication',
+      '@id': `${canonicalUrl}#webapp`,
+      name: def.title,
+      headline: def.h1,
+      url: canonicalUrl,
+      applicationCategory: 'BusinessApplication',
+      applicationSubCategory: def.schemaCategory,
+      operatingSystem: 'All',
+      browserRequirements: 'Requires HTML5 and WebAssembly-capable browser',
+      isAccessibleForFree: true,
+      description: def.description,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+      },
+    },
+  ];
+
+  if (def.route === '/guides') {
+    for (const article of GUIDE_HUB_ARTICLES) {
+      graph.push({
+        '@type': 'TechArticle',
+        '@id': `https://www.legalbates.com/guides#${article.id}`,
+        headline: article.title,
+        description: article.summary,
+        url: `https://www.legalbates.com/guides#${article.id}`,
+        author: {
+          '@type': 'Organization',
+          name: 'LegalBates (LegalPDFTools)',
+        },
+      });
+    }
+  }
+
+  if (def.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      mainEntity: def.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.answer,
+        },
+      })),
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+/**
+ * Generates static semantic HTML for `<div id="root">...</div>` and replaces `<head>` SEO tags
+ * so crawlers, Search Console, and static hosts receive 100% unique title, description, H1,
+ * structured data, examples, FAQs, and internal links on every route.
+ */
+export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): string {
+  const def = getRouteSeoPageDefinition(rawRoute);
+  const canonicalUrl =
+    def.route === '/'
+      ? 'https://www.legalbates.com/'
+      : `https://www.legalbates.com${def.route}`;
+
+  const guidesArticlesHtml =
+    def.route === '/guides'
+      ? `<section aria-label="Featured Legal PDF Practice Guides" class="mt-10 space-y-8">
+          ${GUIDE_HUB_ARTICLES.map(
+            (art) => `<article id="${escapeHtml(art.id)}" class="p-6 bg-white rounded-2xl border border-slate-200">
+              <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">${escapeHtml(art.categoryBadge)} • ${escapeHtml(art.readingTime)}</div>
+              <h2 class="text-2xl font-bold text-slate-900 mt-1">${escapeHtml(art.title)}</h2>
+              <p class="text-sm text-slate-600 mt-2">${escapeHtml(art.summary)}</p>
+              ${art.sections
+                .map(
+                  (sec) => `<div class="mt-4">
+                    <h3 class="text-lg font-bold text-slate-900">${escapeHtml(sec.heading)}</h3>
+                    ${sec.paragraphs.map((p) => `<p class="text-sm text-slate-700 mt-1.5">${escapeHtml(p)}</p>`).join('')}
+                    ${
+                      sec.checklist
+                        ? `<ul class="mt-2 list-disc pl-5 text-sm text-slate-700">${sec.checklist
+                            .map((item) => `<li>${escapeHtml(item)}</li>`)
+                            .join('')}</ul>`
+                        : ''
+                    }
+                  </div>`
+                )
+                .join('')}
+              <p class="mt-4 text-sm font-semibold text-slate-900">Key Takeaway: ${escapeHtml(art.keyTakeaway)}</p>
+              <div class="mt-4 flex flex-wrap items-center gap-4 text-sm font-semibold text-blue-600">
+                <a href="${escapeHtml(art.primaryToolLink.route)}">${escapeHtml(art.primaryToolLink.anchorText)}</a>
+                ${art.secondaryLinks
+                  .map((l) => `<a href="${escapeHtml(l.route)}">${escapeHtml(l.anchorText)}</a>`)
+                  .join('')}
+              </div>
+            </article>`
+          ).join('\n')}
+        </section>`
+      : '';
+
+  const examplesHtml =
+    def.examples.length > 0
+      ? `<section aria-label="Examples and Formatting Specifications" class="mt-10">
+          <h2 class="text-2xl font-bold text-slate-900">Practical Examples &amp; Formatting Specifications</h2>
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${def.examples
+              .map(
+                (ex) => `<div class="p-4 bg-white rounded-xl border border-slate-200">
+                  <h3 class="text-sm font-bold text-slate-900">${escapeHtml(ex.label)}</h3>
+                  <code class="block text-xs font-mono text-blue-700 bg-blue-50 px-2.5 py-1.5 rounded mt-2">${escapeHtml(ex.codeSample)}</code>
+                  <p class="text-xs text-slate-600 mt-2">${escapeHtml(ex.useCase)}</p>
+                </div>`
+              )
+              .join('')}
+          </div>
+        </section>`
+      : '';
+
+  const contextualLinksHtml =
+    def.contextualLinks.length > 0
+      ? `<section aria-label="Related Workflows, Practice Guides, and Core Tools" class="mt-10">
+          <h2 class="text-2xl font-bold text-slate-900">Related Workflows, Guides &amp; Legal PDF Tools</h2>
+          <ul class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700">
+            ${def.contextualLinks
+              .map(
+                (link) => `<li class="p-4 bg-white rounded-xl border border-slate-200">
+                  <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(link.roleLabel)}</span>
+                  <a href="${escapeHtml(link.route)}" class="text-base font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(link.anchorText)}</a>
+                  <p class="text-xs text-slate-600 mt-1">${escapeHtml(link.description)}</p>
+                </li>`
+              )
+              .join('')}
+          </ul>
+        </section>`
+      : '';
+
+  const faqsHtml =
+    def.faqs.length > 0
+      ? `<section aria-label="Frequently Asked Questions" class="mt-10">
+          <h2 class="text-2xl font-bold text-slate-900">Frequently Asked Questions</h2>
+          <div class="mt-4 space-y-4">
+            ${def.faqs
+              .map(
+                (faq) => `<div class="p-4 bg-white rounded-xl border border-slate-200">
+                  <h3 class="text-base font-bold text-slate-900">${escapeHtml(faq.question)}</h3>
+                  <p class="text-sm text-slate-600 mt-1.5">${escapeHtml(faq.answer)}</p>
+                </div>`
+              )
+              .join('')}
+          </div>
+        </section>`
+      : '';
+
+  const rootBodyHtml = `<div id="root">
+      <header class="bg-white border-b border-slate-100">
+        <div class="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
+          <a href="/" class="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight">
+            <span>LegalPDFTools (LegalBates)</span>
+          </a>
+          <nav aria-label="Primary Navigation" class="flex items-center gap-6 text-sm font-medium text-slate-700">
+            <a href="/bates-stamp-pdf">Bates Stamp PDF</a>
+            <a href="/redact-pdf">Permanent PDF Redaction</a>
+            <a href="/court-exhibits">Court Exhibits</a>
+            <a href="/discovery-productions">Discovery Productions</a>
+            <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
+            <a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a>
+            <a href="/image-resizer">Image Resizer</a>
+            <a href="/guides">Guides</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+          </nav>
+        </div>
+      </header>
+      <main class="max-w-[1320px] mx-auto px-6 pt-12 pb-16">
+        <section class="text-center max-w-5xl mx-auto mb-11">
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-2">${escapeHtml(def.heroBadge)}</p>
+          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${escapeHtml(def.h1)}</h1>
+          <p class="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">${escapeHtml(def.subtitle)}</p>
+        </section>
+        <section aria-label="Service Overview" class="max-w-4xl mx-auto space-y-3 text-sm text-slate-700 leading-relaxed">
+          ${def.introParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n          ')}
+          <div class="pt-2">
+            <a href="${escapeHtml(def.primaryActionRoute)}" class="inline-block px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg">${escapeHtml(def.primaryActionLabel)}</a>
+          </div>
+        </section>
+        ${guidesArticlesHtml}
+        ${examplesHtml}
+        ${contextualLinksHtml}
+        ${faqsHtml}
+      </main>
+      <footer class="border-t border-slate-200 bg-white py-6 px-6 text-xs text-slate-500">
+        <div class="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-4">
+          <span>LegalBates · Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
+          <nav aria-label="Footer Legal and Company Links" class="flex flex-wrap items-center gap-4">
+            <a href="/bates-stamp-pdf">Bates Stamp PDF</a>
+            <a href="/redact-pdf">Permanent PDF Redaction</a>
+            <a href="/court-exhibits">Court Exhibits</a>
+            <a href="/discovery-productions">Discovery Productions</a>
+            <a href="/redact-ssn-pii">Redact SSN and PII</a>
+            <a href="/hipaa-medical-records">HIPAA Medical Records</a>
+            <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
+            <a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a>
+            <a href="/guides">Guides</a>
+            <a href="/about">About</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Use</a>
+            <a href="/contact">Contact</a>
+          </nav>
+        </div>
+      </footer>
+    </div>`;
+
+  let html = templateHtml;
+
+  // Replace <title>
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(def.title)}</title>`);
+
+  // Replace <meta name="description" ... />
+  html = html.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/i,
+    `<meta name="description" content="${escapeHtml(def.description)}" />`
+  );
+
+  // Replace canonical link
+  html = html.replace(
+    /<link\s+rel="canonical"[^>]*href="[^"]*"\s*\/>/i,
+    `<link rel="canonical" id="canonical-url-link" href="${escapeHtml(canonicalUrl)}" />`
+  );
+
+  // Replace og:title, og:description, og:url
+  html = html.replace(
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:title" content="${escapeHtml(def.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/i,
+    `<meta property="og:description" content="${escapeHtml(def.description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:url"[^>]*content="[^"]*"\s*\/>/i,
+    `<meta property="og:url" id="og-url-meta" content="${escapeHtml(canonicalUrl)}" />`
+  );
+
+  // Replace twitter:title, twitter:description
+  html = html.replace(
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/i,
+    `<meta name="twitter:title" content="${escapeHtml(def.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/i,
+    `<meta name="twitter:description" content="${escapeHtml(def.description)}" />`
+  );
+
+  // Replace JSON-LD block in <head> when non-homepage route is rendered
+  if (def.route !== '/') {
+    const jsonLdString = JSON.stringify(buildRouteJsonLdGraph(def.route), null, 2);
+    html = html.replace(
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/i,
+      `<script id="dynamic-route-jsonld" type="application/ld+json">\n${jsonLdString}\n    </script>`
+    );
+  }
+
+  // Replace <div id="root">...</div> before <script type="module"
+  html = html.replace(
+    /<div id="root">[\s\S]*?<\/footer>\s*<\/div>/i,
+    rootBodyHtml
+  );
+
+  return html;
+}

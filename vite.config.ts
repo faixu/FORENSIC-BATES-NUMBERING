@@ -4,6 +4,10 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+import {
+  ALL_PUBLISHED_SITEMAP_ROUTES,
+  renderStaticRouteHtml,
+} from './src/data/seoRoutesRegistry';
 
 export default defineConfig(() => {
   return {
@@ -31,10 +35,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'LegalBates — Zero-Upload Bates Stamping & Permanent PDF Redaction',
+          name: 'Legal PDF Tools: Bates Stamping and Permanent Redaction',
           short_name: 'LegalBates',
           description:
-            'Bates stamp and permanently redact PDFs in your browser with zero server retention. Auto-detect SSN, HIPAA PHI, and financial PII, and strip PDF metadata free.',
+            'Stamp Bates numbers, permanently redact sensitive PDF content, and sanitize metadata in your browser with zero server retention.',
           theme_color: '#1D4ED8',
           background_color: '#F9FAFB',
           display: 'standalone',
@@ -114,11 +118,12 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: ({request}) =>
-                request.destination === 'script' ||
-                request.destination === 'style' ||
-                request.destination === 'worker' ||
-                request.destination === 'image',
+              urlPattern: ({request, sameOrigin}) =>
+                sameOrigin &&
+                (request.destination === 'script' ||
+                  request.destination === 'style' ||
+                  request.destination === 'worker' ||
+                  request.destination === 'image'),
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'legalbates-static-assets-cache',
@@ -138,11 +143,11 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/ and generates unique static prerendered HTML files
+      // for every route in sitemap.xml so crawlers & static hosts receive distinct title,
+      // description, H1, structured data, examples, FAQs, and internal links per page.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'copy-unbundled-src-assets-and-prerender-seo-routes',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
@@ -153,6 +158,23 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+
+          const distIndexHtmlPath = path.resolve(distDir, 'index.html');
+          if (fs.existsSync(distIndexHtmlPath)) {
+            const baseTemplate = fs.readFileSync(distIndexHtmlPath, 'utf-8');
+            for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
+              const renderedHtml = renderStaticRouteHtml(route, baseTemplate);
+              if (route === '/') {
+                fs.writeFileSync(distIndexHtmlPath, renderedHtml, 'utf-8');
+              } else {
+                const cleanSlug = route.replace(/^\/+/, '');
+                const routeDir = path.resolve(distDir, cleanSlug);
+                fs.mkdirSync(routeDir, {recursive: true});
+                fs.writeFileSync(path.resolve(routeDir, 'index.html'), renderedHtml, 'utf-8');
+                fs.writeFileSync(path.resolve(distDir, `${cleanSlug}.html`), renderedHtml, 'utf-8');
+              }
+            }
           }
         },
       },

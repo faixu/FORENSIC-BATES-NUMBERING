@@ -78,7 +78,7 @@ define(['./workbox-b1bafff1'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "index.html",
-    "revision": "0.vm39ot7s1uo"
+    "revision": "0.oh228l5sii"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
@@ -104,8 +104,9 @@ define(['./workbox-b1bafff1'], (function (workbox) { 'use strict';
     })]
   }), 'GET');
   workbox.registerRoute(({
-    request
-  }) => request.destination === "script" || request.destination === "style" || request.destination === "worker" || request.destination === "image", new workbox.StaleWhileRevalidate({
+    request,
+    sameOrigin
+  }) => sameOrigin && (request.destination === "script" || request.destination === "style" || request.destination === "worker" || request.destination === "image"), new workbox.StaleWhileRevalidate({
     "cacheName": "legalbates-static-assets-cache",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 60,

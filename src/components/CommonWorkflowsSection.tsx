@@ -10,6 +10,15 @@ interface CommonWorkflowsSectionProps {
   onActivatePreset: (presetId: WorkflowPresetId) => void;
 }
 
+const PRESET_ROUTE_BY_ID: Record<WorkflowPresetId, string> = {
+  'court-exhibits': '/court-exhibits',
+  'discovery-productions': '/discovery-productions',
+  'redact-ssn-pii': '/redact-ssn-pii',
+  'confidential-stamps': '/confidential-stamps',
+  'financial-redaction': '/financial-redaction',
+  'hipaa-medical': '/hipaa-medical-records',
+};
+
 export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
   activePresetId,
   onActivatePreset,
@@ -33,13 +42,14 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
           </p>
         </div>
         <p className="text-xs text-slate-500 max-w-md">
-          Select any workflow below to immediately configure Bates numbering typography or trigger automated PII, financial, and HIPAA Safe Harbor bounding-box detection on the live document.
+          Select any workflow below to open its dedicated service page and configure Bates numbering typography or automated PII, financial, and HIPAA Safe Harbor bounding-box detection.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {COMMON_LEGAL_WORKFLOWS.map((preset, index) => {
           const isActive = activePresetId === preset.id;
+          const presetRoute = PRESET_ROUTE_BY_ID[preset.id];
           return (
             <article
               key={preset.id}
@@ -60,7 +70,16 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
                 </div>
 
                 <h3 className="text-lg font-bold text-slate-900 mb-1.5">
-                  {preset.title}
+                  <a
+                    href={presetRoute}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onActivatePreset(preset.id);
+                    }}
+                    className="hover:text-[#1D4ED8] transition-colors"
+                  >
+                    {preset.title}
+                  </a>
                 </h3>
 
                 <p className="text-xs font-mono text-[#1D4ED8] mb-3">
@@ -76,9 +95,12 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
                 <span className="text-xs text-slate-500">
                   {preset.mode === 'bates' ? 'Bates Stamping Engine' : 'Permanent Redaction Engine'}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onActivatePreset(preset.id)}
+                <a
+                  href={presetRoute}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onActivatePreset(preset.id);
+                  }}
                   aria-label={`Open Tool for ${preset.title}`}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                     isActive
@@ -87,8 +109,8 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
                   }`}
                 >
                   <span>Open Tool</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
               </div>
             </article>
           );

@@ -90,6 +90,10 @@ export const PDF_IMAGE_TOOL_ROUTES: PdfImageToolRoute[] = [
   '/images-to-pdf',
 ];
 
+export function isPdfImageToolRoute(path: string): path is PdfImageToolRoute {
+  return (PDF_IMAGE_TOOL_ROUTES as readonly string[]).includes(path);
+}
+
 export type MegaMenuCategoryTitle =
   | 'ORGANIZE PDF'
   | 'OPTIMIZE & REPAIR'

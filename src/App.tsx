@@ -92,7 +92,15 @@ import {
   type MegaMenuCategoryTitle,
   type PdfImageToolRoute,
 } from './utils/pdfImageUtilities';
-import { buildBreadcrumbJsonLdForRoute } from './data/toolsRegistry';
+import {
+  buildRouteJsonLdGraph,
+  getRouteSeoPageDefinition,
+} from './data/seoRoutesRegistry';
+import {
+  GuidesTopicalHubView,
+  ServiceRouteSeoSection,
+} from './components/ServiceSeoAndGuidesHub';
+import { ToolBreadcrumbs } from './components/InternalLinkingSection';
 
 interface LoadedDocumentItem {
   id: string;
@@ -328,48 +336,34 @@ export default function App() {
   const applyRouteSeoMetadata = useCallback((rawPathname: string) => {
     const cleanPath = rawPathname.replace(/\/+$/, '').toLowerCase() || '/';
     setCurrentRoutePath(cleanPath);
-    const isMerger = cleanPath === '/merge-court-exhibits';
-    const pdfImgSeo = PDF_IMAGE_TOOLS_SEO_REGISTRY[cleanPath as PdfImageToolRoute] || null;
-
-    const titleByRoute: Record<string, string> = {
-      '/merge-court-exhibits':
-        'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
-      '/evidence-photo-prep':
-        'Evidence Photo Prep & EXIF Stripper — Court Photo Exhibit PDF Builder | LegalBates',
-      '/privilege-watermark-pdf':
-        'Privilege & Confidentiality PDF Stamps — Protective Order Banners | LegalBates',
-      '/split-discovery-pdf':
-        'Split Discovery Production PDF by Bates & Page Ranges | LegalBates',
-      '/normalize-pdf-margins':
-        'PDF Page Size & Margin Normalizer — Resize Scans to US Letter | LegalBates',
-    };
+    const seoDef = getRouteSeoPageDefinition(cleanPath);
 
     const canonicalHref =
       cleanPath === '/'
         ? 'https://www.legalbates.com/'
         : `https://www.legalbates.com${cleanPath}`;
 
-    const resolvedTitle =
-      pdfImgSeo?.metaTitle ||
-      titleByRoute[cleanPath] ||
-      'LegalBates — Zero-Upload Bates Stamping & Permanent PDF Redaction';
-    const resolvedDescription =
-      pdfImgSeo?.metaDescription ||
-      'Bates stamp and permanently redact PDFs in your browser with zero server retention. Auto-detect SSN, HIPAA PHI, and financial PII, and strip PDF metadata free.';
-
-    document.title = resolvedTitle;
+    document.title = seoDef.title;
 
     const metaDescEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (metaDescEl) {
-      metaDescEl.content = resolvedDescription;
+      metaDescEl.content = seoDef.description;
     }
     const ogTitleEl = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
     if (ogTitleEl) {
-      ogTitleEl.content = resolvedTitle;
+      ogTitleEl.content = seoDef.title;
     }
     const ogDescEl = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
     if (ogDescEl) {
-      ogDescEl.content = resolvedDescription;
+      ogDescEl.content = seoDef.description;
+    }
+    const twitterTitleEl = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
+    if (twitterTitleEl) {
+      twitterTitleEl.content = seoDef.title;
+    }
+    const twitterDescEl = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
+    if (twitterDescEl) {
+      twitterDescEl.content = seoDef.description;
     }
     const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonicalEl) {
@@ -381,83 +375,8 @@ export default function App() {
     }
 
     const existingScript = document.getElementById('dynamic-route-jsonld');
-    if (isMerger || pdfImgSeo) {
-      const breadcrumbSchema = buildBreadcrumbJsonLdForRoute(cleanPath);
-      const jsonLdPayload = isMerger
-        ? {
-            '@context': 'https://schema.org',
-            '@graph': [
-              breadcrumbSchema,
-              {
-                '@type': 'WebApplication',
-                '@id': 'https://www.legalbates.com/merge-court-exhibits#webapp',
-                name: 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
-                url: 'https://www.legalbates.com/merge-court-exhibits',
-                applicationCategory: 'BusinessApplication',
-                applicationSubCategory: 'Legal Exhibit Packet Assembly & Slip-Sheet Generator',
-                operatingSystem: 'All',
-                browserRequirements: 'Requires HTML5 and WebAssembly-capable browser',
-                isAccessibleForFree: true,
-                description:
-                  'Merge multiple court exhibit PDFs in your browser with zero server uploads. Auto-insert US Letter separator slip-sheets, prepend a Table of Contents Exhibit Index, apply continuous Bates numbering, and attach clickable PDF Bookmarks (Outlines).',
-                offers: {
-                  '@type': 'Offer',
-                  price: '0',
-                  priceCurrency: 'USD',
-                  availability: 'https://schema.org/InStock',
-                },
-              },
-              {
-                '@type': 'FAQPage',
-                '@id': 'https://www.legalbates.com/merge-court-exhibits#faq',
-                mainEntity: EXHIBIT_MERGER_FAQ_ITEMS.map((item) => ({
-                  '@type': 'Question',
-                  name: item.question,
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: item.answer,
-                  },
-                })),
-              },
-            ],
-          }
-        : {
-            '@context': 'https://schema.org',
-            '@graph': [
-              breadcrumbSchema,
-              {
-                '@type': 'WebApplication',
-                '@id': `https://www.legalbates.com${pdfImgSeo!.route}#webapp`,
-                name: pdfImgSeo!.metaTitle,
-                url: `https://www.legalbates.com${pdfImgSeo!.route}`,
-                applicationCategory: 'UtilitiesApplication',
-                applicationSubCategory: pdfImgSeo!.heroBadge,
-                operatingSystem: 'All',
-                browserRequirements: 'Requires HTML5 Canvas and WebAssembly-capable browser',
-                isAccessibleForFree: true,
-                description: pdfImgSeo!.metaDescription,
-                offers: {
-                  '@type': 'Offer',
-                  price: '0',
-                  priceCurrency: 'USD',
-                  availability: 'https://schema.org/InStock',
-                },
-              },
-              {
-                '@type': 'FAQPage',
-                '@id': `https://www.legalbates.com${pdfImgSeo!.route}#faq`,
-                mainEntity: pdfImgSeo!.faqs.map((item) => ({
-                  '@type': 'Question',
-                  name: item.question,
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: item.answer,
-                  },
-                })),
-              },
-            ],
-          };
-
+    if (cleanPath !== '/') {
+      const jsonLdPayload = buildRouteJsonLdGraph(cleanPath);
       const scriptEl =
         (existingScript as HTMLScriptElement | null) || document.createElement('script');
       scriptEl.id = 'dynamic-route-jsonld';
@@ -473,12 +392,44 @@ export default function App() {
 
   const navigateToPath = useCallback(
     (targetPath: string) => {
-      if (window.location.pathname !== targetPath) {
-        window.history.pushState({}, '', targetPath);
+      const cleanPath = (targetPath.split('#')[0] || '/').replace(/\/+$/, '').toLowerCase() || '/';
+      if (window.location.pathname !== cleanPath) {
+        window.history.pushState({}, '', cleanPath);
       }
-      applyRouteSeoMetadata(targetPath);
+      applyRouteSeoMetadata(cleanPath);
+
+      const presetMap: Record<string, WorkflowPresetId> = {
+        '/court-exhibits': 'court-exhibits',
+        '/discovery-productions': 'discovery-productions',
+        '/redact-ssn-pii': 'redact-ssn-pii',
+        '/confidential-stamps': 'confidential-stamps',
+        '/financial-redaction': 'financial-redaction',
+        '/hipaa-medical-records': 'hipaa-medical',
+      };
+
+      if (cleanPath === '/redact-pdf') {
+        setActivePresetId(null);
+        setToolMode('redact');
+        setEnableRedactionMode(true);
+      } else if (cleanPath === '/sanitize-pdf-metadata') {
+        setActivePresetId(null);
+        setToolMode('metadata');
+      } else if (cleanPath === '/bates-stamp-pdf' || cleanPath === '/') {
+        setActivePresetId(null);
+        setToolMode('bates');
+        setEnableBatesNumbering(true);
+      } else if (presetMap[cleanPath]) {
+        const activation = applyWorkflowPreset(presetMap[cleanPath], batesConfig);
+        setToolMode(activation.mode);
+        setEnableBatesNumbering(activation.mode === 'bates');
+        setEnableRedactionMode(activation.mode === 'redact');
+        setBatesConfig(activation.batesConfig);
+        setRedactionCategory(activation.redactionCategory);
+        setActivePresetId(activation.activePresetId);
+        setStatusMessage(activation.statusBanner);
+      }
     },
-    [applyRouteSeoMetadata]
+    [applyRouteSeoMetadata, batesConfig]
   );
 
   const handleReceivePdfFromEvidencePhotoPrep = useCallback(
@@ -689,6 +640,20 @@ export default function App() {
 
   const handleActivateWorkflowPreset = async (presetId: WorkflowPresetId) => {
     setErrorMessage(null);
+    const presetRouteById: Record<WorkflowPresetId, string> = {
+      'court-exhibits': '/court-exhibits',
+      'discovery-productions': '/discovery-productions',
+      'redact-ssn-pii': '/redact-ssn-pii',
+      'confidential-stamps': '/confidential-stamps',
+      'financial-redaction': '/financial-redaction',
+      'hipaa-medical': '/hipaa-medical-records',
+    };
+    const targetRoute = presetRouteById[presetId];
+    if (targetRoute && window.location.pathname !== targetRoute) {
+      window.history.pushState({}, '', targetRoute);
+      applyRouteSeoMetadata(targetRoute);
+    }
+
     const activation = applyWorkflowPreset(presetId, batesConfig);
     setToolMode(activation.mode);
     setEnableBatesNumbering(activation.mode === 'bates');
@@ -1083,13 +1048,13 @@ export default function App() {
                         !activePresetId;
                       return (
                         <a
-                          href="/"
+                          href="/bates-stamp-pdf"
                           role="menuitem"
                           onClick={(e) => {
                             e.preventDefault();
                             setToolsMenuOpen(false);
                             setActivePresetId(null);
-                            navigateToPath('/');
+                            navigateToPath('/bates-stamp-pdf');
                             setToolMode('bates');
                             setEnableBatesNumbering(true);
                           }}
@@ -1614,24 +1579,23 @@ export default function App() {
               Image Resizer
             </a>
 
-            {/* 4. Guides */}
+            {/* 4. Guides Topical Hub (/guides) */}
             <a
-              href="#guides"
+              href="/guides"
               onClick={(e) => {
-                if (
-                  isExhibitMergerRoute ||
-                  isEvidencePhotoPrepRoute ||
-                  specializedToolRoute ||
-                  pdfImageToolRoute
-                ) {
-                  e.preventDefault();
-                  navigateToPath('/');
-                  setTimeout(() => {
-                    document.getElementById('guides')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 50);
-                }
+                e.preventDefault();
+                setToolsMenuOpen(false);
+                setPdfImageMenuOpen(false);
+                navigateToPath('/guides');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="text-[#0F172A] hover:text-blue-600 transition-colors whitespace-nowrap shrink-0 py-1"
+              data-testid="header-nav-guides"
+              aria-current={currentRoutePath === '/guides' ? 'page' : undefined}
+              className={`transition-colors whitespace-nowrap shrink-0 py-1 ${
+                currentRoutePath === '/guides'
+                  ? 'text-[#2563EB] font-semibold underline decoration-[#2563EB] decoration-2 underline-offset-8'
+                  : 'text-[#0F172A] hover:text-blue-600'
+              }`}
             >
               Guides
             </a>
@@ -1732,12 +1696,12 @@ export default function App() {
                       DISCOVERY &amp; REDACTION
                     </div>
                     <a
-                      href="/"
+                      href="/bates-stamp-pdf"
                       onClick={(e) => {
                         e.preventDefault();
                         setMobileMenuOpen(false);
                         setActivePresetId(null);
-                        navigateToPath('/');
+                        navigateToPath('/bates-stamp-pdf');
                         setToolMode('bates');
                         setEnableBatesNumbering(true);
                       }}
@@ -2064,15 +2028,14 @@ export default function App() {
 
             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-700 px-2">
               <a
-                href="#guides"
+                href="/guides"
                 onClick={(e) => {
                   e.preventDefault();
                   setMobileMenuOpen(false);
-                  navigateToPath('/');
-                  setTimeout(() => {
-                    document.getElementById('guides')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 50);
+                  navigateToPath('/guides');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                className={currentRoutePath === '/guides' ? 'text-[#2563EB]' : ''}
               >
                 Guides
               </a>
@@ -2124,10 +2087,19 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
-        {isExhibitMergerRoute ? (
+        {currentRoutePath === '/guides' ? (
+          <>
+            <GuidesTopicalHubView onNavigateToRoute={navigateToPath} />
+            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
+          </>
+        ) : isExhibitMergerRoute ? (
           <>
             <ExhibitMergerWorkspace
               onAppendAuditLog={appendAuditLog}
+              onNavigateToRoute={navigateToPath}
+            />
+            <ServiceRouteSeoSection
+              route={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
             <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
@@ -2139,6 +2111,10 @@ export default function App() {
               onSendPdfToBatesStamper={handleReceivePdfFromEvidencePhotoPrep}
               onNavigateToRoute={navigateToPath}
             />
+            <ServiceRouteSeoSection
+              route={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
             <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
         ) : specializedToolRoute ? (
@@ -2146,6 +2122,10 @@ export default function App() {
             <CourtFilingToolWorkspace
               route={specializedToolRoute}
               onAppendAuditLog={appendAuditLog}
+              onNavigateToRoute={navigateToPath}
+            />
+            <ServiceRouteSeoSection
+              route={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
             <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
@@ -2157,20 +2137,46 @@ export default function App() {
               onAppendAuditLog={appendAuditLog}
               onNavigateToRoute={navigateToPath}
             />
+            <ServiceRouteSeoSection
+              route={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
             <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
         ) : (
           <>
-            {/* Centered Hero Section — Matches Attached Screenshot */}
+            {currentRoutePath !== '/' && (
+              <ToolBreadcrumbs route={currentRoutePath} onNavigate={navigateToPath} />
+            )}
+
+            {/* Route-Specific Hero Section — Every Route Has Its Own Unique H1 & Subtitle */}
             <section className="text-center max-w-5xl mx-auto mb-11">
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
-                Bates Stamp &amp; Permanently Redact PDFs
-              </h1>
-          <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
-            Professional legal document processing in your browser. Zero server retention.
-            <br />
-            No signup. Free forever.
-          </p>
+              {(() => {
+                const activeRouteSeo = getRouteSeoPageDefinition(currentRoutePath);
+                return (
+                  <>
+                    {currentRoutePath !== '/' && (
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-semibold mb-3">
+                        <span>{activeRouteSeo.heroBadge}</span>
+                      </div>
+                    )}
+                    <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
+                      {activeRouteSeo.h1}
+                    </h1>
+                    <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
+                      {currentRoutePath === '/' ? (
+                        <>
+                          Professional legal document processing in your browser. Zero server retention.
+                          <br />
+                          No signup. Free forever.
+                        </>
+                      ) : (
+                        activeRouteSeo.subtitle
+                      )}
+                    </p>
+                  </>
+                );
+              })()}
 
           {/* Status, Progress & Error Notification Banner (when active) */}
           {(errorMessage || progressText || statusMessage) && (
@@ -2985,6 +2991,12 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* Route-Specific Service Overview, Examples, Contextual Internal Links & FAQs */}
+        <ServiceRouteSeoSection
+          route={currentRoutePath}
+          onNavigateToRoute={navigateToPath}
+        />
 
         {/* Section 2: Common Legal Workflows (All 6 Working Presets) */}
         <CommonWorkflowsSection

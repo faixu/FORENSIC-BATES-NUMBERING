@@ -4,6 +4,7 @@
  */
 
 import {
+  isPdfImageToolRoute,
   MEGA_MENU_CATEGORIES,
   PDF_IMAGE_TOOL_ROUTES,
   PDF_IMAGE_TOOLS_SEO_REGISTRY,
@@ -412,10 +413,54 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
     ];
   }
 
+  const SPECIAL_BREADCRUMB_LABELS: Record<string, { category?: { label: string; route: string }; label: string }> = {
+    '/guides': {
+      label: 'Legal PDF Practice Guides',
+    },
+    '/court-exhibits': {
+      category: { label: 'Court Filing & Exhibits', route: '/merge-court-exhibits' },
+      label: 'Court Exhibit PDF Preparation',
+    },
+    '/discovery-productions': {
+      category: { label: 'Discovery & Redaction', route: '/bates-stamp-pdf' },
+      label: 'Discovery Production Bates Numbering',
+    },
+    '/redact-ssn-pii': {
+      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      label: 'Redact SSN and PII',
+    },
+    '/confidential-stamps': {
+      category: { label: 'Discovery & Redaction', route: '/privilege-watermark-pdf' },
+      label: 'Confidential Stamps & Protective Orders',
+    },
+    '/financial-redaction': {
+      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      label: 'Financial PDF Redaction',
+    },
+    '/hipaa-medical-records': {
+      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      label: 'HIPAA Medical Records Redaction',
+    },
+    '/about': { label: 'About LegalBates' },
+    '/privacy': { label: 'Privacy Policy' },
+    '/terms': { label: 'Terms of Use' },
+    '/contact': { label: 'Contact Support' },
+  };
+
+  if (SPECIAL_BREADCRUMB_LABELS[cleanRoute]) {
+    const spec = SPECIAL_BREADCRUMB_LABELS[cleanRoute];
+    return spec.category
+      ? [homeCrumb, spec.category, { label: spec.label, route: cleanRoute }]
+      : [homeCrumb, { label: spec.label, route: cleanRoute }];
+  }
+
   return [
     homeCrumb,
     {
-      label: cleanRoute.replace(/^\//, '').replace(/-/g, ' '),
+      label: cleanRoute
+        .replace(/^\//, '')
+        .replace(/-/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase()),
       route: cleanRoute,
     },
   ];
@@ -442,6 +487,7 @@ export function buildBreadcrumbJsonLdForRoute(route: string): Record<string, unk
 }
 
 export {
+  isPdfImageToolRoute,
   MEGA_MENU_CATEGORIES,
   PDF_IMAGE_TOOL_ROUTES,
   PDF_IMAGE_TOOLS_SEO_REGISTRY,
