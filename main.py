@@ -14,7 +14,10 @@ import time
 from typing import Dict, List, Literal, Optional
 
 import fitz  # PyMuPDF
-import magic  # python-magic-bin
+try:
+    import magic  # python-magic / python-magic-bin
+except ImportError:
+    magic = None  # type: ignore[assignment]
 import regex
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -154,7 +157,11 @@ async def read_and_validate_pdf(upload: UploadFile) -> bytes:
             detail=f"PDF exceeds maximum allowed size of {settings.max_file_size_bytes // (1024 * 1024)}MB.",
         )
 
-    detected_mime = magic.from_buffer(raw_bytes[:4096], mime=True)
+    detected_mime = (
+        magic.from_buffer(raw_bytes[:4096], mime=True)
+        if magic is not None
+        else ("application/pdf" if raw_bytes.startswith(b"%PDF-") else "application/octet-stream")
+    )
     if detected_mime != "application/pdf" or not raw_bytes.startswith(b"%PDF-"):
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
