@@ -1,7 +1,11 @@
 /bates-stamp-pdf /index.html 200
 /redact-pdf /index.html 200
 /sanitize-pdf-metadata /index.html 200
+/privilege-watermark-pdf /index.html 200
 /merge-court-exhibits /index.html 200
+/evidence-photo-prep /index.html 200
+/split-discovery-pdf /index.html 200
+/normalize-pdf-margins /index.html 200
 /court-exhibits /index.html 200
 /discovery-productions /index.html 200
 /redact-ssn-pii /index.html 200

@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Camera,
   CheckCircle2,
   ChevronDown,
   Download,
@@ -14,13 +15,20 @@ import {
   FileCheck2,
   FilePlus2,
   FileText,
+  FolderKanban,
+  Hash,
   Layers,
+  Maximize2,
+  Menu,
   Minus,
   Plus,
   RotateCcw,
   Scale,
   ScanSearch,
+  Scissors,
   Settings,
+  ShieldAlert,
+  Sparkles,
   Trash2,
   Upload,
   X,
@@ -67,6 +75,11 @@ import {
   EXHIBIT_MERGER_FAQ_ITEMS,
   ExhibitMergerWorkspace,
 } from './components/ExhibitMergerWorkspace';
+import {
+  CourtFilingToolWorkspace,
+  type SpecializedToolRoute,
+} from './components/CourtFilingToolWorkspace';
+import { EvidencePhotoPrepWorkspace } from './components/EvidencePhotoPrepWorkspace';
 
 interface LoadedDocumentItem {
   id: string;
@@ -105,6 +118,7 @@ const FONT_FAMILY_OPTIONS: Array<{ value: StampFontFamily; label: string }> = [
 export default function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlsRef = useRef<string[]>([]);
+  const toolsDropdownRef = useRef<HTMLDivElement | null>(null);
 
   const [toolMode, setToolMode] = useState<WorkspaceToolMode>('bates');
   const [enableBatesNumbering, setEnableBatesNumbering] = useState<boolean>(true);
@@ -113,11 +127,21 @@ export default function App() {
   const [batesConfig, setBatesConfig] = useState<BatesConfig>(INITIAL_SCREENSHOT_BATES_CONFIG);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [mobileToolsAccordionOpen, setMobileToolsAccordionOpen] = useState<boolean>(true);
   const [infoModal, setInfoModal] = useState<'privacy' | 'terms' | 'about' | 'contact' | null>(null);
-  const [isExhibitMergerRoute, setIsExhibitMergerRoute] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/merge-court-exhibits';
+  const [currentRoutePath, setCurrentRoutePath] = useState<string>(() => {
+    if (typeof window === 'undefined') return '/';
+    return window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
   });
+  const isExhibitMergerRoute = currentRoutePath === '/merge-court-exhibits';
+  const isEvidencePhotoPrepRoute = currentRoutePath === '/evidence-photo-prep';
+  const specializedToolRoute: SpecializedToolRoute | null =
+    currentRoutePath === '/privilege-watermark-pdf' ||
+    currentRoutePath === '/split-discovery-pdf' ||
+    currentRoutePath === '/normalize-pdf-margins'
+      ? (currentRoutePath as SpecializedToolRoute)
+      : null;
 
   // Loaded PDF documents
   const [documents, setDocuments] = useState<LoadedDocumentItem[]>([]);
@@ -279,18 +303,30 @@ export default function App() {
 
   const applyRouteSeoMetadata = useCallback((rawPathname: string) => {
     const cleanPath = rawPathname.replace(/\/+$/, '').toLowerCase() || '/';
+    setCurrentRoutePath(cleanPath);
     const isMerger = cleanPath === '/merge-court-exhibits';
-    setIsExhibitMergerRoute(isMerger);
 
-    const canonicalHref = isMerger
-      ? 'https://www.legalbates.com/merge-court-exhibits'
-      : cleanPath === '/'
-      ? 'https://www.legalbates.com/'
-      : `https://www.legalbates.com${cleanPath}`;
+    const titleByRoute: Record<string, string> = {
+      '/merge-court-exhibits':
+        'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
+      '/evidence-photo-prep':
+        'Evidence Photo Prep & EXIF Stripper — Court Photo Exhibit PDF Builder | LegalBates',
+      '/privilege-watermark-pdf':
+        'Privilege & Confidentiality PDF Stamps — Protective Order Banners | LegalBates',
+      '/split-discovery-pdf':
+        'Split Discovery Production PDF by Bates & Page Ranges | LegalBates',
+      '/normalize-pdf-margins':
+        'PDF Page Size & Margin Normalizer — Resize Scans to US Letter | LegalBates',
+    };
 
-    document.title = isMerger
-      ? 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates'
-      : 'LegalBates — Zero-Upload Bates Stamping & Permanent PDF Redaction';
+    const canonicalHref =
+      cleanPath === '/'
+        ? 'https://www.legalbates.com/'
+        : `https://www.legalbates.com${cleanPath}`;
+
+    document.title =
+      titleByRoute[cleanPath] ||
+      'LegalBates — Zero-Upload Bates Stamping & Permanent PDF Redaction';
 
     const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonicalEl) {
@@ -369,6 +405,69 @@ export default function App() {
     },
     [applyRouteSeoMetadata]
   );
+
+  const handleReceivePdfFromEvidencePhotoPrep = useCallback(
+    async (pdfBytes: Uint8Array, fileName: string) => {
+      setIsProcessing(true);
+      setErrorMessage(null);
+      try {
+        const proxy = await loadPdfJsDocument(pdfBytes);
+        const handoffDoc: LoadedDocumentItem = {
+          id: `evidence-photo-${Date.now()}`,
+          name: fileName,
+          sizeBytes: pdfBytes.byteLength,
+          bytes: pdfBytes,
+          pageCount: proxy.numPages,
+        };
+        setDocuments([handoffDoc]);
+        setActiveDocIndex(0);
+        setActivePresetId(null);
+        setToolMode('bates');
+        setEnableBatesNumbering(true);
+        await hydrateActiveDocument(handoffDoc);
+        navigateToPath('/');
+        setStatusMessage(
+          `Loaded "${fileName}" (${proxy.numPages} US Letter page${
+            proxy.numPages === 1 ? '' : 's'
+          }, EXIF & GPS stripped) into the Bates Stamper workspace.`
+        );
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        setErrorMessage(
+          err instanceof Error
+            ? err.message
+            : 'Unable to load generated Evidence Photo PDF into Bates Stamper.'
+        );
+      } finally {
+        setIsProcessing(false);
+      }
+    },
+    [hydrateActiveDocument, navigateToPath]
+  );
+
+  // Escape-key closing and click-outside dismissal for Unified Tools Dropdown
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setToolsMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const handleMouseDown = (e: MouseEvent) => {
+      if (
+        toolsDropdownRef.current &&
+        !toolsDropdownRef.current.contains(e.target as Node)
+      ) {
+        setToolsMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleMouseDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleMouseDown);
+    };
+  }, []);
 
   useEffect(() => {
     const path = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
@@ -832,7 +931,7 @@ export default function App() {
         aria-label="Upload PDF File Input"
       />
 
-      {/* Top Navigation Bar — Matches Attached Screenshot */}
+      {/* Top Navigation Bar — Nordic Editorial Design System */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-100">
         <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
           {/* Left Brand: Blue Scales Icon + LegalPDFTools */}
@@ -841,101 +940,469 @@ export default function App() {
             onClick={(e) => {
               e.preventDefault();
               setToolsMenuOpen(false);
+              setMobileMenuOpen(false);
               navigateToPath('/');
+              setToolMode('bates');
+              setEnableBatesNumbering(true);
             }}
             className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight whitespace-nowrap shrink-0"
           >
-            <span className="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center shadow-2xs">
+            <span className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center shadow-2xs">
               <Scale className="w-4 h-4 stroke-[2.2]" />
             </span>
             <span>
-              <span className="text-slate-900">LegalPDF</span>
-              <span className="text-[#1D4ED8]">Tools</span>
+              <span className="text-[#0F172A]">LegalPDF</span>
+              <span className="text-[#2563EB]">Tools</span>
             </span>
           </a>
 
-          {/* Center Navigation: Tools dropdown & Guides */}
+          {/* Center Navigation: ONLY Unified Tools ▾ Dropdown & Guides */}
           <nav
             aria-label="Primary Navigation"
             className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-700"
           >
-            <div className="relative">
+            <div ref={toolsDropdownRef} className="relative">
               <button
                 type="button"
                 onClick={() => setToolsMenuOpen((v) => !v)}
                 aria-expanded={toolsMenuOpen}
-                className="inline-flex items-center gap-1 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1"
+                aria-controls="unified-tools-dropdown"
+                className="inline-flex items-center gap-1 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md transition-colors whitespace-nowrap shrink-0 py-1 px-1.5"
               >
                 <span>Tools</span>
-                <ChevronDown className="w-4 h-4 text-slate-500" />
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-500 transition-transform ${
+                    toolsMenuOpen ? 'rotate-180 text-[#2563EB]' : ''
+                  }`}
+                />
               </button>
 
               {toolsMenuOpen && (
-                <div className="absolute left-0 mt-2 w-60 bg-white border border-slate-200 rounded-xl shadow-lg py-2 z-40">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigateToPath('/bates-stamp-pdf');
-                      setToolMode('bates');
-                      setEnableBatesNumbering(true);
-                      setToolsMenuOpen(false);
-                    }}
-                    className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
-                  >
-                    Bates Numbering &amp; Stamping
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigateToPath('/redact-pdf');
-                      setToolMode('redact');
-                      setEnableRedactionMode(true);
-                      setToolsMenuOpen(false);
-                    }}
-                    className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
-                  >
-                    Permanent PDF Redaction (300 DPI)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigateToPath('/sanitize-pdf-metadata');
-                      setToolMode('metadata');
-                      setToolsMenuOpen(false);
-                    }}
-                    className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
-                  >
-                    Metadata &amp; XMP Sanitization
-                  </button>
-                  <a
-                    href="/merge-court-exhibits"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setToolsMenuOpen(false);
-                      navigateToPath('/merge-court-exhibits');
-                    }}
-                    className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
-                  >
-                    Exhibit Merger &amp; Slip-Sheets
-                  </a>
-                  <a
-                    href="#workflows"
-                    onClick={(e) => {
-                      setToolsMenuOpen(false);
-                      if (isExhibitMergerRoute) {
-                        e.preventDefault();
-                        navigateToPath('/');
-                        setTimeout(() => {
-                          document
-                            .getElementById('workflows')
-                            ?.scrollIntoView({ behavior: 'smooth' });
-                        }, 50);
-                      }
-                    }}
-                    className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
-                  >
-                    Common Legal Practice Presets
-                  </a>
+                <div
+                  id="unified-tools-dropdown"
+                  role="menu"
+                  aria-label="Legal PDF Tools Menu"
+                  className="absolute left-0 mt-2 w-[560px] max-w-[92vw] grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-lg z-40"
+                >
+                  {/* LEFT COLUMN: DISCOVERY & REDACTION */}
+                  <div className="space-y-1">
+                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      DISCOVERY &amp; REDACTION
+                    </div>
+
+                    {/* 1. Bates Numbering & Stamping */}
+                    {(() => {
+                      const isActive =
+                        (currentRoutePath === '/' || currentRoutePath === '/bates-stamp-pdf') &&
+                        toolMode === 'bates' &&
+                        !activePresetId;
+                      return (
+                        <a
+                          href="/"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            setActivePresetId(null);
+                            navigateToPath('/');
+                            setToolMode('bates');
+                            setEnableBatesNumbering(true);
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <Hash className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Bates Numbering &amp; Stamping
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Sequential Bates prefixes &amp; page stamps
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* 2. Permanent PDF Redaction (300 DPI) */}
+                    {(() => {
+                      const isActive =
+                        currentRoutePath === '/redact-pdf' ||
+                        (currentRoutePath === '/' && toolMode === 'redact');
+                      return (
+                        <a
+                          href="/redact-pdf"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/redact-pdf');
+                            setToolMode('redact');
+                            setEnableRedactionMode(true);
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <ScanSearch className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Permanent PDF Redaction (300 DPI)
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              High-DPI flattened PII &amp; HIPAA redaction
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* 3. Metadata & XMP Sanitization */}
+                    {(() => {
+                      const isActive =
+                        currentRoutePath === '/sanitize-pdf-metadata' ||
+                        (currentRoutePath === '/' && toolMode === 'metadata');
+                      return (
+                        <a
+                          href="/sanitize-pdf-metadata"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/sanitize-pdf-metadata');
+                            setToolMode('metadata');
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <FileCheck2 className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Metadata &amp; XMP Sanitization
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Strip hidden author, XMP &amp; form layers
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* 4. Privilege & Confidentiality Stamps */}
+                    {(() => {
+                      const isActive = currentRoutePath === '/privilege-watermark-pdf';
+                      return (
+                        <a
+                          href="/privilege-watermark-pdf"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/privilege-watermark-pdf');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <ShieldAlert className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Privilege &amp; Confidentiality Stamps
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Batch protective order &amp; privilege banners
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+                  </div>
+
+                  {/* RIGHT COLUMN: COURT FILING & EXHIBITS */}
+                  <div className="space-y-1">
+                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      COURT FILING &amp; EXHIBITS
+                    </div>
+
+                    {/* 5. Exhibit Merger & Slip-Sheets */}
+                    {(() => {
+                      const isActive = currentRoutePath === '/merge-court-exhibits';
+                      return (
+                        <a
+                          href="/merge-court-exhibits"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/merge-court-exhibits');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <FolderKanban className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Exhibit Merger &amp; Slip-Sheets
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Combine exhibits with divider pages &amp; TOC
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* 6. Split Production by Bates & Bookmarks */}
+                    {(() => {
+                      const isActive = currentRoutePath === '/split-discovery-pdf';
+                      return (
+                        <a
+                          href="/split-discovery-pdf"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/split-discovery-pdf');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <Scissors className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Split Production by Bates &amp; Bookmarks
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Break large productions into single files
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* 7. Page Size & Margin Normalizer */}
+                    {(() => {
+                      const isActive = currentRoutePath === '/normalize-pdf-margins';
+                      return (
+                        <a
+                          href="/normalize-pdf-margins"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/normalize-pdf-margins');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <Maximize2 className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Page Size &amp; Margin Normalizer
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Resize mixed scans to US Letter safely
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* 8. Evidence Photo Prep & EXIF Stripper */}
+                    {(() => {
+                      const isActive = currentRoutePath === '/evidence-photo-prep';
+                      return (
+                        <a
+                          href="/evidence-photo-prep"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/evidence-photo-prep');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <Camera className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Evidence Photo Prep &amp; EXIF Stripper
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Strip GPS/EXIF &amp; build court photo exhibits
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* 9. Common Legal Practice Presets */}
+                    {(() => {
+                      const isActive =
+                        Boolean(activePresetId) &&
+                        !isExhibitMergerRoute &&
+                        !isEvidencePhotoPrepRoute &&
+                        !specializedToolRoute;
+                      return (
+                        <a
+                          href="/#workflows"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            if (
+                              isExhibitMergerRoute ||
+                              isEvidencePhotoPrepRoute ||
+                              specializedToolRoute
+                            ) {
+                              navigateToPath('/');
+                              setTimeout(() => {
+                                document
+                                  .getElementById('workflows')
+                                  ?.scrollIntoView({ behavior: 'smooth' });
+                              }, 50);
+                            } else {
+                              document
+                                .getElementById('workflows')
+                                ?.scrollIntoView({ behavior: 'smooth' });
+                            }
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <Sparkles className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Common Legal Practice Presets
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Ready-to-run discovery &amp; court presets
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+                  </div>
                 </div>
               )}
             </div>
@@ -943,7 +1410,11 @@ export default function App() {
             <a
               href="#guides"
               onClick={(e) => {
-                if (isExhibitMergerRoute) {
+                if (
+                  isExhibitMergerRoute ||
+                  isEvidencePhotoPrepRoute ||
+                  specializedToolRoute
+                ) {
                   e.preventDefault();
                   navigateToPath('/');
                   setTimeout(() => {
@@ -951,14 +1422,14 @@ export default function App() {
                   }, 50);
                 }
               }}
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
             >
               Guides
             </a>
           </nav>
 
-          {/* Right Links: Privacy, Terms, About + Blue Contact CTA Link */}
-          <div className="flex items-center gap-6 shrink-0">
+          {/* Right Links: Privacy, Terms, About + Blue Contact CTA Link + Mobile Drawer Toggle */}
+          <div className="flex items-center gap-4 sm:gap-6 shrink-0">
             <div className="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
               <a
                 href="/privacy"
@@ -966,7 +1437,7 @@ export default function App() {
                   e.preventDefault();
                   setInfoModal('privacy');
                 }}
-                className="hover:text-slate-900 transition-colors whitespace-nowrap"
+                className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
               >
                 Privacy
               </a>
@@ -976,7 +1447,7 @@ export default function App() {
                   e.preventDefault();
                   setInfoModal('terms');
                 }}
-                className="hover:text-slate-900 transition-colors whitespace-nowrap"
+                className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
               >
                 Terms
               </a>
@@ -986,7 +1457,7 @@ export default function App() {
                   e.preventDefault();
                   setInfoModal('about');
                 }}
-                className="hover:text-slate-900 transition-colors whitespace-nowrap"
+                className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
               >
                 About
               </a>
@@ -1000,12 +1471,335 @@ export default function App() {
                 e.preventDefault();
                 setInfoModal('contact');
               }}
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex px-5 py-2 text-sm font-semibold text-white bg-[#2563EB] rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
             >
               Contact
             </a>
+
+            {/* Mobile Hamburger Menu Button (< 768px) */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="md:hidden inline-flex items-center justify-center p-2 rounded-lg text-slate-700 hover:bg-[#F8FAFC] border border-slate-200"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Navigation Drawer (< 768px) with Single Scrollable Tools Accordion */}
+        {mobileMenuOpen && (
+          <div
+            id="mobile-navigation-drawer"
+            className="md:hidden border-t border-slate-200 bg-white px-4 py-4 max-h-[82vh] overflow-y-auto space-y-4 shadow-lg"
+          >
+            <div>
+              <button
+                type="button"
+                onClick={() => setMobileToolsAccordionOpen((v) => !v)}
+                aria-expanded={mobileToolsAccordionOpen}
+                aria-controls="mobile-tools-accordion-list"
+                className="w-full flex items-center justify-between px-2 py-2 text-sm font-bold text-[#0F172A] rounded-lg hover:bg-[#F8FAFC]"
+              >
+                <span>Tools</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-500 transition-transform ${
+                    mobileToolsAccordionOpen ? 'rotate-180 text-[#2563EB]' : ''
+                  }`}
+                />
+              </button>
+
+              {mobileToolsAccordionOpen && (
+                <div
+                  id="mobile-tools-accordion-list"
+                  className="mt-2 space-y-4 pl-1"
+                >
+                  {/* Mobile Group 1: DISCOVERY & REDACTION */}
+                  <div className="space-y-1">
+                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      DISCOVERY &amp; REDACTION
+                    </div>
+                    <a
+                      href="/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        setActivePresetId(null);
+                        navigateToPath('/');
+                        setToolMode('bates');
+                        setEnableBatesNumbering(true);
+                      }}
+                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                        <Hash className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0F172A]">
+                          Bates Numbering &amp; Stamping
+                        </span>
+                        <span className="block text-[11px] text-[#64748B]">
+                          Sequential Bates prefixes &amp; page stamps
+                        </span>
+                      </span>
+                    </a>
+
+                    <a
+                      href="/redact-pdf"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        navigateToPath('/redact-pdf');
+                        setToolMode('redact');
+                        setEnableRedactionMode(true);
+                      }}
+                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                        <ScanSearch className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0F172A]">
+                          Permanent PDF Redaction (300 DPI)
+                        </span>
+                        <span className="block text-[11px] text-[#64748B]">
+                          High-DPI flattened PII &amp; HIPAA redaction
+                        </span>
+                      </span>
+                    </a>
+
+                    <a
+                      href="/sanitize-pdf-metadata"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        navigateToPath('/sanitize-pdf-metadata');
+                        setToolMode('metadata');
+                      }}
+                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                        <FileCheck2 className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0F172A]">
+                          Metadata &amp; XMP Sanitization
+                        </span>
+                        <span className="block text-[11px] text-[#64748B]">
+                          Strip hidden author, XMP &amp; form layers
+                        </span>
+                      </span>
+                    </a>
+
+                    <a
+                      href="/privilege-watermark-pdf"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        navigateToPath('/privilege-watermark-pdf');
+                      }}
+                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                        <ShieldAlert className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0F172A]">
+                          Privilege &amp; Confidentiality Stamps
+                        </span>
+                        <span className="block text-[11px] text-[#64748B]">
+                          Batch protective order &amp; privilege banners
+                        </span>
+                      </span>
+                    </a>
+                  </div>
+
+                  {/* Mobile Group 2: COURT FILING & EXHIBITS */}
+                  <div className="space-y-1">
+                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      COURT FILING &amp; EXHIBITS
+                    </div>
+
+                    <a
+                      href="/merge-court-exhibits"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        navigateToPath('/merge-court-exhibits');
+                      }}
+                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                        <FolderKanban className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0F172A]">
+                          Exhibit Merger &amp; Slip-Sheets
+                        </span>
+                        <span className="block text-[11px] text-[#64748B]">
+                          Combine exhibits with divider pages &amp; TOC
+                        </span>
+                      </span>
+                    </a>
+
+                    <a
+                      href="/split-discovery-pdf"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        navigateToPath('/split-discovery-pdf');
+                      }}
+                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                        <Scissors className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0F172A]">
+                          Split Production by Bates &amp; Bookmarks
+                        </span>
+                        <span className="block text-[11px] text-[#64748B]">
+                          Break large productions into single files
+                        </span>
+                      </span>
+                    </a>
+
+                    <a
+                      href="/normalize-pdf-margins"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        navigateToPath('/normalize-pdf-margins');
+                      }}
+                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                        <Maximize2 className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0F172A]">
+                          Page Size &amp; Margin Normalizer
+                        </span>
+                        <span className="block text-[11px] text-[#64748B]">
+                          Resize mixed scans to US Letter safely
+                        </span>
+                      </span>
+                    </a>
+
+                    <a
+                      href="/evidence-photo-prep"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        navigateToPath('/evidence-photo-prep');
+                      }}
+                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                        <Camera className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0F172A]">
+                          Evidence Photo Prep &amp; EXIF Stripper
+                        </span>
+                        <span className="block text-[11px] text-[#64748B]">
+                          Strip GPS/EXIF &amp; build court photo exhibits
+                        </span>
+                      </span>
+                    </a>
+
+                    <a
+                      href="/#workflows"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        navigateToPath('/');
+                        setTimeout(() => {
+                          document
+                            .getElementById('workflows')
+                            ?.scrollIntoView({ behavior: 'smooth' });
+                        }, 50);
+                      }}
+                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                        <Sparkles className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-[#0F172A]">
+                          Common Legal Practice Presets
+                        </span>
+                        <span className="block text-[11px] text-[#64748B]">
+                          Ready-to-run discovery &amp; court presets
+                        </span>
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-700 px-2">
+              <a
+                href="#guides"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  navigateToPath('/');
+                  setTimeout(() => {
+                    document.getElementById('guides')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 50);
+                }}
+              >
+                Guides
+              </a>
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  setInfoModal('privacy');
+                }}
+              >
+                Privacy
+              </a>
+              <a
+                href="/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  setInfoModal('terms');
+                }}
+              >
+                Terms
+              </a>
+              <a
+                href="/about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  setInfoModal('about');
+                }}
+              >
+                About
+              </a>
+              <a
+                href="/contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  setInfoModal('contact');
+                }}
+                className="text-[#2563EB]"
+              >
+                Contact
+              </a>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Main Content Container */}
@@ -1013,6 +1807,22 @@ export default function App() {
         {isExhibitMergerRoute ? (
           <>
             <ExhibitMergerWorkspace onAppendAuditLog={appendAuditLog} />
+            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
+          </>
+        ) : isEvidencePhotoPrepRoute ? (
+          <>
+            <EvidencePhotoPrepWorkspace
+              onAppendAuditLog={appendAuditLog}
+              onSendPdfToBatesStamper={handleReceivePdfFromEvidencePhotoPrep}
+            />
+            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
+          </>
+        ) : specializedToolRoute ? (
+          <>
+            <CourtFilingToolWorkspace
+              route={specializedToolRoute}
+              onAppendAuditLog={appendAuditLog}
+            />
             <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
         ) : (
@@ -1989,6 +2799,18 @@ export default function App() {
                 className="font-medium text-[#1D4ED8] hover:text-blue-800 transition-colors"
               >
                 Exhibit Merger &amp; Slip-Sheets
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/evidence-photo-prep"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPath('/evidence-photo-prep');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="font-medium text-[#1D4ED8] hover:text-blue-800 transition-colors"
+              >
+                Evidence Photo Prep &amp; EXIF Stripper
               </a>
               <span aria-hidden="true">·</span>
               <a
