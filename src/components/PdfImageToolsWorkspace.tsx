@@ -83,6 +83,20 @@ import {
   type SplitPdfToolMode,
   type SupportedTranslationLang,
 } from '../utils/pdfImageUtilities';
+import {
+  buildResizedOutputFileName,
+  bundleResizedImagesZip,
+  DEFAULT_IMAGE_RESIZER_OPTIONS,
+  findQualityForTargetMaxBytes,
+  IMAGE_RESIZER_PRESETS,
+  resolveOutputMimeAndExtension,
+  resolveResizedDimensions,
+  type ImageResizerMode,
+  type ImageResizerOptions,
+  type ImageResizerOutputFormat,
+  type ImageResizerPresetId,
+} from '../utils/imageResizer';
+import { IMAGE_RESIZER_RELATED_TOOLS } from '../data/toolsRegistry';
 import { buildStoreZipArchive, validateEvidenceImageFile } from '../utils/evidencePhotoPrep';
 import {
   generateSampleLegalPdf,
@@ -94,6 +108,7 @@ import { validatePdfFile, type AuditLogEntry } from '../utils/legalWorkflows';
 interface PdfImageToolsWorkspaceProps {
   route: PdfImageToolRoute;
   onAppendAuditLog: (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => void;
+  onNavigateToRoute?: (route: string) => void;
 }
 
 interface PdfQueueFile {
@@ -424,6 +439,8 @@ interface ToolWorkspaceLayoutProps {
   primaryButtonLabel: string;
   primaryButtonDisabled: boolean;
   onPrimaryAction: () => void;
+  secondaryActionNode?: React.ReactNode;
+  relatedToolsNode?: React.ReactNode;
   onDragOver: (e: React.DragEvent) => void;
   onDragLeave: (e: React.DragEvent) => void;
   onDrop: (e: React.DragEvent) => void;
@@ -440,6 +457,8 @@ const ToolWorkspaceLayout: React.FC<ToolWorkspaceLayoutProps> = ({
   primaryButtonLabel,
   primaryButtonDisabled,
   onPrimaryAction,
+  secondaryActionNode,
+  relatedToolsNode,
   onDragOver,
   onDragLeave,
   onDrop,
@@ -531,13 +550,15 @@ const ToolWorkspaceLayout: React.FC<ToolWorkspaceLayoutProps> = ({
             <span>{primaryButtonLabel}</span>
           </button>
 
+          {secondaryActionNode}
+
           <p className="text-[11px] text-slate-500 text-center">
             Up to 50MB • 100% Client-Side WebAssembly &amp; HTML5 Canvas • Zero Server Retention
           </p>
         </div>
       </section>
 
-      {/* Concise 3-Step "How It Works" + FAQ Block for SEO */}
+      {/* Concise 3-Step "How It Works" + FAQ + Related Tools Block for SEO */}
       <section
         aria-label={`How ${seoConfig.h1} Works and FAQ`}
         className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 sm:p-8 space-y-8"
@@ -581,6 +602,8 @@ const ToolWorkspaceLayout: React.FC<ToolWorkspaceLayoutProps> = ({
             ))}
           </div>
         </div>
+
+        {relatedToolsNode}
       </section>
     </div>
   );
@@ -589,12 +612,14 @@ const ToolWorkspaceLayout: React.FC<ToolWorkspaceLayoutProps> = ({
 export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
   route,
   onAppendAuditLog,
+  onNavigateToRoute,
 }) => {
   const pdfInputRef = useRef<HTMLInputElement | null>(null);
   const secondaryPdfInputRef = useRef<HTMLInputElement | null>(null);
   const imgInputRef = useRef<HTMLInputElement | null>(null);
   const officeInputRef = useRef<HTMLInputElement | null>(null);
   const sigCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const resizerPreviewCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const seoConfig = PDF_IMAGE_TOOLS_SEO_REGISTRY[route];
   const isImageTool = IMAGE_TOOL_ROUTES.has(route);
@@ -707,16 +732,13 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
   const [scanEnhancementFilter, setScanEnhancementFilter] = useState<
     'grayscale_contrast' | 'bw_threshold' | 'none'
   >('grayscale_contrast');
-  const [imgResizeConfig, setImgResizeConfig] = useState<ImageResizeConfig>({
-    mode: 'exact_px',
-    targetWidthPx: 1200,
-    targetHeightPx: 900,
-    lockAspectRatio: true,
-    percentage: 75,
-    presetId: 'web_hd_1920',
-    qualityPercent: 85,
-    stripExifAndGps: true,
-  });
+  const [imageResizerOptions, setImageResizerOptions] = useState<ImageResizerOptions>(
+    DEFAULT_IMAGE_RESIZER_OPTIONS
+  );
+  const [activePreviewImageIdx, setActivePreviewImageIdx] = useState<number>(0);
+  const [previewCompressedSizesById, setPreviewCompressedSizesById] = useState<
+    Record<string, { bytes: number; qualityPct: number; ext: string }>
+  >({});
   const [convertTargetFormat, setConvertTargetFormat] = useState<'jpg' | 'png' | 'webp'>('jpg');
   const [convertBgColor, setConvertBgColor] = useState<string>('#FFFFFF');
   const [convertQualityPct, setConvertQualityPct] = useState<number>(90);
@@ -725,6 +747,107 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
     orientation: 'portrait',
     margin: 'standard',
   });
+
+  // Live Preview Canvas & Real-Time Compressed Size Calculator for /image-resizer
+  useEffect(() => {
+    if (route !== '/image-resizer' || imageQueue.length === 0) return;
+    let cancelled = false;
+
+    const runPreviewRender = async () => {
+      const safeIdx = Math.min(activePreviewImageIdx, imageQueue.length - 1);
+      const activeImg = imageQueue[safeIdx] || imageQueue[0];
+      if (!activeImg) return;
+
+      const dims = resolveResizedDimensions(
+        activeImg.width,
+        activeImg.height,
+        imageResizerOptions
+      );
+      const { mimeType, ext } = resolveOutputMimeAndExtension(
+        activeImg.mimeType,
+        imageResizerOptions.outputFormat
+      );
+      const maxQ = Math.max(0.1, Math.min(1, imageResizerOptions.qualityPercent / 100));
+
+      try {
+        let encodedBytes: Uint8Array;
+        let chosenQ = maxQ;
+
+        if (
+          imageResizerOptions.targetMaxSizeKb &&
+          imageResizerOptions.targetMaxSizeKb > 0 &&
+          mimeType !== 'image/png'
+        ) {
+          const solved = await findQualityForTargetMaxBytes(
+            imageResizerOptions.targetMaxSizeKb * 1024,
+            maxQ,
+            async (q) => {
+              const r = await processImageViaCanvas(
+                activeImg,
+                dims.width,
+                dims.height,
+                mimeType,
+                q,
+                imageResizerOptions.backgroundFillHex
+              );
+              return r.bytes;
+            }
+          );
+          encodedBytes = solved.result;
+          chosenQ = solved.chosenQuality;
+        } else {
+          const r = await processImageViaCanvas(
+            activeImg,
+            dims.width,
+            dims.height,
+            mimeType,
+            maxQ,
+            imageResizerOptions.backgroundFillHex
+          );
+          encodedBytes = r.bytes;
+        }
+
+        if (cancelled) return;
+
+        setPreviewCompressedSizesById((prev) => ({
+          ...prev,
+          [activeImg.id]: {
+            bytes: encodedBytes.byteLength,
+            qualityPct: Math.round(chosenQ * 100),
+            ext,
+          },
+        }));
+
+        // Draw onto visible HTML5 Live Preview Canvas
+        const canvas = resizerPreviewCanvasRef.current;
+        if (canvas) {
+          const previewImg = new Image();
+          previewImg.onload = () => {
+            if (cancelled || !resizerPreviewCanvasRef.current) return;
+            const c = resizerPreviewCanvasRef.current;
+            const maxDisplayW = 460;
+            const maxDisplayH = 260;
+            const fit = Math.min(maxDisplayW / dims.width, maxDisplayH / dims.height, 1);
+            c.width = Math.max(1, Math.round(dims.width * fit));
+            c.height = Math.max(1, Math.round(dims.height * fit));
+            const ctx = c.getContext('2d');
+            if (!ctx) return;
+            ctx.fillStyle = imageResizerOptions.backgroundFillHex || '#FFFFFF';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(previewImg, 0, 0, c.width, c.height);
+          };
+          previewImg.src = activeImg.dataUrl;
+        }
+      } catch {
+        // Ignore transient decode errors
+      }
+    };
+
+    runPreviewRender();
+    return () => {
+      cancelled = true;
+    };
+  }, [route, imageQueue, activePreviewImageIdx, imageResizerOptions]);
 
   // Sync compressionDpi default when entering /compress-pdf vs /resize-pdf
   useEffect(() => {
@@ -1556,45 +1679,113 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
         );
       } else if (route === '/image-resizer') {
         if (imageQueue.length === 0) throw new Error('Please add at least one image first.');
-        const processedFiles: Array<{ fileName: string; data: Uint8Array }> = [];
+        const processedFiles: Array<{
+          fileName: string;
+          data: Uint8Array;
+          mimeType: string;
+        }> = [];
         for (const item of imageQueue) {
-          const targetDims = computeResizedImageDimensions(
+          const targetDims = resolveResizedDimensions(
             item.width,
             item.height,
-            imgResizeConfig
+            imageResizerOptions
           );
-          const outMime: 'image/jpeg' | 'image/png' | 'image/webp' =
-            item.mimeType === 'image/png'
-              ? 'image/png'
-              : item.mimeType === 'image/webp'
-              ? 'image/webp'
-              : 'image/jpeg';
-          const ext = outMime === 'image/png' ? 'png' : outMime === 'image/webp' ? 'webp' : 'jpg';
-          const res = await processImageViaCanvas(
-            item,
-            targetDims.width,
-            targetDims.height,
-            outMime,
-            imgResizeConfig.qualityPercent / 100,
-            '#FFFFFF'
+          const { mimeType: outMime, ext } = resolveOutputMimeAndExtension(
+            item.mimeType,
+            imageResizerOptions.outputFormat
           );
-          const base = item.fileName.replace(/\.(jpe?g|png|webp)$/i, '');
+          const maxQ = Math.max(0.1, Math.min(1, imageResizerOptions.qualityPercent / 100));
+
+          let outBytes: Uint8Array;
+          let outW = targetDims.width;
+          let outH = targetDims.height;
+
+          if (
+            imageResizerOptions.targetMaxSizeKb &&
+            imageResizerOptions.targetMaxSizeKb > 0 &&
+            outMime !== 'image/png'
+          ) {
+            const solved = await findQualityForTargetMaxBytes(
+              imageResizerOptions.targetMaxSizeKb * 1024,
+              maxQ,
+              async (q) => {
+                const r = await processImageViaCanvas(
+                  item,
+                  targetDims.width,
+                  targetDims.height,
+                  outMime,
+                  q,
+                  imageResizerOptions.backgroundFillHex
+                );
+                outW = r.width;
+                outH = r.height;
+                return r.bytes;
+              }
+            );
+            outBytes = solved.result;
+          } else {
+            const res = await processImageViaCanvas(
+              item,
+              targetDims.width,
+              targetDims.height,
+              outMime,
+              maxQ,
+              imageResizerOptions.backgroundFillHex
+            );
+            outBytes = res.bytes;
+            outW = res.width;
+            outH = res.height;
+          }
+
+          const outFileName = buildResizedOutputFileName(item.fileName, outW, outH, ext);
           processedFiles.push({
-            fileName: `${base}_${res.width}x${res.height}.${ext}`,
-            data: res.bytes,
+            fileName: outFileName,
+            data: outBytes,
+            mimeType: outMime,
           });
+          setPreviewCompressedSizesById((prev) => ({
+            ...prev,
+            [item.id]: {
+              bytes: outBytes.byteLength,
+              qualityPct: imageResizerOptions.qualityPercent,
+              ext,
+            },
+          }));
         }
 
         if (processedFiles.length === 1) {
-          triggerDownload(processedFiles[0].data, processedFiles[0].fileName, 'image/jpeg');
-          setStatusMessage(`Resized & downloaded "${processedFiles[0].fileName}".`);
+          triggerDownload(
+            processedFiles[0].data,
+            processedFiles[0].fileName,
+            processedFiles[0].mimeType
+          );
+          setStatusMessage(
+            `Resized & downloaded "${processedFiles[0].fileName}" (${formatBytes(
+              processedFiles[0].data.byteLength
+            )}, EXIF/GPS metadata stripped).`
+          );
         } else {
-          const zipBytes = buildStoreZipArchive(processedFiles);
+          const zipBytes = bundleResizedImagesZip(
+            processedFiles.map((f) => ({ fileName: f.fileName, data: f.data }))
+          );
           triggerDownload(zipBytes, 'Resized-Images-Batch.zip', 'application/zip');
           setStatusMessage(
-            `Resized ${processedFiles.length} images and downloaded "Resized-Images-Batch.zip".`
+            `Resized ${processedFiles.length} images and downloaded "Resized-Images-Batch.zip" (${formatBytes(
+              zipBytes.byteLength
+            )}).`
           );
         }
+        onAppendAuditLog({
+          operation: 'Metadata Sanitization',
+          fileName:
+            processedFiles.length === 1
+              ? processedFiles[0].fileName
+              : 'Resized-Images-Batch.zip',
+          pageCount: processedFiles.length,
+          summary: `Resized & compressed ${processedFiles.length} image(s) via client-side HTML5 Canvas with EXIF/GPS stripping.`,
+          metadataStripped: true,
+          executionMode: 'Zero-Upload Browser (WASM)',
+        });
       } else if (route === '/png-to-jpg') {
         if (imageQueue.length === 0) throw new Error('Please add at least one image first.');
         const outMime: 'image/jpeg' | 'image/png' | 'image/webp' =
@@ -1727,7 +1918,7 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
       case '/resize-pdf':
         return 'Resize / Compress & Download PDF';
       case '/image-resizer':
-        return `Resize & Download (${imageQueue.length > 1 ? '.ZIP' : 'Image'})`;
+        return imageQueue.length > 1 ? 'Resize & Download (.ZIP)' : 'Resize & Download';
       case '/png-to-jpg':
         return `Convert to .${convertTargetFormat.toUpperCase()} & Download`;
     }
@@ -1847,12 +2038,24 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
             {imageQueue.map((img, idx) => {
               const targetDims =
                 route === '/image-resizer'
-                  ? computeResizedImageDimensions(img.width, img.height, imgResizeConfig)
+                  ? resolveResizedDimensions(img.width, img.height, imageResizerOptions)
                   : { width: img.width, height: img.height };
+              const previewInfo = previewCompressedSizesById[img.id];
+              const isSelectedForPreview =
+                route === '/image-resizer' &&
+                idx === Math.min(activePreviewImageIdx, imageQueue.length - 1);
+
               return (
                 <div
                   key={img.id}
-                  className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-between gap-3"
+                  onClick={() => {
+                    if (route === '/image-resizer') setActivePreviewImageIdx(idx);
+                  }}
+                  className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 transition-colors ${
+                    isSelectedForPreview
+                      ? 'bg-blue-50/50 border-[#2563EB]/40 ring-1 ring-[#2563EB]/20'
+                      : 'bg-[#F8FAFC] border-slate-200'
+                  } ${route === '/image-resizer' ? 'cursor-pointer' : ''}`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <img
@@ -1861,24 +2064,35 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
                       className="w-14 h-14 rounded-lg object-cover border border-slate-200 bg-white shrink-0"
                     />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#0F172A] truncate">
-                        {idx + 1}. {img.fileName}
+                      <div className="text-xs font-bold text-[#0F172A] truncate flex items-center gap-2">
+                        <span>
+                          {idx + 1}. {img.fileName}
+                        </span>
+                        {isSelectedForPreview && (
+                          <span className="px-1.5 py-0.5 rounded bg-blue-100 text-[#2563EB] text-[10px] font-semibold">
+                            Live Preview
+                          </span>
+                        )}
                       </div>
                       <div className="text-[11px] text-slate-500 mt-0.5 font-mono">
                         Original: {img.width} × {img.height} px • {formatBytes(img.sizeBytes)}
                       </div>
                       {route === '/image-resizer' && (
                         <div className="text-[11px] font-semibold text-[#2563EB] mt-0.5 font-mono">
-                          Target Output: {targetDims.width} × {targetDims.height} px
+                          Resized: {targetDims.width} × {targetDims.height} px
+                          {previewInfo
+                            ? ` • Compressed: ${formatBytes(previewInfo.bytes)} (.${previewInfo.ext.toUpperCase()} @ ${previewInfo.qualityPct}%)`
+                            : ''}
                         </div>
                       )}
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      setImageQueue((prev) => prev.filter((item) => item.id !== img.id))
-                    }
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setImageQueue((prev) => prev.filter((item) => item.id !== img.id));
+                    }}
                     className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-red-600"
                     aria-label={`Remove ${img.fileName}`}
                   >
@@ -1888,6 +2102,56 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
               );
             })}
           </div>
+
+          {/* Live HTML5 Preview Canvas for /image-resizer */}
+          {route === '/image-resizer' && imageQueue.length > 0 && (
+            <div className="pt-4 border-t border-slate-100 space-y-3">
+              {(() => {
+                const safeIdx = Math.min(activePreviewImageIdx, imageQueue.length - 1);
+                const activeImg = imageQueue[safeIdx] || imageQueue[0];
+                const dims = resolveResizedDimensions(
+                  activeImg.width,
+                  activeImg.height,
+                  imageResizerOptions
+                );
+                const previewInfo = previewCompressedSizesById[activeImg.id];
+                const { ext } = resolveOutputMimeAndExtension(
+                  activeImg.mimeType,
+                  imageResizerOptions.outputFormat
+                );
+                return (
+                  <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-xs font-bold text-[#0F172A] block">
+                          Live HTML5 Canvas Preview — {activeImg.fileName}
+                        </span>
+                        <span className="text-[11px] text-slate-600 font-mono">
+                          {activeImg.width} × {activeImg.height} px ({formatBytes(activeImg.sizeBytes)}) →{' '}
+                          <strong className="text-[#2563EB]">
+                            {dims.width} × {dims.height} px (
+                            {previewInfo ? formatBytes(previewInfo.bytes) : 'Calculating...'})
+                          </strong>
+                        </span>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-mono font-semibold text-[#0F172A]">
+                        .{ext.toUpperCase()} • EXIF/GPS Stripped
+                      </span>
+                    </div>
+
+                    <div className="w-full rounded-xl bg-white border border-slate-200 p-4 flex items-center justify-center min-h-[190px]">
+                      <canvas
+                        ref={resizerPreviewCanvasRef}
+                        data-testid="image-resizer-live-canvas"
+                        aria-label="Live resized image preview canvas"
+                        className="max-w-full h-auto rounded border border-slate-200 shadow-2xs"
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
         </div>
       )}
 
@@ -3640,122 +3904,351 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
 
       {/* /image-resizer controls */}
       {route === '/image-resizer' && (
-        <div className="space-y-3">
-          <div className="grid grid-cols-3 gap-1.5">
-            {[
-              { id: 'exact_px' as ImageResizeMode, label: 'Exact Pixels' },
-              { id: 'percentage' as ImageResizeMode, label: 'Percentage %' },
-              { id: 'preset' as ImageResizeMode, label: 'Presets' },
-            ].map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setImgResizeConfig((prev) => ({ ...prev, mode: m.id }))}
-                className={`py-2 px-2 rounded-lg text-xs font-semibold border cursor-pointer ${
-                  imgResizeConfig.mode === m.id
-                    ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                    : 'bg-[#F8FAFC] text-slate-700 border-slate-200'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
+        <div className="space-y-4">
+          {/* 1. Resize Mode Selector */}
+          <div>
+            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Resize Mode
+            </span>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { id: 'dimensions' as ImageResizerMode, label: 'By Dimensions (px)' },
+                  { id: 'percentage' as ImageResizerMode, label: 'By Percentage (%)' },
+                  { id: 'preset' as ImageResizerMode, label: 'Quick Presets' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() =>
+                    setImageResizerOptions((prev) => ({
+                      ...prev,
+                      mode: m.id,
+                    }))
+                  }
+                  className={`py-2 px-2 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
+                    imageResizerOptions.mode === m.id
+                      ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                      : 'bg-[#F8FAFC] text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {imgResizeConfig.mode === 'exact_px' && (
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label
-                  htmlFor="img-target-w"
-                  className="block text-[11px] font-semibold text-slate-600 mb-1"
-                >
-                  Width (px)
-                </label>
+          {/* Mode A: By Dimensions (px) */}
+          {imageResizerOptions.mode === 'dimensions' && (
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label
+                    htmlFor="img-target-w"
+                    className="block text-[11px] font-semibold text-slate-600 mb-1"
+                  >
+                    Width (px)
+                  </label>
+                  <input
+                    id="img-target-w"
+                    type="number"
+                    min={16}
+                    max={8000}
+                    value={imageResizerOptions.targetWidthPx}
+                    onChange={(e) => {
+                      const nextW = Math.max(16, parseInt(e.target.value, 10) || 800);
+                      const activeImg = imageQueue[0];
+                      const aspect =
+                        activeImg && activeImg.height > 0
+                          ? activeImg.width / activeImg.height
+                          : 4 / 3;
+                      setImageResizerOptions((prev) => ({
+                        ...prev,
+                        targetWidthPx: nextW,
+                        targetHeightPx: prev.lockAspectRatio
+                          ? Math.max(1, Math.round(nextW / aspect))
+                          : prev.targetHeightPx,
+                      }));
+                    }}
+                    className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-mono text-[#0F172A]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="img-target-h"
+                    className="block text-[11px] font-semibold text-slate-600 mb-1"
+                  >
+                    Height (px)
+                  </label>
+                  <input
+                    id="img-target-h"
+                    type="number"
+                    min={16}
+                    max={8000}
+                    disabled={imageResizerOptions.lockAspectRatio}
+                    value={imageResizerOptions.targetHeightPx}
+                    onChange={(e) =>
+                      setImageResizerOptions((prev) => ({
+                        ...prev,
+                        targetHeightPx: Math.max(16, parseInt(e.target.value, 10) || 600),
+                      }))
+                    }
+                    className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-mono text-[#0F172A] disabled:opacity-50"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs font-semibold text-[#0F172A] cursor-pointer">
                 <input
-                  id="img-target-w"
-                  type="number"
-                  min={16}
-                  max={8000}
-                  value={imgResizeConfig.targetWidthPx}
+                  type="checkbox"
+                  checked={imageResizerOptions.lockAspectRatio}
                   onChange={(e) =>
-                    setImgResizeConfig((prev) => ({
+                    setImageResizerOptions((prev) => ({
                       ...prev,
-                      targetWidthPx: Math.max(16, parseInt(e.target.value, 10) || 800),
+                      lockAspectRatio: e.target.checked,
                     }))
                   }
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"
+                  className="rounded border-slate-300 text-[#2563EB]"
                 />
-              </div>
-              <div>
-                <label
-                  htmlFor="img-target-h"
-                  className="block text-[11px] font-semibold text-slate-600 mb-1"
-                >
-                  Height (px)
-                </label>
-                <input
-                  id="img-target-h"
-                  type="number"
-                  min={16}
-                  max={8000}
-                  disabled={imgResizeConfig.lockAspectRatio}
-                  value={imgResizeConfig.targetHeightPx}
-                  onChange={(e) =>
-                    setImgResizeConfig((prev) => ({
-                      ...prev,
-                      targetHeightPx: Math.max(16, parseInt(e.target.value, 10) || 600),
-                    }))
-                  }
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono disabled:opacity-50"
-                />
-              </div>
+                <span>Lock Aspect Ratio (Prevent Distortion)</span>
+              </label>
             </div>
           )}
 
-          {imgResizeConfig.mode === 'percentage' && (
-            <div>
-              <label
-                htmlFor="img-resize-pct"
-                className="block text-xs font-semibold text-slate-700 mb-1"
-              >
-                Scale Percentage ({imgResizeConfig.percentage}%)
-              </label>
+          {/* Mode B: By Percentage (%) */}
+          {imageResizerOptions.mode === 'percentage' && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="img-resize-pct"
+                  className="text-xs font-semibold text-slate-700"
+                >
+                  Scale Percentage
+                </label>
+                <span className="text-xs font-mono font-bold text-[#2563EB]">
+                  {imageResizerOptions.percentage}%
+                </span>
+              </div>
               <input
                 id="img-resize-pct"
                 type="range"
-                min={25}
+                min={10}
                 max={200}
                 step={5}
-                value={imgResizeConfig.percentage}
+                value={imageResizerOptions.percentage}
                 onChange={(e) =>
-                  setImgResizeConfig((prev) => ({
+                  setImageResizerOptions((prev) => ({
                     ...prev,
                     percentage: Number(e.target.value) || 100,
                   }))
                 }
                 className="w-full accent-[#2563EB]"
               />
+              <div className="grid grid-cols-4 gap-1.5">
+                {[25, 50, 75, 100].map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() =>
+                      setImageResizerOptions((prev) => ({ ...prev, percentage: pct }))
+                    }
+                    className={`py-1.5 rounded-lg text-xs font-mono font-semibold border cursor-pointer ${
+                      imageResizerOptions.percentage === pct
+                        ? 'bg-blue-50 text-[#2563EB] border-[#2563EB]'
+                        : 'bg-[#F8FAFC] text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {pct}%
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
-          {imgResizeConfig.mode === 'preset' && (
+          {/* Mode C: Quick Presets */}
+          {imageResizerOptions.mode === 'preset' && (
+            <div className="space-y-2">
+              <label
+                htmlFor="img-resize-preset-select"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                Quick Dimension Preset
+              </label>
+              <select
+                id="img-resize-preset-select"
+                aria-label="Image Resize Preset"
+                value={imageResizerOptions.presetId}
+                onChange={(e) =>
+                  setImageResizerOptions((prev) => ({
+                    ...prev,
+                    presetId: e.target.value as ImageResizerPresetId,
+                  }))
+                }
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0F172A]"
+              >
+                {IMAGE_RESIZER_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+              <p className="text-[11px] text-slate-500">
+                {
+                  IMAGE_RESIZER_PRESETS.find((p) => p.id === imageResizerOptions.presetId)
+                    ?.description
+                }
+              </p>
+            </div>
+          )}
+
+          {/* 2. Output Format Selector */}
+          <div>
+            <label
+              htmlFor="img-resizer-output-format"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
+              Output Image Format
+            </label>
             <select
-              aria-label="Image Resize Preset"
-              value={imgResizeConfig.presetId}
+              id="img-resizer-output-format"
+              value={imageResizerOptions.outputFormat}
               onChange={(e) =>
-                setImgResizeConfig((prev) => ({
+                setImageResizerOptions((prev) => ({
                   ...prev,
-                  presetId: e.target.value as ImageResizePresetId,
+                  outputFormat: e.target.value as ImageResizerOutputFormat,
                 }))
               }
-              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0F172A]"
             >
-              <option value="passport_600">Passport / ID Photo (600 × 600 px)</option>
-              <option value="web_hd_1920">Web HD (1920 px max width)</option>
-              <option value="document_1200">Court Exhibit / Document (1200 px)</option>
-              <option value="thumbnail_800">Compact Thumbnail (800 px)</option>
+              <option value="keep_original">Keep Original Format (JPG / PNG / WebP)</option>
+              <option value="jpg">JPG (Smallest File Size for Court Portals)</option>
+              <option value="png">PNG (Lossless Compression)</option>
+              <option value="webp">WebP (High-Efficiency Modern Web)</option>
             </select>
-          )}
+          </div>
+
+          {/* 3. Compression Quality Slider (10% - 100%) */}
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label
+                htmlFor="img-resizer-quality"
+                className="text-xs font-semibold text-slate-700"
+              >
+                Compression Quality
+              </label>
+              <span className="text-xs font-mono font-bold text-[#2563EB]">
+                {imageResizerOptions.qualityPercent}%
+              </span>
+            </div>
+            <input
+              id="img-resizer-quality"
+              type="range"
+              min={10}
+              max={100}
+              step={5}
+              value={imageResizerOptions.qualityPercent}
+              onChange={(e) =>
+                setImageResizerOptions((prev) => ({
+                  ...prev,
+                  qualityPercent: Number(e.target.value) || 85,
+                }))
+              }
+              className="w-full accent-[#2563EB]"
+            />
+          </div>
+
+          {/* 4. Optional Target Max File Size (KB) Binary-Search Compressor */}
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label
+                htmlFor="img-resizer-target-kb"
+                className="text-xs font-semibold text-slate-700"
+              >
+                Target Max File Size (KB) — Optional
+              </label>
+              {imageResizerOptions.targetMaxSizeKb && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setImageResizerOptions((prev) => ({ ...prev, targetMaxSizeKb: null }))
+                  }
+                  className="text-[11px] font-semibold text-[#2563EB] hover:underline"
+                >
+                  Clear Limit
+                </button>
+              )}
+            </div>
+            <input
+              id="img-resizer-target-kb"
+              type="number"
+              min={15}
+              max={25000}
+              placeholder="e.g. 200 (Auto binary-search quality)"
+              value={imageResizerOptions.targetMaxSizeKb ?? ''}
+              onChange={(e) => {
+                const raw = e.target.value.trim();
+                const parsed = raw ? Math.max(15, parseInt(raw, 10) || 0) : null;
+                setImageResizerOptions((prev) => ({
+                  ...prev,
+                  targetMaxSizeKb: parsed && parsed > 0 ? parsed : null,
+                }));
+              }}
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono text-[#0F172A]"
+            />
+          </div>
+
+          {/* 5. Background Fill Color for Transparent PNG-to-JPG */}
+          <div>
+            <label
+              htmlFor="img-resizer-bg-fill"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
+              Background Fill Color (Transparent PNG → JPG)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                aria-label="Background fill color picker"
+                value={imageResizerOptions.backgroundFillHex}
+                onChange={(e) =>
+                  setImageResizerOptions((prev) => ({
+                    ...prev,
+                    backgroundFillHex: e.target.value,
+                  }))
+                }
+                className="w-9 h-9 rounded-lg border border-slate-200 bg-white cursor-pointer p-0.5"
+              />
+              <input
+                id="img-resizer-bg-fill"
+                type="text"
+                value={imageResizerOptions.backgroundFillHex}
+                onChange={(e) =>
+                  setImageResizerOptions((prev) => ({
+                    ...prev,
+                    backgroundFillHex: e.target.value,
+                  }))
+                }
+                className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono text-[#0F172A]"
+              />
+            </div>
+          </div>
+
+          {/* 6. Automatic EXIF & GPS Metadata Removal */}
+          <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs font-semibold text-[#0F172A] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={imageResizerOptions.stripExifAndGps}
+              onChange={(e) =>
+                setImageResizerOptions((prev) => ({
+                  ...prev,
+                  stripExifAndGps: e.target.checked,
+                }))
+              }
+              className="rounded border-slate-300 text-[#2563EB]"
+            />
+            <span>Strip Hidden EXIF, Camera Serial &amp; GPS Location Tags</span>
+          </label>
         </div>
       )}
 
@@ -3798,6 +4291,57 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
     </div>
   );
 
+  const secondaryActionNode =
+    route === '/image-resizer' ? (
+      <a
+        href="/jpg-to-pdf"
+        onClick={(e) => {
+          if (onNavigateToRoute) {
+            e.preventDefault();
+            onNavigateToRoute('/jpg-to-pdf');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+        data-testid="image-resizer-handoff-jpg-to-pdf"
+        className="w-full py-2.5 px-4 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] transition-colors flex items-center justify-center gap-1.5"
+      >
+        <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
+        <span>Need a PDF? Open JPG / PNG to PDF Converter →</span>
+      </a>
+    ) : undefined;
+
+  const relatedToolsNode =
+    route === '/image-resizer' ? (
+      <div className="pt-6 border-t border-slate-100">
+        <h2 className="text-lg font-bold text-[#0F172A] mb-3">
+          Related Image &amp; Court Exhibit Tools
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {IMAGE_RESIZER_RELATED_TOOLS.map((item) => (
+            <a
+              key={item.route}
+              href={item.route}
+              onClick={(e) => {
+                if (onNavigateToRoute) {
+                  e.preventDefault();
+                  onNavigateToRoute(item.route);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              className="p-3.5 rounded-xl bg-[#F8FAFC] hover:bg-blue-50/50 border border-slate-200 hover:border-[#2563EB]/40 transition-colors space-y-1"
+            >
+              <span className="text-xs font-bold text-[#0F172A] hover:text-[#2563EB] block">
+                {item.label}
+              </span>
+              <span className="text-[11px] text-slate-600 block leading-relaxed">
+                {item.subtext}
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    ) : undefined;
+
   return (
     <ToolWorkspaceLayout
       seoConfig={seoConfig}
@@ -3817,6 +4361,8 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
           : pdfQueue.length === 0)
       }
       onPrimaryAction={handleExecutePrimaryAction}
+      secondaryActionNode={secondaryActionNode}
+      relatedToolsNode={relatedToolsNode}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragOver(true);
