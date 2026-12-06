@@ -96,7 +96,13 @@ import {
   type ImageResizerOutputFormat,
   type ImageResizerPresetId,
 } from '../utils/imageResizer';
-import { IMAGE_RESIZER_RELATED_TOOLS } from '../data/toolsRegistry';
+import {
+  getWorkflowHandoffForRoute,
+} from '../data/toolsRegistry';
+import {
+  RelatedToolsInternalLinks,
+  ToolBreadcrumbs,
+} from './InternalLinkingSection';
 import { buildStoreZipArchive, validateEvidenceImageFile } from '../utils/evidencePhotoPrep';
 import {
   generateSampleLegalPdf,
@@ -434,6 +440,7 @@ interface ToolWorkspaceLayoutProps {
   errorMessage: string | null;
   onDismissError: () => void;
   statusMessage: string | null;
+  breadcrumbNode?: React.ReactNode;
   leftColumn: React.ReactNode;
   rightColumnControls: React.ReactNode;
   primaryButtonLabel: string;
@@ -452,6 +459,7 @@ const ToolWorkspaceLayout: React.FC<ToolWorkspaceLayoutProps> = ({
   errorMessage,
   onDismissError,
   statusMessage,
+  breadcrumbNode,
   leftColumn,
   rightColumnControls,
   primaryButtonLabel,
@@ -465,11 +473,13 @@ const ToolWorkspaceLayout: React.FC<ToolWorkspaceLayoutProps> = ({
 }) => {
   return (
     <div
-      className="space-y-12"
+      className="space-y-10"
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
+      {breadcrumbNode}
+
       {/* Hero Section */}
       <section className="text-center max-w-4xl mx-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-50 border border-blue-200 text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] mb-3">
@@ -4291,56 +4301,41 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
     </div>
   );
 
-  const secondaryActionNode =
-    route === '/image-resizer' ? (
-      <a
-        href="/jpg-to-pdf"
-        onClick={(e) => {
-          if (onNavigateToRoute) {
-            e.preventDefault();
-            onNavigateToRoute('/jpg-to-pdf');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        }}
-        data-testid="image-resizer-handoff-jpg-to-pdf"
-        className="w-full py-2.5 px-4 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] transition-colors flex items-center justify-center gap-1.5"
-      >
-        <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
-        <span>Need a PDF? Open JPG / PNG to PDF Converter →</span>
-      </a>
-    ) : undefined;
+  const workflowHandoff = getWorkflowHandoffForRoute(route);
 
-  const relatedToolsNode =
-    route === '/image-resizer' ? (
-      <div className="pt-6 border-t border-slate-100">
-        <h2 className="text-lg font-bold text-[#0F172A] mb-3">
-          Related Image &amp; Court Exhibit Tools
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {IMAGE_RESIZER_RELATED_TOOLS.map((item) => (
-            <a
-              key={item.route}
-              href={item.route}
-              onClick={(e) => {
-                if (onNavigateToRoute) {
-                  e.preventDefault();
-                  onNavigateToRoute(item.route);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-              }}
-              className="p-3.5 rounded-xl bg-[#F8FAFC] hover:bg-blue-50/50 border border-slate-200 hover:border-[#2563EB]/40 transition-colors space-y-1"
-            >
-              <span className="text-xs font-bold text-[#0F172A] hover:text-[#2563EB] block">
-                {item.label}
-              </span>
-              <span className="text-[11px] text-slate-600 block leading-relaxed">
-                {item.subtext}
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
-    ) : undefined;
+  const secondaryActionNode = (
+    <a
+      href={workflowHandoff.route}
+      onClick={(e) => {
+        if (onNavigateToRoute) {
+          e.preventDefault();
+          onNavigateToRoute(workflowHandoff.route);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }}
+      data-testid={
+        route === '/image-resizer'
+          ? 'image-resizer-handoff-jpg-to-pdf'
+          : 'pdf-image-tool-workflow-handoff'
+      }
+      className="w-full py-2.5 px-4 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] transition-colors flex items-center justify-center gap-1.5"
+    >
+      <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
+      <span>{workflowHandoff.label}</span>
+    </a>
+  );
+
+  const relatedToolsNode = (
+    <RelatedToolsInternalLinks
+      route={route}
+      onNavigate={onNavigateToRoute}
+      heading={
+        route === '/image-resizer'
+          ? 'Related Image & Court Exhibit Tools'
+          : `Related Tools for ${seoConfig.dropdownTitle}`
+      }
+    />
+  );
 
   return (
     <ToolWorkspaceLayout
@@ -4349,6 +4344,7 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
       errorMessage={errorMessage}
       onDismissError={() => setErrorMessage(null)}
       statusMessage={statusMessage}
+      breadcrumbNode={<ToolBreadcrumbs route={route} onNavigate={onNavigateToRoute} />}
       leftColumn={leftColumnNode}
       rightColumnControls={rightColumnControls}
       primaryButtonLabel={getPrimaryActionButtonLabel()}

@@ -35,6 +35,10 @@ import {
   type SanitizedEvidencePhotoInput,
 } from '../utils/evidencePhotoPrep';
 import type { AuditLogEntry } from '../utils/legalWorkflows';
+import {
+  RelatedToolsInternalLinks,
+  ToolBreadcrumbs,
+} from './InternalLinkingSection';
 
 interface EvidencePhotoQueueItem {
   id: string;
@@ -51,6 +55,7 @@ interface EvidencePhotoQueueItem {
 interface EvidencePhotoPrepWorkspaceProps {
   onAppendAuditLog: (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => void;
   onSendPdfToBatesStamper: (pdfBytes: Uint8Array, fileName: string) => Promise<void> | void;
+  onNavigateToRoute?: (route: string) => void;
 }
 
 function formatByteSize(bytes: number): string {
@@ -314,6 +319,7 @@ export const EVIDENCE_PHOTO_PREP_FAQ_ITEMS = [
 export const EvidencePhotoPrepWorkspace: React.FC<EvidencePhotoPrepWorkspaceProps> = ({
   onAppendAuditLog,
   onSendPdfToBatesStamper,
+  onNavigateToRoute,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [photos, setPhotos] = useState<EvidencePhotoQueueItem[]>([]);
@@ -590,6 +596,8 @@ export const EvidencePhotoPrepWorkspace: React.FC<EvidencePhotoPrepWorkspaceProp
         className="sr-only"
         aria-label="Upload Evidence Photos Input"
       />
+
+      <ToolBreadcrumbs route="/evidence-photo-prep" onNavigate={onNavigateToRoute} />
 
       {/* Hero Header */}
       <section className="text-center max-w-4xl mx-auto">
@@ -1038,6 +1046,14 @@ export const EvidencePhotoPrepWorkspace: React.FC<EvidencePhotoPrepWorkspaceProp
             </button>
           </div>
         </div>
+      </section>
+
+      <section className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 sm:p-8">
+        <RelatedToolsInternalLinks
+          route="/evidence-photo-prep"
+          onNavigate={onNavigateToRoute}
+          heading="Related Evidence Photo & Court Exhibit Tools"
+        />
       </section>
     </div>
   );

@@ -39,6 +39,10 @@ import {
   type SplitDiscoveryOptions,
   type TargetCourtPaperSize,
 } from '../utils/courtFilingTools';
+import {
+  RelatedToolsInternalLinks,
+  ToolBreadcrumbs,
+} from './InternalLinkingSection';
 
 export type SpecializedToolRoute =
   | '/privilege-watermark-pdf'
@@ -48,6 +52,7 @@ export type SpecializedToolRoute =
 interface CourtFilingToolWorkspaceProps {
   route: SpecializedToolRoute;
   onAppendAuditLog: (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => void;
+  onNavigateToRoute?: (route: string) => void;
 }
 
 interface ActivePdfFile {
@@ -68,6 +73,7 @@ function formatBytes(bytes: number): string {
 export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> = ({
   route,
   onAppendAuditLog,
+  onNavigateToRoute,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlsRef = useRef<string[]>([]);
@@ -370,6 +376,10 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
         className="sr-only"
         aria-label="Upload PDF File"
       />
+
+      <div className="mb-6">
+        <ToolBreadcrumbs route={route} onNavigate={onNavigateToRoute} />
+      </div>
 
       {/* Centered Hero */}
       <section className="text-center max-w-5xl mx-auto mb-11">
@@ -1036,6 +1046,14 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 sm:p-8 mt-4">
+        <RelatedToolsInternalLinks
+          route={route}
+          onNavigate={onNavigateToRoute}
+          heading="Related Legal & Discovery PDF Tools"
+        />
       </section>
     </div>
   );

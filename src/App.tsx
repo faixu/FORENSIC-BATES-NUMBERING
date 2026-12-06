@@ -92,6 +92,7 @@ import {
   type MegaMenuCategoryTitle,
   type PdfImageToolRoute,
 } from './utils/pdfImageUtilities';
+import { buildBreadcrumbJsonLdForRoute } from './data/toolsRegistry';
 
 interface LoadedDocumentItem {
   id: string;
@@ -381,10 +382,12 @@ export default function App() {
 
     const existingScript = document.getElementById('dynamic-route-jsonld');
     if (isMerger || pdfImgSeo) {
+      const breadcrumbSchema = buildBreadcrumbJsonLdForRoute(cleanPath);
       const jsonLdPayload = isMerger
         ? {
             '@context': 'https://schema.org',
             '@graph': [
+              breadcrumbSchema,
               {
                 '@type': 'WebApplication',
                 '@id': 'https://www.legalbates.com/merge-court-exhibits#webapp',
@@ -421,6 +424,7 @@ export default function App() {
         : {
             '@context': 'https://schema.org',
             '@graph': [
+              breadcrumbSchema,
               {
                 '@type': 'WebApplication',
                 '@id': `https://www.legalbates.com${pdfImgSeo!.route}#webapp`,
@@ -2122,7 +2126,10 @@ export default function App() {
       <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
         {isExhibitMergerRoute ? (
           <>
-            <ExhibitMergerWorkspace onAppendAuditLog={appendAuditLog} />
+            <ExhibitMergerWorkspace
+              onAppendAuditLog={appendAuditLog}
+              onNavigateToRoute={navigateToPath}
+            />
             <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
         ) : isEvidencePhotoPrepRoute ? (
@@ -2130,6 +2137,7 @@ export default function App() {
             <EvidencePhotoPrepWorkspace
               onAppendAuditLog={appendAuditLog}
               onSendPdfToBatesStamper={handleReceivePdfFromEvidencePhotoPrep}
+              onNavigateToRoute={navigateToPath}
             />
             <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
@@ -2138,6 +2146,7 @@ export default function App() {
             <CourtFilingToolWorkspace
               route={specializedToolRoute}
               onAppendAuditLog={appendAuditLog}
+              onNavigateToRoute={navigateToPath}
             />
             <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
@@ -2989,8 +2998,11 @@ export default function App() {
           onClearLogs={() => setAuditLogs([])}
         />
 
-        {/* Section 4: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage) */}
-        <LegalGuidesAndFaqSection />
+        {/* Section 4: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage + Internal Links) */}
+        <LegalGuidesAndFaqSection
+          currentRoute={currentRoutePath}
+          onNavigateToRoute={navigateToPath}
+        />
           </>
         )}
       </main>

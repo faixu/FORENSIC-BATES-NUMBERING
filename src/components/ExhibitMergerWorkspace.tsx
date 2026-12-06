@@ -41,6 +41,10 @@ import {
   type ExhibitQueueItem,
   type SlipSheetLayout,
 } from '../utils/exhibitMerger';
+import {
+  RelatedToolsInternalLinks,
+  ToolBreadcrumbs,
+} from './InternalLinkingSection';
 
 export const EXHIBIT_MERGER_FAQ_ITEMS = [
   {
@@ -67,6 +71,7 @@ export const EXHIBIT_MERGER_FAQ_ITEMS = [
 
 interface ExhibitMergerWorkspaceProps {
   onAppendAuditLog: (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => void;
+  onNavigateToRoute?: (route: string) => void;
 }
 
 function formatFileSize(bytes: number): string {
@@ -78,6 +83,7 @@ function formatFileSize(bytes: number): string {
 
 export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
   onAppendAuditLog,
+  onNavigateToRoute,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlsRef = useRef<string[]>([]);
@@ -401,6 +407,10 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
         className="sr-only"
         aria-label="Upload Multiple Exhibit PDFs"
       />
+
+      <div className="mb-6">
+        <ToolBreadcrumbs route="/merge-court-exhibits" onNavigate={onNavigateToRoute} />
+      </div>
 
       {/* Centered Hero Section */}
       <section className="text-center max-w-5xl mx-auto mb-11">
@@ -1378,6 +1388,12 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
             ))}
           </div>
         </div>
+
+        <RelatedToolsInternalLinks
+          route="/merge-court-exhibits"
+          onNavigate={onNavigateToRoute}
+          heading="Related Court Filing & Discovery Tools"
+        />
       </section>
     </div>
   );

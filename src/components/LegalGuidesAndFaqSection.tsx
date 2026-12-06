@@ -1,9 +1,11 @@
 import React from 'react';
 import { BookOpen, HelpCircle, Lock, ShieldCheck } from 'lucide-react';
+import { RelatedToolsInternalLinks } from './InternalLinkingSection';
 
 interface FaqItem {
   question: string;
   answer: string;
+  relatedLink?: { label: string; route: string };
 }
 
 const SEO_FAQ_ITEMS: FaqItem[] = [
@@ -11,37 +13,70 @@ const SEO_FAQ_ITEMS: FaqItem[] = [
     question: 'How does zero-upload browser Bates stamping protect client confidentiality?',
     answer:
       'LegalBates executes PDF parsing, Bates stamping, and raster redaction directly inside your browser memory using WebAssembly and HTML5 Canvas. Confidential court exhibits, discovery productions, and medical records are never stored on external servers.',
+    relatedLink: { label: 'Open Bates Numbering & Stamping Suite →', route: '/bates-stamp-pdf' },
   },
   {
     question: 'Why is high-DPI raster flattening required for permanent PDF redaction?',
     answer:
       'Drawing a black rectangle over text in a standard PDF editor leaves the underlying text stream intact and copy-pasteable. LegalBates burns opaque black boxes into a high-DPI rasterized page image, completely deletes the underlying text layer, and purges XMP metadata so redacted content can never be recovered.',
+    relatedLink: { label: 'Open Permanent PDF Redaction (300 DPI) →', route: '/redact-pdf' },
   },
   {
     question: 'What patterns are detected in HIPAA Safe Harbor and PII redaction modes?',
     answer:
       'Automated pattern scanning detects US Social Security Numbers (SSNs), 12-digit Aadhaar numbers, email addresses, telephone numbers, bank account and ABA routing numbers, SWIFT/BIC codes, IBAN strings, Medical Record Numbers (MRNs), patient name headers, dates, and health plan beneficiary IDs.',
+    relatedLink: {
+      label: 'Prepare & Strip EXIF from Evidence Photos →',
+      route: '/evidence-photo-prep',
+    },
   },
   {
     question: 'Can I apply continuous Bates numbering across multiple discovery production PDFs?',
     answer:
-      'Yes. Activate the Discovery Productions workflow or upload multiple PDFs at once to automatically calculate continuous sequential Bates ranges across all volumes and export a signed Chain-of-Custody Production Certificate PDF.',
+      'Yes. Activate the Discovery Productions workflow, use the Exhibit Merger & Slip-Sheets builder to combine exhibits with Table of Contents bookmarks, or split multi-volume productions using the Bates Production Splitter.',
+    relatedLink: {
+      label: 'Open Court Exhibit Merger & Slip-Sheets →',
+      route: '/merge-court-exhibits',
+    },
   },
   {
     question: 'What hidden metadata does LegalBates strip on export?',
     answer:
       'When metadata sanitization is enabled, LegalBates purges the PDF Document Info dictionary (Author, Creator, Producer, Title, Subject, Keywords, CreationDate, and ModDate) as well as embedded XMP XML catalog streams and PieceInfo dictionaries.',
+    relatedLink: {
+      label: 'Open Metadata & XMP Sanitization Tool →',
+      route: '/sanitize-pdf-metadata',
+    },
   },
 ];
 
-export const LegalGuidesAndFaqSection: React.FC = () => {
+interface LegalGuidesAndFaqSectionProps {
+  currentRoute?: string;
+  onNavigateToRoute?: (route: string) => void;
+}
+
+export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> = ({
+  currentRoute = '/',
+  onNavigateToRoute,
+}) => {
+  const handleInternalLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    targetRoute: string
+  ) => {
+    if (onNavigateToRoute) {
+      e.preventDefault();
+      onNavigateToRoute(targetRoute);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
     <section
       id="guides"
       aria-labelledby="legal-guides-heading"
       className="py-12 border-t border-slate-200 scroll-mt-16 space-y-12"
     >
-      {/* How-To Guide Articles */}
+      {/* How-To Guide Articles with Contextual Inline Internal Links */}
       <div>
         <div className="max-w-3xl mb-8">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#1D4ED8] mb-2">
@@ -55,57 +90,140 @@ export const LegalGuidesAndFaqSection: React.FC = () => {
             How to Bates Stamp &amp; Permanently Redact Legal PDFs
           </h2>
           <p className="text-sm sm:text-base text-slate-600 mt-1.5">
-            Court-ready document numbering, irreversible PII/PHI de-identification, and forensic metadata scrubbing in four verifiable steps.
+            Court-ready document numbering, irreversible PII/PHI de-identification, and forensic
+            metadata scrubbing in four verifiable steps.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          <article className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
-            <span className="inline-block text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md mb-3">
-              Step 01
-            </span>
-            <h3 className="text-base font-bold text-slate-900 mb-1.5">
-              Load PDFs Locally (Up to 50MB)
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Drag and drop court exhibits, financial wire schedules, or medical charts into the browser workspace. Every file is verified via PDF magic-byte headers without leaving your device.
-            </p>
+          <article className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col justify-between gap-3">
+            <div>
+              <span className="inline-block text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md mb-3">
+                Step 01
+              </span>
+              <h3 className="text-base font-bold text-slate-900 mb-1.5">
+                Load &amp; Normalize PDFs (Up to 50MB)
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Drag and drop court exhibits, financial wire schedules, or medical charts into the
+                browser workspace, or standardize mixed scan sizes first with the{' '}
+                <a
+                  href="/normalize-pdf-margins"
+                  onClick={(e) => handleInternalLinkClick(e, '/normalize-pdf-margins')}
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  Page Size &amp; Margin Normalizer
+                </a>
+                .
+              </p>
+            </div>
+            <a
+              href="/merge-court-exhibits"
+              onClick={(e) => handleInternalLinkClick(e, '/merge-court-exhibits')}
+              className="text-xs font-semibold text-[#2563EB] hover:underline"
+            >
+              Combine Exhibits &amp; Slip-Sheets →
+            </a>
           </article>
 
-          <article className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
-            <span className="inline-block text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md mb-3">
-              Step 02
-            </span>
-            <h3 className="text-base font-bold text-slate-900 mb-1.5">
-              Configure Sequential Bates Stamps
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Specify custom prefixes (<code className="font-mono text-slate-800">EXH-</code>, <code className="font-mono text-slate-800">PROD-</code>, <code className="font-mono text-slate-800">CONFIDENTIAL-</code>), starting sequence numbers, 3–8 digit zero-padding, and margin placement with live canvas preview.
-            </p>
+          <article className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col justify-between gap-3">
+            <div>
+              <span className="inline-block text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md mb-3">
+                Step 02
+              </span>
+              <h3 className="text-base font-bold text-slate-900 mb-1.5">
+                Configure Sequential Bates Stamps
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Specify custom prefixes (<code className="font-mono text-slate-800">EXH-</code>,{' '}
+                <code className="font-mono text-slate-800">PROD-</code>,{' '}
+                <code className="font-mono text-slate-800">CONFIDENTIAL-</code>) or apply protective
+                order banners via{' '}
+                <a
+                  href="/privilege-watermark-pdf"
+                  onClick={(e) => handleInternalLinkClick(e, '/privilege-watermark-pdf')}
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  Privilege &amp; Confidentiality Stamps
+                </a>
+                .
+              </p>
+            </div>
+            <a
+              href="/bates-stamp-pdf"
+              onClick={(e) => handleInternalLinkClick(e, '/bates-stamp-pdf')}
+              className="text-xs font-semibold text-[#2563EB] hover:underline"
+            >
+              Open Bates Numbering Workspace →
+            </a>
           </article>
 
-          <article className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
-            <span className="inline-block text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md mb-3">
-              Step 03
-            </span>
-            <h3 className="text-base font-bold text-slate-900 mb-1.5">
-              Auto-Scan &amp; Draw Redactions
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Run automated regex scans for SSNs, Aadhaar numbers, bank routing/IBAN codes, and HIPAA Safe Harbor 18 identifiers, or drag directly on the PDF canvas to mark custom redaction zones.
-            </p>
+          <article className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col justify-between gap-3">
+            <div>
+              <span className="inline-block text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md mb-3">
+                Step 03
+              </span>
+              <h3 className="text-base font-bold text-slate-900 mb-1.5">
+                Auto-Scan &amp; Draw Redactions
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Run automated regex scans for SSNs, Aadhaar numbers, bank routing/IBAN codes, and
+                HIPAA Safe Harbor 18 identifiers, or resize photographic exhibits in the{' '}
+                <a
+                  href="/image-resizer"
+                  onClick={(e) => handleInternalLinkClick(e, '/image-resizer')}
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  Image Resizer &amp; Compressor
+                </a>
+                .
+              </p>
+            </div>
+            <a
+              href="/redact-pdf"
+              onClick={(e) => handleInternalLinkClick(e, '/redact-pdf')}
+              className="text-xs font-semibold text-[#2563EB] hover:underline"
+            >
+              Open 300-DPI PDF Redactor →
+            </a>
           </article>
 
-          <article className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
-            <span className="inline-block text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md mb-3">
-              Step 04
-            </span>
-            <h3 className="text-base font-bold text-slate-900 mb-1.5">
-              Flatten at 300 DPI &amp; Strip XMP
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Export flattened pages with zero underlying text streams and sanitized Document Info / XMP metadata dictionaries, accompanied by an immutable Chain-of-Custody Audit Log.
-            </p>
+          <article className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-col justify-between gap-3">
+            <div>
+              <span className="inline-block text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md mb-3">
+                Step 04
+              </span>
+              <h3 className="text-base font-bold text-slate-900 mb-1.5">
+                Flatten at 300 DPI &amp; Strip XMP
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Export flattened pages with zero underlying text streams and sanitized Document Info /
+                XMP metadata dictionaries using{' '}
+                <a
+                  href="/sanitize-pdf-metadata"
+                  onClick={(e) => handleInternalLinkClick(e, '/sanitize-pdf-metadata')}
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  Metadata &amp; XMP Sanitization
+                </a>
+                , or convert to archival{' '}
+                <a
+                  href="/pdf-to-pdfa"
+                  onClick={(e) => handleInternalLinkClick(e, '/pdf-to-pdfa')}
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  PDF/A
+                </a>
+                .
+              </p>
+            </div>
+            <a
+              href="/sanitize-pdf-metadata"
+              onClick={(e) => handleInternalLinkClick(e, '/sanitize-pdf-metadata')}
+              className="text-xs font-semibold text-[#2563EB] hover:underline"
+            >
+              Sanitize PDF Metadata →
+            </a>
           </article>
         </div>
       </div>
@@ -121,7 +239,9 @@ export const LegalGuidesAndFaqSection: React.FC = () => {
             eDiscovery, Redaction &amp; Privacy Architecture
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Answers for litigation teams, paralegals, and compliance officers regarding zero-retention processing, FRCP discovery numbering, and HIPAA Safe Harbor de-identification.
+            Answers for litigation teams, paralegals, and compliance officers regarding
+            zero-retention processing, FRCP discovery numbering, and HIPAA Safe Harbor
+            de-identification.
           </p>
           <div className="pt-2 space-y-2 text-xs text-slate-600">
             <div className="flex items-center gap-2">
@@ -148,12 +268,32 @@ export const LegalGuidesAndFaqSection: React.FC = () => {
                   ▼
                 </span>
               </summary>
-              <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                {item.answer}
-              </p>
+              <div className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 space-y-2">
+                <p>{item.answer}</p>
+                {item.relatedLink && (
+                  <div>
+                    <a
+                      href={item.relatedLink.route}
+                      onClick={(e) => handleInternalLinkClick(e, item.relatedLink!.route)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
+                    >
+                      <span>{item.relatedLink.label}</span>
+                    </a>
+                  </div>
+                )}
+              </div>
             </details>
           ))}
         </div>
+      </div>
+
+      {/* Contextual Related Tools & Full Categorized Internal Linking Directory */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-2xs">
+        <RelatedToolsInternalLinks
+          route={currentRoute}
+          onNavigate={onNavigateToRoute}
+          heading="Featured Legal, PDF & Image Utilities"
+        />
       </div>
     </section>
   );

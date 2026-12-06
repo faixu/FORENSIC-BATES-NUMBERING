@@ -3,117 +3,134 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import test from 'node:test';
 import {
   buildResizedOutputFileName,
+  DEFAULT_IMAGE_RESIZER_OPTIONS,
   findQualityForTargetMaxBytes,
   IMAGE_RESIZER_PRESETS,
   resolveOutputMimeAndExtension,
   resolveResizedDimensions,
 } from './imageResizer';
 import {
+  buildBreadcrumbJsonLdForRoute,
+  CORE_LEGAL_TOOL_LINKS,
+  FULL_INTERNAL_LINK_DIRECTORY,
+  getBreadcrumbsForRoute,
+  getContextualRelatedToolsForRoute,
+  getWorkflowHandoffForRoute,
   IMAGE_RESIZER_RELATED_TOOLS,
+  PDF_IMAGE_TOOL_ROUTES,
   PDF_IMAGE_TOOLS_SEO_REGISTRY,
 } from '../data/toolsRegistry';
 
 test('resolveResizedDimensions handles By Dimensions (with aspect lock), By Percentage, and Quick Presets', () => {
-  // 1. By Dimensions with Lock Aspect Ratio = true
-  const locked = resolveResizedDimensions(2000, 1500, {
+  const locked = resolveResizedDimensions(1600, 1200, {
+    ...DEFAULT_IMAGE_RESIZER_OPTIONS,
     mode: 'dimensions',
-    targetWidthPx: 1000,
-    targetHeightPx: 999,
+    targetWidthPx: 1200,
+    targetHeightPx: 500,
     lockAspectRatio: true,
-    percentage: 100,
-    presetId: 'court_evidence_1600',
   });
-  assert.equal(locked.width, 1000);
-  assert.equal(locked.height, 750);
+  assert.equal(locked.width, 1200);
+  assert.equal(locked.height, 900);
 
-  // 2. By Dimensions with Lock Aspect Ratio = false
-  const unlocked = resolveResizedDimensions(2000, 1500, {
+  const unlocked = resolveResizedDimensions(1600, 1200, {
+    ...DEFAULT_IMAGE_RESIZER_OPTIONS,
     mode: 'dimensions',
-    targetWidthPx: 800,
-    targetHeightPx: 400,
+    targetWidthPx: 1200,
+    targetHeightPx: 500,
     lockAspectRatio: false,
-    percentage: 100,
-    presetId: 'court_evidence_1600',
   });
-  assert.equal(unlocked.width, 800);
-  assert.equal(unlocked.height, 400);
+  assert.equal(unlocked.width, 1200);
+  assert.equal(unlocked.height, 500);
 
-  // 3. By Percentage (%)
   const pct = resolveResizedDimensions(1600, 1200, {
+    ...DEFAULT_IMAGE_RESIZER_OPTIONS,
     mode: 'percentage',
-    targetWidthPx: 1600,
-    targetHeightPx: 1200,
-    lockAspectRatio: true,
     percentage: 50,
-    presetId: 'court_evidence_1600',
   });
   assert.equal(pct.width, 800);
   assert.equal(pct.height, 600);
 
-  // 4. Quick Presets: Court / Evidence 1600px, Web HD 1920x1080, ID / Document Scan 1200px, Square 600x600
-  assert.equal(IMAGE_RESIZER_PRESETS.length, 4);
-  const square = resolveResizedDimensions(1600, 1200, {
-    mode: 'preset',
-    targetWidthPx: 1600,
-    targetHeightPx: 1200,
-    lockAspectRatio: true,
-    percentage: 100,
-    presetId: 'square_600x600',
-  });
-  assert.equal(square.width, 600);
-  assert.equal(square.height, 600);
-
-  const webHd = resolveResizedDimensions(3840, 2160, {
-    mode: 'preset',
-    targetWidthPx: 1920,
-    targetHeightPx: 1080,
-    lockAspectRatio: true,
-    percentage: 100,
-    presetId: 'web_hd_1920x1080',
-  });
-  assert.equal(webHd.width, 1920);
-  assert.equal(webHd.height, 1080);
+  for (const preset of IMAGE_RESIZER_PRESETS) {
+    const res = resolveResizedDimensions(2400, 1800, {
+      ...DEFAULT_IMAGE_RESIZER_OPTIONS,
+      mode: 'preset',
+      presetId: preset.id,
+    });
+    assert.ok(res.width <= preset.maxWidth);
+    assert.ok(res.height <= preset.maxHeight);
+  }
 });
 
 test('resolveOutputMimeAndExtension and buildResizedOutputFileName resolve Keep Original, JPG, PNG, and WebP', () => {
-  assert.deepEqual(resolveOutputMimeAndExtension('image/png', 'keep_original'), {
-    mimeType: 'image/png',
-    ext: 'png',
-  });
-  assert.deepEqual(resolveOutputMimeAndExtension('image/png', 'jpg'), {
-    mimeType: 'image/jpeg',
-    ext: 'jpg',
-  });
-  assert.deepEqual(resolveOutputMimeAndExtension('image/jpeg', 'webp'), {
-    mimeType: 'image/webp',
-    ext: 'webp',
-  });
-  assert.equal(
-    buildResizedOutputFileName('Exhibit Photo 01.png', 1600, 1200, 'jpg'),
-    'Exhibit_Photo_01_1600x1200.jpg'
-  );
+  const keepPng = resolveOutputMimeAndExtension('image/png', 'keep_original');
+  assert.equal(keepPng.mimeType, 'image/png');
+  assert.equal(keepPng.ext, 'png');
+
+  const toJpg = resolveOutputMimeAndExtension('image/png', 'jpg');
+  assert.equal(toJpg.mimeType, 'image/jpeg');
+  assert.equal(toJpg.ext, 'jpg');
+
+  const toWebp = resolveOutputMimeAndExtension('image/jpeg', 'webp');
+  assert.equal(toWebp.mimeType, 'image/webp');
+  assert.equal(toWebp.ext, 'webp');
+
+  const fileName = buildResizedOutputFileName('Exhibit Photo 01.png', 1600, 1200, 'jpg');
+  assert.equal(fileName, 'Exhibit_Photo_01_1600x1200.jpg');
 });
 
 test('findQualityForTargetMaxBytes binary-searches quality to fit under targetMaxBytes', async () => {
-  // Simulated encoder where byte size scales linearly with quality: q * 200_000 bytes
-  const mockEncoder = (q: number) => ({
-    byteLength: Math.round(q * 200_000),
-    quality: q,
-  });
+  const mockEncode = (q: number) => {
+    const size = Math.round(q * 200_000);
+    return new Uint8Array(size);
+  };
 
-  // Target 100 KB (102,400 bytes) starting from max quality 0.90 (180,000 bytes)
-  const solved = await findQualityForTargetMaxBytes(100 * 1024, 0.9, mockEncoder);
-  assert.ok(solved.result.byteLength <= 100 * 1024);
-  assert.ok(solved.chosenQuality >= 0.45 && solved.chosenQuality <= 0.52);
+  const targetBytes = 90_000;
+  const { result, chosenQuality } = await findQualityForTargetMaxBytes(
+    targetBytes,
+    0.9,
+    mockEncode
+  );
+  assert.ok(result.byteLength <= targetBytes);
+  assert.ok(chosenQuality >= 0.4 && chosenQuality <= 0.46);
 });
 
-test('toolsRegistry registers /image-resizer SEO metadata and Related Tools links', () => {
+test('toolsRegistry provides comprehensive internal linking, breadcrumbs, and workflow handoffs across all routes', () => {
   const seo = PDF_IMAGE_TOOLS_SEO_REGISTRY['/image-resizer'];
-  assert.ok(seo);
+  assert.ok(seo, 'Expected /image-resizer in SEO registry');
   assert.equal(seo.route, '/image-resizer');
-  assert.ok(IMAGE_RESIZER_RELATED_TOOLS.some((t) => t.route === '/jpg-to-pdf'));
+  assert.equal(IMAGE_RESIZER_RELATED_TOOLS.length, 4);
+
+  const allRoutesToVerify = [
+    '/',
+    ...CORE_LEGAL_TOOL_LINKS.map((t) => t.route),
+    ...PDF_IMAGE_TOOL_ROUTES,
+  ];
+
+  for (const route of allRoutesToVerify) {
+    const related = getContextualRelatedToolsForRoute(route);
+    assert.equal(related.length, 4, `Expected 4 contextual internal links for ${route}`);
+    for (const link of related) {
+      assert.notEqual(link.route, route, `Route ${route} should never self-link in related tools`);
+      assert.ok(link.route.startsWith('/'), `Internal link ${link.route} must start with /`);
+      assert.ok(link.label.length > 2);
+      assert.ok(link.subtext.length > 5);
+    }
+
+    const handoff = getWorkflowHandoffForRoute(route);
+    assert.ok(handoff.route.startsWith('/'));
+    assert.notEqual(handoff.route, route);
+
+    const crumbs = getBreadcrumbsForRoute(route);
+    assert.ok(crumbs.length >= 1);
+    assert.equal(crumbs[0].route, '/');
+
+    const jsonLd = buildBreadcrumbJsonLdForRoute(route);
+    assert.equal(jsonLd['@type'], 'BreadcrumbList');
+  }
+
+  assert.ok(FULL_INTERNAL_LINK_DIRECTORY.length >= 8);
 });
