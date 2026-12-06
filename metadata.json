@@ -1,0 +1,6 @@
+{
+  "name": "LegalBates — Zero-Upload Bates Stamping & Permanent PDF Redaction",
+  "description": "Production-grade browser-native and FastAPI/PyMuPDF legal PDF workflow platform for Bates numbering, permanent flattened redaction, HIPAA/PII auto-detection, and metadata sanitization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
