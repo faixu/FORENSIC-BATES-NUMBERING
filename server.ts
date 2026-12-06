@@ -105,6 +105,11 @@ async function startServer() {
   // Support up to 65MB JSON payloads (for base64-encoded 50MB PDF payloads)
   app.use(express.json({ limit: '68mb' }));
 
+  // Google Search Console HTML file verification endpoint
+  app.get('/google272431db41c0e72c.html', (_req: Request, res: Response) => {
+    res.type('text/html').send('google-site-verification: google272431db41c0e72c.html');
+  });
+
   // Health Check endpoint (/health and /api/health)
   app.get(['/health', '/api/health'], createRateLimiter(120), (_req: Request, res: Response) => {
     res.json({

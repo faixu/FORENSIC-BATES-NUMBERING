@@ -60,6 +60,9 @@ import {
 import { PdfPreviewCanvas } from './components/PdfPreviewCanvas';
 import { CommonWorkflowsSection } from './components/CommonWorkflowsSection';
 import { AuditLogSection } from './components/AuditLogSection';
+import { LegalGuidesAndFaqSection } from './components/LegalGuidesAndFaqSection';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 interface LoadedDocumentItem {
   id: string;
@@ -267,6 +270,16 @@ export default function App() {
   };
 
   useEffect(() => {
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.href = canonicalUrl;
+    }
+    const ogUrlEl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrlEl) {
+      ogUrlEl.content = canonicalUrl;
+    }
+
     handleLoadSamplePdf('ssn_pii');
     return () => {
       revokeAllObjectUrls();
@@ -759,7 +772,7 @@ export default function App() {
             </div>
 
             <a
-              href="#workflows"
+              href="#guides"
               className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
             >
               Guides
@@ -791,6 +804,8 @@ export default function App() {
                 About
               </button>
             </div>
+
+            <PWAInstallButton />
 
             <button
               type="button"
@@ -1641,6 +1656,9 @@ export default function App() {
           entries={auditLogs}
           onClearLogs={() => setAuditLogs([])}
         />
+
+        {/* Section 4: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage) */}
+        <LegalGuidesAndFaqSection />
       </main>
 
       {/* Info Modal for Privacy / Terms / About / Contact */}
@@ -1710,6 +1728,9 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Workbox Offline Status Banner */}
+      <OfflineIndicator />
 
       {/* Quiet Editorial Footer */}
       <footer className="border-t border-slate-200 bg-white py-6 px-6">
