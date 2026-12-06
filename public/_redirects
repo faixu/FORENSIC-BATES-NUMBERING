@@ -6,6 +6,13 @@
 /evidence-photo-prep /index.html 200
 /split-discovery-pdf /index.html 200
 /normalize-pdf-margins /index.html 200
+/resize-pdf /index.html 200
+/split-pdf /index.html 200
+/add-page-numbers-pdf /index.html 200
+/merge-pdf /index.html 200
+/image-resizer /index.html 200
+/png-to-jpg /index.html 200
+/images-to-pdf /index.html 200
 /court-exhibits /index.html 200
 /discovery-productions /index.html 200
 /redact-ssn-pii /index.html 200

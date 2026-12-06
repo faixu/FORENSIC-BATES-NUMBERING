@@ -13,6 +13,7 @@ import {
   Eye,
   FileBadge,
   FileCheck2,
+  FileImage,
   FilePlus2,
   FileText,
   FolderKanban,
@@ -22,6 +23,7 @@ import {
   Menu,
   Minus,
   Plus,
+  RefreshCw,
   RotateCcw,
   Scale,
   ScanSearch,
@@ -80,6 +82,12 @@ import {
   type SpecializedToolRoute,
 } from './components/CourtFilingToolWorkspace';
 import { EvidencePhotoPrepWorkspace } from './components/EvidencePhotoPrepWorkspace';
+import { PdfImageToolsWorkspace } from './components/PdfImageToolsWorkspace';
+import {
+  PDF_IMAGE_TOOL_ROUTES,
+  PDF_IMAGE_TOOLS_SEO_REGISTRY,
+  type PdfImageToolRoute,
+} from './utils/pdfImageUtilities';
 
 interface LoadedDocumentItem {
   id: string;
@@ -119,6 +127,7 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlsRef = useRef<string[]>([]);
   const toolsDropdownRef = useRef<HTMLDivElement | null>(null);
+  const pdfImageDropdownRef = useRef<HTMLDivElement | null>(null);
 
   const [toolMode, setToolMode] = useState<WorkspaceToolMode>('bates');
   const [enableBatesNumbering, setEnableBatesNumbering] = useState<boolean>(true);
@@ -127,8 +136,10 @@ export default function App() {
   const [batesConfig, setBatesConfig] = useState<BatesConfig>(INITIAL_SCREENSHOT_BATES_CONFIG);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
+  const [pdfImageMenuOpen, setPdfImageMenuOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [mobileToolsAccordionOpen, setMobileToolsAccordionOpen] = useState<boolean>(true);
+  const [mobilePdfImageAccordionOpen, setMobilePdfImageAccordionOpen] = useState<boolean>(true);
   const [infoModal, setInfoModal] = useState<'privacy' | 'terms' | 'about' | 'contact' | null>(null);
   const [currentRoutePath, setCurrentRoutePath] = useState<string>(() => {
     if (typeof window === 'undefined') return '/';
@@ -142,6 +153,11 @@ export default function App() {
     currentRoutePath === '/normalize-pdf-margins'
       ? (currentRoutePath as SpecializedToolRoute)
       : null;
+  const pdfImageToolRoute: PdfImageToolRoute | null = PDF_IMAGE_TOOL_ROUTES.includes(
+    currentRoutePath as PdfImageToolRoute
+  )
+    ? (currentRoutePath as PdfImageToolRoute)
+    : null;
 
   // Loaded PDF documents
   const [documents, setDocuments] = useState<LoadedDocumentItem[]>([]);
@@ -305,6 +321,7 @@ export default function App() {
     const cleanPath = rawPathname.replace(/\/+$/, '').toLowerCase() || '/';
     setCurrentRoutePath(cleanPath);
     const isMerger = cleanPath === '/merge-court-exhibits';
+    const pdfImgSeo = PDF_IMAGE_TOOLS_SEO_REGISTRY[cleanPath as PdfImageToolRoute] || null;
 
     const titleByRoute: Record<string, string> = {
       '/merge-court-exhibits':
@@ -324,10 +341,28 @@ export default function App() {
         ? 'https://www.legalbates.com/'
         : `https://www.legalbates.com${cleanPath}`;
 
-    document.title =
+    const resolvedTitle =
+      pdfImgSeo?.metaTitle ||
       titleByRoute[cleanPath] ||
       'LegalBates — Zero-Upload Bates Stamping & Permanent PDF Redaction';
+    const resolvedDescription =
+      pdfImgSeo?.metaDescription ||
+      'Bates stamp and permanently redact PDFs in your browser with zero server retention. Auto-detect SSN, HIPAA PHI, and financial PII, and strip PDF metadata free.';
 
+    document.title = resolvedTitle;
+
+    const metaDescEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (metaDescEl) {
+      metaDescEl.content = resolvedDescription;
+    }
+    const ogTitleEl = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    if (ogTitleEl) {
+      ogTitleEl.content = resolvedTitle;
+    }
+    const ogDescEl = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+    if (ogDescEl) {
+      ogDescEl.content = resolvedDescription;
+    }
     const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonicalEl) {
       canonicalEl.href = canonicalHref;
@@ -337,55 +372,84 @@ export default function App() {
       ogUrlEl.content = canonicalHref;
     }
 
-    const existingScript = document.getElementById('exhibit-merger-jsonld');
-    if (isMerger) {
-      const jsonLdPayload = {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'WebApplication',
-            '@id': 'https://www.legalbates.com/merge-court-exhibits#webapp',
-            name: 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
-            url: 'https://www.legalbates.com/merge-court-exhibits',
-            applicationCategory: 'BusinessApplication',
-            applicationSubCategory: 'Legal Exhibit Packet Assembly & Slip-Sheet Generator',
-            operatingSystem: 'All',
-            browserRequirements: 'Requires HTML5 and WebAssembly-capable browser',
-            isAccessibleForFree: true,
-            description:
-              'Merge multiple court exhibit PDFs in your browser with zero server uploads. Auto-insert US Letter separator slip-sheets, prepend a Table of Contents Exhibit Index, apply continuous Bates numbering, and attach clickable PDF Bookmarks (Outlines).',
-            offers: {
-              '@type': 'Offer',
-              price: '0',
-              priceCurrency: 'USD',
-              availability: 'https://schema.org/InStock',
-            },
-            featureList: [
-              '100% client-side multi-PDF exhibit merging up to 50MB total with zero server retention',
-              'Customizable US Letter (612x792 pt) exhibit separator slip-sheets (Classic Centered & Bottom-Right Binder Tab)',
-              'Automated Exhibit Index / Table of Contents cover sheet with pre-calculated packet page ranges',
-              'Optional continuous sequential Bates numbering across the packet with slip-sheet skip toggle',
-              'Native clickable PDF Bookmarks (Outlines) and dual PDF + CSV Exhibit Index download',
-            ],
-          },
-          {
-            '@type': 'FAQPage',
-            '@id': 'https://www.legalbates.com/merge-court-exhibits#faq',
-            mainEntity: EXHIBIT_MERGER_FAQ_ITEMS.map((item) => ({
-              '@type': 'Question',
-              name: item.question,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: item.answer,
+    const existingScript = document.getElementById('dynamic-route-jsonld');
+    if (isMerger || pdfImgSeo) {
+      const jsonLdPayload = isMerger
+        ? {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebApplication',
+                '@id': 'https://www.legalbates.com/merge-court-exhibits#webapp',
+                name: 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
+                url: 'https://www.legalbates.com/merge-court-exhibits',
+                applicationCategory: 'BusinessApplication',
+                applicationSubCategory: 'Legal Exhibit Packet Assembly & Slip-Sheet Generator',
+                operatingSystem: 'All',
+                browserRequirements: 'Requires HTML5 and WebAssembly-capable browser',
+                isAccessibleForFree: true,
+                description:
+                  'Merge multiple court exhibit PDFs in your browser with zero server uploads. Auto-insert US Letter separator slip-sheets, prepend a Table of Contents Exhibit Index, apply continuous Bates numbering, and attach clickable PDF Bookmarks (Outlines).',
+                offers: {
+                  '@type': 'Offer',
+                  price: '0',
+                  priceCurrency: 'USD',
+                  availability: 'https://schema.org/InStock',
+                },
               },
-            })),
-          },
-        ],
-      };
+              {
+                '@type': 'FAQPage',
+                '@id': 'https://www.legalbates.com/merge-court-exhibits#faq',
+                mainEntity: EXHIBIT_MERGER_FAQ_ITEMS.map((item) => ({
+                  '@type': 'Question',
+                  name: item.question,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: item.answer,
+                  },
+                })),
+              },
+            ],
+          }
+        : {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'WebApplication',
+                '@id': `https://www.legalbates.com${pdfImgSeo!.route}#webapp`,
+                name: pdfImgSeo!.metaTitle,
+                url: `https://www.legalbates.com${pdfImgSeo!.route}`,
+                applicationCategory: 'UtilitiesApplication',
+                applicationSubCategory: pdfImgSeo!.heroBadge,
+                operatingSystem: 'All',
+                browserRequirements: 'Requires HTML5 Canvas and WebAssembly-capable browser',
+                isAccessibleForFree: true,
+                description: pdfImgSeo!.metaDescription,
+                offers: {
+                  '@type': 'Offer',
+                  price: '0',
+                  priceCurrency: 'USD',
+                  availability: 'https://schema.org/InStock',
+                },
+              },
+              {
+                '@type': 'FAQPage',
+                '@id': `https://www.legalbates.com${pdfImgSeo!.route}#faq`,
+                mainEntity: pdfImgSeo!.faqs.map((item) => ({
+                  '@type': 'Question',
+                  name: item.question,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: item.answer,
+                  },
+                })),
+              },
+            ],
+          };
 
       const scriptEl =
         (existingScript as HTMLScriptElement | null) || document.createElement('script');
-      scriptEl.id = 'exhibit-merger-jsonld';
+      scriptEl.id = 'dynamic-route-jsonld';
       scriptEl.type = 'application/ld+json';
       scriptEl.textContent = JSON.stringify(jsonLdPayload);
       if (!existingScript) {
@@ -445,11 +509,12 @@ export default function App() {
     [hydrateActiveDocument, navigateToPath]
   );
 
-  // Escape-key closing and click-outside dismissal for Unified Tools Dropdown
+  // Escape-key closing and click-outside dismissal for Unified Tools & PDF/Image Tools Dropdowns
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setToolsMenuOpen(false);
+        setPdfImageMenuOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -459,6 +524,12 @@ export default function App() {
         !toolsDropdownRef.current.contains(e.target as Node)
       ) {
         setToolsMenuOpen(false);
+      }
+      if (
+        pdfImageDropdownRef.current &&
+        !pdfImageDropdownRef.current.contains(e.target as Node)
+      ) {
+        setPdfImageMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -956,7 +1027,7 @@ export default function App() {
             </span>
           </a>
 
-          {/* Center Navigation: ONLY Unified Tools ▾ Dropdown & Guides */}
+          {/* Center Navigation: Tools ▾, PDF & Image Tools ▾, and Guides */}
           <nav
             aria-label="Primary Navigation"
             className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-700"
@@ -964,7 +1035,10 @@ export default function App() {
             <div ref={toolsDropdownRef} className="relative">
               <button
                 type="button"
-                onClick={() => setToolsMenuOpen((v) => !v)}
+                onClick={() => {
+                  setToolsMenuOpen((v) => !v);
+                  setPdfImageMenuOpen(false);
+                }}
                 aria-expanded={toolsMenuOpen}
                 aria-controls="unified-tools-dropdown"
                 className="inline-flex items-center gap-1 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md transition-colors whitespace-nowrap shrink-0 py-1 px-1.5"
@@ -1407,13 +1481,178 @@ export default function App() {
               )}
             </div>
 
+            {/* Second Top-Level Header Dropdown: PDF & Image Tools ▾ */}
+            <div ref={pdfImageDropdownRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setPdfImageMenuOpen((v) => !v);
+                  setToolsMenuOpen(false);
+                }}
+                aria-expanded={pdfImageMenuOpen}
+                aria-controls="pdf-image-tools-dropdown"
+                className="inline-flex items-center gap-1 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md transition-colors whitespace-nowrap shrink-0 py-1 px-1.5"
+              >
+                <span>PDF &amp; Image Tools</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-500 transition-transform ${
+                    pdfImageMenuOpen ? 'rotate-180 text-[#2563EB]' : ''
+                  }`}
+                />
+              </button>
+
+              {pdfImageMenuOpen && (
+                <div
+                  id="pdf-image-tools-dropdown"
+                  role="menu"
+                  aria-label="PDF and Image Tools Menu"
+                  className="absolute left-0 mt-2 w-[520px] max-w-[92vw] grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-lg z-40"
+                >
+                  {/* Column 1 — PDF UTILITIES */}
+                  <div className="space-y-1">
+                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      PDF UTILITIES
+                    </div>
+                    {(
+                      [
+                        {
+                          route: '/resize-pdf' as PdfImageToolRoute,
+                          icon: Maximize2,
+                        },
+                        {
+                          route: '/split-pdf' as PdfImageToolRoute,
+                          icon: Scissors,
+                        },
+                        {
+                          route: '/add-page-numbers-pdf' as PdfImageToolRoute,
+                          icon: Hash,
+                        },
+                        {
+                          route: '/merge-pdf' as PdfImageToolRoute,
+                          icon: Layers,
+                        },
+                      ] as const
+                    ).map((item) => {
+                      const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[item.route];
+                      const IconComp = item.icon;
+                      const isActive = currentRoutePath === item.route;
+                      return (
+                        <a
+                          key={item.route}
+                          href={item.route}
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setPdfImageMenuOpen(false);
+                            navigateToPath(item.route);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <IconComp className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                {cfg.dropdownTitle}
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              {cfg.dropdownSubtext}
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+
+                  {/* Column 2 — IMAGE UTILITIES */}
+                  <div className="space-y-1">
+                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      IMAGE UTILITIES
+                    </div>
+                    {(
+                      [
+                        {
+                          route: '/image-resizer' as PdfImageToolRoute,
+                          icon: FileImage,
+                        },
+                        {
+                          route: '/png-to-jpg' as PdfImageToolRoute,
+                          icon: RefreshCw,
+                        },
+                        {
+                          route: '/images-to-pdf' as PdfImageToolRoute,
+                          icon: FileText,
+                        },
+                      ] as const
+                    ).map((item) => {
+                      const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[item.route];
+                      const IconComp = item.icon;
+                      const isActive = currentRoutePath === item.route;
+                      return (
+                        <a
+                          key={item.route}
+                          href={item.route}
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setPdfImageMenuOpen(false);
+                            navigateToPath(item.route);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <IconComp className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                {cfg.dropdownTitle}
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              {cfg.dropdownSubtext}
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <a
               href="#guides"
               onClick={(e) => {
                 if (
                   isExhibitMergerRoute ||
                   isEvidencePhotoPrepRoute ||
-                  specializedToolRoute
+                  specializedToolRoute ||
+                  pdfImageToolRoute
                 ) {
                   e.preventDefault();
                   navigateToPath('/');
@@ -1742,6 +1981,101 @@ export default function App() {
               )}
             </div>
 
+            {/* Mobile Collapsible Section: PDF & Image Tools */}
+            <div className="pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setMobilePdfImageAccordionOpen((v) => !v)}
+                aria-expanded={mobilePdfImageAccordionOpen}
+                aria-controls="mobile-pdf-image-accordion-list"
+                className="w-full flex items-center justify-between px-2 py-2 text-sm font-bold text-[#0F172A] rounded-lg hover:bg-[#F8FAFC]"
+              >
+                <span>PDF &amp; Image Tools</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-500 transition-transform ${
+                    mobilePdfImageAccordionOpen ? 'rotate-180 text-[#2563EB]' : ''
+                  }`}
+                />
+              </button>
+
+              {mobilePdfImageAccordionOpen && (
+                <div
+                  id="mobile-pdf-image-accordion-list"
+                  className="mt-2 space-y-3 pl-1"
+                >
+                  <div className="space-y-1">
+                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      PDF UTILITIES
+                    </div>
+                    {(['/resize-pdf', '/split-pdf', '/add-page-numbers-pdf', '/merge-pdf'] as PdfImageToolRoute[]).map(
+                      (r) => {
+                        const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[r];
+                        return (
+                          <a
+                            key={r}
+                            href={r}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setMobileMenuOpen(false);
+                              navigateToPath(r);
+                            }}
+                            className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                          >
+                            <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                              <FileText className="w-4 h-4" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-xs font-semibold text-[#0F172A]">
+                                {cfg.dropdownTitle}
+                              </span>
+                              <span className="block text-[11px] text-[#64748B]">
+                                {cfg.dropdownSubtext}
+                              </span>
+                            </span>
+                          </a>
+                        );
+                      }
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      IMAGE UTILITIES
+                    </div>
+                    {(['/image-resizer', '/png-to-jpg', '/images-to-pdf'] as PdfImageToolRoute[]).map(
+                      (r) => {
+                        const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[r];
+                        return (
+                          <a
+                            key={r}
+                            href={r}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setMobileMenuOpen(false);
+                              navigateToPath(r);
+                            }}
+                            className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
+                          >
+                            <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
+                              <FileImage className="w-4 h-4" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-xs font-semibold text-[#0F172A]">
+                                {cfg.dropdownTitle}
+                              </span>
+                              <span className="block text-[11px] text-[#64748B]">
+                                {cfg.dropdownSubtext}
+                              </span>
+                            </span>
+                          </a>
+                        );
+                      }
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-700 px-2">
               <a
                 href="#guides"
@@ -1821,6 +2155,14 @@ export default function App() {
           <>
             <CourtFilingToolWorkspace
               route={specializedToolRoute}
+              onAppendAuditLog={appendAuditLog}
+            />
+            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
+          </>
+        ) : pdfImageToolRoute ? (
+          <>
+            <PdfImageToolsWorkspace
+              route={pdfImageToolRoute}
               onAppendAuditLog={appendAuditLog}
             />
             <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
@@ -2812,6 +3154,22 @@ export default function App() {
               >
                 Evidence Photo Prep &amp; EXIF Stripper
               </a>
+              {PDF_IMAGE_TOOL_ROUTES.map((r) => (
+                <React.Fragment key={r}>
+                  <span aria-hidden="true">·</span>
+                  <a
+                    href={r}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateToPath(r);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="hover:text-slate-900 transition-colors"
+                  >
+                    {PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle}
+                  </a>
+                </React.Fragment>
+              ))}
               <span aria-hidden="true">·</span>
               <a
                 href="/about"

@@ -70,7 +70,7 @@ export default defineConfig(() => {
           navigateFallback: 'index.html',
           navigateFallbackAllowlist: [
             /^\/$/,
-            /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)\/?$/i,
+            /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|resize-pdf|split-pdf|add-page-numbers-pdf|merge-pdf|image-resizer|png-to-jpg|images-to-pdf|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)\/?$/i,
           ],
           navigateFallbackDenylist: [
             /^\/api\//,
