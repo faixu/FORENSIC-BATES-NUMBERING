@@ -15,6 +15,7 @@ export default defineConfig(() => {
         includeAssets: [
           'google272431db41c0e72c.html',
           'BingSiteAuth.xml',
+          'yandex_e0653b89191fb4e0.html',
           'llms.txt',
           'index.md',
           '404.html',
@@ -79,6 +80,7 @@ export default defineConfig(() => {
             /^\/index\.md$/i,
             /^\/google272431db41c0e72c\.html$/,
             /^\/BingSiteAuth\.xml$/i,
+            /^\/yandex_e0653b89191fb4e0\.html$/i,
             /^\/sitemap\.xml$/i,
             /^\/robots\.txt$/i,
           ],

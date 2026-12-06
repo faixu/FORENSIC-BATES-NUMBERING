@@ -143,6 +143,13 @@ async function startServer() {
     );
   });
 
+  // Yandex Webmaster HTML file verification endpoint
+  app.get('/yandex_e0653b89191fb4e0.html', (_req: Request, res: Response) => {
+    res.type('text/html').send(
+      '<html>\n    <head>\n        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n    </head>\n    <body>Verification: e0653b89191fb4e0</body>\n</html>'
+    );
+  });
+
   // robots.txt with Content-Signal directive
   app.get('/robots.txt', (_req: Request, res: Response) => {
     const robotsPath = path.join(__dirname, 'public', 'robots.txt');
