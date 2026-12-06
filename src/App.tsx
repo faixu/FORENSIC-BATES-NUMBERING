@@ -25,6 +25,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 import type * as pdfjsLib from 'pdfjs-dist';
 import {
   DEFAULT_BATES_CONFIG,
@@ -1840,6 +1841,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      <Analytics />
     </div>
   );
 }
