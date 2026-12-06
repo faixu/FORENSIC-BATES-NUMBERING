@@ -412,8 +412,9 @@ if ("document" in globalThis) {
     sheetsMap.set(el.getAttribute("data-vite-dev-id"), el);
   });
 }
-export class ErrorOverlay extends HTMLElement {
-  close() { this.remove(); }
+const BaseHTMLElement = typeof HTMLElement !== "undefined" ? HTMLElement : class {};
+export class ErrorOverlay extends BaseHTMLElement {
+  close() { if (typeof this.remove === "function") this.remove(); }
 }
 export function updateStyle(id, content) {
   if (!("document" in globalThis)) return;
