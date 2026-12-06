@@ -8,6 +8,7 @@ import {
   calculateBatesPosition,
   clampPaddingDigits,
   computeBatchBatesRanges,
+  evaluateForensicCompliance,
   formatBatesLabel,
   scanTextItemsForRedactions,
   validatePdfFile,
@@ -146,3 +147,34 @@ test('validatePdfFile enforces 50MB limit and %PDF- magic byte signature', () =>
   assert.equal(validatePdfFile('huge.pdf', MAX_PDF_FILE_SIZE_BYTES + 1, validHeader).valid, false);
   assert.equal(validatePdfFile('fake.pdf', 2048, badHeader).valid, false);
 });
+
+test('evaluateForensicCompliance distinguishes exposed vs sanitized metadata snapshots', () => {
+  const dirtyReport = evaluateForensicCompliance({
+    title: 'Confidential Draft',
+    author: 'Julian Mercer',
+    subject: '(Not set)',
+    keywords: '(Not set)',
+    creator: 'Acrobat',
+    producer: 'Distiller',
+    creationDate: '2026-02-14 14:22:10 UTC',
+    modificationDate: '2026-03-01 09:15:44 UTC',
+    hasXmpStream: true,
+  });
+  assert.equal(dirtyReport.isClean, false);
+  assert.equal(dirtyReport.exposedFields.length, 7);
+
+  const cleanReport = evaluateForensicCompliance({
+    title: '(Not set)',
+    author: '(Not set)',
+    subject: '(Not set)',
+    keywords: '(Not set)',
+    creator: '(Not set)',
+    producer: '(Not set)',
+    creationDate: '1970-01-01 00:00:00 UTC',
+    modificationDate: '1970-01-01 00:00:00 UTC',
+    hasXmpStream: false,
+  });
+  assert.equal(cleanReport.isClean, true);
+  assert.equal(cleanReport.exposedFields.length, 0);
+});
+

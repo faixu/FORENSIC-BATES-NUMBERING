@@ -463,3 +463,136 @@ export async function generateSampleLegalPdf(): Promise<Uint8Array> {
 
   return await pdfDoc.save();
 }
+
+export async function generateSecondaryDiscoveryPdf(): Promise<Uint8Array> {
+  const pdfDoc = await PDFDocument.create();
+  pdfDoc.setTitle('Supplemental Custodial Production — Exhibit B Emails & Wire Confirmations');
+  pdfDoc.setAuthor('Forensic Discovery Archive');
+  pdfDoc.setCreator('Relativity Export Utility');
+  pdfDoc.setProducer('PDFium Engine');
+
+  const serifFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+  const serifBold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
+
+  const page1 = pdfDoc.addPage([612, 792]);
+  page1.drawText('SUPPLEMENTAL DISCOVERY PRODUCTION — CUSTODIAL MEMORANDUM (VOL. II)', {
+    x: 54,
+    y: 720,
+    size: 12,
+    font: serifBold,
+    color: rgb(0.08, 0.1, 0.14),
+  });
+  page1.drawLine({
+    start: { x: 54, y: 706 },
+    end: { x: 558, y: 706 },
+    thickness: 0.75,
+    color: rgb(0.75, 0.78, 0.82),
+  });
+
+  const lines1 = [
+    'Custodian: Henrik Lindqvist | Production Volume: PROD-VOL-002',
+    'Custodian Tax / SSN Reference: 624-58-1920',
+    'Custodian Direct Email: h.lindqvist@stockholm-escrow.se',
+    'Escrow Settlement Account Number: 9930184421',
+    'Correspondent ABA Routing: 021000021',
+    '',
+    'This supplemental production volume follows immediately in sequence after the',
+    'primary litigation exhibit bundle to verify continuous cross-document Bates',
+    'stamping across multi-file eDiscovery batches.',
+  ];
+  let y = 672;
+  for (const line of lines1) {
+    page1.drawText(line, { x: 54, y, size: 10.5, font: serifFont, color: rgb(0.1, 0.12, 0.16) });
+    y -= line === '' ? 14 : 21;
+  }
+
+  const page2 = pdfDoc.addPage([612, 792]);
+  page2.drawText('SUPPLEMENTAL PRODUCTION — CUSTODIAL VERIFICATION SIGNATURE PAGE', {
+    x: 54,
+    y: 720,
+    size: 12,
+    font: serifBold,
+    color: rgb(0.08, 0.1, 0.14),
+  });
+  page2.drawText(
+    'Attested under penalty of perjury pursuant to 28 U.S.C. § 1746. Verified Date: 03/12/2026.',
+    { x: 54, y: 685, size: 10.5, font: serifFont, color: rgb(0.1, 0.12, 0.16) }
+  );
+
+  return await pdfDoc.save();
+}
+
+export async function generateBatchProductionCertificatePdf(
+  ranges: Array<{
+    fileName: string;
+    pageCount: number;
+    firstStamp: string;
+    lastStamp: string;
+  }>,
+  config: BatesConfig
+): Promise<Uint8Array> {
+  const pdfDoc = await PDFDocument.create();
+  const serifFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+  const serifBold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
+  const monoFont = await pdfDoc.embedFont(StandardFonts.Courier);
+
+  const page = pdfDoc.addPage([612, 792]);
+  page.drawText('LEGALBATES — CERTIFICATE OF BATES PRODUCTION & CHAIN OF CUSTODY', {
+    x: 54,
+    y: 725,
+    size: 12,
+    font: serifBold,
+    color: rgb(0.07, 0.09, 0.15),
+  });
+  page.drawText(
+    `Generated UTC: ${new Date().toISOString().slice(0, 19).replace('T', ' ')} | Alignment: ${config.alignment} | Font: ${config.fontFamily} ${config.fontSize}pt`,
+    { x: 54, y: 704, size: 9.5, font: serifFont, color: rgb(0.3, 0.34, 0.4) }
+  );
+  page.drawLine({
+    start: { x: 54, y: 692 },
+    end: { x: 558, y: 692 },
+    thickness: 0.75,
+    color: rgb(0.75, 0.78, 0.82),
+  });
+
+  let y = 662;
+  const totalPages = ranges.reduce((acc, r) => acc + r.pageCount, 0);
+  page.drawText(
+    `Total Documents Produced: ${ranges.length}   |   Aggregate Pages Stamped: ${totalPages}   |   Metadata Stripped: ${
+      config.sanitizeMetadataOnExport ? 'YES (Info + XMP Purged)' : 'NO'
+    }`,
+    { x: 54, y, size: 10, font: serifBold, color: rgb(0.1, 0.12, 0.16) }
+  );
+  y -= 30;
+
+  ranges.forEach((item, idx) => {
+    if (y < 90) return;
+    page.drawText(
+      `${String(idx + 1).padStart(2, '0')}. ${item.fileName} (${item.pageCount} pages)`,
+      { x: 54, y, size: 10.5, font: serifBold, color: rgb(0.1, 0.12, 0.16) }
+    );
+    y -= 16;
+    page.drawText(`    Bates Sequence Range: ${item.firstStamp}  -->  ${item.lastStamp}`, {
+      x: 54,
+      y,
+      size: 10,
+      font: monoFont,
+      color: rgb(0.2, 0.24, 0.3),
+    });
+    y -= 24;
+  });
+
+  sanitizePdfLibDocumentMetadata(pdfDoc);
+  return await pdfDoc.save({ useObjectStreams: true });
+}
+
+export function uint8ArrayToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+

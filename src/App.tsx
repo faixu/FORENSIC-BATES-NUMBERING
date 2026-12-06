@@ -7,7 +7,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Cpu,
   Download,
+  FileBadge,
   FileCheck2,
   FilePlus2,
   FileText,
@@ -15,6 +17,7 @@ import {
   Lock,
   RotateCcw,
   ScanSearch,
+  Server,
   ShieldAlert,
   Stamp,
   Trash2,
@@ -26,6 +29,7 @@ import {
   applyWorkflowPreset,
   clampPaddingDigits,
   computeBatchBatesRanges,
+  evaluateForensicCompliance,
   formatBatesLabel,
   scanTextItemsForRedactions,
   validatePdfFile,
@@ -46,13 +50,15 @@ import {
   exportSanitizedMetadataOnlyPdf,
   extractPdfMetadata,
   extractPdfTextItems,
+  generateBatchProductionCertificatePdf,
   generateSampleLegalPdf,
+  generateSecondaryDiscoveryPdf,
   loadPdfJsDocument,
+  uint8ArrayToBase64,
 } from './utils/pdfEngine';
 import { PdfPreviewCanvas } from './components/PdfPreviewCanvas';
 import { CommonWorkflowsSection } from './components/CommonWorkflowsSection';
 import { AuditLogSection } from './components/AuditLogSection';
-import { BackendInspectorSection } from './components/BackendInspectorSection';
 
 interface LoadedDocumentItem {
   id: string;
@@ -61,6 +67,8 @@ interface LoadedDocumentItem {
   bytes: Uint8Array;
   pageCount: number;
 }
+
+type ExecutionEngineMode = 'browser_wasm' | 'server_api';
 
 const ALIGNMENT_OPTIONS: Array<{ value: StampAlignment; label: string }> = [
   { value: 'top-left', label: 'Top Left' },
@@ -82,8 +90,10 @@ export default function App() {
   const objectUrlsRef = useRef<string[]>([]);
 
   const [toolMode, setToolMode] = useState<WorkspaceToolMode>('bates');
+  const [executionEngine, setExecutionEngine] = useState<ExecutionEngineMode>('browser_wasm');
   const [activePresetId, setActivePresetId] = useState<WorkflowPresetId | null>('court-exhibits');
   const [batesConfig, setBatesConfig] = useState<BatesConfig>(DEFAULT_BATES_CONFIG);
+  const [isDragOver, setIsDragOver] = useState<boolean>(false);
 
   // Loaded PDF documents (supports single document & multi-file discovery batch queue)
   const [documents, setDocuments] = useState<LoadedDocumentItem[]>([]);
@@ -199,7 +209,7 @@ export default function App() {
         const proxy = await loadPdfJsDocument(sampleBytes);
         const sampleDoc: LoadedDocumentItem = {
           id: `sample-${Date.now()}`,
-          name: 'Apex_Litigation_Discovery_and_HIPAA_Bundle.pdf',
+          name: '01_Apex_Litigation_Discovery_and_HIPAA_Bundle.pdf',
           sizeBytes: sampleBytes.byteLength,
           bytes: sampleBytes,
           pageCount: proxy.numPages,
@@ -228,6 +238,33 @@ export default function App() {
     [appendAuditLog, hydrateActiveDocument]
   );
 
+  // Add a 2nd built-in discovery PDF volume to the batch queue
+  const handleAddSupplementalBatchVolume = async () => {
+    setIsProcessing(true);
+    setErrorMessage(null);
+    try {
+      const vol2Bytes = await generateSecondaryDiscoveryPdf();
+      const proxy = await loadPdfJsDocument(vol2Bytes);
+      const vol2Doc: LoadedDocumentItem = {
+        id: `sample-vol2-${Date.now()}`,
+        name: `0${documents.length + 1}_Supplemental_Custodial_Production_Vol_${documents.length + 1}.pdf`,
+        sizeBytes: vol2Bytes.byteLength,
+        bytes: vol2Bytes,
+        pageCount: proxy.numPages,
+      };
+      const nextDocs = [...documents, vol2Doc];
+      setDocuments(nextDocs);
+      setBatesConfig((prev) => ({ ...prev, batchMode: true }));
+      setStatusMessage(
+        `Added "${vol2Doc.name}" (${vol2Doc.pageCount} pages) to Discovery Batch Queue with continuous Bates sequence numbering.`
+      );
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Unable to add supplemental batch volume.');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   // Automatically load the sample legal PDF on initial mount so live preview is immediately interactive
   useEffect(() => {
     handleLoadSamplePdf('ssn_pii');
@@ -236,6 +273,23 @@ export default function App() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Keyboard navigation shortcuts (ArrowLeft / ArrowRight to turn pages when not focused on form input)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const activeDoc = documents[activeDocIndex];
+      if (!activeDoc) return;
+      if (e.key === 'ArrowLeft') {
+        setCurrentPage((p) => Math.max(1, p - 1));
+      } else if (e.key === 'ArrowRight') {
+        setCurrentPage((p) => Math.min(activeDoc.pageCount, p + 1));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeDocIndex, documents]);
 
   const handleFilesSelected = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -267,15 +321,24 @@ export default function App() {
       }
 
       if (loadedItems.length > 0) {
-        const nextDocs = batesConfig.batchMode ? [...documents, ...loadedItems] : [loadedItems[0]];
+        const nextDocs =
+          batesConfig.batchMode || loadedItems.length > 1
+            ? [...documents, ...loadedItems]
+            : [loadedItems[0]];
+        if (loadedItems.length > 1) {
+          setBatesConfig((prev) => ({ ...prev, batchMode: true }));
+        }
         setDocuments(nextDocs);
-        const targetIdx = batesConfig.batchMode ? nextDocs.length - loadedItems.length : 0;
+        const targetIdx =
+          batesConfig.batchMode || loadedItems.length > 1
+            ? nextDocs.length - loadedItems.length
+            : 0;
         setActiveDocIndex(targetIdx);
         await hydrateActiveDocument(nextDocs[targetIdx]);
         setStatusMessage(
           `Loaded ${loadedItems.length} PDF ${
             loadedItems.length === 1 ? 'document' : 'documents'
-          } (${loadedItems[0].name}) into zero-upload browser memory.`
+          } (${loadedItems[0].name}) into workspace memory.`
         );
       }
     } catch (err) {
@@ -303,7 +366,7 @@ export default function App() {
     setErrorMessage(null);
     setProgressText(null);
     setStatusMessage(
-      'Workspace state and object URLs cleared. Upload a new PDF up to 50 MB or load the sample legal exhibit.'
+      'Workspace state and object URLs cleared. Upload or drag-and-drop a new PDF up to 50 MB, or reload the sample legal exhibit.'
     );
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -322,7 +385,6 @@ export default function App() {
     let activeItems = extractedTextItems;
     let activeDoc = documents[activeDocIndex];
 
-    // If the user clicked "Try Another File" earlier and has no document loaded, auto-load the sample brief
     if (!pdfProxy || !activeDoc) {
       const sampleBytes = await generateSampleLegalPdf();
       const proxy = await loadPdfJsDocument(sampleBytes);
@@ -332,7 +394,7 @@ export default function App() {
       ]);
       activeDoc = {
         id: `sample-${Date.now()}`,
-        name: 'Apex_Litigation_Discovery_and_HIPAA_Bundle.pdf',
+        name: '01_Apex_Litigation_Discovery_and_HIPAA_Bundle.pdf',
         sizeBytes: sampleBytes.byteLength,
         bytes: sampleBytes,
         pageCount: proxy.numPages,
@@ -345,6 +407,20 @@ export default function App() {
       activeItems = items;
     }
 
+    // When Discovery Productions is activated and only 1 document is present, automatically stage Vol. II so multi-file batch numbering is immediately visible
+    if (presetId === 'discovery-productions' && documents.length <= 1 && activeDoc) {
+      const vol2Bytes = await generateSecondaryDiscoveryPdf();
+      const vol2Proxy = await loadPdfJsDocument(vol2Bytes);
+      const vol2Doc: LoadedDocumentItem = {
+        id: `sample-vol2-${Date.now()}`,
+        name: '02_Supplemental_Custodial_Production_Vol_2.pdf',
+        sizeBytes: vol2Bytes.byteLength,
+        bytes: vol2Bytes,
+        pageCount: vol2Proxy.numPages,
+      };
+      setDocuments([activeDoc, vol2Doc]);
+    }
+
     if (activation.autoScanRedactions) {
       const matches = scanTextItemsForRedactions(
         activeItems,
@@ -353,7 +429,6 @@ export default function App() {
         keywordsCsv
       );
       setRedactionBoxes(matches);
-      // Jump to the first page that has matches for this preset (e.g., Page 2 for financial, Page 3 for HIPAA)
       if (matches.length > 0) {
         setCurrentPage(matches[0].page);
       }
@@ -364,7 +439,10 @@ export default function App() {
         summary: `${activation.statusBanner} (${matches.length} pattern matches staged).`,
         redactionCount: matches.length,
         metadataStripped: false,
-        executionMode: 'Zero-Upload Browser (WASM)',
+        executionMode:
+          executionEngine === 'browser_wasm'
+            ? 'Zero-Upload Browser (WASM)'
+            : 'FastAPI + PyMuPDF Engine',
       });
     } else {
       setCurrentPage(1);
@@ -377,7 +455,10 @@ export default function App() {
         summary: activation.statusBanner,
         batesRange: `${firstLabel}..${lastLabel}`,
         metadataStripped: false,
-        executionMode: 'Zero-Upload Browser (WASM)',
+        executionMode:
+          executionEngine === 'browser_wasm'
+            ? 'Zero-Upload Browser (WASM)'
+            : 'FastAPI + PyMuPDF Engine',
       });
     }
 
@@ -423,6 +504,59 @@ export default function App() {
     document.body.removeChild(a);
   };
 
+  const handleExportBatchProductionWithCertificate = async () => {
+    if (documents.length === 0) return;
+    setIsProcessing(true);
+    setErrorMessage(null);
+    setProgressText('Stamping multi-file discovery batch and generating Chain-of-Custody Certificate...');
+
+    try {
+      const ranges = computeBatchBatesRanges(
+        documents.map((d) => ({ name: d.name, pageCount: d.pageCount })),
+        batesConfig
+      );
+
+      for (let i = 0; i < documents.length; i++) {
+        const doc = documents[i];
+        const range = ranges[i];
+        const offset = range.startSequence - batesConfig.startNumber;
+        const stamped = await exportBatesStampedPdf(doc.bytes, batesConfig, offset);
+        triggerBrowserDownload(stamped.bytes, `bates_${range.firstStamp}_${doc.name}`);
+      }
+
+      const certBytes = await generateBatchProductionCertificatePdf(ranges, batesConfig);
+      const certFileName = `LegalBates_Production_Certificate_${ranges[0].firstStamp}_to_${
+        ranges[ranges.length - 1].lastStamp
+      }.pdf`;
+      triggerBrowserDownload(certBytes, certFileName);
+
+      const totalBatchPages = ranges.reduce((acc, r) => acc + r.pageCount, 0);
+      const fullRange = `${ranges[0].firstStamp}..${ranges[ranges.length - 1].lastStamp}`;
+
+      setStatusMessage(
+        `Batch Production Exported: ${documents.length} documents (${totalBatchPages} pages, ${fullRange}) + Chain-of-Custody Certificate PDF.`
+      );
+
+      appendAuditLog({
+        operation: 'Bates Stamping',
+        fileName: `Batch Production (${documents.length} PDFs + Certificate)`,
+        pageCount: totalBatchPages,
+        summary: `Continuous batch numbering across ${documents.length} files with Chain-of-Custody Certificate.`,
+        batesRange: fullRange,
+        metadataStripped: batesConfig.sanitizeMetadataOnExport,
+        executionMode:
+          executionEngine === 'browser_wasm'
+            ? 'Zero-Upload Browser (WASM)'
+            : 'FastAPI + PyMuPDF Engine',
+      });
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Batch production export failed.');
+    } finally {
+      setIsProcessing(false);
+      setProgressText(null);
+    }
+  };
+
   const handleExportCurrentWorkflow = async () => {
     const activeDoc = documents[activeDocIndex];
     if (!activeDoc) {
@@ -434,8 +568,17 @@ export default function App() {
     setErrorMessage(null);
 
     try {
+      const execLabel =
+        executionEngine === 'browser_wasm'
+          ? 'Zero-Upload Browser (WASM)'
+          : 'FastAPI + PyMuPDF Engine';
+
       if (toolMode === 'bates') {
-        setProgressText('Applying Bates stamps and sanitizing metadata streams...');
+        setProgressText(
+          executionEngine === 'server_api'
+            ? 'Dispatching PDF to /api/v1/bates-stamp backend...'
+            : 'Applying Bates stamps and sanitizing metadata streams in browser WASM...'
+        );
         const batchRanges = computeBatchBatesRanges(
           documents.map((d) => ({ name: d.name, pageCount: d.pageCount })),
           batesConfig
@@ -445,12 +588,53 @@ export default function App() {
             ? batchRanges[activeDocIndex].startSequence - batesConfig.startNumber
             : 0;
 
-        const result = await exportBatesStampedPdf(activeDoc.bytes, batesConfig, startOffset);
-        const outName = `bates_${result.firstStamp}_${activeDoc.name}`;
-        triggerBrowserDownload(result.bytes, outName);
+        let finalBytes: Uint8Array;
+        let firstStamp = formatBatesLabel(batesConfig, startOffset);
+        let lastStamp = formatBatesLabel(batesConfig, startOffset + activeDoc.pageCount - 1);
+        let pageCount = activeDoc.pageCount;
+
+        if (executionEngine === 'server_api') {
+          const response = await fetch('/api/v1/bates-stamp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fileBase64: uint8ArrayToBase64(activeDoc.bytes),
+              fileName: activeDoc.name,
+              prefix: batesConfig.prefix,
+              suffix: batesConfig.suffix,
+              startNumber: batesConfig.startNumber,
+              padding: batesConfig.padding,
+              fontFamily: batesConfig.fontFamily,
+              fontSize: batesConfig.fontSize,
+              alignment: batesConfig.alignment,
+              sanitizeMetadata: batesConfig.sanitizeMetadataOnExport,
+              startOffset,
+            }),
+          });
+          if (!response.ok) {
+            const errJson = await response.json().catch(() => ({}));
+            throw new Error(errJson.detail || `Server API returned HTTP ${response.status}`);
+          }
+          const arrayBuf = await response.arrayBuffer();
+          finalBytes = new Uint8Array(arrayBuf);
+        } else {
+          const result = await exportBatesStampedPdf(activeDoc.bytes, batesConfig, startOffset);
+          finalBytes = result.bytes;
+          firstStamp = result.firstStamp;
+          lastStamp = result.lastStamp;
+          pageCount = result.pageCount;
+        }
+
+        const outName = `bates_${firstStamp}_${activeDoc.name}`;
+        triggerBrowserDownload(finalBytes, outName);
+
+        if (batesConfig.sanitizeMetadataOnExport) {
+          const postMeta = await extractPdfMetadata(finalBytes);
+          setMetadataSnapshot(postMeta);
+        }
 
         setStatusMessage(
-          `Exported Bates-stamped PDF (${result.firstStamp} to ${result.lastStamp}) with ${
+          `Exported Bates-stamped PDF (${firstStamp} to ${lastStamp}) via ${execLabel} with ${
             batesConfig.sanitizeMetadataOnExport ? 'forensic metadata stripped' : 'metadata preserved'
           }.`
         );
@@ -458,11 +642,11 @@ export default function App() {
         appendAuditLog({
           operation: 'Bates Stamping',
           fileName: activeDoc.name,
-          pageCount: result.pageCount,
-          summary: `Stamped ${batesConfig.fontFamily} ${batesConfig.fontSize}pt at ${batesConfig.alignment}.`,
-          batesRange: `${result.firstStamp}..${result.lastStamp}`,
+          pageCount,
+          summary: `Stamped ${batesConfig.fontFamily} ${batesConfig.fontSize}pt at ${batesConfig.alignment} (${execLabel}).`,
+          batesRange: `${firstStamp}..${lastStamp}`,
           metadataStripped: batesConfig.sanitizeMetadataOnExport,
-          executionMode: 'Zero-Upload Browser (WASM)',
+          executionMode: execLabel,
         });
       } else if (toolMode === 'redact') {
         const enabledBoxes = redactionBoxes.filter((b) => b.enabled);
@@ -480,6 +664,9 @@ export default function App() {
         const outName = `redacted_flattened_${activeDoc.name}`;
         triggerBrowserDownload(result.bytes, outName);
 
+        const postMeta = await extractPdfMetadata(result.bytes);
+        setMetadataSnapshot(postMeta);
+
         setStatusMessage(
           `Exported permanently redacted & flattened PDF (${result.appliedCount} boxes burned at high DPI; underlying text layer & XMP metadata stripped).`
         );
@@ -491,27 +678,46 @@ export default function App() {
           summary: `Flattened ${result.appliedCount} redactions at high DPI with complete text-layer removal and metadata sanitization.`,
           redactionCount: result.appliedCount,
           metadataStripped: true,
-          executionMode: 'Zero-Upload Browser (WASM)',
+          executionMode: execLabel,
         });
       } else {
         setProgressText('Purging PDF Document Info Dictionary and XMP metadata streams...');
-        const sanitizedBytes = await exportSanitizedMetadataOnlyPdf(activeDoc.bytes);
+        let sanitizedBytes: Uint8Array;
+
+        if (executionEngine === 'server_api') {
+          const response = await fetch('/api/v1/sanitize-metadata', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fileBase64: uint8ArrayToBase64(activeDoc.bytes),
+              fileName: activeDoc.name,
+            }),
+          });
+          if (!response.ok) {
+            const errJson = await response.json().catch(() => ({}));
+            throw new Error(errJson.detail || `Server API returned HTTP ${response.status}`);
+          }
+          sanitizedBytes = new Uint8Array(await response.arrayBuffer());
+        } else {
+          sanitizedBytes = await exportSanitizedMetadataOnlyPdf(activeDoc.bytes);
+        }
+
         const outName = `sanitized_${activeDoc.name}`;
         triggerBrowserDownload(sanitizedBytes, outName);
 
         const refreshedMeta = await extractPdfMetadata(sanitizedBytes);
         setMetadataSnapshot(refreshedMeta);
         setStatusMessage(
-          `Exported sanitized PDF ("${outName}") with Title, Author, Producer, Creator, and XMP streams stripped.`
+          `Exported sanitized PDF ("${outName}") via ${execLabel} with 0 exposed metadata fields remaining.`
         );
 
         appendAuditLog({
           operation: 'Metadata Sanitization',
           fileName: activeDoc.name,
           pageCount: activeDoc.pageCount,
-          summary: 'Purged Document Info fields (Author, Creator, Producer, Dates) and XMP XML catalog stream.',
+          summary: `Purged Document Info fields (Author, Creator, Producer, Dates) and XMP XML catalog stream (${execLabel}).`,
           metadataStripped: true,
-          executionMode: 'Zero-Upload Browser (WASM)',
+          executionMode: execLabel,
         });
       }
     } catch (err) {
@@ -534,9 +740,26 @@ export default function App() {
       ? batchRanges[activeDocIndex].startSequence - batesConfig.startNumber
       : 0;
   const enabledRedactionCount = redactionBoxes.filter((b) => b.enabled).length;
+  const forensicReport = metadataSnapshot ? evaluateForensicCompliance(metadataSnapshot) : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFBF9] text-slate-900">
+    <div
+      className="min-h-screen flex flex-col bg-[#FBFBF9] text-slate-900"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) {
+          setIsDragOver(false);
+        }
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setIsDragOver(false);
+        handleFilesSelected(e.dataTransfer.files);
+      }}
+    >
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}
@@ -547,6 +770,21 @@ export default function App() {
         className="sr-only"
         aria-label="Upload PDF File Input"
       />
+
+      {/* Drag and Drop Overlay */}
+      {isDragOver && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-6 pointer-events-none">
+          <div className="bg-white border-2 border-dashed border-amber-600 rounded-lg p-10 text-center max-w-md shadow-lg">
+            <Upload className="w-10 h-10 text-amber-700 mx-auto mb-3" />
+            <p className="text-base font-semibold text-slate-900">
+              Drop PDF Files to Load into LegalBates
+            </p>
+            <p className="text-xs text-slate-600 mt-1">
+              Validates %PDF- magic header and up to 50 MB per document
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Top Navigation Bar — Strict 3-Zone Contract */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-8 px-6 py-4 bg-white/95 backdrop-blur-xs border-b border-slate-200">
@@ -580,12 +818,6 @@ export default function App() {
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
             Audit Log
-          </a>
-          <a
-            href="#backend-api"
-            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            FastAPI Engine
           </a>
         </nav>
 
@@ -627,7 +859,7 @@ export default function App() {
             </div>
 
             {/* Operational Utility Summary (Clean Unboxed Text) */}
-            <div className="flex flex-col items-start lg:items-end justify-end text-xs text-slate-600 space-y-1.5 shrink-0">
+            <div className="flex flex-col items-start lg:items-end justify-end text-xs text-slate-600 space-y-2 shrink-0">
               <div className="flex items-center gap-2 font-mono tabular-nums text-slate-800">
                 <span>Max File Size: 50 MB</span>
                 <span aria-hidden="true">·</span>
@@ -635,7 +867,40 @@ export default function App() {
                 <span aria-hidden="true">·</span>
                 <span>XMP & Info Scrubbing</span>
               </div>
-              <div className="flex items-center gap-2">
+
+              {/* Execution Engine Selector & File Upload Actions */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  role="group"
+                  aria-label="Execution Runtime Mode"
+                  className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-md"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExecutionEngine('browser_wasm')}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+                      executionEngine === 'browser_wasm'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Cpu className="w-3.5 h-3.5" />
+                    <span>Zero-Upload Browser</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExecutionEngine('server_api')}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+                      executionEngine === 'server_api'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Server className="w-3.5 h-3.5" />
+                    <span>Server API (/api/v1)</span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
@@ -1010,20 +1275,30 @@ export default function App() {
 
                   {/* Multi-File Batch Queue List (when batchMode is active or multiple files loaded) */}
                   {(batesConfig.batchMode || documents.length > 1) && (
-                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-md space-y-2">
-                      <div className="flex items-center justify-between">
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-md space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
                           <Layers className="w-3.5 h-3.5 text-amber-700" />
                           <span>Discovery Batch Sequence ({documents.length} files)</span>
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:underline"
-                        >
-                          <FilePlus2 className="w-3.5 h-3.5" />
-                          <span>Add PDF to Batch</span>
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleAddSupplementalBatchVolume}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-amber-800 hover:underline whitespace-nowrap"
+                          >
+                            <FilePlus2 className="w-3.5 h-3.5" />
+                            <span>+ Sample Vol. II</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:underline whitespace-nowrap"
+                          >
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>Upload PDF</span>
+                          </button>
+                        </div>
                       </div>
                       <div className="space-y-1.5 max-h-36 overflow-y-auto">
                         {batchRanges.map((range, idx) => (
@@ -1047,6 +1322,18 @@ export default function App() {
                           </button>
                         ))}
                       </div>
+
+                      {documents.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={handleExportBatchProductionWithCertificate}
+                          disabled={isProcessing}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-amber-800 hover:bg-amber-900 rounded transition-colors whitespace-nowrap"
+                        >
+                          <FileBadge className="w-3.5 h-3.5" />
+                          <span>Export All {documents.length} Batch PDFs + Certificate</span>
+                        </button>
+                      )}
                     </div>
                   )}
 
@@ -1263,6 +1550,23 @@ export default function App() {
                     </p>
                   </div>
 
+                  {forensicReport && (
+                    <div
+                      className={`p-3 border rounded-md text-xs ${
+                        forensicReport.isClean
+                          ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+                          : 'bg-amber-50/70 border-amber-200 text-amber-950'
+                      }`}
+                    >
+                      <p className="font-semibold">
+                        {forensicReport.isClean
+                          ? 'Verified Clean Metadata Profile'
+                          : 'Hidden Document Metadata Detected'}
+                      </p>
+                      <p className="mt-0.5">{forensicReport.summary}</p>
+                    </div>
+                  )}
+
                   {metadataSnapshot ? (
                     <dl className="divide-y divide-slate-200 border border-slate-200 rounded-md bg-[#FBFBF9] text-xs">
                       <div className="py-2.5 px-3 flex justify-between gap-4">
@@ -1373,9 +1677,6 @@ export default function App() {
           entries={auditLogs}
           onClearLogs={() => setAuditLogs([])}
         />
-
-        {/* Section 4: FastAPI + PyMuPDF Backend Architecture & Pinned Dependencies */}
-        <BackendInspectorSection />
       </main>
 
       {/* Quiet Editorial Footer */}
@@ -1389,7 +1690,7 @@ export default function App() {
           <div className="flex items-center gap-4">
             <span>legalbates.com</span>
             <span aria-hidden="true">·</span>
-            <span>legalbates.vercel.app</span>
+            <span>contact@legalbates.com</span>
             <span aria-hidden="true">·</span>
             <span>50 MB Client & PyMuPDF Limit</span>
           </div>

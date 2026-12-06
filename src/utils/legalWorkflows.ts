@@ -499,3 +499,56 @@ export function validatePdfFile(
   }
   return { valid: true };
 }
+
+export interface ForensicComplianceReport {
+  isClean: boolean;
+  exposedFields: string[];
+  clearedFields: string[];
+  summary: string;
+}
+
+export function evaluateForensicCompliance(
+  meta: PdfMetadataSnapshot
+): ForensicComplianceReport {
+  const exposedFields: string[] = [];
+  const clearedFields: string[] = [];
+
+  const checkField = (label: string, val: string, isEpochAcceptable = false) => {
+    const normalized = (val || '').trim();
+    const isCleared =
+      !normalized ||
+      normalized === '(Not set)' ||
+      (isEpochAcceptable && normalized.startsWith('1970-01-01'));
+    if (isCleared) {
+      clearedFields.push(label);
+    } else {
+      exposedFields.push(`${label}: ${normalized}`);
+    }
+  };
+
+  checkField('Title', meta.title);
+  checkField('Author', meta.author);
+  checkField('Subject', meta.subject);
+  checkField('Keywords', meta.keywords);
+  checkField('Creator', meta.creator);
+  checkField('Producer', meta.producer);
+  checkField('CreationDate', meta.creationDate, true);
+  checkField('ModDate', meta.modificationDate, true);
+
+  if (meta.hasXmpStream) {
+    exposedFields.push('XMP Catalog Stream: Present');
+  } else {
+    clearedFields.push('XMP Catalog Stream');
+  }
+
+  const isClean = exposedFields.length === 0;
+  return {
+    isClean,
+    exposedFields,
+    clearedFields,
+    summary: isClean
+      ? 'Forensic Verification Passed: 0 hidden metadata or XMP fields exposed.'
+      : `${exposedFields.length} metadata fields currently present in PDF dictionary (will be purged on sanitized export).`,
+  };
+}
+
