@@ -24,6 +24,11 @@ LegalBates (`https://www.legalbates.com/`) is a zero-upload legal PDF processing
    - Purges the PDF Document Info dictionary (`Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer`, `CreationDate`, `ModDate`).
    - Deletes embedded XMP XML catalog metadata streams and `PieceInfo` dictionaries on export.
 
+4. **Exhibit Merger & Slip-Sheets** (`/merge-court-exhibits`)
+   - Merges multiple court exhibit PDFs locally in browser memory up to 50MB total.
+   - Inserts customizable US Letter (612x792 pt) exhibit separator slip-sheets (`Classic Centered` or `Bottom-Right Tab`) with Alphabetical, Numeric, or Custom Prefix numbering.
+   - Prepends a formatted Exhibit Index / Table of Contents cover page, applies optional continuous Bates numbering, embeds clickable PDF Bookmarks (Outlines), and exports both `Court-Exhibit-Packet.pdf` and `Exhibit-Index.csv`.
+
 ## Pre-Configured Legal Practice Workflows
 
 - [Court Exhibits](https://www.legalbates.com/court-exhibits): `EXHIBIT-A-` prefix, top-right, Times-Roman 11pt.

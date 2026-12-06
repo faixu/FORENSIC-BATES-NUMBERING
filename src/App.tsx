@@ -63,6 +63,10 @@ import { AuditLogSection } from './components/AuditLogSection';
 import { LegalGuidesAndFaqSection } from './components/LegalGuidesAndFaqSection';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import {
+  EXHIBIT_MERGER_FAQ_ITEMS,
+  ExhibitMergerWorkspace,
+} from './components/ExhibitMergerWorkspace';
 
 interface LoadedDocumentItem {
   id: string;
@@ -110,6 +114,10 @@ export default function App() {
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
   const [infoModal, setInfoModal] = useState<'privacy' | 'terms' | 'about' | 'contact' | null>(null);
+  const [isExhibitMergerRoute, setIsExhibitMergerRoute] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/merge-court-exhibits';
+  });
 
   // Loaded PDF documents
   const [documents, setDocuments] = useState<LoadedDocumentItem[]>([]);
@@ -269,18 +277,103 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
-    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+  const applyRouteSeoMetadata = useCallback((rawPathname: string) => {
+    const cleanPath = rawPathname.replace(/\/+$/, '').toLowerCase() || '/';
+    const isMerger = cleanPath === '/merge-court-exhibits';
+    setIsExhibitMergerRoute(isMerger);
+
+    const canonicalHref = isMerger
+      ? 'https://www.legalbates.com/merge-court-exhibits'
+      : cleanPath === '/'
+      ? 'https://www.legalbates.com/'
+      : `https://www.legalbates.com${cleanPath}`;
+
+    document.title = isMerger
+      ? 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates'
+      : 'LegalBates — Zero-Upload Bates Stamping & Permanent PDF Redaction';
+
     const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonicalEl) {
-      canonicalEl.href = canonicalUrl;
+      canonicalEl.href = canonicalHref;
     }
     const ogUrlEl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
     if (ogUrlEl) {
-      ogUrlEl.content = canonicalUrl;
+      ogUrlEl.content = canonicalHref;
     }
 
-    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    const existingScript = document.getElementById('exhibit-merger-jsonld');
+    if (isMerger) {
+      const jsonLdPayload = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebApplication',
+            '@id': 'https://www.legalbates.com/merge-court-exhibits#webapp',
+            name: 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
+            url: 'https://www.legalbates.com/merge-court-exhibits',
+            applicationCategory: 'BusinessApplication',
+            applicationSubCategory: 'Legal Exhibit Packet Assembly & Slip-Sheet Generator',
+            operatingSystem: 'All',
+            browserRequirements: 'Requires HTML5 and WebAssembly-capable browser',
+            isAccessibleForFree: true,
+            description:
+              'Merge multiple court exhibit PDFs in your browser with zero server uploads. Auto-insert US Letter separator slip-sheets, prepend a Table of Contents Exhibit Index, apply continuous Bates numbering, and attach clickable PDF Bookmarks (Outlines).',
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+            },
+            featureList: [
+              '100% client-side multi-PDF exhibit merging up to 50MB total with zero server retention',
+              'Customizable US Letter (612x792 pt) exhibit separator slip-sheets (Classic Centered & Bottom-Right Binder Tab)',
+              'Automated Exhibit Index / Table of Contents cover sheet with pre-calculated packet page ranges',
+              'Optional continuous sequential Bates numbering across the packet with slip-sheet skip toggle',
+              'Native clickable PDF Bookmarks (Outlines) and dual PDF + CSV Exhibit Index download',
+            ],
+          },
+          {
+            '@type': 'FAQPage',
+            '@id': 'https://www.legalbates.com/merge-court-exhibits#faq',
+            mainEntity: EXHIBIT_MERGER_FAQ_ITEMS.map((item) => ({
+              '@type': 'Question',
+              name: item.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.answer,
+              },
+            })),
+          },
+        ],
+      };
+
+      const scriptEl =
+        (existingScript as HTMLScriptElement | null) || document.createElement('script');
+      scriptEl.id = 'exhibit-merger-jsonld';
+      scriptEl.type = 'application/ld+json';
+      scriptEl.textContent = JSON.stringify(jsonLdPayload);
+      if (!existingScript) {
+        document.head.appendChild(scriptEl);
+      }
+    } else if (existingScript) {
+      existingScript.remove();
+    }
+  }, []);
+
+  const navigateToPath = useCallback(
+    (targetPath: string) => {
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+      applyRouteSeoMetadata(targetPath);
+    },
+    [applyRouteSeoMetadata]
+  );
+
+  useEffect(() => {
+    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+    applyRouteSeoMetadata(path);
+
     const presetMap: Record<string, WorkflowPresetId> = {
       '/court-exhibits': 'court-exhibits',
       '/discovery-productions': 'discovery-productions',
@@ -317,8 +410,17 @@ export default function App() {
       setStatusMessage(activation.statusBanner);
     }
 
-    handleLoadSamplePdf(presetMap[path] ? applyWorkflowPreset(presetMap[path], batesConfig).redactionCategory : 'ssn_pii');
+    handleLoadSamplePdf(
+      presetMap[path] ? applyWorkflowPreset(presetMap[path], batesConfig).redactionCategory : 'ssn_pii'
+    );
+
+    const handlePopState = () => {
+      applyRouteSeoMetadata(window.location.pathname);
+    };
+    window.addEventListener('popstate', handlePopState);
+
     return () => {
+      window.removeEventListener('popstate', handlePopState);
       revokeAllObjectUrls();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -735,7 +837,12 @@ export default function App() {
         <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
           {/* Left Brand: Blue Scales Icon + LegalPDFTools */}
           <a
-            href="#workspace"
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              setToolsMenuOpen(false);
+              navigateToPath('/');
+            }}
             className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight whitespace-nowrap shrink-0"
           >
             <span className="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center shadow-2xs">
@@ -768,17 +875,19 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => {
+                      navigateToPath('/bates-stamp-pdf');
                       setToolMode('bates');
                       setEnableBatesNumbering(true);
                       setToolsMenuOpen(false);
                     }}
                     className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
                   >
-                    Bates Numbering & Stamping
+                    Bates Numbering &amp; Stamping
                   </button>
                   <button
                     type="button"
                     onClick={() => {
+                      navigateToPath('/redact-pdf');
                       setToolMode('redact');
                       setEnableRedactionMode(true);
                       setToolsMenuOpen(false);
@@ -790,16 +899,39 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => {
+                      navigateToPath('/sanitize-pdf-metadata');
                       setToolMode('metadata');
                       setToolsMenuOpen(false);
                     }}
                     className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
                   >
-                    Metadata & XMP Sanitization
+                    Metadata &amp; XMP Sanitization
                   </button>
                   <a
+                    href="/merge-court-exhibits"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setToolsMenuOpen(false);
+                      navigateToPath('/merge-court-exhibits');
+                    }}
+                    className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
+                  >
+                    Exhibit Merger &amp; Slip-Sheets
+                  </a>
+                  <a
                     href="#workflows"
-                    onClick={() => setToolsMenuOpen(false)}
+                    onClick={(e) => {
+                      setToolsMenuOpen(false);
+                      if (isExhibitMergerRoute) {
+                        e.preventDefault();
+                        navigateToPath('/');
+                        setTimeout(() => {
+                          document
+                            .getElementById('workflows')
+                            ?.scrollIntoView({ behavior: 'smooth' });
+                        }, 50);
+                      }
+                    }}
                     className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
                   >
                     Common Legal Practice Presets
@@ -810,6 +942,15 @@ export default function App() {
 
             <a
               href="#guides"
+              onClick={(e) => {
+                if (isExhibitMergerRoute) {
+                  e.preventDefault();
+                  navigateToPath('/');
+                  setTimeout(() => {
+                    document.getElementById('guides')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 50);
+                }
+              }}
               className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
             >
               Guides
@@ -869,11 +1010,18 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
-        {/* Centered Hero Section — Matches Attached Screenshot */}
-        <section className="text-center max-w-5xl mx-auto mb-11">
-          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
-            Bates Stamp &amp; Permanently Redact PDFs
-          </h1>
+        {isExhibitMergerRoute ? (
+          <>
+            <ExhibitMergerWorkspace onAppendAuditLog={appendAuditLog} />
+            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
+          </>
+        ) : (
+          <>
+            {/* Centered Hero Section — Matches Attached Screenshot */}
+            <section className="text-center max-w-5xl mx-auto mb-11">
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
+                Bates Stamp &amp; Permanently Redact PDFs
+              </h1>
           <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
             Professional legal document processing in your browser. Zero server retention.
             <br />
@@ -1708,6 +1856,8 @@ export default function App() {
 
         {/* Section 4: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage) */}
         <LegalGuidesAndFaqSection />
+          </>
+        )}
       </main>
 
       {/* Info Modal for Privacy / Terms / About / Contact */}
@@ -1783,60 +1933,112 @@ export default function App() {
 
       {/* Quiet Editorial Footer */}
       <footer className="border-t border-slate-200 bg-white py-6 px-6">
-        <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div>
-            <span className="font-semibold text-slate-900">LegalBates</span>
-            <span className="mx-2" aria-hidden="true">·</span>
-            <span>Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <a
-              href="/about"
-              onClick={(e) => {
-                e.preventDefault();
-                setInfoModal('about');
-              }}
-              className="hover:text-slate-900 transition-colors"
-            >
-              About
-            </a>
-            <span aria-hidden="true">·</span>
-            <a
-              href="/privacy"
-              onClick={(e) => {
-                e.preventDefault();
-                setInfoModal('privacy');
-              }}
-              className="hover:text-slate-900 transition-colors"
-            >
-              Privacy
-            </a>
-            <span aria-hidden="true">·</span>
-            <a
-              href="/terms"
-              onClick={(e) => {
-                e.preventDefault();
-                setInfoModal('terms');
-              }}
-              className="hover:text-slate-900 transition-colors"
-            >
-              Terms
-            </a>
-            <span aria-hidden="true">·</span>
-            <a
-              href="/contact"
-              onClick={(e) => {
-                e.preventDefault();
-                setInfoModal('contact');
-              }}
-              className="hover:text-slate-900 transition-colors"
-            >
-              Contact
-            </a>
-            <span aria-hidden="true">·</span>
-            <a href="mailto:contact@legalbates.com" className="hover:text-slate-900 transition-colors">
-              contact@legalbates.com
-            </a>
+        <div className="max-w-[1380px] mx-auto flex flex-col gap-3 text-xs text-slate-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span className="font-semibold text-slate-900">LegalBates</span>
+              <span className="mx-2" aria-hidden="true">·</span>
+              <span>Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="/bates-stamp-pdf"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPath('/bates-stamp-pdf');
+                  setToolMode('bates');
+                  setEnableBatesNumbering(true);
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Bates Stamp PDF
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/redact-pdf"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPath('/redact-pdf');
+                  setToolMode('redact');
+                  setEnableRedactionMode(true);
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Permanent PDF Redaction
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/sanitize-pdf-metadata"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPath('/sanitize-pdf-metadata');
+                  setToolMode('metadata');
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Metadata Sanitization
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/merge-court-exhibits"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPath('/merge-court-exhibits');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="font-medium text-[#1D4ED8] hover:text-blue-800 transition-colors"
+              >
+                Exhibit Merger &amp; Slip-Sheets
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setInfoModal('about');
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                About
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setInfoModal('privacy');
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Privacy
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setInfoModal('terms');
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Terms
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setInfoModal('contact');
+                }}
+                className="hover:text-slate-900 transition-colors"
+              >
+                Contact
+              </a>
+              <span aria-hidden="true">·</span>
+              <a href="mailto:contact@legalbates.com" className="hover:text-slate-900 transition-colors">
+                contact@legalbates.com
+              </a>
+            </div>
           </div>
         </div>
       </footer>

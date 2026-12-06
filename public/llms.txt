@@ -10,6 +10,7 @@ LegalBates provides litigation attorneys, paralegals, eDiscovery specialists, an
 - [Bates Stamp PDF Tool](https://www.legalbates.com/bates-stamp-pdf): Sequential Bates numbering with customizable prefix, suffix, 3 to 8 digit zero-padding, margin alignment, and continuous multi-file discovery batch sequences.
 - [Permanent PDF Redaction Tool](https://www.legalbates.com/redact-pdf): 300-DPI raster-flattened permanent PDF redaction that burns opaque redaction boxes, removes underlying text streams, and strips XMP metadata.
 - [PDF Metadata & XMP Sanitization Tool](https://www.legalbates.com/sanitize-pdf-metadata): Forensic purging of PDF Document Info dictionaries (Author, Creator, Producer, Dates) and XMP XML catalog streams.
+- [Exhibit Merger & Slip-Sheets Tool](https://www.legalbates.com/merge-court-exhibits): Court-ready multi-PDF merger that inserts US Letter (612x792 pt) separator slip-sheets, prepends a Table of Contents Exhibit Index cover sheet, applies optional continuous Bates numbering, and embeds clickable PDF Bookmarks (Outlines).
 
 ## Pre-Configured Practice Workflows
 

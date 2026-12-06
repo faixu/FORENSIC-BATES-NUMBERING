@@ -31,6 +31,7 @@ const VALID_SPA_PATHS = new Set([
   '/bates-stamp-pdf',
   '/redact-pdf',
   '/sanitize-pdf-metadata',
+  '/merge-court-exhibits',
   '/court-exhibits',
   '/discovery-productions',
   '/redact-ssn-pii',

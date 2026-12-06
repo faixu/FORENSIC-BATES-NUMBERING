@@ -70,7 +70,12 @@ export interface PdfMetadataSnapshot {
 export interface AuditLogEntry {
   id: string;
   timestamp: string;
-  operation: 'Bates Stamping' | 'Permanent Redaction' | 'Metadata Sanitization' | 'Preset Activated';
+  operation:
+    | 'Bates Stamping'
+    | 'Permanent Redaction'
+    | 'Metadata Sanitization'
+    | 'Preset Activated'
+    | 'Exhibit Merger';
   fileName: string;
   pageCount: number;
   summary: string;

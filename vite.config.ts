@@ -70,7 +70,7 @@ export default defineConfig(() => {
           navigateFallback: 'index.html',
           navigateFallbackAllowlist: [
             /^\/$/,
-            /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)\/?$/i,
+            /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|merge-court-exhibits|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)\/?$/i,
           ],
           navigateFallbackDenylist: [
             /^\/api\//,

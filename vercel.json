@@ -83,6 +83,7 @@
     { "source": "/bates-stamp-pdf", "destination": "/index.html" },
     { "source": "/redact-pdf", "destination": "/index.html" },
     { "source": "/sanitize-pdf-metadata", "destination": "/index.html" },
+    { "source": "/merge-court-exhibits", "destination": "/index.html" },
     { "source": "/court-exhibits", "destination": "/index.html" },
     { "source": "/discovery-productions", "destination": "/index.html" },
     { "source": "/redact-ssn-pii", "destination": "/index.html" },
