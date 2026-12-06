@@ -2,19 +2,14 @@
 
 @layer base {
   :root {
-    --font-display: 'Fraunces', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #FBFBF9;
-    color: #0F172A;
-  }
-
-  h1, h2, .font-editorial {
-    font-family: var(--font-display);
+    background-color: #F9FAFB;
+    color: #111827;
   }
 
   .font-mono, .tabular-nums {

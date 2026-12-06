@@ -18,16 +18,13 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
     <section
       id="workflows"
       aria-labelledby="common-workflows-heading"
-      className="py-12 border-t border-slate-200"
+      className="py-12 border-t border-slate-200 scroll-mt-20"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <p className="text-xs font-mono uppercase tracking-widest text-slate-500 mb-2">
-            02. Practice-Specific Presets
-          </p>
           <h2
             id="common-workflows-heading"
-            className="text-2xl md:text-3xl font-semibold text-slate-900 tracking-tight"
+            className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight"
           >
             Common Legal Workflows
           </h2>
@@ -46,28 +43,27 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
           return (
             <article
               key={preset.id}
-              className={`flex flex-col justify-between p-6 bg-white border rounded-lg transition-colors ${
+              className={`flex flex-col justify-between p-6 bg-white border rounded-2xl transition-colors ${
                 isActive
-                  ? 'border-slate-900 ring-1 ring-slate-900'
-                  : 'border-slate-200 hover:border-slate-400'
+                  ? 'border-[#1D4ED8] ring-1 ring-[#1D4ED8]'
+                  : 'border-slate-200 hover:border-slate-300'
               }`}
             >
               <div>
-                {/* Unboxed metadata header */}
                 <div className="flex items-center justify-between text-xs text-slate-500 mb-3">
                   <span className="font-mono tabular-nums">
                     0{index + 1} · {preset.practiceArea}
                   </span>
-                  <span className="font-medium text-slate-700">
+                  <span className="font-medium text-[#1D4ED8]">
                     {isActive ? 'Active in Workspace' : preset.badgeText}
                   </span>
                 </div>
 
-                <h3 className="text-lg font-semibold text-slate-900 mb-1.5">
+                <h3 className="text-lg font-bold text-slate-900 mb-1.5">
                   {preset.title}
                 </h3>
 
-                <p className="text-xs font-mono text-amber-800 mb-3">
+                <p className="text-xs font-mono text-[#1D4ED8] mb-3">
                   {preset.details}
                 </p>
 
@@ -84,9 +80,9 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
                   type="button"
                   onClick={() => onActivatePreset(preset.id)}
                   aria-label={`Open Tool for ${preset.title}`}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'bg-amber-700 text-white hover:bg-amber-800'
+                      ? 'bg-[#1D4ED8] text-white hover:bg-blue-800'
                       : 'bg-slate-900 text-white hover:bg-slate-800'
                   }`}
                 >

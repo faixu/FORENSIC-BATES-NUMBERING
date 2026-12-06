@@ -7,21 +7,23 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
-  Cpu,
+  ChevronDown,
   Download,
+  Eye,
   FileBadge,
   FileCheck2,
   FilePlus2,
   FileText,
   Layers,
-  Lock,
+  Minus,
+  Plus,
   RotateCcw,
+  Scale,
   ScanSearch,
-  Server,
-  ShieldAlert,
-  Stamp,
+  Settings,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import type * as pdfjsLib from 'pdfjs-dist';
 import {
@@ -54,7 +56,6 @@ import {
   generateSampleLegalPdf,
   generateSecondaryDiscoveryPdf,
   loadPdfJsDocument,
-  uint8ArrayToBase64,
 } from './utils/pdfEngine';
 import { PdfPreviewCanvas } from './components/PdfPreviewCanvas';
 import { CommonWorkflowsSection } from './components/CommonWorkflowsSection';
@@ -68,7 +69,16 @@ interface LoadedDocumentItem {
   pageCount: number;
 }
 
-type ExecutionEngineMode = 'browser_wasm' | 'server_api';
+const INITIAL_SCREENSHOT_BATES_CONFIG: BatesConfig = {
+  ...DEFAULT_BATES_CONFIG,
+  prefix: 'EXH-',
+  suffix: '',
+  startNumber: 1,
+  padding: 5,
+  fontFamily: 'Times-Roman',
+  fontSize: 11,
+  alignment: 'top-right',
+};
 
 const ALIGNMENT_OPTIONS: Array<{ value: StampAlignment; label: string }> = [
   { value: 'top-left', label: 'Top Left' },
@@ -90,12 +100,15 @@ export default function App() {
   const objectUrlsRef = useRef<string[]>([]);
 
   const [toolMode, setToolMode] = useState<WorkspaceToolMode>('bates');
-  const [executionEngine, setExecutionEngine] = useState<ExecutionEngineMode>('browser_wasm');
-  const [activePresetId, setActivePresetId] = useState<WorkflowPresetId | null>('court-exhibits');
-  const [batesConfig, setBatesConfig] = useState<BatesConfig>(DEFAULT_BATES_CONFIG);
+  const [enableBatesNumbering, setEnableBatesNumbering] = useState<boolean>(true);
+  const [enableRedactionMode, setEnableRedactionMode] = useState<boolean>(false);
+  const [activePresetId, setActivePresetId] = useState<WorkflowPresetId | null>(null);
+  const [batesConfig, setBatesConfig] = useState<BatesConfig>(INITIAL_SCREENSHOT_BATES_CONFIG);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
+  const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
+  const [infoModal, setInfoModal] = useState<'privacy' | 'terms' | 'about' | 'contact' | null>(null);
 
-  // Loaded PDF documents (supports single document & multi-file discovery batch queue)
+  // Loaded PDF documents
   const [documents, setDocuments] = useState<LoadedDocumentItem[]>([]);
   const [activeDocIndex, setActiveDocIndex] = useState<number>(0);
   const [pdfProxy, setPdfProxy] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
@@ -110,9 +123,7 @@ export default function App() {
   const [redactionBoxes, setRedactionBoxes] = useState<RedactionBox[]>([]);
 
   // Status, progress & error banners
-  const [statusMessage, setStatusMessage] = useState<string>(
-    'Sample 3-page Legal Discovery, Financial Escrow & HIPAA Exhibit loaded with local PDF.js worker.'
-  );
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [progressText, setProgressText] = useState<string | null>(null);
@@ -173,23 +184,14 @@ export default function App() {
         setMetadataSnapshot(meta);
         setExtractedTextItems(textItems);
 
-        if (autoScanCategory) {
-          const detected = scanTextItemsForRedactions(
-            textItems,
-            autoScanCategory,
-            '',
-            ''
-          );
-          setRedactionBoxes(detected);
-        } else {
-          const detected = scanTextItemsForRedactions(
-            textItems,
-            redactionCategory,
-            customRegex,
-            keywordsCsv
-          );
-          setRedactionBoxes(detected);
-        }
+        const targetCat = autoScanCategory || redactionCategory;
+        const detected = scanTextItemsForRedactions(
+          textItems,
+          targetCat,
+          customRegex,
+          keywordsCsv
+        );
+        setRedactionBoxes(detected);
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Unable to parse PDF file.';
         setErrorMessage(msg);
@@ -222,8 +224,8 @@ export default function App() {
           fileName: sampleDoc.name,
           pageCount: sampleDoc.pageCount,
           summary: 'Loaded 3-page sample Court Exhibit, Financial Wire Schedule, and HIPAA PHI bundle.',
-          batesRange: `${formatBatesLabel(DEFAULT_BATES_CONFIG, 0)}..${formatBatesLabel(
-            DEFAULT_BATES_CONFIG,
+          batesRange: `${formatBatesLabel(batesConfig, 0)}..${formatBatesLabel(
+            batesConfig,
             sampleDoc.pageCount - 1
           )}`,
           metadataStripped: false,
@@ -235,10 +237,9 @@ export default function App() {
         setIsProcessing(false);
       }
     },
-    [appendAuditLog, hydrateActiveDocument]
+    [appendAuditLog, batesConfig, hydrateActiveDocument]
   );
 
-  // Add a 2nd built-in discovery PDF volume to the batch queue
   const handleAddSupplementalBatchVolume = async () => {
     setIsProcessing(true);
     setErrorMessage(null);
@@ -265,7 +266,6 @@ export default function App() {
     }
   };
 
-  // Automatically load the sample legal PDF on initial mount so live preview is immediately interactive
   useEffect(() => {
     handleLoadSamplePdf('ssn_pii');
     return () => {
@@ -273,23 +273,6 @@ export default function App() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Keyboard navigation shortcuts (ArrowLeft / ArrowRight to turn pages when not focused on form input)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      const activeDoc = documents[activeDocIndex];
-      if (!activeDoc) return;
-      if (e.key === 'ArrowLeft') {
-        setCurrentPage((p) => Math.max(1, p - 1));
-      } else if (e.key === 'ArrowRight') {
-        setCurrentPage((p) => Math.min(activeDoc.pageCount, p + 1));
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeDocIndex, documents]);
 
   const handleFilesSelected = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -338,7 +321,7 @@ export default function App() {
         setStatusMessage(
           `Loaded ${loadedItems.length} PDF ${
             loadedItems.length === 1 ? 'document' : 'documents'
-          } (${loadedItems[0].name}) into workspace memory.`
+          } (${loadedItems[0].name}) locally in browser.`
         );
       }
     } catch (err) {
@@ -365,9 +348,7 @@ export default function App() {
     setRedactionBoxes([]);
     setErrorMessage(null);
     setProgressText(null);
-    setStatusMessage(
-      'Workspace state and object URLs cleared. Upload or drag-and-drop a new PDF up to 50 MB, or reload the sample legal exhibit.'
-    );
+    setStatusMessage('Cleared active PDF and revoked object URLs. Ready for another file.');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -377,6 +358,8 @@ export default function App() {
     setErrorMessage(null);
     const activation = applyWorkflowPreset(presetId, batesConfig);
     setToolMode(activation.mode);
+    setEnableBatesNumbering(activation.mode === 'bates');
+    setEnableRedactionMode(activation.mode === 'redact');
     setBatesConfig(activation.batesConfig);
     setRedactionCategory(activation.redactionCategory);
     setActivePresetId(activation.activePresetId);
@@ -407,7 +390,6 @@ export default function App() {
       activeItems = items;
     }
 
-    // When Discovery Productions is activated and only 1 document is present, automatically stage Vol. II so multi-file batch numbering is immediately visible
     if (presetId === 'discovery-productions' && documents.length <= 1 && activeDoc) {
       const vol2Bytes = await generateSecondaryDiscoveryPdf();
       const vol2Proxy = await loadPdfJsDocument(vol2Bytes);
@@ -439,10 +421,7 @@ export default function App() {
         summary: `${activation.statusBanner} (${matches.length} pattern matches staged).`,
         redactionCount: matches.length,
         metadataStripped: false,
-        executionMode:
-          executionEngine === 'browser_wasm'
-            ? 'Zero-Upload Browser (WASM)'
-            : 'FastAPI + PyMuPDF Engine',
+        executionMode: 'Zero-Upload Browser (WASM)',
       });
     } else {
       setCurrentPage(1);
@@ -455,10 +434,7 @@ export default function App() {
         summary: activation.statusBanner,
         batesRange: `${firstLabel}..${lastLabel}`,
         metadataStripped: false,
-        executionMode:
-          executionEngine === 'browser_wasm'
-            ? 'Zero-Upload Browser (WASM)'
-            : 'FastAPI + PyMuPDF Engine',
+        executionMode: 'Zero-Upload Browser (WASM)',
       });
     }
 
@@ -544,10 +520,7 @@ export default function App() {
         summary: `Continuous batch numbering across ${documents.length} files with Chain-of-Custody Certificate.`,
         batesRange: fullRange,
         metadataStripped: batesConfig.sanitizeMetadataOnExport,
-        executionMode:
-          executionEngine === 'browser_wasm'
-            ? 'Zero-Upload Browser (WASM)'
-            : 'FastAPI + PyMuPDF Engine',
+        executionMode: 'Zero-Upload Browser (WASM)',
       });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Batch production export failed.');
@@ -560,7 +533,7 @@ export default function App() {
   const handleExportCurrentWorkflow = async () => {
     const activeDoc = documents[activeDocIndex];
     if (!activeDoc) {
-      setErrorMessage('Please load or upload a PDF document before exporting.');
+      setErrorMessage('Please load or drop a PDF document before exporting.');
       return;
     }
 
@@ -568,17 +541,8 @@ export default function App() {
     setErrorMessage(null);
 
     try {
-      const execLabel =
-        executionEngine === 'browser_wasm'
-          ? 'Zero-Upload Browser (WASM)'
-          : 'FastAPI + PyMuPDF Engine';
-
       if (toolMode === 'bates') {
-        setProgressText(
-          executionEngine === 'server_api'
-            ? 'Dispatching PDF to /api/v1/bates-stamp backend...'
-            : 'Applying Bates stamps and sanitizing metadata streams in browser WASM...'
-        );
+        setProgressText('Applying Bates stamps and sanitizing metadata streams...');
         const batchRanges = computeBatchBatesRanges(
           documents.map((d) => ({ name: d.name, pageCount: d.pageCount })),
           batesConfig
@@ -588,53 +552,17 @@ export default function App() {
             ? batchRanges[activeDocIndex].startSequence - batesConfig.startNumber
             : 0;
 
-        let finalBytes: Uint8Array;
-        let firstStamp = formatBatesLabel(batesConfig, startOffset);
-        let lastStamp = formatBatesLabel(batesConfig, startOffset + activeDoc.pageCount - 1);
-        let pageCount = activeDoc.pageCount;
-
-        if (executionEngine === 'server_api') {
-          const response = await fetch('/api/v1/bates-stamp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              fileBase64: uint8ArrayToBase64(activeDoc.bytes),
-              fileName: activeDoc.name,
-              prefix: batesConfig.prefix,
-              suffix: batesConfig.suffix,
-              startNumber: batesConfig.startNumber,
-              padding: batesConfig.padding,
-              fontFamily: batesConfig.fontFamily,
-              fontSize: batesConfig.fontSize,
-              alignment: batesConfig.alignment,
-              sanitizeMetadata: batesConfig.sanitizeMetadataOnExport,
-              startOffset,
-            }),
-          });
-          if (!response.ok) {
-            const errJson = await response.json().catch(() => ({}));
-            throw new Error(errJson.detail || `Server API returned HTTP ${response.status}`);
-          }
-          const arrayBuf = await response.arrayBuffer();
-          finalBytes = new Uint8Array(arrayBuf);
-        } else {
-          const result = await exportBatesStampedPdf(activeDoc.bytes, batesConfig, startOffset);
-          finalBytes = result.bytes;
-          firstStamp = result.firstStamp;
-          lastStamp = result.lastStamp;
-          pageCount = result.pageCount;
-        }
-
-        const outName = `bates_${firstStamp}_${activeDoc.name}`;
-        triggerBrowserDownload(finalBytes, outName);
+        const result = await exportBatesStampedPdf(activeDoc.bytes, batesConfig, startOffset);
+        const outName = `bates_${result.firstStamp}_${activeDoc.name}`;
+        triggerBrowserDownload(result.bytes, outName);
 
         if (batesConfig.sanitizeMetadataOnExport) {
-          const postMeta = await extractPdfMetadata(finalBytes);
+          const postMeta = await extractPdfMetadata(result.bytes);
           setMetadataSnapshot(postMeta);
         }
 
         setStatusMessage(
-          `Exported Bates-stamped PDF (${firstStamp} to ${lastStamp}) via ${execLabel} with ${
+          `Exported Bates-stamped PDF (${result.firstStamp} to ${result.lastStamp}) with ${
             batesConfig.sanitizeMetadataOnExport ? 'forensic metadata stripped' : 'metadata preserved'
           }.`
         );
@@ -642,11 +570,11 @@ export default function App() {
         appendAuditLog({
           operation: 'Bates Stamping',
           fileName: activeDoc.name,
-          pageCount,
-          summary: `Stamped ${batesConfig.fontFamily} ${batesConfig.fontSize}pt at ${batesConfig.alignment} (${execLabel}).`,
-          batesRange: `${firstStamp}..${lastStamp}`,
+          pageCount: result.pageCount,
+          summary: `Stamped ${batesConfig.fontFamily} ${batesConfig.fontSize}pt at ${batesConfig.alignment}.`,
+          batesRange: `${result.firstStamp}..${result.lastStamp}`,
           metadataStripped: batesConfig.sanitizeMetadataOnExport,
-          executionMode: execLabel,
+          executionMode: 'Zero-Upload Browser (WASM)',
         });
       } else if (toolMode === 'redact') {
         const enabledBoxes = redactionBoxes.filter((b) => b.enabled);
@@ -678,46 +606,27 @@ export default function App() {
           summary: `Flattened ${result.appliedCount} redactions at high DPI with complete text-layer removal and metadata sanitization.`,
           redactionCount: result.appliedCount,
           metadataStripped: true,
-          executionMode: execLabel,
+          executionMode: 'Zero-Upload Browser (WASM)',
         });
       } else {
         setProgressText('Purging PDF Document Info Dictionary and XMP metadata streams...');
-        let sanitizedBytes: Uint8Array;
-
-        if (executionEngine === 'server_api') {
-          const response = await fetch('/api/v1/sanitize-metadata', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              fileBase64: uint8ArrayToBase64(activeDoc.bytes),
-              fileName: activeDoc.name,
-            }),
-          });
-          if (!response.ok) {
-            const errJson = await response.json().catch(() => ({}));
-            throw new Error(errJson.detail || `Server API returned HTTP ${response.status}`);
-          }
-          sanitizedBytes = new Uint8Array(await response.arrayBuffer());
-        } else {
-          sanitizedBytes = await exportSanitizedMetadataOnlyPdf(activeDoc.bytes);
-        }
-
+        const sanitizedBytes = await exportSanitizedMetadataOnlyPdf(activeDoc.bytes);
         const outName = `sanitized_${activeDoc.name}`;
         triggerBrowserDownload(sanitizedBytes, outName);
 
         const refreshedMeta = await extractPdfMetadata(sanitizedBytes);
         setMetadataSnapshot(refreshedMeta);
         setStatusMessage(
-          `Exported sanitized PDF ("${outName}") via ${execLabel} with 0 exposed metadata fields remaining.`
+          `Exported sanitized PDF ("${outName}") with 0 exposed metadata fields remaining.`
         );
 
         appendAuditLog({
           operation: 'Metadata Sanitization',
           fileName: activeDoc.name,
           pageCount: activeDoc.pageCount,
-          summary: `Purged Document Info fields (Author, Creator, Producer, Dates) and XMP XML catalog stream (${execLabel}).`,
+          summary: 'Purged Document Info fields (Author, Creator, Producer, Dates) and XMP XML catalog stream.',
           metadataStripped: true,
-          executionMode: execLabel,
+          executionMode: 'Zero-Upload Browser (WASM)',
         });
       }
     } catch (err) {
@@ -744,7 +653,7 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#FBFBF9] text-slate-900"
+      className="min-h-screen flex flex-col bg-[#F9FAFB] text-slate-900"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragOver(true);
@@ -771,897 +680,952 @@ export default function App() {
         aria-label="Upload PDF File Input"
       />
 
-      {/* Drag and Drop Overlay */}
-      {isDragOver && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-6 pointer-events-none">
-          <div className="bg-white border-2 border-dashed border-amber-600 rounded-lg p-10 text-center max-w-md shadow-lg">
-            <Upload className="w-10 h-10 text-amber-700 mx-auto mb-3" />
-            <p className="text-base font-semibold text-slate-900">
-              Drop PDF Files to Load into LegalBates
-            </p>
-            <p className="text-xs text-slate-600 mt-1">
-              Validates %PDF- magic header and up to 50 MB per document
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Top Navigation Bar — Strict 3-Zone Contract */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-8 px-6 py-4 bg-white/95 backdrop-blur-xs border-b border-slate-200">
-        {/* Zone 1: Single text element wordmark */}
-        <a
-          href="#workspace"
-          className="text-xl font-bold tracking-tight text-slate-900 font-editorial whitespace-nowrap shrink-0"
-        >
-          LegalBates
-        </a>
-
-        {/* Zone 2: 4 concise single-line text navigation links */}
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
-        >
+      {/* Top Navigation Bar — Matches Attached Screenshot */}
+      <header className="sticky top-0 z-30 bg-white border-b border-slate-100">
+        <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
+          {/* Left Brand: Blue Scales Icon + LegalPDFTools */}
           <a
             href="#workspace"
-            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight whitespace-nowrap shrink-0"
           >
-            Workspace
+            <span className="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center shadow-2xs">
+              <Scale className="w-4 h-4 stroke-[2.2]" />
+            </span>
+            <span>
+              <span className="text-slate-900">LegalPDF</span>
+              <span className="text-[#1D4ED8]">Tools</span>
+            </span>
           </a>
-          <a
-            href="#workflows"
-            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Common Workflows
-          </a>
-          <a
-            href="#audit-log"
-            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Audit Log
-          </a>
-        </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={handleExportCurrentWorkflow}
-            disabled={!activeDoc || isProcessing}
-            className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+          {/* Center Navigation: Tools dropdown & Guides */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-700"
           >
-            {toolMode === 'bates'
-              ? 'Export Bates PDF'
-              : toolMode === 'redact'
-              ? 'Apply Redaction & Export'
-              : 'Export Sanitized PDF'}
-          </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setToolsMenuOpen((v) => !v)}
+                aria-expanded={toolsMenuOpen}
+                className="inline-flex items-center gap-1 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1"
+              >
+                <span>Tools</span>
+                <ChevronDown className="w-4 h-4 text-slate-500" />
+              </button>
+
+              {toolsMenuOpen && (
+                <div className="absolute left-0 mt-2 w-60 bg-white border border-slate-200 rounded-xl shadow-lg py-2 z-40">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToolMode('bates');
+                      setEnableBatesNumbering(true);
+                      setToolsMenuOpen(false);
+                    }}
+                    className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
+                  >
+                    Bates Numbering & Stamping
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToolMode('redact');
+                      setEnableRedactionMode(true);
+                      setToolsMenuOpen(false);
+                    }}
+                    className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
+                  >
+                    Permanent PDF Redaction (300 DPI)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToolMode('metadata');
+                      setToolsMenuOpen(false);
+                    }}
+                    className="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
+                  >
+                    Metadata & XMP Sanitization
+                  </button>
+                  <a
+                    href="#workflows"
+                    onClick={() => setToolsMenuOpen(false)}
+                    className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]"
+                  >
+                    Common Legal Practice Presets
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <a
+              href="#workflows"
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              Guides
+            </a>
+          </nav>
+
+          {/* Right Links: Privacy, Terms, About + Blue Contact CTA Button */}
+          <div className="flex items-center gap-6 shrink-0">
+            <div className="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
+              <button
+                type="button"
+                onClick={() => setInfoModal('privacy')}
+                className="hover:text-slate-900 transition-colors whitespace-nowrap"
+              >
+                Privacy
+              </button>
+              <button
+                type="button"
+                onClick={() => setInfoModal('terms')}
+                className="hover:text-slate-900 transition-colors whitespace-nowrap"
+              >
+                Terms
+              </button>
+              <button
+                type="button"
+                onClick={() => setInfoModal('about')}
+                className="hover:text-slate-900 transition-colors whitespace-nowrap"
+              >
+                About
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setInfoModal('contact')}
+              className="px-5 py-2 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+            >
+              Contact
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Main Content Container */}
-      <main className="flex-1 w-full max-w-[1380px] mx-auto px-6 py-8">
-        {/* Editorial Hero Header & Operational Trust Ribbon */}
-        <section className="pb-8 border-b border-slate-200">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-3xl">
-              <p className="text-xs font-mono uppercase tracking-widest text-slate-500 mb-2">
-                01. Zero-Upload Browser & PyMuPDF Legal Document Suite
-              </p>
-              <h1
-                className="text-3xl sm:text-4xl lg:text-[42px] font-semibold text-slate-900 tracking-tight leading-[1.15]"
-                style={{ textWrap: 'balance' }}
-              >
-                Forensic Bates Numbering, High-DPI Permanent Redaction, and Metadata Sanitization.
-              </h1>
-              <p className="text-base text-slate-600 mt-3 leading-relaxed max-w-2xl">
-                Process sensitive litigation exhibits, discovery productions, financial schedules, and HIPAA medical records locally in browser memory or via our supply-chain pinned FastAPI and PyMuPDF backend.
-              </p>
-            </div>
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
+        {/* Centered Hero Section — Matches Attached Screenshot */}
+        <section className="text-center max-w-5xl mx-auto mb-11">
+          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
+            Bates Stamp &amp; Permanently Redact PDFs
+          </h1>
+          <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
+            Professional legal document processing in your browser. Zero server retention.
+            <br />
+            No signup. Free forever.
+          </p>
 
-            {/* Operational Utility Summary (Clean Unboxed Text) */}
-            <div className="flex flex-col items-start lg:items-end justify-end text-xs text-slate-600 space-y-2 shrink-0">
-              <div className="flex items-center gap-2 font-mono tabular-nums text-slate-800">
-                <span>Max File Size: 50 MB</span>
-                <span aria-hidden="true">·</span>
-                <span>300 DPI Raster Flatten</span>
-                <span aria-hidden="true">·</span>
-                <span>XMP & Info Scrubbing</span>
-              </div>
-
-              {/* Execution Engine Selector & File Upload Actions */}
-              <div className="flex flex-wrap items-center gap-2">
+          {/* Status, Progress & Error Notification Banner (when active) */}
+          {(errorMessage || progressText || statusMessage) && (
+            <div className="mt-6 max-w-3xl mx-auto space-y-2 text-left">
+              {errorMessage && (
                 <div
-                  role="group"
-                  aria-label="Execution Runtime Mode"
-                  className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-md"
+                  role="alert"
+                  className="flex items-center justify-between gap-3 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-900"
                 >
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-red-700 shrink-0" />
+                    <span className="font-medium">{errorMessage}</span>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setExecutionEngine('browser_wasm')}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                      executionEngine === 'browser_wasm'
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                    onClick={() => setErrorMessage(null)}
+                    className="text-xs font-semibold underline hover:text-red-700 whitespace-nowrap"
                   >
-                    <Cpu className="w-3.5 h-3.5" />
-                    <span>Zero-Upload Browser</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setExecutionEngine('server_api')}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                      executionEngine === 'server_api'
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <Server className="w-3.5 h-3.5" />
-                    <span>Server API (/api/v1)</span>
+                    Dismiss
                   </button>
                 </div>
+              )}
 
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-md hover:bg-slate-50 transition-colors whitespace-nowrap"
+              {progressText && (
+                <div
+                  role="status"
+                  className="flex items-center gap-2.5 px-4 py-2.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 font-medium"
                 >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Upload PDF (Up to 50 MB)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleLoadSamplePdf('ssn_pii')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition-colors whitespace-nowrap"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Reload 3-Page Legal Exhibit</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Status, Progress & Error Notification Bar */}
-          <div className="mt-6 space-y-2">
-            {errorMessage && (
-              <div
-                role="alert"
-                className="flex items-center justify-between gap-3 px-4 py-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-900"
-              >
-                <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-red-700 shrink-0" />
-                  <span className="font-medium">{errorMessage}</span>
+                  <span className="font-mono uppercase tracking-wider text-[#1D4ED8]">Processing:</span>
+                  <span>{progressText}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setErrorMessage(null)}
-                  className="text-xs font-semibold underline hover:text-red-700 whitespace-nowrap"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
+              )}
 
-            {progressText && (
-              <div
-                role="status"
-                className="flex items-center gap-2.5 px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-md text-xs text-amber-900 font-medium"
-              >
-                <span className="font-mono uppercase tracking-wider text-amber-800">Processing:</span>
-                <span>{progressText}</span>
-              </div>
-            )}
+              {statusMessage && (
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 shadow-2xs">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+                    <span data-testid="workspace-status-banner" className="font-medium text-slate-800">
+                      {statusMessage}
+                    </span>
+                  </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-white border border-slate-200 rounded-md text-xs text-slate-700">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-amber-700 shrink-0" />
-                <span data-testid="workspace-status-banner" className="font-medium text-slate-800">
-                  {statusMessage}
-                </span>
-              </div>
-
-              {lastDownloadUrl && lastDownloadFilename && (
-                <a
-                  href={lastDownloadUrl}
-                  download={lastDownloadFilename}
-                  className="inline-flex items-center gap-1.5 font-semibold text-amber-800 hover:underline whitespace-nowrap"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download {lastDownloadFilename}</span>
-                </a>
+                  {lastDownloadUrl && lastDownloadFilename && (
+                    <a
+                      href={lastDownloadUrl}
+                      download={lastDownloadFilename}
+                      className="inline-flex items-center gap-1.5 font-semibold text-[#1D4ED8] hover:underline whitespace-nowrap"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download {lastDownloadFilename}</span>
+                    </a>
+                  )}
+                </div>
               )}
             </div>
-          </div>
+          )}
         </section>
 
-        {/* Primary Interactive Workspace (Left Controls Sidebar + Right Live PDF Preview Canvas) */}
-        <section id="workspace" aria-label="PDF Processing Workspace" className="py-8 scroll-mt-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Configuration Panel (5 columns on desktop) */}
-            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-6 space-y-6">
-              {/* Interactive Segmented Mode Switcher */}
-              <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">
-                  Active Legal Tool Mode
-                </label>
+        {/* Two-Column Front-Page Workspace Grid — Matches Screenshot */}
+        <section id="workspace" aria-label="PDF Processing Workspace" className="pb-12 scroll-mt-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* LEFT COLUMN: Dashed Drag & Drop Box + Live Bates Stamp Preview Card */}
+            <div className="lg:col-span-6 space-y-6">
+              {/* Dashed Drag & Drop Upload Box */}
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label="Drag and drop a PDF file here or click to browse"
+                className={`flex flex-col items-center justify-center text-center bg-white border-2 border-dashed rounded-2xl px-8 py-14 transition-colors cursor-pointer ${
+                  isDragOver
+                    ? 'border-[#1D4ED8] bg-blue-50/40'
+                    : 'border-slate-300 hover:border-[#1D4ED8]'
+                }`}
+              >
+                <Upload className="w-11 h-11 text-slate-400 stroke-[1.75] mb-4" />
+                <p className="text-lg font-medium text-slate-900">
+                  Drag &amp; drop a PDF file here
+                </p>
+                <p className="text-sm text-slate-500 mt-1.5">
+                  Up to 50MB • No server upload • Processed locally
+                </p>
+              </div>
+
+              {/* Live Bates Stamp Preview Card (Bottom-Left in Screenshot) */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <Eye className="w-5 h-5 text-[#1D4ED8]" />
+                    <h2 className="text-lg font-bold text-slate-900">
+                      Live Bates Stamp Preview
+                    </h2>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span
+                      data-testid="active-bates-output"
+                      className="text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md tabular-nums"
+                    >
+                      {formatBatesLabel(
+                        batesConfig,
+                        currentDocBatchOffset + (currentPage - 1)
+                      )}
+                    </span>
+                    {!activeDoc && (
+                      <button
+                        type="button"
+                        onClick={() => handleLoadSamplePdf('ssn_pii')}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>Load Sample PDF</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Live Interactive PDF Preview Canvas */}
+                <PdfPreviewCanvas
+                  pdfProxy={pdfProxy}
+                  fileName={activeDoc?.name || ''}
+                  fileSizeBytes={activeDoc?.sizeBytes || 0}
+                  currentPage={currentPage}
+                  totalPages={activeDoc?.pageCount || 1}
+                  onPageChange={setCurrentPage}
+                  toolMode={toolMode}
+                  batesConfig={batesConfig}
+                  batchStartOffset={currentDocBatchOffset}
+                  redactionBoxes={redactionBoxes}
+                  onAddManualRedactionBox={(newBox) => {
+                    const boxWithId: RedactionBox = {
+                      ...newBox,
+                      id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    };
+                    setRedactionBoxes((prev) => [...prev, boxWithId]);
+                    setStatusMessage(
+                      `Added manual redaction bounding box on Page ${newBox.page}.`
+                    );
+                  }}
+                  onRemoveRedactionBox={(id) =>
+                    setRedactionBoxes((prev) => prev.filter((b) => b.id !== id))
+                  }
+                  onResetFile={handleTryAnotherFile}
+                  onTriggerFileUpload={() => fileInputRef.current?.click()}
+                />
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: Processing Options Card — Matches Screenshot */}
+            <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-7 shadow-2xs space-y-6">
+              {/* Card Title with Blue Gear Icon */}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  <Settings className="w-5 h-5 text-[#1D4ED8]" />
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Processing Options
+                  </h2>
+                </div>
+
+                {/* Quick Tool Mode Pills */}
                 <div
                   role="tablist"
                   aria-label="Workspace Tool Mode"
-                  className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-md"
+                  className="inline-flex items-center p-1 bg-slate-100 rounded-lg text-xs font-semibold"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={toolMode === 'bates'}
-                    onClick={() => setToolMode('bates')}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded transition-colors whitespace-nowrap ${
+                    onClick={() => {
+                      setToolMode('bates');
+                      setEnableBatesNumbering(true);
+                    }}
+                    className={`px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
                       toolMode === 'bates'
-                        ? 'bg-white text-slate-900 shadow-xs'
+                        ? 'bg-white text-[#1D4ED8] shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Stamp className="w-3.5 h-3.5" />
-                    <span>Bates Stamp</span>
+                    Bates
                   </button>
                   <button
                     type="button"
                     role="tab"
                     aria-selected={toolMode === 'redact'}
-                    onClick={() => setToolMode('redact')}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded transition-colors whitespace-nowrap ${
+                    onClick={() => {
+                      setToolMode('redact');
+                      setEnableRedactionMode(true);
+                    }}
+                    className={`px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
                       toolMode === 'redact'
-                        ? 'bg-white text-slate-900 shadow-xs'
+                        ? 'bg-white text-[#1D4ED8] shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <ShieldAlert className="w-3.5 h-3.5" />
-                    <span>Redaction ({enabledRedactionCount})</span>
+                    Redact ({enabledRedactionCount})
                   </button>
                   <button
                     type="button"
                     role="tab"
                     aria-selected={toolMode === 'metadata'}
                     onClick={() => setToolMode('metadata')}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded transition-colors whitespace-nowrap ${
+                    className={`px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
                       toolMode === 'metadata'
-                        ? 'bg-white text-slate-900 shadow-xs'
+                        ? 'bg-white text-[#1D4ED8] shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Metadata</span>
+                    Metadata
                   </button>
                 </div>
               </div>
 
-              {/* MODE 1: BATES STAMPING CONFIGURATION */}
-              {toolMode === 'bates' && (
-                <div className="space-y-5">
-                  <div className="pb-4 border-b border-slate-100">
-                    <h2 className="text-base font-semibold text-slate-900">
-                      Bates Numbering Configuration
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Changes update the live PDF stamp overlay immediately
-                    </p>
-                  </div>
+              {/* Checkbox: Enable Bates Numbering */}
+              <div>
+                <label className="inline-flex items-center gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={enableBatesNumbering}
+                    onChange={(e) => {
+                      setEnableBatesNumbering(e.target.checked);
+                      if (e.target.checked) {
+                        setToolMode('bates');
+                      } else if (enableRedactionMode) {
+                        setToolMode('redact');
+                      }
+                    }}
+                    className="w-4 h-4 rounded border-slate-300 accent-[#1D4ED8] text-[#1D4ED8] focus:ring-[#1D4ED8]"
+                  />
+                  <span className="text-base font-medium text-slate-900">
+                    Enable Bates Numbering
+                  </span>
+                </label>
 
-                  {/* Prefix & Optional Suffix */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="bates-prefix-input"
-                        className="block text-xs font-medium text-slate-700 mb-1"
-                      >
-                        Bates Prefix
-                      </label>
-                      <input
-                        id="bates-prefix-input"
-                        type="text"
-                        value={batesConfig.prefix}
-                        onChange={(e) =>
-                          setBatesConfig((prev) => ({ ...prev, prefix: e.target.value }))
-                        }
-                        placeholder="EXHIBIT-A-"
-                        className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-slate-900"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="bates-suffix-input"
-                        className="block text-xs font-medium text-slate-700 mb-1"
-                      >
-                        Optional Suffix
-                      </label>
-                      <input
-                        id="bates-suffix-input"
-                        type="text"
-                        value={batesConfig.suffix}
-                        onChange={(e) =>
-                          setBatesConfig((prev) => ({ ...prev, suffix: e.target.value }))
-                        }
-                        placeholder="e.g. -CONF"
-                        className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-slate-900"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Starting Sequence Number & Zero-Padding Width (3 to 8 digits) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="bates-start-number"
-                        className="block text-xs font-medium text-slate-700 mb-1"
-                      >
-                        Starting Sequence Number
-                      </label>
-                      <input
-                        id="bates-start-number"
-                        type="number"
-                        min={0}
-                        max={99999999}
-                        value={batesConfig.startNumber}
-                        onChange={(e) =>
-                          setBatesConfig((prev) => ({
-                            ...prev,
-                            startNumber: Math.max(0, parseInt(e.target.value || '1', 10)),
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-slate-900"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="bates-padding-select"
-                        className="block text-xs font-medium text-slate-700 mb-1"
-                      >
-                        Zero-Padding Width (3–8 Digits)
-                      </label>
-                      <select
-                        id="bates-padding-select"
-                        value={batesConfig.padding}
-                        onChange={(e) =>
-                          setBatesConfig((prev) => ({
-                            ...prev,
-                            padding: clampPaddingDigits(parseInt(e.target.value, 10)),
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-slate-900"
-                      >
-                        {[3, 4, 5, 6, 7, 8].map((digits) => (
-                          <option key={digits} value={digits}>
-                            {digits} digits ({String(batesConfig.startNumber).padStart(digits, '0')})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Font Family & Font Size */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="bates-font-family"
-                        className="block text-xs font-medium text-slate-700 mb-1"
-                      >
-                        Font Family
-                      </label>
-                      <select
-                        id="bates-font-family"
-                        value={batesConfig.fontFamily}
-                        onChange={(e) =>
-                          setBatesConfig((prev) => ({
-                            ...prev,
-                            fontFamily: e.target.value as StampFontFamily,
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-slate-900"
-                      >
-                        {FONT_FAMILY_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="bates-font-size"
-                        className="block text-xs font-medium text-slate-700 mb-1"
-                      >
-                        Font Size ({batesConfig.fontSize}pt)
-                      </label>
-                      <input
-                        id="bates-font-size"
-                        type="number"
-                        min={8}
-                        max={24}
-                        value={batesConfig.fontSize}
-                        onChange={(e) =>
-                          setBatesConfig((prev) => ({
-                            ...prev,
-                            fontSize: Math.max(8, Math.min(24, parseInt(e.target.value || '11', 10))),
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-slate-900"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Alignment Grid */}
-                  <div>
-                    <span className="block text-xs font-medium text-slate-700 mb-1.5">
-                      Margin Alignment
-                    </span>
-                    <div className="grid grid-cols-3 gap-2">
-                      {ALIGNMENT_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() =>
-                            setBatesConfig((prev) => ({ ...prev, alignment: opt.value }))
-                          }
-                          className={`px-2.5 py-2 text-xs font-medium border rounded-md transition-colors whitespace-nowrap ${
-                            batesConfig.alignment === opt.value
-                              ? 'bg-slate-900 text-white border-slate-900'
-                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                          }`}
+                {/* Indented Vertical Guide Line for Bates Controls (Exact match to screenshot) */}
+                {enableBatesNumbering && (
+                  <div className="mt-4 ml-2 pl-5 border-l-2 border-slate-200 space-y-5">
+                    {/* Row 1: Prefix & Suffix (optional) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label
+                          htmlFor="bates-prefix-input"
+                          className="block text-sm font-medium text-slate-700 mb-1.5"
                         >
-                          {opt.label}
-                        </button>
-                      ))}
+                          Prefix
+                        </label>
+                        <input
+                          id="bates-prefix-input"
+                          type="text"
+                          value={batesConfig.prefix}
+                          onChange={(e) => {
+                            setToolMode('bates');
+                            setBatesConfig((prev) => ({ ...prev, prefix: e.target.value }));
+                          }}
+                          placeholder="EXH-"
+                          className="w-full px-4 py-2.5 text-base bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="bates-suffix-input"
+                          className="block text-sm font-medium text-slate-700 mb-1.5"
+                        >
+                          Suffix (optional)
+                        </label>
+                        <input
+                          id="bates-suffix-input"
+                          type="text"
+                          value={batesConfig.suffix}
+                          onChange={(e) => {
+                            setToolMode('bates');
+                            setBatesConfig((prev) => ({ ...prev, suffix: e.target.value }));
+                          }}
+                          placeholder=""
+                          className="w-full px-4 py-2.5 text-base bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
+                        />
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Live Formatted Sequence Preview Box */}
-                  <div className="p-3.5 bg-[#FBFBF9] border border-slate-200 rounded-md flex items-center justify-between">
-                    <div>
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-slate-500">
-                        Active Page Stamp Output
-                      </p>
-                      <p
-                        data-testid="active-bates-output"
-                        className="text-sm font-mono font-semibold text-slate-900 mt-0.5 tabular-nums"
-                      >
-                        {formatBatesLabel(
-                          batesConfig,
-                          currentDocBatchOffset + (currentPage - 1)
-                        )}
-                      </p>
-                    </div>
-                    <div className="text-right text-xs text-slate-500 font-mono tabular-nums">
-                      <p>{batesConfig.fontFamily}</p>
-                      <p>
-                        {batesConfig.fontSize}pt · {batesConfig.alignment}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Batch Mode & Metadata Stripping Checkboxes */}
-                  <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                    <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={batesConfig.sanitizeMetadataOnExport}
-                        onChange={(e) =>
-                          setBatesConfig((prev) => ({
-                            ...prev,
-                            sanitizeMetadataOnExport: e.target.checked,
-                          }))
-                        }
-                        className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
-                      />
-                      <span>Strip PDF Info metadata & XMP stream automatically on export</span>
-                    </label>
-
-                    <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={batesConfig.batchMode}
-                        onChange={(e) =>
-                          setBatesConfig((prev) => ({
-                            ...prev,
-                            batchMode: e.target.checked,
-                          }))
-                        }
-                        className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
-                      />
-                      <span>Enable Multi-File Discovery Production Batch Queue</span>
-                    </label>
-                  </div>
-
-                  {/* Multi-File Batch Queue List (when batchMode is active or multiple files loaded) */}
-                  {(batesConfig.batchMode || documents.length > 1) && (
-                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-md space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                          <Layers className="w-3.5 h-3.5 text-amber-700" />
-                          <span>Discovery Batch Sequence ({documents.length} files)</span>
-                        </span>
+                    {/* Row 2: Start Number & Zero Padding (3-8) with [ − ] [ value ] [ + ] Steppers */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label
+                          htmlFor="bates-start-number"
+                          className="block text-sm font-medium text-slate-700 mb-1.5"
+                        >
+                          Start Number
+                        </label>
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={handleAddSupplementalBatchVolume}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-amber-800 hover:underline whitespace-nowrap"
+                            aria-label="Decrease Start Number"
+                            onClick={() => {
+                              setToolMode('bates');
+                              setBatesConfig((prev) => ({
+                                ...prev,
+                                startNumber: Math.max(1, prev.startNumber - 1),
+                              }));
+                            }}
+                            className="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors"
                           >
-                            <FilePlus2 className="w-3.5 h-3.5" />
-                            <span>+ Sample Vol. II</span>
+                            <Minus className="w-4 h-4" />
                           </button>
+                          <input
+                            id="bates-start-number"
+                            type="number"
+                            min={0}
+                            max={99999999}
+                            value={batesConfig.startNumber}
+                            onChange={(e) => {
+                              setToolMode('bates');
+                              setBatesConfig((prev) => ({
+                                ...prev,
+                                startNumber: Math.max(0, parseInt(e.target.value || '1', 10)),
+                              }));
+                            }}
+                            className="w-16 h-11 text-center text-base font-medium tabular-nums bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
+                          />
                           <button
                             type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:underline whitespace-nowrap"
+                            aria-label="Increase Start Number"
+                            onClick={() => {
+                              setToolMode('bates');
+                              setBatesConfig((prev) => ({
+                                ...prev,
+                                startNumber: prev.startNumber + 1,
+                              }));
+                            }}
+                            className="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors"
                           >
-                            <Upload className="w-3.5 h-3.5" />
-                            <span>Upload PDF</span>
+                            <Plus className="w-4 h-4" />
                           </button>
                         </div>
                       </div>
-                      <div className="space-y-1.5 max-h-36 overflow-y-auto">
-                        {batchRanges.map((range, idx) => (
+
+                      <div>
+                        <label
+                          htmlFor="bates-padding-input"
+                          className="block text-sm font-medium text-slate-700 mb-1.5"
+                        >
+                          Zero Padding (3-8)
+                        </label>
+                        <div className="flex items-center gap-2">
                           <button
-                            key={documents[idx]?.id || idx}
+                            type="button"
+                            aria-label="Decrease Zero Padding"
+                            onClick={() => {
+                              setToolMode('bates');
+                              setBatesConfig((prev) => ({
+                                ...prev,
+                                padding: clampPaddingDigits(prev.padding - 1),
+                              }));
+                            }}
+                            className="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors"
+                          >
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <input
+                            id="bates-padding-input"
+                            type="number"
+                            min={3}
+                            max={8}
+                            value={batesConfig.padding}
+                            onChange={(e) => {
+                              setToolMode('bates');
+                              setBatesConfig((prev) => ({
+                                ...prev,
+                                padding: clampPaddingDigits(parseInt(e.target.value || '5', 10)),
+                              }));
+                            }}
+                            className="w-16 h-11 text-center text-base font-medium tabular-nums bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Increase Zero Padding"
+                            onClick={() => {
+                              setToolMode('bates');
+                              setBatesConfig((prev) => ({
+                                ...prev,
+                                padding: clampPaddingDigits(prev.padding + 1),
+                              }));
+                            }}
+                            className="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Row 3: Position (Alignment), Font Family & Font Size */}
+                    <div>
+                      <span className="block text-sm font-medium text-slate-700 mb-2">
+                        Position
+                      </span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {ALIGNMENT_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.value}
                             type="button"
                             onClick={() => {
-                              setActiveDocIndex(idx);
-                              hydrateActiveDocument(documents[idx]);
+                              setToolMode('bates');
+                              setBatesConfig((prev) => ({ ...prev, alignment: opt.value }));
                             }}
-                            className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded border text-left transition-colors ${
-                              idx === activeDocIndex
-                                ? 'bg-white border-slate-900 font-semibold text-slate-900'
-                                : 'bg-white/60 border-slate-200 text-slate-600 hover:bg-white'
+                            className={`px-3 py-2 text-xs font-semibold border rounded-xl transition-colors whitespace-nowrap ${
+                              batesConfig.alignment === opt.value
+                                ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                           >
-                            <span className="truncate max-w-[175px]">{range.fileName}</span>
-                            <span className="font-mono tabular-nums text-[11px] text-amber-900 shrink-0">
-                              {range.firstStamp} → {range.lastStamp}
-                            </span>
+                            {opt.label}
                           </button>
                         ))}
                       </div>
+                    </div>
 
-                      {documents.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={handleExportBatchProductionWithCertificate}
-                          disabled={isProcessing}
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-amber-800 hover:bg-amber-900 rounded transition-colors whitespace-nowrap"
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label
+                          htmlFor="bates-font-family"
+                          className="block text-sm font-medium text-slate-700 mb-1.5"
                         >
-                          <FileBadge className="w-3.5 h-3.5" />
-                          <span>Export All {documents.length} Batch PDFs + Certificate</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="pt-2 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleExportCurrentWorkflow}
-                      disabled={!activeDoc || isProcessing}
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800 disabled:opacity-40 transition-colors whitespace-nowrap"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Stamp & Download PDF</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleTryAnotherFile}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 transition-colors whitespace-nowrap"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Reset</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* MODE 2: PERMANENT REDACTION & FLATTENING */}
-              {toolMode === 'redact' && (
-                <div className="space-y-5">
-                  <div className="pb-4 border-b border-slate-100">
-                    <h2 className="text-base font-semibold text-slate-900">
-                      Permanent Redaction & High-DPI Flattening
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Auto-detect sensitive patterns or drag across the PDF canvas to draw redaction boxes
-                    </p>
-                  </div>
-
-                  {/* Pattern Category Selector */}
-                  <div>
-                    <label
-                      htmlFor="redaction-category-select"
-                      className="block text-xs font-medium text-slate-700 mb-1"
-                    >
-                      Automated Pattern Detection Profile
-                    </label>
-                    <div className="flex gap-2">
-                      <select
-                        id="redaction-category-select"
-                        value={redactionCategory}
-                        onChange={(e) => {
-                          const cat = e.target.value as RedactionCategory;
-                          handleRunRedactionPatternScan(cat);
-                        }}
-                        className="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-slate-900"
-                      >
-                        <option value="ssn_pii">
-                          SSN & PII (US SSN, 12-Digit Aadhaar, Emails, Phones)
-                        </option>
-                        <option value="financial">
-                          Financial Redaction (Account, Routing, SWIFT, IBAN)
-                        </option>
-                        <option value="hipaa">
-                          HIPAA Medical Records (PHI Safe Harbor 18 Identifiers)
-                        </option>
-                        <option value="custom">Custom Regular Expression & Keywords</option>
-                      </select>
-
-                      <button
-                        type="button"
-                        onClick={() => handleRunRedactionPatternScan()}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <ScanSearch className="w-3.5 h-3.5" />
-                        <span>Scan PDF</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Custom Regex & Keywords Input */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label
-                        htmlFor="custom-regex-input"
-                        className="block text-xs font-medium text-slate-700 mb-1"
-                      >
-                        Custom Regex Pattern (Optional)
-                      </label>
-                      <input
-                        id="custom-regex-input"
-                        type="text"
-                        value={customRegex}
-                        onChange={(e) => setCustomRegex(e.target.value)}
-                        placeholder="e.g. \bCASE-\d{4}\b"
-                        className="w-full px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-slate-900"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="keywords-csv-input"
-                        className="block text-xs font-medium text-slate-700 mb-1"
-                      >
-                        Redaction Keywords (CSV)
-                      </label>
-                      <input
-                        id="keywords-csv-input"
-                        type="text"
-                        value={keywordsCsv}
-                        onChange={(e) => setKeywordsCsv(e.target.value)}
-                        placeholder="e.g. Julian Mercer, Escrow"
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:border-slate-900"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Staged Redaction Matches List */}
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-slate-800 tabular-nums">
-                        Staged Redactions ({enabledRedactionCount} of {redactionBoxes.length} active)
-                      </span>
-                      {redactionBoxes.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setRedactionBoxes([])}
-                          className="text-xs text-slate-500 hover:text-red-700 font-medium"
+                          Font Family
+                        </label>
+                        <select
+                          id="bates-font-family"
+                          value={batesConfig.fontFamily}
+                          onChange={(e) => {
+                            setToolMode('bates');
+                            setBatesConfig((prev) => ({
+                              ...prev,
+                              fontFamily: e.target.value as StampFontFamily,
+                            }));
+                          }}
+                          className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
                         >
-                          Clear All Boxes
-                        </button>
-                      )}
+                          {FONT_FAMILY_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="bates-font-size"
+                          className="block text-sm font-medium text-slate-700 mb-1.5"
+                        >
+                          Font Size ({batesConfig.fontSize}pt)
+                        </label>
+                        <input
+                          id="bates-font-size"
+                          type="number"
+                          min={8}
+                          max={24}
+                          value={batesConfig.fontSize}
+                          onChange={(e) => {
+                            setToolMode('bates');
+                            setBatesConfig((prev) => ({
+                              ...prev,
+                              fontSize: Math.max(8, Math.min(24, parseInt(e.target.value || '11', 10))),
+                            }));
+                          }}
+                          className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
+                        />
+                      </div>
                     </div>
 
-                    <div className="border border-slate-200 rounded-md divide-y divide-slate-200 max-h-56 overflow-y-auto bg-[#FBFBF9]">
-                      {redactionBoxes.length === 0 ? (
-                        <div className="p-4 text-center text-xs text-slate-500">
-                          No redaction boxes staged. Click "Scan PDF" above or drag across any region on the PDF page preview to draw a manual redaction box.
-                        </div>
-                      ) : (
-                        redactionBoxes.map((box) => (
-                          <div
-                            key={box.id}
-                            className="flex items-center justify-between gap-2 px-3 py-2 text-xs bg-white hover:bg-slate-50 transition-colors"
-                          >
-                            <label className="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
-                              <input
-                                type="checkbox"
-                                checked={box.enabled}
-                                onChange={(e) =>
-                                  setRedactionBoxes((prev) =>
-                                    prev.map((item) =>
-                                      item.id === box.id
-                                        ? { ...item, enabled: e.target.checked }
-                                        : item
-                                    )
-                                  )
-                                }
-                                className="rounded border-slate-300 text-slate-900"
-                              />
-                              <div className="truncate">
-                                <span className="font-semibold text-slate-900">{box.label}: </span>
-                                <span className="font-mono text-amber-900">{box.matchedText}</span>
-                              </div>
-                            </label>
-
-                            <div className="flex items-center gap-2 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => setCurrentPage(box.page)}
-                                className="font-mono text-[11px] text-slate-500 hover:text-slate-900 underline tabular-nums"
-                              >
-                                Page {box.page}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setRedactionBoxes((prev) => prev.filter((i) => i.id !== box.id))
-                                }
-                                aria-label={`Delete staged redaction ${box.matchedText}`}
-                                className="text-slate-400 hover:text-red-700"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
+                    {/* Multi-File Batch Queue (when batchMode is active) */}
+                    {(batesConfig.batchMode || documents.length > 1) && (
+                      <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                            <Layers className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                            <span>Discovery Batch Sequence ({documents.length} files)</span>
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={handleAddSupplementalBatchVolume}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8] hover:underline whitespace-nowrap"
+                            >
+                              <FilePlus2 className="w-3.5 h-3.5" />
+                              <span>+ Sample Vol. II</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => fileInputRef.current?.click()}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:underline whitespace-nowrap"
+                            >
+                              <Upload className="w-3.5 h-3.5" />
+                              <span>Upload PDF</span>
+                            </button>
                           </div>
-                        ))
-                      )}
+                        </div>
+                        <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                          {batchRanges.map((range, idx) => (
+                            <button
+                              key={documents[idx]?.id || idx}
+                              type="button"
+                              onClick={() => {
+                                setActiveDocIndex(idx);
+                                hydrateActiveDocument(documents[idx]);
+                              }}
+                              className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg border text-left transition-colors ${
+                                idx === activeDocIndex
+                                  ? 'bg-white border-[#1D4ED8] font-semibold text-slate-900'
+                                  : 'bg-white/60 border-slate-200 text-slate-600 hover:bg-white'
+                              }`}
+                            >
+                              <span className="truncate max-w-[175px]">{range.fileName}</span>
+                              <span className="font-mono tabular-nums text-[11px] text-[#1D4ED8] shrink-0">
+                                {range.firstStamp} → {range.lastStamp}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+
+                        {documents.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={handleExportBatchProductionWithCertificate}
+                            disabled={isProcessing}
+                            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap"
+                          >
+                            <FileBadge className="w-3.5 h-3.5" />
+                            <span>Export All {documents.length} Batch PDFs + Certificate</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Checkbox 2: Enable Permanent Redaction & Pattern Auto-Detection */}
+              <div className="pt-3 border-t border-slate-100">
+                <label className="inline-flex items-center gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={enableRedactionMode || toolMode === 'redact'}
+                    onChange={(e) => {
+                      setEnableRedactionMode(e.target.checked);
+                      if (e.target.checked) {
+                        setToolMode('redact');
+                      } else {
+                        setToolMode('bates');
+                      }
+                    }}
+                    className="w-4 h-4 rounded border-slate-300 accent-[#1D4ED8] text-[#1D4ED8] focus:ring-[#1D4ED8]"
+                  />
+                  <span className="text-base font-medium text-slate-900">
+                    Enable Permanent Redaction &amp; High-DPI Flattening
+                  </span>
+                </label>
+
+                {(enableRedactionMode || toolMode === 'redact') && (
+                  <div className="mt-4 ml-2 pl-5 border-l-2 border-slate-200 space-y-4">
+                    <div>
+                      <label
+                        htmlFor="redaction-category-select"
+                        className="block text-sm font-medium text-slate-700 mb-1.5"
+                      >
+                        Automated Pattern Detection Profile
+                      </label>
+                      <div className="flex gap-2">
+                        <select
+                          id="redaction-category-select"
+                          value={redactionCategory}
+                          onChange={(e) => {
+                            setToolMode('redact');
+                            handleRunRedactionPatternScan(e.target.value as RedactionCategory);
+                          }}
+                          className="flex-1 px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
+                        >
+                          <option value="ssn_pii">
+                            SSN &amp; PII (US SSN, 12-Digit Aadhaar, Emails, Phones)
+                          </option>
+                          <option value="financial">
+                            Financial Redaction (Account, Routing, SWIFT, IBAN)
+                          </option>
+                          <option value="hipaa">
+                            HIPAA Medical Records (PHI Safe Harbor 18 Identifiers)
+                          </option>
+                          <option value="custom">Custom Regular Expression &amp; Keywords</option>
+                        </select>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setToolMode('redact');
+                            handleRunRedactionPatternScan();
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <ScanSearch className="w-3.5 h-3.5" />
+                          <span>Scan PDF</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          htmlFor="custom-regex-input"
+                          className="block text-xs font-medium text-slate-700 mb-1"
+                        >
+                          Custom Regex Pattern (Optional)
+                        </label>
+                        <input
+                          id="custom-regex-input"
+                          type="text"
+                          value={customRegex}
+                          onChange={(e) => setCustomRegex(e.target.value)}
+                          placeholder="e.g. \bCASE-\d{4}\b"
+                          className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="keywords-csv-input"
+                          className="block text-xs font-medium text-slate-700 mb-1"
+                        >
+                          Redaction Keywords (CSV)
+                        </label>
+                        <input
+                          id="keywords-csv-input"
+                          type="text"
+                          value={keywordsCsv}
+                          onChange={(e) => setKeywordsCsv(e.target.value)}
+                          placeholder="e.g. Julian Mercer, Escrow"
+                          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Staged Redaction Matches List */}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-semibold text-slate-800 tabular-nums">
+                          Staged Redactions ({enabledRedactionCount} of {redactionBoxes.length} active)
+                        </span>
+                        {redactionBoxes.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setRedactionBoxes([])}
+                            className="text-xs text-slate-500 hover:text-red-700 font-medium"
+                          >
+                            Clear All Boxes
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-44 overflow-y-auto bg-slate-50">
+                        {redactionBoxes.length === 0 ? (
+                          <div className="p-3.5 text-center text-xs text-slate-500">
+                            Click &ldquo;Scan PDF&rdquo; or drag across the preview canvas to draw a manual redaction box.
+                          </div>
+                        ) : (
+                          redactionBoxes.map((box) => (
+                            <div
+                              key={box.id}
+                              className="flex items-center justify-between gap-2 px-3 py-2 text-xs bg-white hover:bg-slate-50 transition-colors"
+                            >
+                              <label className="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+                                <input
+                                  type="checkbox"
+                                  checked={box.enabled}
+                                  onChange={(e) =>
+                                    setRedactionBoxes((prev) =>
+                                      prev.map((item) =>
+                                        item.id === box.id
+                                          ? { ...item, enabled: e.target.checked }
+                                          : item
+                                      )
+                                    )
+                                  }
+                                  className="rounded border-slate-300 accent-[#1D4ED8]"
+                                />
+                                <div className="truncate">
+                                  <span className="font-semibold text-slate-900">{box.label}: </span>
+                                  <span className="font-mono text-[#1D4ED8]">{box.matchedText}</span>
+                                </div>
+                              </label>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setCurrentPage(box.page)}
+                                  className="font-mono text-[11px] text-slate-500 hover:text-slate-900 underline tabular-nums"
+                                >
+                                  Page {box.page}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setRedactionBoxes((prev) => prev.filter((i) => i.id !== box.id))
+                                  }
+                                  aria-label={`Delete staged redaction ${box.matchedText}`}
+                                  className="text-slate-400 hover:text-red-700"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
                     </div>
                   </div>
+                )}
+              </div>
 
-                  <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-md text-xs text-amber-950 leading-relaxed">
-                    <span className="font-semibold">Forensic Guarantee:</span> Exporting rasterizes each page at high DPI with opaque black redaction regions burned into the pixel matrix, removes the underlying PDF text layer, and strips all XMP/Document Info metadata.
-                  </div>
+              {/* Checkbox 3: Metadata Sanitization */}
+              <div className="pt-3 border-t border-slate-100">
+                <label className="inline-flex items-center gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={batesConfig.sanitizeMetadataOnExport}
+                    onChange={(e) =>
+                      setBatesConfig((prev) => ({
+                        ...prev,
+                        sanitizeMetadataOnExport: e.target.checked,
+                      }))
+                    }
+                    className="w-4 h-4 rounded border-slate-300 accent-[#1D4ED8] text-[#1D4ED8] focus:ring-[#1D4ED8]"
+                  />
+                  <span className="text-base font-medium text-slate-900">
+                    Strip Document Info &amp; XMP Metadata on Export
+                  </span>
+                </label>
 
-                  <button
-                    type="button"
-                    onClick={handleExportCurrentWorkflow}
-                    disabled={!activeDoc || isProcessing}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800 disabled:opacity-40 transition-colors whitespace-nowrap"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Apply Permanent Redaction & Export Flattened PDF</span>
-                  </button>
-                </div>
-              )}
-
-              {/* MODE 3: METADATA SANITIZATION INSPECTOR */}
-              {toolMode === 'metadata' && (
-                <div className="space-y-5">
-                  <div className="pb-4 border-b border-slate-100">
-                    <h2 className="text-base font-semibold text-slate-900">
-                      Forensic Metadata Sanitization
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Inspect and purge hidden Document Info dictionaries and XMP XML packets
-                    </p>
-                  </div>
-
-                  {forensicReport && (
-                    <div
-                      className={`p-3 border rounded-md text-xs ${
-                        forensicReport.isClean
-                          ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
-                          : 'bg-amber-50/70 border-amber-200 text-amber-950'
-                      }`}
-                    >
-                      <p className="font-semibold">
-                        {forensicReport.isClean
-                          ? 'Verified Clean Metadata Profile'
-                          : 'Hidden Document Metadata Detected'}
-                      </p>
-                      <p className="mt-0.5">{forensicReport.summary}</p>
-                    </div>
-                  )}
-
-                  {metadataSnapshot ? (
-                    <dl className="divide-y divide-slate-200 border border-slate-200 rounded-md bg-[#FBFBF9] text-xs">
-                      <div className="py-2.5 px-3 flex justify-between gap-4">
+                {toolMode === 'metadata' && metadataSnapshot && (
+                  <div className="mt-4 ml-2 pl-5 border-l-2 border-slate-200 space-y-3">
+                    {forensicReport && (
+                      <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-slate-800">
+                        <p className="font-semibold text-[#1D4ED8]">
+                          {forensicReport.isClean
+                            ? 'Verified Clean Metadata Profile'
+                            : 'Hidden Document Metadata Detected'}
+                        </p>
+                        <p className="mt-0.5">{forensicReport.summary}</p>
+                      </div>
+                    )}
+                    <dl className="divide-y divide-slate-200 border border-slate-200 rounded-xl bg-slate-50 text-xs">
+                      <div className="py-2 px-3 flex justify-between gap-4">
                         <dt className="font-medium text-slate-600">Title</dt>
-                        <dd className="font-mono text-slate-900 text-right truncate max-w-[240px]">
+                        <dd className="font-mono text-slate-900 text-right truncate max-w-[220px]">
                           {metadataSnapshot.title}
                         </dd>
                       </div>
-                      <div className="py-2.5 px-3 flex justify-between gap-4">
+                      <div className="py-2 px-3 flex justify-between gap-4">
                         <dt className="font-medium text-slate-600">Author</dt>
-                        <dd className="font-mono text-slate-900 text-right truncate max-w-[240px]">
+                        <dd className="font-mono text-slate-900 text-right truncate max-w-[220px]">
                           {metadataSnapshot.author}
                         </dd>
                       </div>
-                      <div className="py-2.5 px-3 flex justify-between gap-4">
-                        <dt className="font-medium text-slate-600">Creator Application</dt>
-                        <dd className="font-mono text-slate-900 text-right truncate max-w-[240px]">
-                          {metadataSnapshot.creator}
-                        </dd>
-                      </div>
-                      <div className="py-2.5 px-3 flex justify-between gap-4">
-                        <dt className="font-medium text-slate-600">PDF Producer</dt>
-                        <dd className="font-mono text-slate-900 text-right truncate max-w-[240px]">
+                      <div className="py-2 px-3 flex justify-between gap-4">
+                        <dt className="font-medium text-slate-600">Producer</dt>
+                        <dd className="font-mono text-slate-900 text-right truncate max-w-[220px]">
                           {metadataSnapshot.producer}
                         </dd>
                       </div>
-                      <div className="py-2.5 px-3 flex justify-between gap-4">
-                        <dt className="font-medium text-slate-600">Creation Timestamp</dt>
-                        <dd className="font-mono tabular-nums text-slate-900 text-right">
-                          {metadataSnapshot.creationDate}
-                        </dd>
-                      </div>
-                      <div className="py-2.5 px-3 flex justify-between gap-4">
-                        <dt className="font-medium text-slate-600">Modification Timestamp</dt>
-                        <dd className="font-mono tabular-nums text-slate-900 text-right">
-                          {metadataSnapshot.modificationDate}
-                        </dd>
-                      </div>
-                      <div className="py-2.5 px-3 flex justify-between gap-4">
-                        <dt className="font-medium text-slate-600">XMP Catalog Stream</dt>
-                        <dd className="font-mono text-amber-800 text-right">
-                          {metadataSnapshot.hasXmpStream
-                            ? 'Present (Will Strip on Export)'
-                            : 'None / Cleared'}
-                        </dd>
-                      </div>
                     </dl>
+                  </div>
+                )}
+              </div>
+
+              {/* Primary Export Action Row */}
+              <div className="pt-4 border-t border-slate-100 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleExportCurrentWorkflow}
+                  disabled={!activeDoc || isProcessing}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-blue-800 disabled:opacity-40 transition-colors whitespace-nowrap"
+                >
+                  {toolMode === 'metadata' ? (
+                    <>
+                      <FileCheck2 className="w-4 h-4" />
+                      <span>Sanitize Metadata &amp; Export PDF</span>
+                    </>
+                  ) : toolMode === 'redact' ? (
+                    <>
+                      <Download className="w-4 h-4" />
+                      <span>Apply Permanent Redaction &amp; Export PDF</span>
+                    </>
                   ) : (
-                    <div className="p-4 text-center text-xs text-slate-500 border border-slate-200 rounded-md">
-                      Load a PDF file to inspect embedded metadata fields.
-                    </div>
+                    <>
+                      <Download className="w-4 h-4" />
+                      <span>Stamp &amp; Download PDF</span>
+                    </>
                   )}
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={handleExportCurrentWorkflow}
-                    disabled={!activeDoc || isProcessing}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800 disabled:opacity-40 transition-colors whitespace-nowrap"
-                  >
-                    <FileCheck2 className="w-4 h-4" />
-                    <span>Sanitize Metadata & Export Clean PDF</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Right Interactive Live PDF Preview Canvas (7 columns on desktop) */}
-            <div className="lg:col-span-7">
-              <PdfPreviewCanvas
-                pdfProxy={pdfProxy}
-                fileName={activeDoc?.name || ''}
-                fileSizeBytes={activeDoc?.sizeBytes || 0}
-                currentPage={currentPage}
-                totalPages={activeDoc?.pageCount || 1}
-                onPageChange={setCurrentPage}
-                toolMode={toolMode}
-                batesConfig={batesConfig}
-                batchStartOffset={currentDocBatchOffset}
-                redactionBoxes={redactionBoxes}
-                onAddManualRedactionBox={(newBox) => {
-                  const boxWithId: RedactionBox = {
-                    ...newBox,
-                    id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                  };
-                  setRedactionBoxes((prev) => [...prev, boxWithId]);
-                  setStatusMessage(
-                    `Added manual redaction bounding box on Page ${newBox.page}.`
-                  );
-                }}
-                onRemoveRedactionBox={(id) =>
-                  setRedactionBoxes((prev) => prev.filter((b) => b.id !== id))
-                }
-                onResetFile={handleTryAnotherFile}
-                onTriggerFileUpload={() => fileInputRef.current?.click()}
-              />
+                <button
+                  type="button"
+                  onClick={handleTryAnotherFile}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors whitespace-nowrap"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Try Another File</span>
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -1679,20 +1643,88 @@ export default function App() {
         />
       </main>
 
+      {/* Info Modal for Privacy / Terms / About / Contact */}
+      {infoModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-2xs flex items-center justify-center p-6"
+        >
+          <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-lg font-bold text-slate-900 capitalize">
+                {infoModal === 'privacy' && 'Zero-Retention Privacy Guarantee'}
+                {infoModal === 'terms' && 'Terms of Use'}
+                {infoModal === 'about' && 'About LegalPDFTools / LegalBates'}
+                {infoModal === 'contact' && 'Contact LegalBates Support'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setInfoModal(null)}
+                aria-label="Close modal"
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="text-sm text-slate-600 leading-relaxed space-y-2">
+              {infoModal === 'privacy' && (
+                <p>
+                  All Bates numbering, high-DPI permanent redaction flattening, and XMP/Document Info metadata sanitization execute locally in your browser memory with zero server retention. Your sensitive litigation exhibits and medical records never leave your machine.
+                </p>
+              )}
+              {infoModal === 'terms' && (
+                <p>
+                  Provided free forever with no account signup required. Users are responsible for verifying final Bates sequence numbers and redaction bounding boxes prior to court filing or eDiscovery production.
+                </p>
+              )}
+              {infoModal === 'about' && (
+                <p>
+                  LegalPDFTools (LegalBates) is an attorney-grade PDF utility built for court exhibits, discovery productions, HIPAA Safe Harbor de-identification, and permanent 300-DPI flattened redaction.
+                </p>
+              )}
+              {infoModal === 'contact' && (
+                <p>
+                  For enterprise legal workflows, custom practice presets, or security inquiries, reach our engineering team directly at{' '}
+                  <a
+                    href="mailto:contact@legalbates.com"
+                    className="font-semibold text-[#1D4ED8] underline"
+                  >
+                    contact@legalbates.com
+                  </a>
+                  .
+                </p>
+              )}
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setInfoModal(null)}
+                className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-blue-800 transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Quiet Editorial Footer */}
       <footer className="border-t border-slate-200 bg-white py-6 px-6">
         <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
             <span className="font-semibold text-slate-900">LegalBates</span>
             <span className="mx-2" aria-hidden="true">·</span>
-            <span>Zero-Upload Browser Bates Stamping & Permanent Redaction Suite</span>
+            <span>Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
           </div>
           <div className="flex items-center gap-4">
             <span>legalbates.com</span>
             <span aria-hidden="true">·</span>
             <span>contact@legalbates.com</span>
             <span aria-hidden="true">·</span>
-            <span>50 MB Client & PyMuPDF Limit</span>
+            <span>50 MB Client &amp; PyMuPDF Limit</span>
           </div>
         </div>
       </footer>
