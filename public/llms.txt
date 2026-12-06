@@ -1,0 +1,35 @@
+# LegalBates (LegalPDFTools)
+
+> Zero-upload browser-native and FastAPI/PyMuPDF legal PDF workflow platform for sequential Bates stamping, 300-DPI raster-flattened permanent redaction, automated SSN/PII/HIPAA Safe Harbor detection, and forensic XMP metadata sanitization.
+
+LegalBates provides litigation attorneys, paralegals, eDiscovery specialists, and healthcare compliance teams with free, zero-retention PDF processing directly in the browser (up to 50 MB per document) as well as programmatic API endpoints.
+
+## Core Legal PDF Tools
+
+- [LegalBates Homepage & Live Workspace](https://www.legalbates.com/): Interactive zero-upload PDF Bates stamping, permanent redaction, and metadata scrubbing workspace.
+- [Bates Stamp PDF Tool](https://www.legalbates.com/bates-stamp-pdf): Sequential Bates numbering with customizable prefix, suffix, 3 to 8 digit zero-padding, margin alignment, and continuous multi-file discovery batch sequences.
+- [Permanent PDF Redaction Tool](https://www.legalbates.com/redact-pdf): 300-DPI raster-flattened permanent PDF redaction that burns opaque redaction boxes, removes underlying text streams, and strips XMP metadata.
+- [PDF Metadata & XMP Sanitization Tool](https://www.legalbates.com/sanitize-pdf-metadata): Forensic purging of PDF Document Info dictionaries (Author, Creator, Producer, Dates) and XMP XML catalog streams.
+
+## Pre-Configured Practice Workflows
+
+- [Court Exhibits Workflow](https://www.legalbates.com/court-exhibits): Configures `EXHIBIT-A-` prefix, top-right alignment, and Times-Roman 11pt typography for trial and appellate filings.
+- [Discovery Productions Workflow](https://www.legalbates.com/discovery-productions): Configures `PROD-` prefix with 7-digit zero-padding and multi-document continuous numbering with Chain-of-Custody Certificate PDF export.
+- [Redact SSN and PII Workflow](https://www.legalbates.com/redact-ssn-pii): Automated pattern detection and permanent redaction for US Social Security Numbers (SSNs), 12-digit Aadhaar numbers, email addresses, and phone numbers.
+- [Confidential Stamps Workflow](https://www.legalbates.com/confidential-stamps): High-visibility protective order stamp (`CONFIDENTIAL-`) centered in the bottom margin in Courier 14pt monospace font.
+- [Financial Redaction Workflow](https://www.legalbates.com/financial-redaction): Automated detection and redaction for bank account numbers, 9-digit ABA routing codes, SWIFT/BIC identifiers, IBAN strings, and payment cards.
+- [HIPAA Medical Records Workflow](https://www.legalbates.com/hipaa-medical-records): Automated detection and permanent redaction of HIPAA Safe Harbor 18 Protected Health Information (PHI) identifiers.
+
+## Documentation, Company & Legal Policies
+
+- [Practice Guides & FAQ](https://www.legalbates.com/guides): Step-by-step instructions on zero-upload Bates numbering, 300-DPI raster redaction flattening, and eDiscovery chain-of-custody verification.
+- [About LegalBates](https://www.legalbates.com/about): Overview of LegalBates (LegalPDFTools) architecture, zero-retention security model, and compliance standards.
+- [Privacy Policy](https://www.legalbates.com/privacy): Zero-server-retention privacy guarantee explaining client-side WebAssembly and HTML5 Canvas processing.
+- [Terms of Use](https://www.legalbates.com/terms): Service terms and attorney verification responsibilities prior to court filing or eDiscovery production.
+- [Contact Support](https://www.legalbates.com/contact): Direct engineering and enterprise legal workflow support via contact@legalbates.com.
+
+## Agent & Machine-Readable Resources
+
+- [Homepage Markdown Alternate](https://www.legalbates.com/index.md): Low-token Markdown representation of the LegalBates homepage and capabilities.
+- [MCP Server Card (SEP-1649)](https://www.legalbates.com/.well-known/mcp/server-card.json): Model Context Protocol server metadata and tool schema definitions.
+- [XML Sitemap](https://www.legalbates.com/sitemap.xml): Complete list of canonical indexable pages on legalbates.com.

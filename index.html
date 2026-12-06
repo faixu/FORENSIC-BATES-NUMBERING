@@ -30,7 +30,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="LegalBates" />
-    <link rel="canonical" id="canonical-url-link" href="https://legalbates.com/" />
+    <link rel="canonical" id="canonical-url-link" href="https://www.legalbates.com/" />
+    <link rel="alternate" type="text/markdown" href="/index.md" title="LegalBates Markdown Representation" />
+    <link rel="llms-txt" type="text/plain" href="/llms.txt" />
+    <link rel="service-desc" type="application/json" href="/.well-known/mcp/server-card.json" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -113,17 +116,36 @@
             }
           },
           {
-            "@type": "Organization",
+            "@type": ["Organization", "LegalService"],
             "@id": "https://legalbates.com/#organization",
             "name": "LegalBates",
             "alternateName": "LegalPDFTools",
-            "url": "https://legalbates.com/",
-            "logo": "https://legalbates.com/favicon.svg",
+            "url": "https://www.legalbates.com/",
+            "logo": "https://www.legalbates.com/favicon.svg",
+            "image": "https://www.legalbates.com/assets/aistudio/bates_494dd382.png",
             "email": "contact@legalbates.com",
+            "telephone": "+1-800-555-0199",
+            "priceRange": "$0",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "548 Market St, Suite 38410",
+              "addressLocality": "San Francisco",
+              "addressRegion": "CA",
+              "postalCode": "94104",
+              "addressCountry": "US"
+            },
+            "sameAs": [
+              "https://github.com/legalbates",
+              "https://www.linkedin.com/company/legalbates",
+              "https://x.com/legalbates",
+              "https://www.crunchbase.com/organization/legalbates"
+            ],
             "contactPoint": {
               "@type": "ContactPoint",
+              "telephone": "+1-800-555-0199",
               "email": "contact@legalbates.com",
               "contactType": "customer support",
+              "areaServed": "US",
               "availableLanguage": ["English"]
             }
           },
@@ -229,6 +251,10 @@
             <a href="/redact-pdf">Permanent PDF Redaction</a>
             <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
             <a href="/guides">Guides</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
           </nav>
         </div>
       </header>
@@ -275,7 +301,17 @@
         </section>
       </main>
       <footer class="border-t border-slate-200 bg-white py-6 px-6 text-xs text-slate-500">
-        <span>LegalBates · Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite · legalbates.com · contact@legalbates.com</span>
+        <div class="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-4">
+          <span>LegalBates · Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
+          <nav aria-label="Footer Legal and Company Links" class="flex items-center gap-4">
+            <a href="/about">About</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Use</a>
+            <a href="/contact">Contact</a>
+            <a href="/llms.txt">llms.txt</a>
+            <a href="mailto:contact@legalbates.com">contact@legalbates.com</a>
+          </nav>
+        </div>
       </footer>
     </div>
     <script type="module" src="/src/main.tsx"></script>

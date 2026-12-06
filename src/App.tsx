@@ -298,6 +298,14 @@ export default function App() {
     } else if (path === '/bates-stamp-pdf') {
       setToolMode('bates');
       setEnableBatesNumbering(true);
+    } else if (path === '/privacy') {
+      setInfoModal('privacy');
+    } else if (path === '/terms') {
+      setInfoModal('terms');
+    } else if (path === '/about') {
+      setInfoModal('about');
+    } else if (path === '/contact') {
+      setInfoModal('contact');
     } else if (presetMap[path]) {
       const activation = applyWorkflowPreset(presetMap[path], batesConfig);
       setToolMode(activation.mode);
@@ -808,41 +816,53 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Right Links: Privacy, Terms, About + Blue Contact CTA Button */}
+          {/* Right Links: Privacy, Terms, About + Blue Contact CTA Link */}
           <div className="flex items-center gap-6 shrink-0">
             <div className="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
-              <button
-                type="button"
-                onClick={() => setInfoModal('privacy')}
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setInfoModal('privacy');
+                }}
                 className="hover:text-slate-900 transition-colors whitespace-nowrap"
               >
                 Privacy
-              </button>
-              <button
-                type="button"
-                onClick={() => setInfoModal('terms')}
+              </a>
+              <a
+                href="/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setInfoModal('terms');
+                }}
                 className="hover:text-slate-900 transition-colors whitespace-nowrap"
               >
                 Terms
-              </button>
-              <button
-                type="button"
-                onClick={() => setInfoModal('about')}
+              </a>
+              <a
+                href="/about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setInfoModal('about');
+                }}
                 className="hover:text-slate-900 transition-colors whitespace-nowrap"
               >
                 About
-              </button>
+              </a>
             </div>
 
             <PWAInstallButton />
 
-            <button
-              type="button"
-              onClick={() => setInfoModal('contact')}
+            <a
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                setInfoModal('contact');
+              }}
               className="px-5 py-2 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
             >
               Contact
-            </button>
+            </a>
           </div>
         </div>
       </header>
@@ -1769,12 +1789,54 @@ export default function App() {
             <span className="mx-2" aria-hidden="true">·</span>
             <span>Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
           </div>
-          <div className="flex items-center gap-4">
-            <span>legalbates.com</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                setInfoModal('about');
+              }}
+              className="hover:text-slate-900 transition-colors"
+            >
+              About
+            </a>
             <span aria-hidden="true">·</span>
-            <span>contact@legalbates.com</span>
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                e.preventDefault();
+                setInfoModal('privacy');
+              }}
+              className="hover:text-slate-900 transition-colors"
+            >
+              Privacy
+            </a>
             <span aria-hidden="true">·</span>
-            <span>50 MB Client &amp; PyMuPDF Limit</span>
+            <a
+              href="/terms"
+              onClick={(e) => {
+                e.preventDefault();
+                setInfoModal('terms');
+              }}
+              className="hover:text-slate-900 transition-colors"
+            >
+              Terms
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                setInfoModal('contact');
+              }}
+              className="hover:text-slate-900 transition-colors"
+            >
+              Contact
+            </a>
+            <span aria-hidden="true">·</span>
+            <a href="mailto:contact@legalbates.com" className="hover:text-slate-900 transition-colors">
+              contact@legalbates.com
+            </a>
           </div>
         </div>
       </footer>

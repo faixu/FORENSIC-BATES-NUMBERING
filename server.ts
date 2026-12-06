@@ -1,4 +1,5 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { PDFDocument, PDFName, StandardFonts, rgb } from 'pdf-lib';
@@ -23,6 +24,28 @@ const ALLOWED_ORIGINS = (
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
+
+const VALID_SPA_PATHS = new Set([
+  '/',
+  '/index.html',
+  '/bates-stamp-pdf',
+  '/redact-pdf',
+  '/sanitize-pdf-metadata',
+  '/court-exhibits',
+  '/discovery-productions',
+  '/redact-ssn-pii',
+  '/confidential-stamps',
+  '/financial-redaction',
+  '/hipaa-medical-records',
+  '/guides',
+  '/about',
+  '/privacy',
+  '/terms',
+  '/contact',
+]);
+
+const AGENT_LINK_HEADER =
+  '</llms.txt>; rel="llms-txt"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"';
 
 // In-memory sliding-window rate limiter per client IP
 const rateLimitStore = new Map<string, number[]>();
@@ -78,17 +101,20 @@ async function startServer() {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Link', AGENT_LINK_HEADER);
 
     const origin = req.headers.origin;
     if (origin && ALLOWED_ORIGINS.includes(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
+      res.setHeader('Vary', 'Origin, Accept');
+    } else {
+      res.setHeader('Vary', 'Accept');
     }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, X-Requested-With');
     res.setHeader(
       'Access-Control-Expose-Headers',
-      'X-LegalBates-Audit, X-Processed-Pages, X-Redactions-Applied, Content-Disposition'
+      'X-LegalBates-Audit, X-Processed-Pages, X-Redactions-Applied, Content-Disposition, Link'
     );
 
     if (req.path.startsWith('/api/')) {
@@ -115,6 +141,35 @@ async function startServer() {
     res.type('application/xml').send(
       '<?xml version="1.0"?>\n<users>\n\t<user>C03D4600336468DEEC33EFE0AA979DA7</user>\n</users>'
     );
+  });
+
+  // robots.txt with Content-Signal directive
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    const robotsPath = path.join(__dirname, 'public', 'robots.txt');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.sendFile(robotsPath);
+  });
+
+  // llms.txt served as plain text
+  app.get('/llms.txt', (_req: Request, res: Response) => {
+    const llmsPath = path.join(__dirname, 'public', 'llms.txt');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.sendFile(llmsPath);
+  });
+
+  // Markdown representation endpoint (/index.md)
+  app.get('/index.md', (_req: Request, res: Response) => {
+    const mdPath = path.join(__dirname, 'public', 'index.md');
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    res.sendFile(mdPath);
+  });
+
+  // SEP-1649 MCP Server Card endpoint (/.well-known/mcp/server-card.json)
+  app.get('/.well-known/mcp/server-card.json', (_req: Request, res: Response) => {
+    const cardPath = path.join(__dirname, 'public', '.well-known', 'mcp', 'server-card.json');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.sendFile(cardPath);
   });
 
   // Health Check endpoint (/health and /api/health)
@@ -283,6 +338,65 @@ async function startServer() {
       }
     }
   );
+
+  // Content negotiation for Accept: text/markdown and real HTTP 404 enforcement for missing pages
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      next();
+      return;
+    }
+
+    const reqPath = req.path;
+    const normalizedPath = reqPath.length > 1 ? reqPath.replace(/\/+$/, '').toLowerCase() : '/';
+
+    // 1. Serve Markdown representation when agent sends Accept: text/markdown on homepage or valid SPA pages
+    const acceptHeader = (req.headers.accept || '').toLowerCase();
+    if (
+      VALID_SPA_PATHS.has(normalizedPath) &&
+      (acceptHeader.includes('text/markdown') || acceptHeader.includes('text/x-markdown'))
+    ) {
+      const mdPath = path.join(__dirname, 'public', 'index.md');
+      res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      res.sendFile(mdPath);
+      return;
+    }
+
+    // 2. Allow Vite internal module/asset routes in development
+    if (
+      reqPath.startsWith('/@') ||
+      reqPath.startsWith('/src/') ||
+      reqPath.startsWith('/node_modules/') ||
+      reqPath.startsWith('/dev-sw.js') ||
+      reqPath.startsWith('/workbox-') ||
+      reqPath.startsWith('/sw.js') ||
+      reqPath.startsWith('/manifest.webmanifest')
+    ) {
+      next();
+      return;
+    }
+
+    // 3. Allow known SPA routes
+    if (VALID_SPA_PATHS.has(normalizedPath)) {
+      next();
+      return;
+    }
+
+    // 4. Allow existing static files in public/ or dist/
+    const relPath = reqPath.replace(/^\/+/, '');
+    const publicCandidate = path.join(__dirname, 'public', relPath);
+    const distCandidate = path.join(__dirname, 'dist', relPath);
+    if (
+      (fs.existsSync(publicCandidate) && fs.statSync(publicCandidate).isFile()) ||
+      (fs.existsSync(distCandidate) && fs.statSync(distCandidate).isFile())
+    ) {
+      next();
+      return;
+    }
+
+    // 5. Return a real HTTP 404 for any non-existent URL
+    const notFoundPath = path.join(__dirname, 'public', '404.html');
+    res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8').sendFile(notFoundPath);
+  });
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');

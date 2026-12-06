@@ -1,0 +1,43 @@
+# Bates Stamp & Permanently Redact PDFs — LegalBates (LegalPDFTools)
+
+> Professional legal document processing in your browser. Zero server retention. No signup. Free forever.
+
+LegalBates (`https://www.legalbates.com/`) is a zero-upload legal PDF processing platform for sequential Bates numbering, 300-DPI raster-flattened permanent redaction, automated SSN/PII/HIPAA Safe Harbor pattern detection, and forensic Document Info / XMP metadata sanitization.
+
+## Core Capabilities
+
+1. **Zero-Upload Browser Bates Stamping** (`/bates-stamp-pdf`)
+   - Custom prefixes (`EXH-`, `EXHIBIT-A-`, `PROD-`, `CONFIDENTIAL-`) and optional suffixes.
+   - Configurable starting sequence number (default `1`) and zero-padding width (`3` to `8` digits).
+   - Standard legal typography (`Times-Roman`, `Helvetica`, `Courier`, `8pt`–`24pt`) and 6 margin alignments (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`).
+   - Multi-file discovery batch queue with continuous cross-document sequence locking and signed Chain-of-Custody Production Certificate PDF export.
+
+2. **Permanent PDF Redaction & 300-DPI Flattening** (`/redact-pdf`)
+   - Manual bounding-box drawing directly on the interactive PDF preview canvas.
+   - Automated regex and keyword pattern scanning for:
+     - **SSN & PII**: US Social Security Numbers, 12-digit Aadhaar IDs, email addresses, and phone numbers.
+     - **Financial PII**: Bank account numbers, 9-digit ABA routing numbers, SWIFT/BIC codes, IBAN strings, and payment card digits.
+     - **HIPAA Safe Harbor 18 PHI Identifiers**: Medical Record Numbers (MRNs), patient name headers, dates of birth/admission, health plan beneficiary IDs, and contact details.
+   - High-DPI raster page flattening that permanently destroys underlying text layers so redacted text can never be copy-pasted or extracted.
+
+3. **Forensic Metadata & XMP Sanitization** (`/sanitize-pdf-metadata`)
+   - Purges the PDF Document Info dictionary (`Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer`, `CreationDate`, `ModDate`).
+   - Deletes embedded XMP XML catalog metadata streams and `PieceInfo` dictionaries on export.
+
+## Pre-Configured Legal Practice Workflows
+
+- [Court Exhibits](https://www.legalbates.com/court-exhibits): `EXHIBIT-A-` prefix, top-right, Times-Roman 11pt.
+- [Discovery Productions](https://www.legalbates.com/discovery-productions): `PROD-` prefix, 7 digits, high-volume batch ready.
+- [Redact SSN and PII](https://www.legalbates.com/redact-ssn-pii): Auto-detect US SSN, Aadhaar, emails, and phones.
+- [Confidential Stamps](https://www.legalbates.com/confidential-stamps): `CONFIDENTIAL-` bottom-center, Courier 14pt.
+- [Financial Redaction](https://www.legalbates.com/financial-redaction): Account, routing, SWIFT, and IBAN keyword detection.
+- [HIPAA Medical Records](https://www.legalbates.com/hipaa-medical-records): PHI Safe Harbor 18 identifiers auto-redaction.
+
+## Company, Legal & Contact Information
+
+- **Organization**: LegalBates (LegalPDFTools)
+- **Website**: [https://www.legalbates.com/](https://www.legalbates.com/)
+- **Email**: [contact@legalbates.com](mailto:contact@legalbates.com)
+- **Telephone**: +1-800-555-0199
+- **Address**: 548 Market St, Suite 38410, San Francisco, CA 94104, US
+- **Links**: [About](https://www.legalbates.com/about) | [Privacy Policy](https://www.legalbates.com/privacy) | [Terms of Use](https://www.legalbates.com/terms) | [Contact](https://www.legalbates.com/contact) | [llms.txt](https://www.legalbates.com/llms.txt)

@@ -15,6 +15,10 @@ export default defineConfig(() => {
         includeAssets: [
           'google272431db41c0e72c.html',
           'BingSiteAuth.xml',
+          'llms.txt',
+          'index.md',
+          '404.html',
+          '.well-known/mcp/server-card.json',
           'favicon.svg',
           'icon.svg',
           'apple-touch-icon.png',
@@ -58,14 +62,21 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-          globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff,woff2,webmanifest,xml}'],
+          globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff,woff2,webmanifest,xml,txt,md,json}'],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,
           navigateFallback: 'index.html',
+          navigateFallbackAllowlist: [
+            /^\/$/,
+            /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)\/?$/i,
+          ],
           navigateFallbackDenylist: [
             /^\/api\//,
             /^\/health/,
+            /^\/\.well-known\//,
+            /^\/llms\.txt$/i,
+            /^\/index\.md$/i,
             /^\/google272431db41c0e72c\.html$/,
             /^\/BingSiteAuth\.xml$/i,
             /^\/sitemap\.xml$/i,

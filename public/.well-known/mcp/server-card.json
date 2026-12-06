@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "2025-03-26",
+  "mcpVersion": "2025-03-26",
+  "name": "legalbates",
+  "title": "LegalBates PDF Bates Stamping & Permanent Redaction Server",
+  "version": "2.5.0",
+  "description": "Zero-retention legal PDF processing engine for sequential Bates numbering, 300-DPI permanent flattened redaction, automated SSN/PII/HIPAA Safe Harbor scanning, and forensic metadata sanitization.",
+  "url": "https://www.legalbates.com/api/mcp",
+  "endpoint": "https://www.legalbates.com/api/mcp",
+  "endpoints": {
+    "http": "https://www.legalbates.com/api/mcp",
+    "rest": "https://www.legalbates.com/api/v1"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://www.legalbates.com/api/mcp"
+  },
+  "provider": {
+    "name": "LegalBates",
+    "url": "https://www.legalbates.com/",
+    "contactEmail": "contact@legalbates.com"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "bates_stamp_pdf",
+      "description": "Apply sequential Bates numbering to a PDF document with customizable prefix, suffix, zero-padding (3-8 digits), font family, font size, margin alignment, and optional XMP/Document Info metadata sanitization.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fileBase64": { "type": "string", "description": "Base64-encoded PDF file payload (up to 50MB)." },
+          "fileName": { "type": "string", "default": "document.pdf" },
+          "prefix": { "type": "string", "default": "EXHIBIT-A-" },
+          "suffix": { "type": "string", "default": "" },
+          "startNumber": { "type": "integer", "minimum": 0, "default": 1 },
+          "padding": { "type": "integer", "minimum": 3, "maximum": 8, "default": 5 },
+          "fontFamily": { "type": "string", "enum": ["Times-Roman", "Helvetica", "Courier"], "default": "Times-Roman" },
+          "fontSize": { "type": "integer", "minimum": 8, "maximum": 24, "default": 11 },
+          "alignment": {
+            "type": "string",
+            "enum": ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"],
+            "default": "top-right"
+          },
+          "sanitizeMetadata": { "type": "boolean", "default": true }
+        },
+        "required": ["fileBase64"]
+      }
+    },
+    {
+      "name": "permanently_redact_pdf",
+      "description": "Scan and permanently redact sensitive PII, financial identifiers, or HIPAA Safe Harbor 18 PHI identifiers from a PDF document with 300-DPI raster flattening and metadata stripping.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fileBase64": { "type": "string", "description": "Base64-encoded PDF file payload (up to 50MB)." },
+          "presetMode": {
+            "type": "string",
+            "enum": ["ssn_pii", "financial", "hipaa", "custom", "manual_only"],
+            "default": "ssn_pii"
+          },
+          "customRegex": { "type": "string" },
+          "keywordsCsv": { "type": "string" },
+          "flattenHighDpi": { "type": "boolean", "default": true },
+          "sanitizeMetadata": { "type": "boolean", "default": true }
+        },
+        "required": ["fileBase64"]
+      }
+    },
+    {
+      "name": "sanitize_pdf_metadata",
+      "description": "Purge PDF Document Info dictionary fields (Author, Creator, Producer, Title, Subject, Keywords, CreationDate, ModDate) and embedded XMP XML metadata streams.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fileBase64": { "type": "string", "description": "Base64-encoded PDF file payload (up to 50MB)." },
+          "fileName": { "type": "string", "default": "document.pdf" }
+        },
+        "required": ["fileBase64"]
+      }
+    }
+  ]
+}
