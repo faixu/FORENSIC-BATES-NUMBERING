@@ -24,7 +24,7 @@
         {
           "type": "header",
           "key": "accept",
-          "value": ".*text/(x-)?markdown.*"
+          "value": ".*text/markdown.*"
         }
       ],
       "headers": [
@@ -64,15 +64,35 @@
         {
           "type": "header",
           "key": "accept",
-          "value": ".*text/(x-)?markdown.*"
+          "value": ".*text/markdown.*"
         }
       ],
       "destination": "/index.md"
     },
-    { "source": "/api/(.*)", "destination": "/api/$1" },
     {
-      "source": "/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)/?",
-      "destination": "/index.html"
-    }
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": ".*text/x-markdown.*"
+        }
+      ],
+      "destination": "/index.md"
+    },
+    { "source": "/bates-stamp-pdf", "destination": "/index.html" },
+    { "source": "/redact-pdf", "destination": "/index.html" },
+    { "source": "/sanitize-pdf-metadata", "destination": "/index.html" },
+    { "source": "/court-exhibits", "destination": "/index.html" },
+    { "source": "/discovery-productions", "destination": "/index.html" },
+    { "source": "/redact-ssn-pii", "destination": "/index.html" },
+    { "source": "/confidential-stamps", "destination": "/index.html" },
+    { "source": "/financial-redaction", "destination": "/index.html" },
+    { "source": "/hipaa-medical-records", "destination": "/index.html" },
+    { "source": "/guides", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/index.html" },
+    { "source": "/terms", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" }
   ]
 }
