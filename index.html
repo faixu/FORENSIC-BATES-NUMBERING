@@ -218,7 +218,66 @@
     />
   </head>
   <body class="bg-[#F9FAFB] text-slate-900 antialiased selection:bg-blue-100 selection:text-slate-900">
-    <div id="root"></div>
+    <div id="root">
+      <header class="bg-white border-b border-slate-100">
+        <div class="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
+          <a href="/" class="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight">
+            <span>LegalPDFTools (LegalBates)</span>
+          </a>
+          <nav aria-label="Primary Navigation" class="flex items-center gap-6 text-sm font-medium text-slate-700">
+            <a href="/bates-stamp-pdf">Bates Stamp PDF</a>
+            <a href="/redact-pdf">Permanent PDF Redaction</a>
+            <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
+            <a href="/guides">Guides</a>
+          </nav>
+        </div>
+      </header>
+      <main class="max-w-[1320px] mx-auto px-6 pt-12 pb-16">
+        <section class="text-center max-w-5xl mx-auto mb-11">
+          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
+            Bates Stamp &amp; Permanently Redact PDFs
+          </h1>
+          <p class="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
+            Professional legal document processing in your browser. Zero server retention. No signup. Free forever.
+          </p>
+        </section>
+        <section aria-label="PDF Processing Workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-6">
+            <h2 class="text-lg font-bold text-slate-900">Live Bates Stamp Preview</h2>
+            <p class="text-sm text-slate-600">
+              Drag and drop a PDF file up to 50MB to preview sequential Bates numbering, court exhibit prefixes, and high-DPI permanent redaction bounding boxes locally in your browser.
+            </p>
+          </div>
+          <div class="lg:col-span-6">
+            <h2 class="text-xl font-bold text-slate-900">Processing Options</h2>
+            <p class="text-sm text-slate-600">
+              Configure Bates numbering prefix (EXH-, PROD-, CONFIDENTIAL-), optional suffix, starting sequence number, 3 to 8 digit zero-padding, font family, alignment, automated SSN/PII/HIPAA Safe Harbor redaction, and forensic XMP metadata stripping.
+            </p>
+          </div>
+        </section>
+        <section aria-label="Common Legal Workflows" class="mt-12">
+          <h2 class="text-2xl font-bold text-slate-900">Common Legal Workflows</h2>
+          <p class="text-sm text-slate-600">Pre-configured tools for your specific practice area:</p>
+          <ul class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-700">
+            <li><a href="/court-exhibits">Court Exhibits — EXHIBIT-A- prefix, top-right, Times-Roman 11pt</a></li>
+            <li><a href="/discovery-productions">Discovery Productions — PROD- prefix, 7 digits, high-volume batch ready</a></li>
+            <li><a href="/redact-ssn-pii">Redact SSN and PII — Auto-detect US SSN, Aadhaar, emails, and phones</a></li>
+            <li><a href="/confidential-stamps">Confidential Stamps — CONFIDENTIAL- bottom-center, Courier 14pt</a></li>
+            <li><a href="/financial-redaction">Financial Redaction — Account, ABA routing, SWIFT, and IBAN detection</a></li>
+            <li><a href="/hipaa-medical-records">HIPAA Medical Records — PHI Safe Harbor 18 identifiers permanent redaction</a></li>
+          </ul>
+        </section>
+        <section aria-label="Legal PDF Practice Guides" class="mt-12">
+          <h2 class="text-2xl font-bold text-slate-900">How to Bates Stamp &amp; Permanently Redact Legal PDFs</h2>
+          <p class="text-sm text-slate-600">
+            Execute zero-upload browser Bates stamping, 300-DPI raster-flattened permanent PDF redaction with complete text layer removal, and Document Info / XMP metadata sanitization.
+          </p>
+        </section>
+      </main>
+      <footer class="border-t border-slate-200 bg-white py-6 px-6 text-xs text-slate-500">
+        <span>LegalBates · Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite · legalbates.com · contact@legalbates.com</span>
+      </footer>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
