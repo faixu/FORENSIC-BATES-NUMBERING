@@ -110,6 +110,13 @@ async function startServer() {
     res.type('text/html').send('google-site-verification: google272431db41c0e72c.html');
   });
 
+  // Bing Webmaster Tools XML file verification endpoint
+  app.get('/BingSiteAuth.xml', (_req: Request, res: Response) => {
+    res.type('application/xml').send(
+      '<?xml version="1.0"?>\n<users>\n\t<user>C03D4600336468DEEC33EFE0AA979DA7</user>\n</users>'
+    );
+  });
+
   // Health Check endpoint (/health and /api/health)
   app.get(['/health', '/api/health'], createRateLimiter(120), (_req: Request, res: Response) => {
     res.json({

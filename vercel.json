@@ -23,7 +23,7 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     {
-      "source": "/((?!api/|assets/|google272431db41c0e72c\\.html|robots\\.txt|sitemap\\.xml|favicon\\.svg|icon\\.svg|apple-touch-icon\\.png|pwa-.*|site\\.webmanifest|manifest\\.webmanifest|sw\\.js|workbox-.*).*)",
+      "source": "/((?!api/|assets/|google272431db41c0e72c\\.html|BingSiteAuth\\.xml|robots\\.txt|sitemap\\.xml|favicon\\.svg|icon\\.svg|apple-touch-icon\\.png|pwa-.*|site\\.webmanifest|manifest\\.webmanifest|sw\\.js|workbox-.*).*)",
       "destination": "/index.html"
     }
   ]

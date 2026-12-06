@@ -14,6 +14,7 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: [
           'google272431db41c0e72c.html',
+          'BingSiteAuth.xml',
           'favicon.svg',
           'icon.svg',
           'apple-touch-icon.png',
@@ -57,12 +58,17 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-          globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff,woff2,webmanifest}'],
+          globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff,woff2,webmanifest,xml}'],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,
           navigateFallback: 'index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/health/, /^\/google272431db41c0e72c\.html$/],
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/health/,
+            /^\/google272431db41c0e72c\.html$/,
+            /^\/BingSiteAuth\.xml$/i,
+          ],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
