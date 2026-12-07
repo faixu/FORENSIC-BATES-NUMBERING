@@ -12,6 +12,11 @@ import {
   buildBreadcrumbJsonLdForRoute,
   getContextualRelatedToolsForRoute,
 } from './toolsRegistry';
+import {
+  getImageToolDefinition,
+  IMAGE_TOOL_ROUTES,
+  IMAGE_TOOLS_DEFINITIONS,
+} from './imageToolsRegistry';
 
 export interface ContextualServiceInternalLink {
   roleLabel: string;
@@ -2420,6 +2425,36 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
     };
   }
 
+  const imageToolDef = getImageToolDefinition(cleanRoute);
+  if (imageToolDef) {
+    const siblingTools = IMAGE_TOOLS_DEFINITIONS.filter((t) => t.route !== cleanRoute).slice(0, 3);
+    return {
+      route: cleanRoute,
+      title: imageToolDef.title,
+      description: imageToolDef.description,
+      h1: imageToolDef.h1,
+      heroBadge: `Image Tools • ${imageToolDef.category} • 100% Local Browser Processing`,
+      subtitle: imageToolDef.subtitle,
+      primaryKeyword: imageToolDef.primaryKeyword,
+      secondaryKeywords: imageToolDef.secondaryKeywords,
+      introParagraphs: [
+        imageToolDef.description,
+        'Every edit runs 100% client-side inside your browser using HTML5 Canvas and Web APIs so your images never leave your device.',
+      ],
+      primaryActionLabel: imageToolDef.primaryActionLabel,
+      primaryActionRoute: cleanRoute,
+      examples: imageToolDef.examples,
+      contextualLinks: siblingTools.map((sibling, idx) => ({
+        roleLabel: idx === 0 ? 'Related Image Tool' : idx === 1 ? 'Next Workflow' : 'Image Suite',
+        anchorText: sibling.navLabel,
+        route: sibling.route,
+        description: sibling.shortDesc,
+      })),
+      faqs: imageToolDef.faqs,
+      schemaCategory: `Client-Side Image Tools — ${imageToolDef.category}`,
+    };
+  }
+
   return SPECIFIC_ROUTE_SEO_DEFINITIONS['/'];
 }
 
@@ -2437,6 +2472,7 @@ export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/split-discovery-pdf',
   '/normalize-pdf-margins',
   ...PDF_IMAGE_TOOL_ROUTES,
+  ...IMAGE_TOOL_ROUTES,
   '/court-exhibits',
   '/discovery-productions',
   '/redact-ssn-pii',

@@ -336,6 +336,24 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       `Expected ${expectedLoc} in public/sitemap.xml`
     );
   }
+
+  // Verify all 13 Image Tools mega-menu routes and 5 categories are registered & published in sitemap.xml
+  const { IMAGE_TOOL_ROUTES, IMAGE_TOOLS_MEGA_MENU_COLUMNS } = await import(
+    '../data/imageToolsRegistry'
+  );
+  assert.equal(IMAGE_TOOLS_MEGA_MENU_COLUMNS.length, 5);
+  assert.equal(IMAGE_TOOL_ROUTES.length, 13);
+  for (const imgRoute of IMAGE_TOOL_ROUTES) {
+    assert.ok(
+      ALL_PUBLISHED_SITEMAP_ROUTES.includes(imgRoute),
+      `Expected ${imgRoute} in ALL_PUBLISHED_SITEMAP_ROUTES`
+    );
+    assert.ok(
+      sitemapContent.includes(`<loc>https://www.legalbates.com${imgRoute}</loc>`),
+      `Expected https://www.legalbates.com${imgRoute} in public/sitemap.xml`
+    );
+  }
 });
+
 
 

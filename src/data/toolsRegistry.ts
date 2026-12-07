@@ -12,6 +12,7 @@ import {
   type PdfImageToolRoute,
   type PdfImageToolSeoConfig,
 } from '../utils/pdfImageUtilities';
+import { getImageToolDefinition } from './imageToolsRegistry';
 
 export interface RelatedToolLink {
   label: string;
@@ -615,6 +616,21 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
       },
       {
         label: entry.label,
+        route: cleanRoute,
+      },
+    ];
+  }
+
+  const imageTool = getImageToolDefinition(cleanRoute);
+  if (imageTool) {
+    return [
+      homeCrumb,
+      {
+        label: `Image Tools (${imageTool.category})`,
+        route: '/compress-image',
+      },
+      {
+        label: imageTool.navLabel,
         route: cleanRoute,
       },
     ];

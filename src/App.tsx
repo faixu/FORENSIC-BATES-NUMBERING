@@ -102,6 +102,15 @@ import {
   ServiceRouteSeoSection,
 } from './components/ServiceSeoAndGuidesHub';
 import { ToolBreadcrumbs } from './components/InternalLinkingSection';
+import {
+  isImageToolRoute,
+  type ImageToolRoute,
+} from './data/imageToolsRegistry';
+import {
+  ImageToolsMegaMenu,
+  MobileImageToolsAccordion,
+} from './components/image-tools/ImageToolsMegaMenu';
+import { ImageToolsWorkspaceRouter } from './components/image-tools/ImageToolsWorkspaceRouter';
 
 interface LoadedDocumentItem {
   id: string;
@@ -151,10 +160,12 @@ export default function App() {
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
   const [pdfImageMenuOpen, setPdfImageMenuOpen] = useState<boolean>(false);
+  const [imageToolsMenuOpen, setImageToolsMenuOpen] = useState<boolean>(false);
   const [megaMenuSearchQuery, setMegaMenuSearchQuery] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [mobileToolsAccordionOpen, setMobileToolsAccordionOpen] = useState<boolean>(true);
-  const [mobilePdfImageAccordionOpen, setMobilePdfImageAccordionOpen] = useState<boolean>(true);
+  const [mobilePdfImageAccordionOpen, setMobilePdfImageAccordionOpen] = useState<boolean>(false);
+  const [mobileImageToolsAccordionOpen, setMobileImageToolsAccordionOpen] = useState<boolean>(true);
   const [mobileExpandedCategory, setMobileExpandedCategory] =
     useState<MegaMenuCategoryTitle | 'ALL'>('ALL');
   const [infoModal, setInfoModal] = useState<'privacy' | 'terms' | 'about' | 'contact' | null>(null);
@@ -176,6 +187,9 @@ export default function App() {
     currentRoutePath as PdfImageToolRoute
   )
     ? (currentRoutePath as PdfImageToolRoute)
+    : null;
+  const imageToolRoute: ImageToolRoute | null = isImageToolRoute(currentRoutePath)
+    ? (currentRoutePath as ImageToolRoute)
     : null;
 
   // Loaded PDF documents
@@ -470,6 +484,7 @@ export default function App() {
       if (e.key === 'Escape') {
         setToolsMenuOpen(false);
         setPdfImageMenuOpen(false);
+        setImageToolsMenuOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -946,6 +961,7 @@ export default function App() {
     <div
       className="min-h-screen flex flex-col bg-[#F9FAFB] text-slate-900"
       onDragOver={(e) => {
+        if (imageToolRoute) return;
         e.preventDefault();
         setIsDragOver(true);
       }}
@@ -955,6 +971,7 @@ export default function App() {
         }
       }}
       onDrop={(e) => {
+        if (imageToolRoute) return;
         e.preventDefault();
         setIsDragOver(false);
         handleFilesSelected(e.dataTransfer.files);
@@ -996,10 +1013,10 @@ export default function App() {
             </span>
           </a>
 
-          {/* Center Navigation: Tools ▾, PDF & Image Tools ▾, Image Resizer, and Guides */}
+          {/* Center Navigation: Tools ▾, PDF & Image Tools ▾, Image Tools ▾, Image Resizer, and Guides */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#0F172A]"
+            className="hidden md:flex items-center gap-4 lg:gap-5 text-sm font-medium text-[#0F172A]"
           >
             <div ref={toolsDropdownRef} className="relative">
               <button
@@ -1007,6 +1024,7 @@ export default function App() {
                 onClick={() => {
                   setToolsMenuOpen((v) => !v);
                   setPdfImageMenuOpen(false);
+                  setImageToolsMenuOpen(false);
                 }}
                 aria-expanded={toolsMenuOpen}
                 aria-controls="unified-tools-dropdown"
@@ -1457,6 +1475,7 @@ export default function App() {
                 onClick={() => {
                   setPdfImageMenuOpen((v) => !v);
                   setToolsMenuOpen(false);
+                  setImageToolsMenuOpen(false);
                 }}
                 aria-expanded={pdfImageMenuOpen}
                 aria-controls="pdf-image-tools-dropdown"
@@ -1551,13 +1570,26 @@ export default function App() {
               )}
             </div>
 
-            {/* 3. Direct Top-Level Header Link: Image Resizer (/image-resizer) */}
+            {/* 3. Dedicated 5-Column Image Tools Mega-Menu Dropdown (Hover Desktop / Click) */}
+            <ImageToolsMegaMenu
+              isOpen={imageToolsMenuOpen}
+              onOpenChange={setImageToolsMenuOpen}
+              currentRoutePath={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+              onCloseOtherMenus={() => {
+                setToolsMenuOpen(false);
+                setPdfImageMenuOpen(false);
+              }}
+            />
+
+            {/* 4. Direct Top-Level Header Link: Image Resizer (/image-resizer) */}
             <a
               href="/image-resizer"
               onClick={(e) => {
                 e.preventDefault();
                 setToolsMenuOpen(false);
                 setPdfImageMenuOpen(false);
+                setImageToolsMenuOpen(false);
                 navigateToPath('/image-resizer');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -1572,13 +1604,14 @@ export default function App() {
               Image Resizer
             </a>
 
-            {/* 4. Guides Topical Hub (/guides) */}
+            {/* 5. Guides Topical Hub (/guides) */}
             <a
               href="/guides"
               onClick={(e) => {
                 e.preventDefault();
                 setToolsMenuOpen(false);
                 setPdfImageMenuOpen(false);
+                setImageToolsMenuOpen(false);
                 navigateToPath('/guides');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -1997,7 +2030,19 @@ export default function App() {
               )}
             </div>
 
-            {/* Mobile Top-Level Link: Image Resizer (/image-resizer) right below PDF & Image Tools and above Guides */}
+            {/* Mobile Collapsible Section: Image Tools (5 categories, 13 tools) */}
+            <MobileImageToolsAccordion
+              isOpen={mobileImageToolsAccordionOpen}
+              onToggle={() => setMobileImageToolsAccordionOpen((v) => !v)}
+              currentRoutePath={currentRoutePath}
+              onSelectRoute={(route) => {
+                setMobileMenuOpen(false);
+                navigateToPath(route);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+
+            {/* Mobile Top-Level Link: Image Resizer (/image-resizer) right below Image Tools and above Guides */}
             <div className="pt-2 border-t border-slate-100">
               <a
                 href="/image-resizer"
@@ -2115,6 +2160,17 @@ export default function App() {
             <CourtFilingToolWorkspace
               route={specializedToolRoute}
               onAppendAuditLog={appendAuditLog}
+              onNavigateToRoute={navigateToPath}
+            />
+            <ServiceRouteSeoSection
+              route={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+          </>
+        ) : imageToolRoute ? (
+          <>
+            <ImageToolsWorkspaceRouter
+              route={imageToolRoute}
               onNavigateToRoute={navigateToPath}
             />
             <ServiceRouteSeoSection
