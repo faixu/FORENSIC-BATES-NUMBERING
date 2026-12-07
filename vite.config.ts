@@ -187,6 +187,21 @@ export default defineConfig(() => {
 
           // Regenerate sitemap.xml for all published routes on build
           const uniqueRoutes = Array.from(new Set(ALL_PUBLISHED_SITEMAP_ROUTES));
+          const imageToolsRouteSet = new Set([
+            '/compress-image',
+            '/upscale-image',
+            '/remove-background',
+            '/meme-generator',
+            '/photo-editor',
+            '/resize-image',
+            '/crop-image',
+            '/rotate-image',
+            '/convert-to-jpg',
+            '/convert-from-jpg',
+            '/html-to-image',
+            '/watermark-image',
+            '/blur-face',
+          ]);
           const priorityForRoute = (route: string): string => {
             if (route === '/') return '1.0';
             if (
@@ -202,11 +217,25 @@ export default defineConfig(() => {
               return '0.95';
             }
             if (route === '/guides' || route.startsWith('/guides/')) return '0.9';
-            if (route === '/image-resizer') return '0.85';
+            if (route === '/image-resizer' || imageToolsRouteSet.has(route)) return '0.85';
             if (route === '/about' || route === '/privacy' || route === '/terms' || route === '/contact') {
               return '0.6';
             }
             return '0.8';
+          };
+          const lastmodForRoute = (route: string): string => {
+            if (
+              route === '/' ||
+              route === '/guides' ||
+              route === '/guides/client-side-bates-stamping-vs-cloud-ediscovery' ||
+              imageToolsRouteSet.has(route)
+            ) {
+              return '2026-12-07';
+            }
+            if (route === '/privacy' || route === '/terms' || route === '/contact') {
+              return '2026-12-03';
+            }
+            return '2026-12-06';
           };
           const changefreqForRoute = (route: string): string => {
             if (
@@ -229,7 +258,7 @@ export default defineConfig(() => {
               return [
                 '  <url>',
                 `    <loc>${loc}</loc>`,
-                '    <lastmod>2026-12-06</lastmod>',
+                `    <lastmod>${lastmodForRoute(route)}</lastmod>`,
                 `    <changefreq>${changefreqForRoute(route)}</changefreq>`,
                 `    <priority>${priorityForRoute(route)}</priority>`,
                 '  </url>',
