@@ -417,6 +417,18 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
     '/guides': {
       label: 'Legal PDF Practice Guides',
     },
+    '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits': {
+      category: { label: 'Legal PDF Practice Guides', route: '/guides' },
+      label: 'How to Bates Stamp a PDF for Court Exhibits',
+    },
+    '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf': {
+      category: { label: 'Legal PDF Practice Guides', route: '/guides' },
+      label: 'How to Permanently Redact SSNs and PHI in a PDF',
+    },
+    '/guides/pdf-metadata-removal-before-discovery-production': {
+      category: { label: 'Legal PDF Practice Guides', route: '/guides' },
+      label: 'PDF Metadata Removal Before Discovery Production',
+    },
     '/court-exhibits': {
       category: { label: 'Court Filing & Exhibits', route: '/merge-court-exhibits' },
       label: 'Court Exhibit PDF Preparation',

@@ -135,16 +135,38 @@ test('toolsRegistry provides comprehensive internal linking, breadcrumbs, and wo
   assert.ok(FULL_INTERNAL_LINK_DIRECTORY.length >= 8);
 });
 
-test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descriptions, H1s, Guides Hub, and static prerender HTML across all 55 sitemap routes', async () => {
+test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descriptions, H1s, standalone guide routes, Proof & Trust blocks, and robots.txt single sitemap', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
   const {
     ALL_PUBLISHED_SITEMAP_ROUTES,
+    GUIDE_ARTICLE_ROUTES,
     GUIDE_HUB_ARTICLES,
     buildRouteJsonLdGraph,
+    getGuideArticleByRoute,
+    getProofAndTrustForRoute,
     getRouteSeoPageDefinition,
     renderStaticRouteHtml,
   } = await import('../data/seoRoutesRegistry');
 
-  // Priority Fix 2: Homepage SEO title & description
+  // Fix 3: robots.txt declares ONLY the www sitemap host once
+  const robotsContent = fs.readFileSync(path.resolve(process.cwd(), 'public/robots.txt'), 'utf-8');
+  const sitemapLines = robotsContent
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => /^sitemap:/i.test(l));
+  assert.deepEqual(sitemapLines, ['Sitemap: https://www.legalbates.com/sitemap.xml']);
+
+  // Fix 2: Curated sitemap.xml includes standalone guide URLs and high-value priority pages
+  const sitemapContent = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
+  for (const guideRoute of GUIDE_ARTICLE_ROUTES) {
+    assert.ok(
+      sitemapContent.includes(`<loc>https://www.legalbates.com${guideRoute}</loc>`),
+      `Expected ${guideRoute} in sitemap.xml`
+    );
+  }
+
+  // Homepage SEO title & description
   const homeDef = getRouteSeoPageDefinition('/');
   assert.equal(homeDef.title, 'Legal PDF Tools: Bates Stamping and Permanent Redaction');
   assert.equal(
@@ -152,7 +174,7 @@ test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descrip
     'Stamp Bates numbers, permanently redact sensitive PDF content, and sanitize metadata in your browser with zero server retention.'
   );
 
-  // Priority Fix 1: Exact titles for key service pages
+  // Exact titles for key service pages
   assert.equal(
     getRouteSeoPageDefinition('/bates-stamp-pdf').title,
     'Free Bates Stamp PDF Online | Zero-Upload Bates Numbering'
@@ -170,31 +192,38 @@ test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descrip
     'Discovery Production Bates Numbering | PDF Batch Workflow'
   );
 
-  // Priority Fix 3: Guides Topical Hub has the 3 required articles and descriptive anchors
+  // Fix 4: Guides Hub + 3 standalone guide article routes
   assert.equal(GUIDE_HUB_ARTICLES.length, 3);
-  assert.equal(GUIDE_HUB_ARTICLES[0].title, 'How to Bates Stamp a PDF for Court Exhibits');
-  assert.equal(GUIDE_HUB_ARTICLES[0].primaryToolLink.anchorText, 'Bates stamp a PDF');
-  assert.equal(GUIDE_HUB_ARTICLES[1].title, 'How to Permanently Redact SSNs and PHI in a PDF');
-  assert.equal(
-    GUIDE_HUB_ARTICLES[1].primaryToolLink.anchorText,
-    'permanently redact sensitive PDF text'
-  );
-  assert.equal(GUIDE_HUB_ARTICLES[2].title, 'PDF Metadata Removal Before Discovery Production');
-  assert.equal(GUIDE_HUB_ARTICLES[2].primaryToolLink.anchorText, 'sanitize PDF metadata');
+  assert.equal(GUIDE_ARTICLE_ROUTES.length, 3);
+  for (const guideRoute of GUIDE_ARTICLE_ROUTES) {
+    const matched = getGuideArticleByRoute(guideRoute);
+    assert.ok(matched, `Expected standalone guide article for ${guideRoute}`);
+    const graph = buildRouteJsonLdGraph(guideRoute)['@graph'] as Array<Record<string, unknown>>;
+    assert.ok(
+      graph.some((node) => node['@type'] === 'TechArticle'),
+      `Expected TechArticle JSON-LD on ${guideRoute}`
+    );
+  }
 
-  // Priority Fix 5: /redact-pdf contextual internal links
+  // /redact-pdf contextual internal links point to standalone guide URL
   const redactLinks = getRouteSeoPageDefinition('/redact-pdf').contextualLinks;
   assert.ok(redactLinks.some((l) => l.route === '/redact-ssn-pii' && l.anchorText === 'Redact SSN and PII'));
   assert.ok(
     redactLinks.some((l) => l.route === '/hipaa-medical-records' && l.anchorText === 'HIPAA Medical Records')
   );
   assert.ok(
-    redactLinks.some((l) =>
-      l.route.startsWith('/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf')
+    redactLinks.some(
+      (l) => l.route === '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf'
     )
   );
 
-  // Priority Fix 4 & Headings Check: All 55 published sitemap routes have unique titles, descriptions, and H1s
+  // Fix 5: Proof & Trust profile + descriptive comparison image alt text
+  const redactProof = getProofAndTrustForRoute('/redact-pdf');
+  assert.equal(redactProof.comparisonImage.src, '/assets/seo/redaction-before-after.svg');
+  assert.ok(redactProof.comparisonImage.alt.length > 40);
+  assert.equal(redactProof.redactionVerificationSteps.length, 3);
+
+  // All prerendered routes have unique titles, descriptions, H1s, and Proof & Trust markup
   const seenTitles = new Set<string>();
   const seenDescriptions = new Set<string>();
   const seenH1s = new Set<string>();
@@ -213,9 +242,11 @@ test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descrip
     const rendered = renderStaticRouteHtml(route, mockTemplate);
     assert.ok(rendered.includes(`<title>${def.title.replace(/&/g, '&amp;')}</title>`));
     assert.ok(rendered.includes(`<h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${def.h1.replace(/&/g, '&amp;')}</h1>`));
+    assert.ok(rendered.includes('/assets/seo/'), `Expected before-and-after comparison diagram on ${route}`);
 
     const jsonLd = buildRouteJsonLdGraph(route);
     assert.ok(Array.isArray(jsonLd['@graph']));
   }
 });
+
 

@@ -70,7 +70,6 @@ import {
 } from './utils/pdfEngine';
 import { PdfPreviewCanvas } from './components/PdfPreviewCanvas';
 import { CommonWorkflowsSection } from './components/CommonWorkflowsSection';
-import { AuditLogSection } from './components/AuditLogSection';
 import { LegalGuidesAndFaqSection } from './components/LegalGuidesAndFaqSection';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -94,9 +93,11 @@ import {
 } from './utils/pdfImageUtilities';
 import {
   buildRouteJsonLdGraph,
+  getGuideArticleByRoute,
   getRouteSeoPageDefinition,
 } from './data/seoRoutesRegistry';
 import {
+  GuideArticlePageView,
   GuidesTopicalHubView,
   ServiceRouteSeoSection,
 } from './components/ServiceSeoAndGuidesHub';
@@ -161,6 +162,8 @@ export default function App() {
     if (typeof window === 'undefined') return '/';
     return window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
   });
+  const activeGuideArticle = getGuideArticleByRoute(currentRoutePath);
+  const isGuidesNavActive = currentRoutePath === '/guides' || Boolean(activeGuideArticle);
   const isExhibitMergerRoute = currentRoutePath === '/merge-court-exhibits';
   const isEvidencePhotoPrepRoute = currentRoutePath === '/evidence-photo-prep';
   const specializedToolRoute: SpecializedToolRoute | null =
@@ -197,9 +200,6 @@ export default function App() {
   const [lastDownloadUrl, setLastDownloadUrl] = useState<string | null>(null);
   const [lastDownloadFilename, setLastDownloadFilename] = useState<string | null>(null);
 
-  // Chain-of-custody Audit Log
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
-
   const registerObjectUrl = (url: string) => {
     objectUrlsRef.current.push(url);
     return url;
@@ -218,20 +218,9 @@ export default function App() {
     setLastDownloadFilename(null);
   }, []);
 
-  const appendAuditLog = useCallback(
-    (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => {
-      const nowIso = new Date().toISOString().slice(0, 19).replace('T', ' ');
-      setAuditLogs((prev) => [
-        {
-          ...entry,
-          id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          timestamp: nowIso,
-        },
-        ...prev,
-      ]);
-    },
-    []
-  );
+  const appendAuditLog = useCallback((_entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => {
+    // Audit log UI panel removed per user request
+  }, []);
 
   const hydrateActiveDocument = useCallback(
     async (
@@ -1590,9 +1579,9 @@ export default function App() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               data-testid="header-nav-guides"
-              aria-current={currentRoutePath === '/guides' ? 'page' : undefined}
+              aria-current={isGuidesNavActive ? 'page' : undefined}
               className={`transition-colors whitespace-nowrap shrink-0 py-1 ${
-                currentRoutePath === '/guides'
+                isGuidesNavActive
                   ? 'text-[#2563EB] font-semibold underline decoration-[#2563EB] decoration-2 underline-offset-8'
                   : 'text-[#0F172A] hover:text-blue-600'
               }`}
@@ -2035,7 +2024,7 @@ export default function App() {
                   navigateToPath('/guides');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={currentRoutePath === '/guides' ? 'text-[#2563EB]' : ''}
+                className={isGuidesNavActive ? 'text-[#2563EB]' : ''}
               >
                 Guides
               </a>
@@ -2087,11 +2076,13 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
-        {currentRoutePath === '/guides' ? (
-          <>
-            <GuidesTopicalHubView onNavigateToRoute={navigateToPath} />
-            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
-          </>
+        {activeGuideArticle ? (
+          <GuideArticlePageView
+            article={activeGuideArticle}
+            onNavigateToRoute={navigateToPath}
+          />
+        ) : currentRoutePath === '/guides' ? (
+          <GuidesTopicalHubView onNavigateToRoute={navigateToPath} />
         ) : isExhibitMergerRoute ? (
           <>
             <ExhibitMergerWorkspace
@@ -2102,7 +2093,6 @@ export default function App() {
               route={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
-            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
         ) : isEvidencePhotoPrepRoute ? (
           <>
@@ -2115,7 +2105,6 @@ export default function App() {
               route={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
-            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
         ) : specializedToolRoute ? (
           <>
@@ -2128,7 +2117,6 @@ export default function App() {
               route={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
-            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
         ) : pdfImageToolRoute ? (
           <>
@@ -2141,7 +2129,6 @@ export default function App() {
               route={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
-            <AuditLogSection entries={auditLogs} onClearLogs={() => setAuditLogs([])} />
           </>
         ) : (
           <>
@@ -3004,13 +2991,7 @@ export default function App() {
           onActivatePreset={handleActivateWorkflowPreset}
         />
 
-        {/* Section 3: Production Audit Log */}
-        <AuditLogSection
-          entries={auditLogs}
-          onClearLogs={() => setAuditLogs([])}
-        />
-
-        {/* Section 4: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage + Internal Links) */}
+        {/* Section 3: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage + Internal Links) */}
         <LegalGuidesAndFaqSection
           currentRoute={currentRoutePath}
           onNavigateToRoute={navigateToPath}

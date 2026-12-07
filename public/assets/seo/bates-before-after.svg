@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" width="920" height="360" role="img" aria-label="Before and after Bates stamping comparison diagram">
+  <rect width="920" height="360" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Left Card: Before -->
+  <rect x="28" y="28" width="400" height="304" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="42" width="118" height="24" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="56" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#B91C1C">BEFORE STAMPING</text>
+  <text x="412" y="58" text-anchor="end" font-family="monospace" font-size="11" fill="#94A3B8">No Page Identifier</text>
+  <line x1="44" y1="78" x2="412" y2="78" stroke="#E2E8F0"/>
+  <text x="48" y="106" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#0F172A">EXECUTIVE EMPLOYMENT AGREEMENT</text>
+  <text x="48" y="128" font-family="system-ui, sans-serif" font-size="11" fill="#475569">This Agreement is entered into as of January 15, 2026,</text>
+  <text x="48" y="146" font-family="system-ui, sans-serif" font-size="11" fill="#475569">by and between Apex Holdings LLC ("Company") and</text>
+  <text x="48" y="164" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Jordan M. Vance ("Executive").</text>
+  <rect x="48" y="186" width="356" height="10" rx="3" fill="#E2E8F0"/>
+  <rect x="48" y="204" width="320" height="10" rx="3" fill="#E2E8F0"/>
+  <rect x="48" y="222" width="340" height="10" rx="3" fill="#E2E8F0"/>
+  <rect x="48" y="246" width="356" height="36" rx="6" fill="#FFF7ED" stroke="#FED7AA"/>
+  <text x="60" y="262" font-family="monospace" font-size="10" fill="#9A3412">Exposed Metadata: /Author "J. Associate"</text>
+  <text x="60" y="275" font-family="monospace" font-size="10" fill="#9A3412">XMP Stream: Active • Unnumbered Scan</text>
+  <text x="48" y="314" font-family="system-ui, sans-serif" font-size="11" fill="#64748B">Raw exhibit PDF lacks docket ID &amp; leaks author info</text>
+
+  <!-- Arrow -->
+  <circle cx="460" cy="180" r="20" fill="#2563EB"/>
+  <path d="M453 180h14m-5-5l5 5-5 5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Right Card: After -->
+  <rect x="492" y="28" width="400" height="304" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.75"/>
+  <rect x="508" y="42" width="126" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="518" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#1D4ED8">AFTER LEGALBATES</text>
+  <!-- Crisp Bates Stamp in Top-Right Margin -->
+  <rect x="752" y="40" width="124" height="26" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="814" y="57" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#0F172A">EXHIBIT-A-0001</text>
+  <line x1="508" y1="78" x2="876" y2="78" stroke="#E2E8F0"/>
+  <text x="512" y="106" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#0F172A">EXECUTIVE EMPLOYMENT AGREEMENT</text>
+  <text x="512" y="128" font-family="system-ui, sans-serif" font-size="11" fill="#475569">This Agreement is entered into as of January 15, 2026,</text>
+  <text x="512" y="146" font-family="system-ui, sans-serif" font-size="11" fill="#475569">by and between Apex Holdings LLC ("Company") and</text>
+  <text x="512" y="164" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Jordan M. Vance ("Executive").</text>
+  <rect x="512" y="186" width="356" height="10" rx="3" fill="#E2E8F0"/>
+  <rect x="512" y="204" width="320" height="10" rx="3" fill="#E2E8F0"/>
+  <rect x="512" y="222" width="340" height="10" rx="3" fill="#E2E8F0"/>
+  <rect x="512" y="246" width="356" height="36" rx="6" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="524" y="262" font-family="monospace" font-size="10" fill="#065F46">Verified: EXHIBIT-A-0001 (Times-Roman 11pt)</text>
+  <text x="524" y="275" font-family="monospace" font-size="10" fill="#065F46">Metadata: 0 Exposed Fields • XMP Purged</text>
+  <text x="512" y="314" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1D4ED8">Court-ready US Letter PDF • Processed 100% locally</text>
+</svg>

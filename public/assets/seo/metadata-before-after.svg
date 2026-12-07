@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" width="920" height="360" role="img" aria-label="Before and after PDF metadata and XMP sanitization comparison diagram">
+  <rect width="920" height="360" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Left Card: Before -->
+  <rect x="28" y="28" width="400" height="304" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="42" width="150" height="24" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="54" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#B91C1C">BEFORE SANITIZATION</text>
+  <text x="412" y="58" text-anchor="end" font-family="monospace" font-size="11" fill="#DC2626">8 Exposed Fields</text>
+  <line x1="44" y1="78" x2="412" y2="78" stroke="#E2E8F0"/>
+  <text x="48" y="106" font-family="monospace" font-size="11.5" font-weight="700" fill="#0F172A">PDF Document Info &amp; XMP Catalog</text>
+  <text x="48" y="134" font-family="monospace" font-size="11" fill="#991B1B">/Author:   "S. Chen (Senior Associate)"</text>
+  <text x="48" y="156" font-family="monospace" font-size="11" fill="#991B1B">/Creator:  "Microsoft Word 365 (Internal)"</text>
+  <text x="48" y="178" font-family="monospace" font-size="11" fill="#991B1B">/Producer: "Acrobat Distiller 24.0"</text>
+  <text x="48" y="200" font-family="monospace" font-size="11" fill="#991B1B">/Title:    "DRAFT_Settlement_Notes_v4"</text>
+  <text x="48" y="222" font-family="monospace" font-size="11" fill="#991B1B">/Metadata: &lt;x:xmpmeta&gt; 4.2 KB XML Stream</text>
+  <rect x="48" y="244" width="356" height="38" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="60" y="260" font-family="monospace" font-size="10" fill="#991B1B">Leak: Exposes drafting counsel, internal filename</text>
+  <text x="60" y="274" font-family="monospace" font-size="10" fill="#991B1B">and revision timestamps to opposing counsel</text>
+  <text x="48" y="314" font-family="system-ui, sans-serif" font-size="11" fill="#64748B">Hidden PDF dictionaries persist across normal saves</text>
+
+  <!-- Arrow -->
+  <circle cx="460" cy="180" r="20" fill="#2563EB"/>
+  <path d="M453 180h14m-5-5l5 5-5 5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Right Card: After -->
+  <rect x="492" y="28" width="400" height="304" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.75"/>
+  <rect x="508" y="42" width="152" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="518" y="58" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#1D4ED8">FORENSICALLY PURGED</text>
+  <text x="876" y="58" text-anchor="end" font-family="monospace" font-size="11" fill="#059669">0 Exposed Fields</text>
+  <line x1="508" y1="78" x2="876" y2="78" stroke="#E2E8F0"/>
+  <text x="512" y="106" font-family="monospace" font-size="11.5" font-weight="700" fill="#0F172A">Sanitized PDF Catalog Output</text>
+  <text x="512" y="134" font-family="monospace" font-size="11" fill="#065F46">/Author:   "" (Cleared)</text>
+  <text x="512" y="156" font-family="monospace" font-size="11" fill="#065F46">/Creator:  "" (Cleared)</text>
+  <text x="512" y="178" font-family="monospace" font-size="11" fill="#065F46">/Producer: "" (Cleared)</text>
+  <text x="512" y="200" font-family="monospace" font-size="11" fill="#065F46">/Title:    "" (Cleared)</text>
+  <text x="512" y="222" font-family="monospace" font-size="11" fill="#065F46">/Metadata: Deleted • /PieceInfo: Deleted</text>
+  <rect x="512" y="244" width="356" height="38" rx="6" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="524" y="260" font-family="monospace" font-size="10" fill="#065F46">Verified: Document Info + XMP XML Stream Purged</text>
+  <text x="524" y="274" font-family="monospace" font-size="10" fill="#065F46">100% Vector Text Preserved • Ready for Discovery</text>
+  <text x="512" y="314" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1D4ED8">Zero metadata leakage • Local browser export</text>
+</svg>

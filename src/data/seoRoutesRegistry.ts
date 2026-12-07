@@ -356,7 +356,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
-        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
         description: 'Read our step-by-step guide on prefix formatting, zero-padding, and margin safety.',
       },
       {
@@ -434,7 +434,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
-        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
         description: 'Learn why vector black boxes fail and how 300-DPI raster flattening removes hidden text.',
       },
     ],
@@ -500,7 +500,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
-        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
         description: 'Step-by-step instructions on exhibit numbering prefixes, margin clearance, and slip-sheets.',
       },
       {
@@ -572,7 +572,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'PDF Metadata Removal Before Discovery Production',
-        route: '/guides#pdf-metadata-removal-before-discovery-production',
+        route: '/guides/pdf-metadata-removal-before-discovery-production',
         description: 'Learn how to purge hidden author, creator, and XMP streams before serving opposing counsel.',
       },
       {
@@ -639,7 +639,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'PDF Metadata Removal Before Discovery Production',
-        route: '/guides#pdf-metadata-removal-before-discovery-production',
+        route: '/guides/pdf-metadata-removal-before-discovery-production',
         description: 'Read our forensic guide on hidden PDF dictionaries and XMP catalog streams.',
       },
       {
@@ -701,7 +701,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
-        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
         description: 'Step-by-step guide to 300-DPI raster redaction and text-layer verification.',
       },
       {
@@ -763,7 +763,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
-        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
         description: 'Learn how to position confidentiality legends and Bates stamps without overlapping text.',
       },
       {
@@ -820,7 +820,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
-        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
         description: 'Understand 300-DPI raster flattening and forensic text-layer removal.',
       },
       {
@@ -877,7 +877,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
-        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
         description: 'Read our complete guide on HIPAA Safe Harbor 18 identifiers and 300-DPI raster flattening.',
       },
       {
@@ -934,7 +934,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
-        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
         description: 'Learn best practices for exhibit slip-sheets, bookmarks, and Bates margin zones.',
       },
       {
@@ -985,7 +985,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
-        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
         description: 'See how to stamp and merge photo exhibits into your court filing packet.',
       },
       {
@@ -1036,7 +1036,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'PDF Metadata Removal Before Discovery Production',
-        route: '/guides#pdf-metadata-removal-before-discovery-production',
+        route: '/guides/pdf-metadata-removal-before-discovery-production',
         description: 'Ensure privileged author metadata is stripped alongside visible privilege stamps.',
       },
       {
@@ -1087,7 +1087,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'PDF Metadata Removal Before Discovery Production',
-        route: '/guides#pdf-metadata-removal-before-discovery-production',
+        route: '/guides/pdf-metadata-removal-before-discovery-production',
         description: 'Learn how to sanitize hidden XMP metadata when splitting or producing PDFs.',
       },
       {
@@ -1138,7 +1138,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
-        route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+        route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
         description: 'Read why margin normalization prevents Bates numbers from obscuring signatures.',
       },
       {
@@ -1303,7 +1303,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         roleLabel: 'Relevant Guide',
         anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
-        route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+        route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
         description: 'Learn how browser-side 300-DPI raster flattening protects sensitive records.',
       },
     ],
@@ -1409,6 +1409,153 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
   },
 };
 
+export const GUIDE_ARTICLE_ROUTES: string[] = GUIDE_HUB_ARTICLES.map(
+  (article) => `/guides/${article.slug}`
+);
+
+export function getGuideArticleByRoute(rawRoute: string): GuideArticleDefinition | null {
+  const cleanRoute = (rawRoute || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  return (
+    GUIDE_HUB_ARTICLES.find((article) => `/guides/${article.slug}` === cleanRoute) || null
+  );
+}
+
+export interface ProofAndTrustProfile {
+  checklistTitle: string;
+  checklistItems: string[];
+  comparisonImage: {
+    src: string;
+    alt: string;
+    caption: string;
+    width: number;
+    height: number;
+  };
+  supportedFormats: string[];
+  sizeLimitSummary: string;
+  redactionVerificationTitle: string;
+  redactionVerificationSteps: Array<{
+    step: string;
+    detail: string;
+  }>;
+  authorName: string;
+  authorRole: string;
+  authorBio: string;
+  authorReviewedDate: string;
+}
+
+export function getProofAndTrustForRoute(rawRoute: string): ProofAndTrustProfile {
+  const cleanRoute = (rawRoute || '/').replace(/\/+$/, '').toLowerCase() || '/';
+
+  const isRedactionRoute =
+    cleanRoute.includes('redact') ||
+    cleanRoute.includes('hipaa') ||
+    cleanRoute.includes('financial') ||
+    cleanRoute.includes('permanently-redact');
+
+  const isMetadataRoute =
+    cleanRoute.includes('metadata') ||
+    cleanRoute.includes('sanitize') ||
+    cleanRoute.includes('discovery') ||
+    cleanRoute.includes('protect') ||
+    cleanRoute.includes('unlock');
+
+  const comparisonImage = isRedactionRoute
+    ? {
+        src: '/assets/seo/redaction-before-after.svg',
+        alt: 'Before and after comparison showing an unredacted court PDF with exposed SSN and HIPAA PHI text versus a 300-DPI raster-flattened LegalBates output with opaque black boxes and zero selectable underlying text.',
+        caption:
+          '300-DPI raster flattening burns opaque black boxes into the pixel buffer and removes the underlying text stream so redacted SSNs and PHI cannot be copied or searched.',
+        width: 920,
+        height: 360,
+      }
+    : isMetadataRoute
+    ? {
+        src: '/assets/seo/metadata-before-after.svg',
+        alt: 'Before and after comparison showing exposed PDF Document Info Author, Creator, Producer, and XMP XML catalog streams versus a forensically sanitized LegalBates PDF with zero exposed metadata fields.',
+        caption:
+          'Forensic sanitization clears legacy Document Info dictionaries (/Author, /Creator, /Producer, dates) and deletes embedded XMP XML catalog streams without altering page appearance.',
+        width: 920,
+        height: 360,
+      }
+    : {
+        src: '/assets/seo/bates-before-after.svg',
+        alt: 'Before and after comparison showing an unnumbered legal filing PDF versus a LegalBates stamped court exhibit carrying EXHIBIT-A-0001 top-right sequential Bates numbering in a safe margin zone.',
+        caption:
+          'Sequential Bates stamps (e.g., EXHIBIT-A-0001 or PROD-0000001) are placed inside a 32pt safe margin zone with zero overlap on document headers, footers, or signature blocks.',
+        width: 920,
+        height: 360,
+      };
+
+  const checklistTitle = isRedactionRoute
+    ? 'Pre-Filing Redaction Quality Checklist'
+    : isMetadataRoute
+    ? 'Pre-Production Metadata & Forensic Review Checklist'
+    : 'Pre-Filing Bates & Exhibit Review Checklist';
+
+  const checklistItems = isRedactionRoute
+    ? [
+        'Run automated regex scanning for FRCP Rule 5.2 SSNs, financial account numbers, and HIPAA Safe Harbor 18 PHI identifiers before manual review.',
+        'Inspect every page in the live canvas to draw manual redaction boxes over handwritten signatures, marginalia, and scanned header tables.',
+        'Export with 300-DPI raster flattening and Document Info / XMP metadata stripping enabled, then verify zero text remains selectable underneath.',
+      ]
+    : isMetadataRoute
+    ? [
+        'Inspect /Author, /Creator, /Producer, /Title, /Subject, /Keywords, and /CreationDate fields prior to serving opposing counsel.',
+        'Confirm embedded XMP XML catalog streams (/Metadata) and private editor state (/PieceInfo) are deleted on export.',
+        'Cross-check Bates ranges across multi-volume discovery productions and verify 0 exposed metadata fields in Document Properties.',
+      ]
+    : [
+        'Confirm prefix convention (EXHIBIT-A-, PROD-, DEF-) and zero-padding width (4 to 7 digits) match court local rules or ESI stipulations.',
+        'Inspect page 1 and dense scanned pages in the live preview to confirm stamps clear headers, footers, and signature lines.',
+        'Keep "Strip Document Info & XMP Metadata on Export" enabled so internal firm author details are purged prior to filing.',
+      ];
+
+  const supportedFormats =
+    cleanRoute.includes('image') || cleanRoute.includes('jpg') || cleanRoute.includes('png') || cleanRoute.includes('photo')
+      ? [
+          'Standard PDF 1.4 – 2.0 documents (text-based & scanned exhibits)',
+          'Raster images: JPG / JPEG, PNG (with transparency), and WebP',
+          'Multi-file batch queues with instant single-file or ZIP archive export',
+        ]
+      : [
+          'Standard PDF 1.4 – 2.0 documents (court filings, transcripts, medical charts, scanned PDFs)',
+          'Multi-file discovery batches for continuous sequential Bates numbering',
+          'Vector & raster PDFs with automatic US Letter / A4 margin safety calculations',
+        ];
+
+  return {
+    checklistTitle,
+    checklistItems,
+    comparisonImage,
+    supportedFormats,
+    sizeLimitSummary:
+      'Up to 50 MB per PDF file or session — 100% client-side execution in your browser via WebAssembly & HTML5 Canvas with zero server uploads or retention.',
+    redactionVerificationTitle: 'How to Verify Your Redaction Permanently Removed Underlying Text',
+    redactionVerificationSteps: [
+      {
+        step: '1. Select-All Copy/Paste Test (Ctrl+A / Cmd+A)',
+        detail:
+          'Open the exported PDF in any viewer, press Ctrl+A (or Cmd+A), copy, and paste into a plain text editor. Confirm none of the redacted SSNs, names, or financial strings appear.',
+      },
+      {
+        step: '2. Full-Document Keyword Search (Ctrl+F / Cmd+F)',
+        detail:
+          'Search the exported PDF for the exact Social Security Number, MRN, or confidential keyword you redacted. A properly 300-DPI flattened redaction returns 0 matches.',
+      },
+      {
+        step: '3. Document Properties & XMP Inspection (Ctrl+D / Cmd+D)',
+        detail:
+          'Open File → Properties (or re-open in the LegalBates Metadata Inspector) to confirm Author, Title, Creator, Producer, and XMP XML catalog streams are completely blank.',
+      },
+    ],
+    authorName: 'LegalBates Litigation Support & eDiscovery Engineering Team',
+    authorRole: 'Legal Document Engineering & Forensic Privacy Specialists · San Francisco, CA',
+    authorBio:
+      'Authored and maintained by litigation workflow engineers specializing in federal court e-filing conventions (FRCP Rule 5.2), HIPAA Safe Harbor de-identification (45 CFR § 164.514(b)), and zero-upload WebAssembly PDF processing.',
+    authorReviewedDate: 'Reviewed & verified December 6, 2026',
+  };
+}
+
 /**
  * Resolves a complete, unique RouteSeoPageDefinition for any route on the site.
  */
@@ -1417,6 +1564,93 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
 
   if (SPECIFIC_ROUTE_SEO_DEFINITIONS[cleanRoute]) {
     return SPECIFIC_ROUTE_SEO_DEFINITIONS[cleanRoute];
+  }
+
+  const matchedGuide = getGuideArticleByRoute(cleanRoute);
+  if (matchedGuide) {
+    const guideTitleMap: Record<string, string> = {
+      'how-to-bates-stamp-a-pdf-for-court-exhibits':
+        'How to Bates Stamp a PDF for Court Exhibits | LegalBates Guide',
+      'how-to-permanently-redact-ssns-and-phi-in-a-pdf':
+        'How to Permanently Redact SSNs and PHI in a PDF | LegalBates Guide',
+      'pdf-metadata-removal-before-discovery-production':
+        'PDF Metadata Removal Before Discovery Production | LegalBates Guide',
+    };
+
+    const guideFaqMap: Record<string, RouteFaqItem[]> = {
+      'how-to-bates-stamp-a-pdf-for-court-exhibits': [
+        {
+          question: 'What zero-padding length should I use for court exhibit Bates numbers?',
+          answer:
+            'Use 4 zero-padded digits (EXHIBIT-A-0001) for individual motion exhibits and 5 to 7 digits (PROD-0000001) for multi-volume trial appendices or discovery productions so files sort accurately across docket systems.',
+        },
+        {
+          question: 'How do I stop Bates stamps from covering footer text on scanned exhibits?',
+          answer:
+            'Preview page 1 in the live canvas, use a 32pt safe margin offset, or run mixed-size scans through the Page Size & Margin Normalizer (/normalize-pdf-margins) before stamping.',
+        },
+      ],
+      'how-to-permanently-redact-ssns-and-phi-in-a-pdf': [
+        {
+          question: 'Why is drawing a black rectangle in a PDF editor unsafe for SSNs and PHI?',
+          answer:
+            'Annotation rectangles sit on top of the vector text layer. Anyone can highlight, copy-paste, or search the hidden SSN unless the page is raster-flattened at 300 DPI and the underlying text stream is removed.',
+        },
+        {
+          question: 'How can I confirm my redacted PDF has zero hidden text remaining?',
+          answer:
+            'Open the exported PDF, run Ctrl+A and paste into Notepad to verify zero redacted strings appear, run Ctrl+F for redacted terms to confirm 0 hits, and inspect Document Properties for blank metadata.',
+        },
+      ],
+      'pdf-metadata-removal-before-discovery-production': [
+        {
+          question: 'Which hidden metadata layers can leak sensitive firm details in a PDF?',
+          answer:
+            'Both the legacy Document Info dictionary (/Author, /Creator, /Producer, /Title, /CreationDate, /ModDate) and the embedded XMP XML catalog stream (/Metadata) plus editor /PieceInfo dictionaries.',
+        },
+        {
+          question: 'Does sanitizing PDF metadata change Bates numbers or page formatting?',
+          answer:
+            'No. Metadata sanitization strips hidden dictionary keys and XML streams while keeping visible text, Bates numbers, and vector layout untouched.',
+        },
+      ],
+    };
+
+    return {
+      route: cleanRoute,
+      title: guideTitleMap[matchedGuide.slug] || `${matchedGuide.title} | LegalBates Guide`,
+      description: matchedGuide.summary,
+      h1: matchedGuide.title,
+      heroBadge: `${matchedGuide.categoryBadge} • ${matchedGuide.readingTime}`,
+      subtitle: matchedGuide.summary,
+      introParagraphs: [
+        matchedGuide.summary,
+        matchedGuide.keyTakeaway,
+      ],
+      primaryActionLabel: matchedGuide.primaryToolLink.anchorText,
+      primaryActionRoute: matchedGuide.primaryToolLink.route,
+      examples: matchedGuide.sections.map((sec, idx) => ({
+        label: `Section 0${idx + 1}`,
+        codeSample: sec.heading,
+        useCase: sec.paragraphs[0] || matchedGuide.summary,
+      })),
+      contextualLinks: [
+        {
+          roleLabel: 'Matching Tool',
+          anchorText: matchedGuide.primaryToolLink.anchorText,
+          route: matchedGuide.primaryToolLink.route,
+          description: 'Launch the zero-upload browser workspace discussed in this practice guide.',
+        },
+        ...matchedGuide.secondaryLinks.slice(0, 2).map((l, idx) => ({
+          roleLabel: idx === 0 ? 'Related Workflow' : 'Companion Tool',
+          anchorText: l.anchorText,
+          route: l.route,
+          description: `Open ${l.anchorText} in your browser with zero server uploads.`,
+        })),
+      ],
+      faqs: guideFaqMap[matchedGuide.slug] || [],
+      schemaCategory: 'TechArticle',
+    };
   }
 
   const pdfImgSeo = (
@@ -1430,20 +1664,20 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
         ? {
             roleLabel: 'Relevant Guide',
             anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
-            route: '/guides#how-to-permanently-redact-ssns-and-phi-in-a-pdf',
+            route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
             description: 'Learn forensic PDF privacy and 300-DPI redaction best practices.',
           }
         : cleanRoute.includes('split') || cleanRoute.includes('compress') || cleanRoute.includes('pdfa')
         ? {
             roleLabel: 'Relevant Guide',
             anchorText: 'PDF Metadata Removal Before Discovery Production',
-            route: '/guides#pdf-metadata-removal-before-discovery-production',
+            route: '/guides/pdf-metadata-removal-before-discovery-production',
             description: 'Ensure discovery productions are sanitized of hidden author and XMP metadata.',
           }
         : {
             roleLabel: 'Relevant Guide',
             anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
-            route: '/guides#how-to-bates-stamp-a-pdf-for-court-exhibits',
+            route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
             description: 'Learn court exhibit numbering, margin formatting, and slip-sheet assembly.',
           };
 
@@ -1489,7 +1723,7 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
 }
 
 /**
- * Complete list of all 55 real published routes in sitemap.xml.
+ * Complete list of all published routes prerendered at build time (including standalone guide article URLs).
  */
 export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/',
@@ -1509,6 +1743,7 @@ export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/financial-redaction',
   '/hipaa-medical-records',
   '/guides',
+  ...GUIDE_ARTICLE_ROUTES,
   '/about',
   '/privacy',
   '/terms',
@@ -1524,50 +1759,76 @@ function escapeHtml(str: string): string {
 }
 
 /**
- * Builds route-specific Schema.org JSON-LD (@graph with BreadcrumbList, WebApplication/Article, and FAQPage).
+ * Builds route-specific Schema.org JSON-LD (@graph with BreadcrumbList, WebApplication/TechArticle, and FAQPage).
  */
 export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown> {
   const def = getRouteSeoPageDefinition(rawRoute);
+  const matchedGuide = getGuideArticleByRoute(def.route);
+  const proofProfile = getProofAndTrustForRoute(def.route);
   const canonicalUrl =
     def.route === '/'
       ? 'https://www.legalbates.com/'
       : `https://www.legalbates.com${def.route}`;
   const breadcrumbSchema = buildBreadcrumbJsonLdForRoute(def.route);
 
-  const graph: Array<Record<string, unknown>> = [
-    breadcrumbSchema,
-    {
-      '@type': def.route === '/guides' ? 'CollectionPage' : 'WebApplication',
-      '@id': `${canonicalUrl}#webapp`,
-      name: def.title,
-      headline: def.h1,
-      url: canonicalUrl,
-      applicationCategory: 'BusinessApplication',
-      applicationSubCategory: def.schemaCategory,
-      operatingSystem: 'All',
-      browserRequirements: 'Requires HTML5 and WebAssembly-capable browser',
-      isAccessibleForFree: true,
-      description: def.description,
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-        availability: 'https://schema.org/InStock',
-      },
-    },
-  ];
+  const primaryEntity: Record<string, unknown> = matchedGuide
+    ? {
+        '@type': 'TechArticle',
+        '@id': `${canonicalUrl}#article`,
+        headline: matchedGuide.title,
+        name: def.title,
+        description: matchedGuide.summary,
+        url: canonicalUrl,
+        image: `https://www.legalbates.com${proofProfile.comparisonImage.src}`,
+        datePublished: '2026-12-05',
+        dateModified: '2026-12-06',
+        author: {
+          '@type': 'Organization',
+          name: proofProfile.authorName,
+          url: 'https://www.legalbates.com/about',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'LegalBates (LegalPDFTools)',
+          url: 'https://www.legalbates.com/',
+        },
+      }
+    : {
+        '@type': def.route === '/guides' ? 'CollectionPage' : 'WebApplication',
+        '@id': `${canonicalUrl}#webapp`,
+        name: def.title,
+        headline: def.h1,
+        url: canonicalUrl,
+        applicationCategory: 'BusinessApplication',
+        applicationSubCategory: def.schemaCategory,
+        operatingSystem: 'All',
+        browserRequirements: 'Requires HTML5 and WebAssembly-capable browser',
+        isAccessibleForFree: true,
+        description: def.description,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+        },
+      };
+
+  const graph: Array<Record<string, unknown>> = [breadcrumbSchema, primaryEntity];
 
   if (def.route === '/guides') {
     for (const article of GUIDE_HUB_ARTICLES) {
       graph.push({
         '@type': 'TechArticle',
-        '@id': `https://www.legalbates.com/guides#${article.id}`,
+        '@id': `https://www.legalbates.com/guides/${article.slug}`,
         headline: article.title,
         description: article.summary,
-        url: `https://www.legalbates.com/guides#${article.id}`,
+        url: `https://www.legalbates.com/guides/${article.slug}`,
+        datePublished: '2026-12-05',
+        dateModified: '2026-12-06',
         author: {
           '@type': 'Organization',
-          name: 'LegalBates (LegalPDFTools)',
+          name: proofProfile.authorName,
+          url: 'https://www.legalbates.com/about',
         },
       });
     }
@@ -1597,49 +1858,91 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
 /**
  * Generates static semantic HTML for `<div id="root">...</div>` and replaces `<head>` SEO tags
  * so crawlers, Search Console, and static hosts receive 100% unique title, description, H1,
- * structured data, examples, FAQs, and internal links on every route.
+ * structured data, examples, Proof & Trust verification blocks, FAQs, and internal links on every route.
  */
 export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): string {
   const def = getRouteSeoPageDefinition(rawRoute);
+  const matchedGuide = getGuideArticleByRoute(def.route);
+  const proof = getProofAndTrustForRoute(def.route);
   const canonicalUrl =
     def.route === '/'
       ? 'https://www.legalbates.com/'
       : `https://www.legalbates.com${def.route}`;
 
+  const renderArticleMarkup = (art: GuideArticleDefinition, isStandalone: boolean) => `
+    <article id="${escapeHtml(art.id)}" class="p-6 bg-white rounded-2xl border border-slate-200">
+      <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">${escapeHtml(art.categoryBadge)} • ${escapeHtml(art.readingTime)}</div>
+      ${
+        isStandalone
+          ? ''
+          : `<h2 class="text-2xl font-bold text-slate-900 mt-1"><a href="/guides/${escapeHtml(art.slug)}" class="hover:text-blue-600">${escapeHtml(art.title)}</a></h2>`
+      }
+      <p class="text-sm text-slate-600 mt-2">${escapeHtml(art.summary)}</p>
+      ${art.sections
+        .map(
+          (sec) => `<div class="mt-4">
+            <h3 class="text-lg font-bold text-slate-900">${escapeHtml(sec.heading)}</h3>
+            ${sec.paragraphs.map((p) => `<p class="text-sm text-slate-700 mt-1.5">${escapeHtml(p)}</p>`).join('')}
+            ${
+              sec.checklist
+                ? `<ul class="mt-2 list-disc pl-5 text-sm text-slate-700">${sec.checklist
+                    .map((item) => `<li>${escapeHtml(item)}</li>`)
+                    .join('')}</ul>`
+                : ''
+            }
+          </div>`
+        )
+        .join('')}
+      <p class="mt-4 text-sm font-semibold text-slate-900">Key Takeaway: ${escapeHtml(art.keyTakeaway)}</p>
+      <div class="mt-4 flex flex-wrap items-center gap-4 text-sm font-semibold text-blue-600">
+        <a href="${escapeHtml(art.primaryToolLink.route)}">${escapeHtml(art.primaryToolLink.anchorText)}</a>
+        ${art.secondaryLinks
+          .map((l) => `<a href="${escapeHtml(l.route)}">${escapeHtml(l.anchorText)}</a>`)
+          .join('')}
+        ${isStandalone ? '<a href="/guides">All Legal PDF Practice Guides</a>' : `<a href="/guides/${escapeHtml(art.slug)}">Open Dedicated Guide Page</a>`}
+      </div>
+    </article>`;
+
   const guidesArticlesHtml =
     def.route === '/guides'
       ? `<section aria-label="Featured Legal PDF Practice Guides" class="mt-10 space-y-8">
-          ${GUIDE_HUB_ARTICLES.map(
-            (art) => `<article id="${escapeHtml(art.id)}" class="p-6 bg-white rounded-2xl border border-slate-200">
-              <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">${escapeHtml(art.categoryBadge)} • ${escapeHtml(art.readingTime)}</div>
-              <h2 class="text-2xl font-bold text-slate-900 mt-1">${escapeHtml(art.title)}</h2>
-              <p class="text-sm text-slate-600 mt-2">${escapeHtml(art.summary)}</p>
-              ${art.sections
-                .map(
-                  (sec) => `<div class="mt-4">
-                    <h3 class="text-lg font-bold text-slate-900">${escapeHtml(sec.heading)}</h3>
-                    ${sec.paragraphs.map((p) => `<p class="text-sm text-slate-700 mt-1.5">${escapeHtml(p)}</p>`).join('')}
-                    ${
-                      sec.checklist
-                        ? `<ul class="mt-2 list-disc pl-5 text-sm text-slate-700">${sec.checklist
-                            .map((item) => `<li>${escapeHtml(item)}</li>`)
-                            .join('')}</ul>`
-                        : ''
-                    }
-                  </div>`
-                )
-                .join('')}
-              <p class="mt-4 text-sm font-semibold text-slate-900">Key Takeaway: ${escapeHtml(art.keyTakeaway)}</p>
-              <div class="mt-4 flex flex-wrap items-center gap-4 text-sm font-semibold text-blue-600">
-                <a href="${escapeHtml(art.primaryToolLink.route)}">${escapeHtml(art.primaryToolLink.anchorText)}</a>
-                ${art.secondaryLinks
-                  .map((l) => `<a href="${escapeHtml(l.route)}">${escapeHtml(l.anchorText)}</a>`)
-                  .join('')}
-              </div>
-            </article>`
-          ).join('\n')}
+          ${GUIDE_HUB_ARTICLES.map((art) => renderArticleMarkup(art, false)).join('\n')}
+        </section>`
+      : matchedGuide
+      ? `<section aria-label="${escapeHtml(matchedGuide.title)}" class="mt-10 space-y-6">
+          ${renderArticleMarkup(matchedGuide, true)}
         </section>`
       : '';
+
+  const proofAndTrustHtml = `<section aria-label="Verification Checklist, Before-and-After Comparison, and Supported Limits" class="mt-10 space-y-6">
+          <div class="p-6 bg-white rounded-2xl border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-900">${escapeHtml(proof.checklistTitle)}</h2>
+            <ul class="mt-3 list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+              ${proof.checklistItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+            </ul>
+            <figure class="mt-6">
+              <img src="${escapeHtml(proof.comparisonImage.src)}" alt="${escapeHtml(proof.comparisonImage.alt)}" width="${proof.comparisonImage.width}" height="${proof.comparisonImage.height}" loading="lazy" class="w-full h-auto rounded-xl border border-slate-200" />
+              <figcaption class="text-xs text-slate-600 mt-2">${escapeHtml(proof.comparisonImage.caption)}</figcaption>
+            </figure>
+          </div>
+          <div class="p-6 bg-white rounded-2xl border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-900">Supported File Formats &amp; Processing Limits</h2>
+            <p class="text-sm text-slate-700 mt-2">${escapeHtml(proof.sizeLimitSummary)}</p>
+            <ul class="mt-2 list-disc pl-5 text-sm text-slate-700">
+              ${proof.supportedFormats.map((fmt) => `<li>${escapeHtml(fmt)}</li>`).join('')}
+            </ul>
+            <h3 class="text-base font-bold text-slate-900 mt-5">${escapeHtml(proof.redactionVerificationTitle)}</h3>
+            <ol class="mt-2 list-decimal pl-5 space-y-1.5 text-sm text-slate-700">
+              ${proof.redactionVerificationSteps
+                .map((s) => `<li><strong>${escapeHtml(s.step)}:</strong> ${escapeHtml(s.detail)}</li>`)
+                .join('')}
+            </ol>
+            <div class="mt-5 pt-4 border-t border-slate-200 text-xs text-slate-600">
+              <p class="font-bold text-slate-900">${escapeHtml(proof.authorName)} — ${escapeHtml(proof.authorRole)}</p>
+              <p class="mt-1">${escapeHtml(proof.authorBio)} (${escapeHtml(proof.authorReviewedDate)}). <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates &amp; Engineering Standards</a></p>
+            </div>
+          </div>
+        </section>`;
 
   const examplesHtml =
     def.examples.length > 0
@@ -1729,6 +2032,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           </div>
         </section>
         ${guidesArticlesHtml}
+        ${proofAndTrustHtml}
         ${examplesHtml}
         ${contextualLinksHtml}
         ${faqsHtml}

@@ -4,4 +4,3 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://www.legalbates.com/sitemap.xml
-Sitemap: https://legalbates.com/sitemap.xml

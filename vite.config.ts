@@ -32,6 +32,9 @@ export default defineConfig(() => {
           'pwa-maskable-512x512.png',
           'robots.txt',
           'sitemap.xml',
+          'assets/seo/bates-before-after.svg',
+          'assets/seo/redaction-before-after.svg',
+          'assets/seo/metadata-before-after.svg',
         ],
         manifest: {
           id: '/',
@@ -75,6 +78,7 @@ export default defineConfig(() => {
           navigateFallbackAllowlist: [
             /^\/$/,
             /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|merge-pdf|split-pdf|remove-pdf-pages|extract-pdf-pages|organize-pdf|scan-to-pdf|compress-pdf|repair-pdf|ocr-pdf|jpg-to-pdf|word-to-pdf|powerpoint-to-pdf|excel-to-pdf|html-to-pdf|pdf-to-jpg|pdf-to-word|pdf-to-powerpoint|pdf-to-excel|pdf-to-pdfa|pdf-to-markdown|rotate-pdf|add-page-numbers-pdf|watermark-pdf|crop-pdf|edit-pdf|pdf-forms|sign-pdf|unlock-pdf|protect-pdf|compare-pdf|ai-pdf-summarizer|translate-pdf|resize-pdf|image-resizer|png-to-jpg|images-to-pdf|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)\/?$/i,
+            /^\/guides\/(how-to-bates-stamp-a-pdf-for-court-exhibits|how-to-permanently-redact-ssns-and-phi-in-a-pdf|pdf-metadata-removal-before-discovery-production)\/?$/i,
           ],
           navigateFallbackDenylist: [
             /^\/api\//,
@@ -170,9 +174,11 @@ export default defineConfig(() => {
               } else {
                 const cleanSlug = route.replace(/^\/+/, '');
                 const routeDir = path.resolve(distDir, cleanSlug);
+                const flatHtmlPath = path.resolve(distDir, `${cleanSlug}.html`);
                 fs.mkdirSync(routeDir, {recursive: true});
+                fs.mkdirSync(path.dirname(flatHtmlPath), {recursive: true});
                 fs.writeFileSync(path.resolve(routeDir, 'index.html'), renderedHtml, 'utf-8');
-                fs.writeFileSync(path.resolve(distDir, `${cleanSlug}.html`), renderedHtml, 'utf-8');
+                fs.writeFileSync(flatHtmlPath, renderedHtml, 'utf-8');
               }
             }
           }

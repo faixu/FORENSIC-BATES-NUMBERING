@@ -5,22 +5,206 @@
 
 import React from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   FileBadge,
+  FileCheck2,
   HelpCircle,
+  SearchCheck,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import {
   GUIDE_HUB_ARTICLES,
+  getProofAndTrustForRoute,
   getRouteSeoPageDefinition,
+  type GuideArticleDefinition,
 } from '../data/seoRoutesRegistry';
 import {
   RelatedToolsInternalLinks,
   ToolBreadcrumbs,
 } from './InternalLinkingSection';
+
+function navigateInternalLink(
+  e: React.MouseEvent<HTMLAnchorElement>,
+  targetRoute: string,
+  onNavigateToRoute: (route: string) => void
+) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+    return;
+  }
+  e.preventDefault();
+  const [pathOnly, hashPart] = targetRoute.split('#');
+  const cleanTargetPath = pathOnly || '/';
+  onNavigateToRoute(cleanTargetPath);
+  if (hashPart) {
+    setTimeout(() => {
+      document.getElementById(hashPart)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+interface ProofAndTrustSectionProps {
+  route: string;
+  onNavigateToRoute: (route: string) => void;
+}
+
+/**
+ * Renders priority-page proof and trust content:
+ * 1. Short pre-filing / production review checklist
+ * 2. Before-and-after visual comparison diagram with descriptive alt text
+ * 3. Supported file formats & 50 MB zero-upload browser limits
+ * 4. 3-step redaction text-removal verification guide
+ * 5. About / Author expertise attribution linking to /about
+ */
+export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
+  route,
+  onNavigateToRoute,
+}) => {
+  const proof = getProofAndTrustForRoute(route);
+
+  return (
+    <div
+      data-testid="proof-and-trust-section"
+      className="space-y-6"
+    >
+      {/* Pre-Filing Review Checklist + Before-and-After Diagram */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+          <ClipboardCheck className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Verification &amp; Visual Proof</span>
+        </div>
+        <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1">
+          {proof.checklistTitle}
+        </h2>
+
+        <ul className="mt-4 space-y-2.5">
+          {proof.checklistItems.map((item) => (
+            <li
+              key={item}
+              className="flex items-start gap-2.5 text-sm text-[#334155] leading-relaxed"
+            >
+              <CheckCircle2
+                className="w-4 h-4 text-[#2563EB] shrink-0 mt-1"
+                aria-hidden="true"
+              />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        <figure className="mt-6 pt-6 border-t border-slate-100">
+          <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#F8FAFC] p-2">
+            <img
+              src={proof.comparisonImage.src}
+              alt={proof.comparisonImage.alt}
+              width={proof.comparisonImage.width}
+              height={proof.comparisonImage.height}
+              loading="lazy"
+              className="w-full h-auto rounded-lg block"
+            />
+          </div>
+          <figcaption className="mt-2.5 text-xs text-[#475569] leading-relaxed">
+            {proof.comparisonImage.caption}
+          </figcaption>
+        </figure>
+      </div>
+
+      {/* Supported Formats / 50 MB Limits + 3-Step Redaction Verification Guide */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              <FileCheck2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Technical Specifications</span>
+            </div>
+            <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mt-1">
+              Supported File Formats &amp; Size Limits
+            </h2>
+            <p className="text-xs sm:text-sm text-[#334155] mt-2 leading-relaxed">
+              {proof.sizeLimitSummary}
+            </p>
+            <ul className="mt-4 space-y-2">
+              {proof.supportedFormats.map((fmt) => (
+                <li
+                  key={fmt}
+                  className="flex items-start gap-2 text-xs sm:text-sm text-[#0F172A] font-medium"
+                >
+                  <CheckCircle2
+                    className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>{fmt}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-[#64748B]">
+            <span>Max File / Session Limit: <strong className="text-[#0F172A]">50 MB</strong></span>
+            <span>Retention: <strong className="text-[#0F172A]">0 Bytes on Server</strong></span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+            <SearchCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Independent Forensic Check</span>
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mt-1">
+            {proof.redactionVerificationTitle}
+          </h2>
+          <ol className="mt-4 space-y-3">
+            {proof.redactionVerificationSteps.map((item) => (
+              <li
+                key={item.step}
+                className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/80"
+              >
+                <div className="text-xs font-bold text-[#0F172A]">{item.step}</div>
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">{item.detail}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      {/* Author & Legal Engineering Attribution Box */}
+      <div className="bg-[#F8FAFC] rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
+            <Award className="w-5 h-5 text-[#2563EB]" aria-hidden="true" />
+          </div>
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              Authored &amp; Maintained By · {proof.authorReviewedDate}
+            </div>
+            <h3 className="text-sm sm:text-base font-bold text-[#0F172A] mt-0.5">
+              {proof.authorName}
+            </h3>
+            <p className="text-xs text-[#64748B] font-medium">{proof.authorRole}</p>
+            <p className="text-xs text-[#475569] mt-1.5 leading-relaxed max-w-3xl">
+              {proof.authorBio}
+            </p>
+          </div>
+        </div>
+        <a
+          href="/about"
+          onClick={(e) => navigateInternalLink(e, '/about', onNavigateToRoute)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shrink-0 self-start sm:self-center"
+        >
+          <span>About Our Engineering Standards</span>
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  );
+};
 
 interface GuidesTopicalHubViewProps {
   onNavigateToRoute: (route: string) => void;
@@ -30,29 +214,6 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
   onNavigateToRoute,
 }) => {
   const seoDef = getRouteSeoPageDefinition('/guides');
-
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, targetRoute: string) => {
-    if (
-      e.metaKey ||
-      e.ctrlKey ||
-      e.shiftKey ||
-      e.altKey ||
-      e.button !== 0
-    ) {
-      return;
-    }
-    e.preventDefault();
-    const [pathOnly, hashPart] = targetRoute.split('#');
-    const cleanTargetPath = pathOnly || '/guides';
-    onNavigateToRoute(cleanTargetPath);
-    if (hashPart) {
-      setTimeout(() => {
-        document.getElementById(hashPart)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
 
   return (
     <div data-testid="guides-topical-hub-view" className="space-y-12">
@@ -71,150 +232,342 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           {seoDef.subtitle}
         </p>
 
-        {/* Jump Cards to the 3 Featured Articles */}
+        {/* Direct Links to the 3 Dedicated Standalone Guide Article Pages */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
-          {GUIDE_HUB_ARTICLES.map((article, idx) => (
-            <a
-              key={article.id}
-              href={`#${article.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                document
-                  .getElementById(article.id)
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-[#F8FAFC] transition-all shadow-2xs flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
-                  <span>Article 0{idx + 1}</span>
-                  <span className="text-slate-400">{article.readingTime}</span>
+          {GUIDE_HUB_ARTICLES.map((article, idx) => {
+            const articleRoute = `/guides/${article.slug}`;
+            return (
+              <a
+                key={article.id}
+                href={articleRoute}
+                onClick={(e) => navigateInternalLink(e, articleRoute, onNavigateToRoute)}
+                className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-[#F8FAFC] transition-all shadow-2xs flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
+                    <span>Article 0{idx + 1}</span>
+                    <span className="text-slate-400">{article.readingTime}</span>
+                  </div>
+                  <h2 className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1.5 transition-colors">
+                    {article.title}
+                  </h2>
+                  <p className="text-xs text-[#64748B] mt-1.5 line-clamp-3 leading-relaxed">
+                    {article.summary}
+                  </p>
                 </div>
-                <h2 className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1.5 transition-colors">
-                  {article.title}
-                </h2>
-                <p className="text-xs text-[#64748B] mt-1.5 line-clamp-3 leading-relaxed">
-                  {article.summary}
-                </p>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#2563EB]">
-                <span>Read full guide</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-              </div>
-            </a>
-          ))}
+                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#2563EB]">
+                  <span>Open full guide page</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                </div>
+              </a>
+            );
+          })}
         </div>
       </section>
 
       {/* Three Full-Length Practice Articles */}
       <section aria-label="Published Legal PDF Guide Articles" className="space-y-8">
-        {GUIDE_HUB_ARTICLES.map((article) => (
-          <article
-            key={article.id}
-            id={article.id}
-            data-testid={`guide-article-${article.id}`}
-            className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-100">
-              <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-                  {article.categoryBadge} • {article.readingTime}
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1 tracking-tight">
-                  {article.title}
-                </h2>
-              </div>
-              <a
-                href={article.primaryToolLink.route}
-                onClick={(e) => handleLinkClick(e, article.primaryToolLink.route)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700 transition-colors shadow-2xs shrink-0"
-              >
-                <span>{article.primaryToolLink.anchorText}</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            </div>
-
-            <p className="text-sm sm:text-base text-[#334155] mt-5 leading-relaxed font-medium">
-              {article.summary}
-            </p>
-
-            <div className="mt-6 space-y-6">
-              {article.sections.map((sec) => (
-                <div key={sec.heading} className="p-5 rounded-xl bg-[#F8FAFC] border border-slate-200/80">
-                  <h3 className="text-base sm:text-lg font-bold text-[#0F172A]">
-                    {sec.heading}
-                  </h3>
-                  <div className="mt-2 space-y-2.5 text-sm text-[#334155] leading-relaxed">
-                    {sec.paragraphs.map((p, pIdx) => (
-                      <p key={pIdx}>{p}</p>
-                    ))}
-                  </div>
-                  {sec.checklist && sec.checklist.length > 0 && (
-                    <ul className="mt-3.5 space-y-1.5 border-t border-slate-200/70 pt-3">
-                      {sec.checklist.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-start gap-2 text-xs sm:text-sm text-[#0F172A] font-medium"
-                        >
-                          <CheckCircle2
-                            className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Key Takeaway & Descriptive Internal Tool Anchors */}
-            <div className="mt-6 p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+        {GUIDE_HUB_ARTICLES.map((article) => {
+          const articleRoute = `/guides/${article.slug}`;
+          return (
+            <article
+              key={article.id}
+              id={article.id}
+              data-testid={`guide-article-${article.id}`}
+              className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-100">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#1E40AF]">
-                    Practitioner Takeaway
-                  </span>
-                  <p className="text-xs sm:text-sm text-[#0F172A] mt-0.5 leading-relaxed">
-                    {article.keyTakeaway}
-                  </p>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+                    {article.categoryBadge} • {article.readingTime}
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1 tracking-tight">
+                    <a
+                      href={articleRoute}
+                      onClick={(e) => navigateInternalLink(e, articleRoute, onNavigateToRoute)}
+                      className="hover:text-[#2563EB] transition-colors"
+                    >
+                      {article.title}
+                    </a>
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <a
+                    href={articleRoute}
+                    onClick={(e) => navigateInternalLink(e, articleRoute, onNavigateToRoute)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[#0F172A] text-xs font-semibold hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+                  >
+                    <span>Standalone Guide</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={article.primaryToolLink.route}
+                    onClick={(e) => navigateInternalLink(e, article.primaryToolLink.route, onNavigateToRoute)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700 transition-colors shadow-2xs"
+                  >
+                    <span>{article.primaryToolLink.anchorText}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
-            </div>
 
-            <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3 text-xs">
-              <span className="font-semibold uppercase tracking-wider text-slate-400">
-                Matching Tools &amp; Workflows:
-              </span>
-              <a
-                href={article.primaryToolLink.route}
-                onClick={(e) => handleLinkClick(e, article.primaryToolLink.route)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-[#2563EB] font-semibold border border-blue-200 hover:bg-blue-100 transition-colors"
-              >
-                <span>{article.primaryToolLink.anchorText}</span>
-                <ArrowRight className="w-3 h-3" aria-hidden="true" />
-              </a>
-              {article.secondaryLinks.map((secLink) => (
+              <p className="text-sm sm:text-base text-[#334155] mt-5 leading-relaxed font-medium">
+                {article.summary}
+              </p>
+
+              <div className="mt-6 space-y-6">
+                {article.sections.map((sec) => (
+                  <div key={sec.heading} className="p-5 rounded-xl bg-[#F8FAFC] border border-slate-200/80">
+                    <h3 className="text-base sm:text-lg font-bold text-[#0F172A]">
+                      {sec.heading}
+                    </h3>
+                    <div className="mt-2 space-y-2.5 text-sm text-[#334155] leading-relaxed">
+                      {sec.paragraphs.map((p, pIdx) => (
+                        <p key={pIdx}>{p}</p>
+                      ))}
+                    </div>
+                    {sec.checklist && sec.checklist.length > 0 && (
+                      <ul className="mt-3.5 space-y-1.5 border-t border-slate-200/70 pt-3">
+                        {sec.checklist.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2 text-xs sm:text-sm text-[#0F172A] font-medium"
+                          >
+                            <CheckCircle2
+                              className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Key Takeaway & Descriptive Internal Tool Anchors */}
+              <div className="mt-6 p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#1E40AF]">
+                      Practitioner Takeaway
+                    </span>
+                    <p className="text-xs sm:text-sm text-[#0F172A] mt-0.5 leading-relaxed">
+                      {article.keyTakeaway}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3 text-xs">
+                <span className="font-semibold uppercase tracking-wider text-slate-400">
+                  Matching Tools &amp; Workflows:
+                </span>
                 <a
-                  key={secLink.route + secLink.anchorText}
-                  href={secLink.route}
-                  onClick={(e) => handleLinkClick(e, secLink.route)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] text-[#0F172A] font-semibold border border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+                  href={article.primaryToolLink.route}
+                  onClick={(e) => navigateInternalLink(e, article.primaryToolLink.route, onNavigateToRoute)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-[#2563EB] font-semibold border border-blue-200 hover:bg-blue-100 transition-colors"
                 >
-                  <span>{secLink.anchorText}</span>
+                  <span>{article.primaryToolLink.anchorText}</span>
                   <ArrowRight className="w-3 h-3" aria-hidden="true" />
                 </a>
-              ))}
-            </div>
-          </article>
-        ))}
+                {article.secondaryLinks.map((secLink) => (
+                  <a
+                    key={secLink.route + secLink.anchorText}
+                    href={secLink.route}
+                    onClick={(e) => navigateInternalLink(e, secLink.route, onNavigateToRoute)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] text-[#0F172A] font-semibold border border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+                  >
+                    <span>{secLink.anchorText}</span>
+                    <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </article>
+          );
+        })}
       </section>
 
-      {/* Guides Hub FAQ & Related Tools */}
+      {/* Guides Hub Proof/Trust, FAQ & Related Tools */}
       <ServiceRouteSeoSection route="/guides" onNavigateToRoute={onNavigateToRoute} />
       <RelatedToolsInternalLinks route="/guides" onNavigate={onNavigateToRoute} />
+    </div>
+  );
+};
+
+interface GuideArticlePageViewProps {
+  article: GuideArticleDefinition;
+  onNavigateToRoute: (route: string) => void;
+}
+
+/**
+ * Dedicated standalone guide article route (/guides/<slug>) for high-intent search queries.
+ */
+export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
+  article,
+  onNavigateToRoute,
+}) => {
+  const articleRoute = `/guides/${article.slug}`;
+  const seoDef = getRouteSeoPageDefinition(articleRoute);
+  const otherGuides = GUIDE_HUB_ARTICLES.filter((g) => g.slug !== article.slug);
+
+  return (
+    <div data-testid="standalone-guide-article-view" className="space-y-10">
+      <ToolBreadcrumbs route={articleRoute} onNavigate={onNavigateToRoute} />
+
+      {/* Back to Guides Hub + Hero */}
+      <section className="max-w-4xl mx-auto">
+        <a
+          href="/guides"
+          onClick={(e) => navigateInternalLink(e, '/guides', onNavigateToRoute)}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline mb-4"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Back to Legal PDF Practice Guides</span>
+        </a>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+          <span>{article.categoryBadge}</span>
+          <span className="text-slate-300">•</span>
+          <span className="text-slate-500">{article.readingTime}</span>
+        </div>
+
+        <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#0F172A] tracking-tight leading-tight mt-2">
+          {article.title}
+        </h1>
+        <p className="text-base sm:text-lg text-[#475569] mt-4 leading-relaxed">
+          {article.summary}
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={article.primaryToolLink.route}
+            onClick={(e) => navigateInternalLink(e, article.primaryToolLink.route, onNavigateToRoute)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-2xs"
+          >
+            <span>{article.primaryToolLink.anchorText}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </a>
+          {article.secondaryLinks.map((secLink) => (
+            <a
+              key={secLink.route}
+              href={secLink.route}
+              onClick={(e) => navigateInternalLink(e, secLink.route, onNavigateToRoute)}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+            >
+              <span>{secLink.anchorText}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Main Article Body */}
+      <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+        {article.sections.map((sec) => (
+          <div key={sec.heading} className="p-5 rounded-xl bg-[#F8FAFC] border border-slate-200/80">
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">{sec.heading}</h2>
+            <div className="mt-2.5 space-y-3 text-sm sm:text-base text-[#334155] leading-relaxed">
+              {sec.paragraphs.map((p, idx) => (
+                <p key={idx}>{p}</p>
+              ))}
+            </div>
+            {sec.checklist && sec.checklist.length > 0 && (
+              <ul className="mt-4 space-y-2 border-t border-slate-200/70 pt-3.5">
+                {sec.checklist.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#0F172A] font-medium"
+                  >
+                    <CheckCircle2
+                      className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+
+        <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#1E40AF]">
+              Practitioner Takeaway
+            </span>
+            <p className="text-sm text-[#0F172A] mt-0.5 leading-relaxed">{article.keyTakeaway}</p>
+          </div>
+        </div>
+      </article>
+
+      {/* Proof & Trust Verification Block */}
+      <div className="max-w-4xl mx-auto">
+        <ProofAndTrustSection route={articleRoute} onNavigateToRoute={onNavigateToRoute} />
+      </div>
+
+      {/* Article-Specific FAQs */}
+      {seoDef.faqs.length > 0 && (
+        <section className="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+            <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Guide Questions &amp; Verification</span>
+          </div>
+          <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1">
+            Frequently Asked Questions
+          </h2>
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {seoDef.faqs.map((faq) => (
+              <div key={faq.question} className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200">
+                <h3 className="text-sm font-bold text-[#0F172A]">{faq.question}</h3>
+                <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Continue Reading Other Guides */}
+      <section className="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
+        <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+          Continue Reading
+        </div>
+        <h2 className="text-lg font-bold text-[#0F172A] mt-1">More Legal PDF Practice Guides</h2>
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {otherGuides.map((g) => {
+            const target = `/guides/${g.slug}`;
+            return (
+              <a
+                key={g.slug}
+                href={target}
+                onClick={(e) => navigateInternalLink(e, target, onNavigateToRoute)}
+                className="group p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#2563EB] hover:bg-white transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
+                    {g.categoryBadge}
+                  </span>
+                  <h3 className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1">
+                    {g.title}
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-1.5 line-clamp-2 leading-relaxed">
+                    {g.summary}
+                  </p>
+                </div>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
+                  <span>Read guide</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      <RelatedToolsInternalLinks route={articleRoute} onNavigate={onNavigateToRoute} />
     </div>
   );
 };
@@ -225,8 +578,8 @@ interface ServiceRouteSeoSectionProps {
 }
 
 /**
- * Renders route-specific Service Overview, Formatting Examples, Contextual Internal Links
- * (1 Related Workflow + 1 Relevant Guide + 1 Main Tool with descriptive anchors),
+ * Renders route-specific Service Overview, Formatting Examples, Proof & Trust verification block,
+ * Contextual Internal Links (Related Workflow + Relevant Guide + Main Tool),
  * and Route-Specific FAQs so every page has unique, authoritative content.
  */
 export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
@@ -234,29 +587,6 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
   onNavigateToRoute,
 }) => {
   const def = getRouteSeoPageDefinition(route);
-
-  const handleInternalClick = (e: React.MouseEvent<HTMLAnchorElement>, targetRoute: string) => {
-    if (
-      e.metaKey ||
-      e.ctrlKey ||
-      e.shiftKey ||
-      e.altKey ||
-      e.button !== 0
-    ) {
-      return;
-    }
-    e.preventDefault();
-    const [pathPart, hashPart] = targetRoute.split('#');
-    const cleanTarget = pathPart || '/';
-    onNavigateToRoute(cleanTarget);
-    if (hashPart) {
-      setTimeout(() => {
-        document.getElementById(hashPart)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
 
   return (
     <section
@@ -327,7 +657,10 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
         )}
       </div>
 
-      {/* 3. Clear Internal-Link Structure: Related Workflow + Relevant Guide + Main Tool */}
+      {/* 3. Proof & Trust: Pre-Filing Checklist, Before-and-After Diagram, Limits, Redaction Check & Author */}
+      <ProofAndTrustSection route={route} onNavigateToRoute={onNavigateToRoute} />
+
+      {/* 4. Clear Internal-Link Structure: Related Workflow + Relevant Guide + Main Tool */}
       {def.contextualLinks.length > 0 && (
         <div
           data-testid="contextual-service-internal-links"
@@ -345,7 +678,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
               <a
                 key={item.route + item.anchorText}
                 href={item.route}
-                onClick={(e) => handleInternalClick(e, item.route)}
+                onClick={(e) => navigateInternalLink(e, item.route, onNavigateToRoute)}
                 className="group p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#2563EB] hover:bg-white transition-all flex flex-col justify-between"
               >
                 <div>
@@ -372,7 +705,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
         </div>
       )}
 
-      {/* 4. Route-Specific Frequently Asked Questions */}
+      {/* 5. Route-Specific Frequently Asked Questions */}
       {def.faqs.length > 0 && (
         <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
