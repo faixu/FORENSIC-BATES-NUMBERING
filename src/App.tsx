@@ -3072,138 +3072,245 @@ export default function App() {
       <OfflineIndicator />
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-slate-200 bg-white py-6 px-6">
-        <div className="max-w-[1380px] mx-auto flex flex-col gap-3 text-xs text-slate-500">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="border-t border-slate-200 bg-white pt-10 pb-8 px-6">
+        <div className="max-w-[1380px] mx-auto text-xs text-slate-500">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 pb-8">
+            {/* Column 1: Core Legal PDF Tools */}
             <div>
-              <span className="font-semibold text-slate-900">LegalBates</span>
-              <span className="mx-2" aria-hidden="true">·</span>
-              <span>Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Legal PDF Tools
+              </h2>
+              <ul className="space-y-2">
+                {[
+                  { label: 'Bates Stamp PDF', route: '/bates-stamp-pdf' },
+                  { label: 'Permanent PDF Redaction', route: '/redact-pdf' },
+                  { label: 'Metadata Sanitization', route: '/sanitize-pdf-metadata' },
+                  { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf' },
+                  { label: 'Exhibit Merger & Slip-Sheets', route: '/merge-court-exhibits' },
+                  { label: 'Split Discovery Production', route: '/split-discovery-pdf' },
+                  { label: 'Page Size & Margin Normalizer', route: '/normalize-pdf-margins' },
+                  { label: 'Evidence Photo Prep & EXIF', route: '/evidence-photo-prep' },
+                ].map((item) => (
+                  <li key={item.route}>
+                    <a
+                      href={item.route}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(item.route);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="/bates-stamp-pdf"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateToPath('/bates-stamp-pdf');
-                  setToolMode('bates');
-                  setEnableBatesNumbering(true);
-                }}
-                className="hover:text-slate-900 transition-colors"
-              >
-                Bates Stamp PDF
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href="/redact-pdf"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateToPath('/redact-pdf');
-                  setToolMode('redact');
-                  setEnableRedactionMode(true);
-                }}
-                className="hover:text-slate-900 transition-colors"
-              >
-                Permanent PDF Redaction
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href="/sanitize-pdf-metadata"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateToPath('/sanitize-pdf-metadata');
-                  setToolMode('metadata');
-                }}
-                className="hover:text-slate-900 transition-colors"
-              >
-                Metadata Sanitization
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href="/merge-court-exhibits"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateToPath('/merge-court-exhibits');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="font-medium text-[#1D4ED8] hover:text-blue-800 transition-colors"
-              >
-                Exhibit Merger &amp; Slip-Sheets
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href="/evidence-photo-prep"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateToPath('/evidence-photo-prep');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="font-medium text-[#1D4ED8] hover:text-blue-800 transition-colors"
-              >
-                Evidence Photo Prep &amp; EXIF Stripper
-              </a>
-              {PDF_IMAGE_TOOL_ROUTES.map((r) => (
-                <React.Fragment key={r}>
-                  <span aria-hidden="true">·</span>
-                  <a
-                    href={r}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToPath(r);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="hover:text-slate-900 transition-colors"
-                  >
-                    {PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle}
-                  </a>
-                </React.Fragment>
-              ))}
-              <span aria-hidden="true">·</span>
+
+            {/* Column 2: Legal Workflows & Guides */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Workflows &amp; Guides
+              </h2>
+              <ul className="space-y-2">
+                {[
+                  { label: 'Court Exhibits', route: '/court-exhibits' },
+                  { label: 'Discovery Productions', route: '/discovery-productions' },
+                  { label: 'Redact SSN & PII', route: '/redact-ssn-pii' },
+                  { label: 'HIPAA Medical Records', route: '/hipaa-medical-records' },
+                  { label: 'All Practice Guides', route: '/guides' },
+                  { label: 'How to Add Bates Numbers', route: '/guides/how-to-add-bates-numbers-to-pdf' },
+                  { label: 'Adobe Bates Alternative', route: '/guides/bates-numbering-without-adobe-acrobat' },
+                  { label: 'Metadata Removal Guide', route: '/guides/pdf-metadata-removal-before-discovery-production' },
+                ].map((item) => (
+                  <li key={item.route}>
+                    <a
+                      href={item.route}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(item.route);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 3: Organize & Optimize PDF */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Organize &amp; Optimize
+              </h2>
+              <ul className="space-y-2">
+                {(
+                  [
+                    '/merge-pdf',
+                    '/split-pdf',
+                    '/remove-pdf-pages',
+                    '/extract-pdf-pages',
+                    '/organize-pdf',
+                    '/scan-to-pdf',
+                    '/compress-pdf',
+                    '/resize-pdf',
+                    '/repair-pdf',
+                    '/ocr-pdf',
+                  ] as PdfImageToolRoute[]
+                ).map((r) => (
+                  <li key={r}>
+                    <a
+                      href={r}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(r);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                    >
+                      {PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 4: Convert PDF & Images */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Convert PDF &amp; Images
+              </h2>
+              <ul className="space-y-2">
+                {(
+                  [
+                    '/image-resizer',
+                    '/jpg-to-pdf',
+                    '/png-to-jpg',
+                    '/images-to-pdf',
+                    '/word-to-pdf',
+                    '/powerpoint-to-pdf',
+                    '/excel-to-pdf',
+                    '/html-to-pdf',
+                    '/pdf-to-jpg',
+                    '/pdf-to-word',
+                    '/pdf-to-powerpoint',
+                    '/pdf-to-excel',
+                    '/pdf-to-pdfa',
+                    '/pdf-to-markdown',
+                  ] as PdfImageToolRoute[]
+                ).map((r) => (
+                  <li key={r}>
+                    <a
+                      href={r}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(r);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                    >
+                      {PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 5: Edit, Sign & Security */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Edit, Sign &amp; Security
+              </h2>
+              <ul className="space-y-2">
+                {(
+                  [
+                    '/rotate-pdf',
+                    '/add-page-numbers-pdf',
+                    '/watermark-pdf',
+                    '/crop-pdf',
+                    '/edit-pdf',
+                    '/pdf-forms',
+                    '/sign-pdf',
+                    '/unlock-pdf',
+                    '/protect-pdf',
+                    '/compare-pdf',
+                    '/ai-pdf-summarizer',
+                    '/translate-pdf',
+                  ] as PdfImageToolRoute[]
+                ).map((r) => (
+                  <li key={r}>
+                    <a
+                      href={r}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(r);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                    >
+                      {PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom Brand & Company Bar */}
+          <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="text-slate-500">
+              <span className="font-semibold text-slate-900">LegalBates</span>
+              <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
+              <span>Zero-Upload Browser Bates Numbering &amp; Permanent Redaction Suite</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-5">
               <a
                 href="/about"
                 onClick={(e) => {
                   e.preventDefault();
                   setInfoModal('about');
                 }}
-                className="hover:text-slate-900 transition-colors"
+                className="text-slate-600 hover:text-[#2563EB] transition-colors"
               >
                 About
               </a>
-              <span aria-hidden="true">·</span>
               <a
                 href="/privacy"
                 onClick={(e) => {
                   e.preventDefault();
                   setInfoModal('privacy');
                 }}
-                className="hover:text-slate-900 transition-colors"
+                className="text-slate-600 hover:text-[#2563EB] transition-colors"
               >
                 Privacy
               </a>
-              <span aria-hidden="true">·</span>
               <a
                 href="/terms"
                 onClick={(e) => {
                   e.preventDefault();
                   setInfoModal('terms');
                 }}
-                className="hover:text-slate-900 transition-colors"
+                className="text-slate-600 hover:text-[#2563EB] transition-colors"
               >
                 Terms
               </a>
-              <span aria-hidden="true">·</span>
               <a
                 href="/contact"
                 onClick={(e) => {
                   e.preventDefault();
                   setInfoModal('contact');
                 }}
-                className="hover:text-slate-900 transition-colors"
+                className="text-slate-600 hover:text-[#2563EB] transition-colors"
               >
                 Contact
               </a>
-              <span aria-hidden="true">·</span>
-              <a href="mailto:contact@legalbates.com" className="hover:text-slate-900 transition-colors">
+              <a
+                href="mailto:contact@legalbates.com"
+                className="text-[#2563EB] font-medium hover:underline"
+              >
                 contact@legalbates.com
               </a>
             </div>
