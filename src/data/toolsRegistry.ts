@@ -636,6 +636,10 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
       category: { label: 'Guides', route: '/guides' },
       label: 'Why Black Boxes Fail in PDF Redaction',
     },
+    '/guides/client-side-bates-stamping-vs-cloud-ediscovery': {
+      category: { label: 'Guides', route: '/guides' },
+      label: 'Client-Side Bates Stamping vs. Cloud E-Discovery',
+    },
     '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits': {
       category: { label: 'Legal PDF Practice Guides', route: '/guides' },
       label: 'How to Bates Stamp a PDF for Court Exhibits',

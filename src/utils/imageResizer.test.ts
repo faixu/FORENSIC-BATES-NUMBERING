@@ -249,9 +249,19 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
     assert.equal(cluster.h1, check.h1);
   }
 
-  // Guides Hub + 6 standalone guide article routes
-  assert.equal(GUIDE_HUB_ARTICLES.length, 6);
-  assert.equal(GUIDE_ARTICLE_ROUTES.length, 6);
+  // Guides Hub + 7 standalone guide article routes
+  assert.equal(GUIDE_HUB_ARTICLES.length, 7);
+  assert.equal(GUIDE_ARTICLE_ROUTES.length, 7);
+  const cloudCompareDef = getRouteSeoPageDefinition('/guides/client-side-bates-stamping-vs-cloud-ediscovery');
+  assert.equal(
+    cloudCompareDef.title,
+    'Client-Side Bates Stamping vs. Cloud E-Discovery Software for Small Law Firms | LegalBates'
+  );
+  assert.equal(
+    cloudCompareDef.description,
+    'Compare zero-upload client-side PDF Bates stamping and redaction against cloud e-discovery platforms like Logikcull and Everlaw. Cut litigation support costs while maintaining ABA Rule 1.6 confidentiality.'
+  );
+  assert.equal(cloudCompareDef.primaryKeyword, 'bates stamping software for law firms');
   for (const guideRoute of GUIDE_ARTICLE_ROUTES) {
     const matched = getGuideArticleByRoute(guideRoute);
     assert.ok(matched, `Expected standalone guide article for ${guideRoute}`);

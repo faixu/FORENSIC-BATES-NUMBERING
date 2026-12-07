@@ -91,6 +91,7 @@ const VALID_SPA_PATHS = new Set([
   '/guides/how-to-add-bates-numbers-to-pdf',
   '/guides/bates-numbering-without-adobe-acrobat',
   '/guides/why-black-boxes-fail-pdf-redaction',
+  '/guides/client-side-bates-stamping-vs-cloud-ediscovery',
   '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
   '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
   '/guides/pdf-metadata-removal-before-discovery-production',

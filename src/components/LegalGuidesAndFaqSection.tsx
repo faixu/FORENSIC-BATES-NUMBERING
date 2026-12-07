@@ -250,7 +250,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <a
               href="/guides/how-to-add-bates-numbers-to-pdf"
               onClick={(e) => handleInternalLinkClick(e, '/guides/how-to-add-bates-numbers-to-pdf')}
@@ -322,6 +322,31 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
               </div>
               <span className="text-xs font-semibold text-[#2563EB] group-hover:underline">
                 Read FRCP 5.2 &amp; 300-DPI redaction guide →
+              </span>
+            </a>
+
+            <a
+              href="/guides/client-side-bates-stamping-vs-cloud-ediscovery"
+              onClick={(e) =>
+                handleInternalLinkClick(e, '/guides/client-side-bates-stamping-vs-cloud-ediscovery')
+              }
+              className="group bg-white border border-slate-200 hover:border-[#2563EB] rounded-xl p-4 transition-colors flex flex-col justify-between gap-2"
+            >
+              <div>
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
+                  <span>Small Law Firms • E-Discovery</span>
+                  <span className="text-slate-400">7 min read</span>
+                </div>
+                <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1 transition-colors">
+                  Client-Side Bates Stamping vs. Cloud E-Discovery Software for Small Law Firms
+                </div>
+                <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                  Compare zero-upload browser Bates stamping and 300-DPI redaction against cloud
+                  platforms like Logikcull and Everlaw under ABA Rule 1.6.
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-[#2563EB] group-hover:underline">
+                Compare client-side vs. cloud e-discovery →
               </span>
             </a>
           </div>
