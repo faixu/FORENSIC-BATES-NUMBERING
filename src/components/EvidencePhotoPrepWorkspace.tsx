@@ -606,7 +606,7 @@ export const EvidencePhotoPrepWorkspace: React.FC<EvidencePhotoPrepWorkspaceProp
           <span>Court Filing &amp; Forensic Evidence Photo Sanitizer</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
-          Evidence Photo Prep &amp; EXIF Stripper
+          Strip EXIF Metadata &amp; Format Evidence Photos into Court PDFs
         </h1>
         <p className="text-base text-slate-600 mt-3 leading-relaxed">
           Strip hidden GPS coordinates, camera serial numbers, and EXIF metadata via HTML5 Canvas,

@@ -78,7 +78,7 @@ export default defineConfig(() => {
           navigateFallbackAllowlist: [
             /^\/$/,
             /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|merge-pdf|split-pdf|remove-pdf-pages|extract-pdf-pages|organize-pdf|scan-to-pdf|compress-pdf|repair-pdf|ocr-pdf|jpg-to-pdf|word-to-pdf|powerpoint-to-pdf|excel-to-pdf|html-to-pdf|pdf-to-jpg|pdf-to-word|pdf-to-powerpoint|pdf-to-excel|pdf-to-pdfa|pdf-to-markdown|rotate-pdf|add-page-numbers-pdf|watermark-pdf|crop-pdf|edit-pdf|pdf-forms|sign-pdf|unlock-pdf|protect-pdf|compare-pdf|ai-pdf-summarizer|translate-pdf|resize-pdf|image-resizer|png-to-jpg|images-to-pdf|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact)\/?$/i,
-            /^\/guides\/(how-to-add-bates-numbers-to-pdf|bates-numbering-without-adobe-acrobat|how-to-bates-stamp-a-pdf-for-court-exhibits|how-to-permanently-redact-ssns-and-phi-in-a-pdf|pdf-metadata-removal-before-discovery-production)\/?$/i,
+            /^\/guides\/(how-to-add-bates-numbers-to-pdf|bates-numbering-without-adobe-acrobat|why-black-boxes-fail-pdf-redaction|how-to-bates-stamp-a-pdf-for-court-exhibits|how-to-permanently-redact-ssns-and-phi-in-a-pdf|pdf-metadata-removal-before-discovery-production)\/?$/i,
           ],
           navigateFallbackDenylist: [
             /^\/api\//,
@@ -181,6 +181,63 @@ export default defineConfig(() => {
                 fs.writeFileSync(flatHtmlPath, renderedHtml, 'utf-8');
               }
             }
+          }
+
+          // Regenerate sitemap.xml for all published routes on build
+          const uniqueRoutes = Array.from(new Set(ALL_PUBLISHED_SITEMAP_ROUTES));
+          const priorityForRoute = (route: string): string => {
+            if (route === '/') return '1.0';
+            if (
+              route === '/bates-stamp-pdf' ||
+              route === '/redact-pdf' ||
+              route === '/sanitize-pdf-metadata' ||
+              route === '/merge-court-exhibits' ||
+              route === '/split-discovery-pdf' ||
+              route === '/privilege-watermark-pdf' ||
+              route === '/normalize-pdf-margins' ||
+              route === '/evidence-photo-prep'
+            ) {
+              return '0.95';
+            }
+            if (route === '/guides' || route.startsWith('/guides/')) return '0.9';
+            if (route === '/image-resizer') return '0.85';
+            if (route === '/about' || route === '/privacy' || route === '/terms' || route === '/contact') {
+              return '0.6';
+            }
+            return '0.8';
+          };
+          const changefreqForRoute = (route: string): string => {
+            if (
+              route.startsWith('/guides/') ||
+              route === '/about' ||
+              route === '/privacy' ||
+              route === '/terms' ||
+              route === '/contact'
+            ) {
+              return 'monthly';
+            }
+            return 'weekly';
+          };
+          const sitemapEntries = uniqueRoutes
+            .map((route) => {
+              const loc =
+                route === '/'
+                  ? 'https://www.legalbates.com/'
+                  : `https://www.legalbates.com${route}`;
+              return [
+                '  <url>',
+                `    <loc>${loc}</loc>`,
+                '    <lastmod>2026-12-06</lastmod>',
+                `    <changefreq>${changefreqForRoute(route)}</changefreq>`,
+                `    <priority>${priorityForRoute(route)}</priority>`,
+                '  </url>',
+              ].join('\n');
+            })
+            .join('\n');
+          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`;
+          fs.writeFileSync(path.resolve(__dirname, 'public/sitemap.xml'), sitemapXml, 'utf-8');
+          if (fs.existsSync(distDir)) {
+            fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
           }
         },
       },

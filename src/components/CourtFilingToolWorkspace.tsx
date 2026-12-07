@@ -324,7 +324,7 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
     if (route === '/privilege-watermark-pdf') {
       return {
         badge: 'Privilege & Protective Order Designation',
-        title: 'Privilege & Confidentiality PDF Stamps',
+        title: 'Stamp Privilege & Confidentiality Banners Across PDFs Locally',
         subtitle:
           'Batch-apply protective order headers, Attorneys’ Eyes Only designations, and Attorney-Client Privilege watermarks with sequential Bates numbering in your browser.',
         cta: 'Apply Privilege Stamps & Download PDF',
@@ -334,7 +334,7 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
     if (route === '/split-discovery-pdf') {
       return {
         badge: 'Discovery Volume Splitter',
-        title: 'Split Production by Bates & Page Ranges',
+        title: 'Split Large Discovery Productions by Bates Range or Bookmarks',
         subtitle:
           'Break multi-document discovery productions into individual court exhibit files by page interval, custom page ranges, or single-page volumes locally in your browser.',
         cta: 'Split Production & Download PDFs',
@@ -343,7 +343,7 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
     }
     return {
       badge: 'Court E-Filing Geometry Normalizer',
-      title: 'PDF Page Size & Margin Normalizer',
+      title: 'Standardize Mixed PDF Page Sizes & Add Safe Bates Margins',
       subtitle:
         'Safely resize mixed discovery scans, receipts, and A4/Legal pages onto standard US Letter (8.5×11 in) with protected margins so Bates stamps never overlap body text.',
       cta: 'Normalize Margins & Download PDF',

@@ -374,6 +374,8 @@ export interface PdfImageToolSeoConfig {
   subtitle: string;
   metaTitle: string;
   metaDescription: string;
+  primaryKeyword: string;
+  secondaryKeywords: string[];
   howItWorks: Array<{ step: string; title: string; description: string }>;
   faqs: Array<{ question: string; answer: string }>;
 }
@@ -388,7 +390,13 @@ function makeSeoEntry(
   step2Title: string,
   step2Desc: string,
   faq1Q: string,
-  faq1A: string
+  faq1A: string,
+  seoOverrides: {
+    primaryKeyword: string;
+    secondaryKeywords: string[];
+    metaTitle: string;
+    metaDescription: string;
+  }
 ): PdfImageToolSeoConfig {
   return {
     route,
@@ -398,8 +406,10 @@ function makeSeoEntry(
     heroBadge: `${category} • 100% Client-Side Browser Engine`,
     h1,
     subtitle,
-    metaTitle: `${h1} — Free Zero-Upload Browser Tool | LegalBates`,
-    metaDescription: `${subtitle} Up to 50MB processed 100% locally in your browser with zero server uploads.`,
+    metaTitle: seoOverrides.metaTitle,
+    metaDescription: seoOverrides.metaDescription,
+    primaryKeyword: seoOverrides.primaryKeyword,
+    secondaryKeywords: seoOverrides.secondaryKeywords,
     howItWorks: [
       {
         step: 'Step 01',
@@ -439,433 +449,690 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     'ORGANIZE PDF',
     'Merge PDF',
     'Combine multiple PDFs in drag-and-drop order',
-    'Merge PDF Files in Browser',
-    'Combine multiple PDF documents in your exact drag-and-drop sequence with instant page count inspection and zero server uploads.',
+    'Merge PDF Files Online Free — Zero-Upload Browser Combiner',
+    'Combine multiple PDF files in your browser in drag-and-drop order and join PDFs locally with zero server uploads or quality loss.',
     'Arrange Document Order',
     'Reorder your uploaded PDFs using the Move Up / Move Down controls and verify the combined page count.',
     'Does merging PDFs reduce the quality of my original pages?',
-    'No. Pages are copied directly at their original vector and embedded image resolution without re-encoding.'
+    'No. Pages are copied directly at their original vector and embedded image resolution without re-encoding.',
+    {
+      primaryKeyword: 'merge pdf online free no upload',
+      secondaryKeywords: ['combine pdf files in browser', 'join multiple pdfs locally'],
+      metaTitle: 'Merge PDF Online Free No Upload — Combine PDF Files Locally | LegalBates',
+      metaDescription:
+        'Merge PDF online free with no upload required. Combine PDF files in your browser and join multiple PDFs locally in exact drag-and-drop order up to 50MB.',
+    }
   ),
   '/split-pdf': makeSeoEntry(
     '/split-pdf',
     'ORGANIZE PDF',
     'Split PDF',
     'Split by custom page ranges or every N pages',
-    'Split PDF & Extract Page Ranges',
-    'Inspect every page in your PDF and split by custom page ranges, extract selected pages into one PDF, or break into N-page files.',
+    'Split PDF Online Free — Separate Pages & Custom Page Ranges',
+    'Separate PDF pages or split a PDF by custom page range and fixed N-page intervals locally in your browser with zero file uploads.',
     'Select Pages or Ranges',
     'Click thumbnails in the page grid or enter custom page ranges (e.g., 1-2, 3) or fixed N-page intervals.',
     'How are multiple split PDF files downloaded?',
-    'When your split configuration creates multiple PDF files, LegalBates packages them into a single downloadable .ZIP archive directly in your browser.'
+    'When your split configuration creates multiple PDF files, LegalBates packages them into a single downloadable .ZIP archive directly in your browser.',
+    {
+      primaryKeyword: 'split pdf online free no upload',
+      secondaryKeywords: ['separate pdf pages', 'split pdf by page range'],
+      metaTitle: 'Split PDF Online Free No Upload — Separate PDF Pages by Range | LegalBates',
+      metaDescription:
+        'Split PDF online free with no upload. Separate PDF pages or split PDF by page range and fixed intervals directly in your browser and export as PDF or ZIP.',
+    }
   ),
   '/remove-pdf-pages': makeSeoEntry(
     '/remove-pdf-pages',
     'ORGANIZE PDF',
     'Remove Pages',
     'Click thumbnails to delete unwanted PDF pages',
-    'Remove Pages from PDF',
-    'Click any page thumbnails you want to delete and instantly export a clean PDF with those pages removed.',
+    'Remove Pages from PDF Online — Delete Unwanted Pages Locally',
+    'Click any page thumbnails you want to delete and cut unwanted pages out of a PDF locally in your browser without uploading files.',
     'Mark Pages to Delete',
     'Click pages in the interactive thumbnail grid to mark them for deletion while keeping all remaining pages intact.',
     'Are the remaining pages renumbered and preserved without quality loss?',
-    'Yes. The remaining pages keep their exact vector typography and graphics while the deleted pages are completely purged from the PDF page tree.'
+    'Yes. The remaining pages keep their exact vector typography and graphics while the deleted pages are completely purged from the PDF page tree.',
+    {
+      primaryKeyword: 'remove pages from pdf online',
+      secondaryKeywords: ['delete pdf pages free', 'cut pages out of pdf'],
+      metaTitle: 'Remove Pages from PDF Online — Delete PDF Pages Free Locally | LegalBates',
+      metaDescription:
+        'Remove pages from a PDF online for free without uploading. Click visual page thumbnails to delete PDF pages or cut blank pages out of your document locally.',
+    }
   ),
   '/extract-pdf-pages': makeSeoEntry(
     '/extract-pdf-pages',
     'ORGANIZE PDF',
     'Extract Pages',
     'Pull selected pages into a new clean PDF',
-    'Extract Pages from PDF',
-    'Select specific pages or non-consecutive page ranges from your PDF and export them as a standalone PDF document.',
+    'Extract Pages from PDF — Save & Export Selected Pages Locally',
+    'Save specific pages of a PDF or export non-consecutive selected PDF pages into a clean standalone document directly in your browser.',
     'Choose Pages to Keep',
     'Click the exact pages you want to extract in the page grid or enter comma-separated page numbers.',
     'Can I extract non-consecutive pages like Page 1 and Page 3 into one PDF?',
-    'Yes. Toggle any combination of pages in the thumbnail grid and click "Extract Selected Pages & Download PDF" to build a single combined file.'
+    'Yes. Toggle any combination of pages in the thumbnail grid and click "Extract Selected Pages & Download PDF" to build a single combined file.',
+    {
+      primaryKeyword: 'extract pages from pdf',
+      secondaryKeywords: ['save specific pages of pdf', 'export selected pdf pages'],
+      metaTitle: 'Extract Pages from PDF — Save Specific PDF Pages Free Locally | LegalBates',
+      metaDescription:
+        'Extract pages from a PDF in seconds with zero server uploads. Save specific pages of a PDF or export selected PDF pages into a clean new file locally.',
+    }
   ),
   '/organize-pdf': makeSeoEntry(
     '/organize-pdf',
     'ORGANIZE PDF',
     'Organize PDF',
     'Reorder, rotate, or delete pages visually',
-    'Organize, Reorder & Rotate PDF Pages',
-    'Visually reorder pages, rotate individual pages 90°/180°/270°, or remove pages in a single unified workspace.',
+    'Organize PDF Pages Online — Drag-and-Drop Reorder & Rotate',
+    'Visually rearrange PDF pages via drag-and-drop, reorder PDF pages free, rotate individual pages, or remove unwanted pages locally.',
     'Reorder & Rotate Pages',
     'Use the per-page Move Left/Right, Rotate 90°, and Delete controls on each page card to organize your document.',
     'Can I rotate only a single upside-down page while reordering others?',
-    'Yes. Every page card has its own independent rotation and move controls so you can fix individual landscape or upside-down scans.'
+    'Yes. Every page card has its own independent rotation and move controls so you can fix individual landscape or upside-down scans.',
+    {
+      primaryKeyword: 'organize pdf pages online',
+      secondaryKeywords: ['rearrange pdf pages drag and drop', 'reorder pdf pages free'],
+      metaTitle: 'Organize PDF Pages Online — Rearrange & Reorder PDF Pages Free | LegalBates',
+      metaDescription:
+        'Organize PDF pages online with zero uploads. Rearrange PDF pages by drag and drop, reorder PDF pages free, and rotate or remove pages directly in your browser.',
+    }
   ),
   '/scan-to-pdf': makeSeoEntry(
     '/scan-to-pdf',
     'ORGANIZE PDF',
     'Scan to PDF',
     'Camera capture & contrast-enhanced document PDF',
-    'Scan Photos to High-Contrast Document PDF',
-    'Capture document photos from your device camera or upload images, apply high-contrast grayscale document enhancement, and export to US Letter or A4 PDF.',
+    'Scan to PDF from Browser — Camera Capture & Contrast Enhancement',
+    'Capture document scans from your camera or convert document photos to a clean high-contrast US Letter or A4 PDF locally in your browser.',
     'Apply Document Contrast Enhancement',
     'Choose Clean Grayscale Scan, High-Contrast Black & White, or Original Color and select US Letter or A4 page size.',
     'How does document scan enhancement improve mobile camera photos?',
-    'Our HTML5 Canvas filter boosts text contrast and normalizes uneven lighting on photographed pages before embedding them into a crisp US Letter or A4 PDF.'
+    'Our HTML5 Canvas filter boosts text contrast and normalizes uneven lighting on photographed pages before embedding them into a crisp US Letter or A4 PDF.',
+    {
+      primaryKeyword: 'scan to pdf from browser',
+      secondaryKeywords: ['camera scan document to pdf', 'convert document photos to clean pdf'],
+      metaTitle: 'Scan to PDF from Browser — Camera Scan Document to Clean PDF | LegalBates',
+      metaDescription:
+        'Scan to PDF directly from your browser with zero uploads. Camera scan documents to PDF or convert document photos to clean high-contrast US Letter/A4 PDFs.',
+    }
   ),
   '/compress-pdf': makeSeoEntry(
     '/compress-pdf',
     'OPTIMIZE & REPAIR',
     'Compress PDF',
     'Reduce file size at 120, 180, or 250 DPI',
-    'Compress PDF & Shrink File Size',
-    'Reduce oversized scanned PDFs for court e-filing and email attachments using 120 DPI, 180 DPI, or 250 DPI local downsampling with before/after size comparison.',
+    'Compress PDF Without Uploading — Shrink Scanned PDF Size for e-Filing',
+    'Reduce PDF file size for court e-filing and shrink oversized scanned PDFs at 120, 180, or 250 DPI directly in your browser.',
     'Pick Compression Level',
     'Choose Screen (120 DPI), Balanced e-Filing (180 DPI), or High Quality Print (250 DPI) and inspect the byte savings.',
     'How does browser-based DPI compression shrink large PDF files?',
-    'Each page is rendered at your chosen target DPI onto an offscreen HTML5 Canvas and re-encoded with optimized JPEG quantization inside a fresh, metadata-stripped PDF.'
+    'Each page is rendered at your chosen target DPI onto an offscreen HTML5 Canvas and re-encoded with optimized JPEG quantization inside a fresh, metadata-stripped PDF.',
+    {
+      primaryKeyword: 'compress pdf without uploading',
+      secondaryKeywords: ['reduce pdf file size for court efiling', 'shrink scanned pdf size'],
+      metaTitle: 'Compress PDF Without Uploading — Reduce PDF Size for e-Filing | LegalBates',
+      metaDescription:
+        'Compress PDF without uploading confidential files. Reduce PDF file size for court e-filing and shrink scanned PDF size at 120, 180, or 250 DPI locally.',
+    }
   ),
   '/repair-pdf': makeSeoEntry(
     '/repair-pdf',
     'OPTIMIZE & REPAIR',
     'Repair PDF',
     'Rebuild damaged cross-reference tables & streams',
-    'Repair Corrupted or Malformed PDF',
-    'Recover PDFs with broken cross-reference (xref) tables, truncated object streams, or non-standard producer headers by rebuilding a clean PDF structure.',
+    'Repair Corrupted PDF Online — Rebuild Cross-Reference Tables Locally',
+    'Fix damaged PDF files in your browser by rebuilding corrupted cross-reference (xref) tables, purging malformed catalog streams, and recovering pages.',
     'Run Structural XRef & Object Recovery',
     'Our tolerant parser loads recoverable page nodes, purges corrupt catalog streams, and serializes a fresh cross-reference table.',
     'What types of PDF issues can client-side structural repair fix?',
-    'It resolves broken xref offsets, orphaned catalog metadata dictionaries, and non-compliant object streams that cause viewers or court portals to reject a file.'
+    'It resolves broken xref offsets, orphaned catalog metadata dictionaries, and non-compliant object streams that cause viewers or court portals to reject a file.',
+    {
+      primaryKeyword: 'repair corrupted pdf online',
+      secondaryKeywords: ['fix damaged pdf file in browser', 'rebuild pdf cross reference table'],
+      metaTitle: 'Repair Corrupted PDF Online — Fix Damaged PDF Files in Browser | LegalBates',
+      metaDescription:
+        'Repair corrupted PDF files online with zero uploads. Fix damaged PDF files in your browser and rebuild broken PDF cross-reference tables locally.',
+    }
   ),
   '/ocr-pdf': makeSeoEntry(
     '/ocr-pdf',
     'OPTIMIZE & REPAIR',
     'OCR PDF',
     'Extract searchable text & build OCR text layer',
-    'OCR PDF & Searchable Text Extractor',
-    'Extract text from PDF pages, inspect recognized text page-by-page, and download a clean searchable PDF or plain-text .TXT transcript.',
+    'OCR PDF Online Free No Upload — Make Scanned PDFs Searchable',
+    'Extract text from scanned PDFs and make scanned PDFs searchable directly in your browser with downloadable searchable PDF and TXT export.',
     'Inspect & Edit Recognized Text',
     'Review the extracted page text in the live editor and choose Searchable PDF or .TXT transcript output.',
     'Can I download both a searchable PDF and the raw extracted text?',
-    'Yes. You can export a rebuilt searchable PDF with clean text pages or download the full plain-text (.txt) transcript.'
+    'Yes. You can export a rebuilt searchable PDF with clean text pages or download the full plain-text (.txt) transcript.',
+    {
+      primaryKeyword: 'ocr pdf online free no upload',
+      secondaryKeywords: ['make scanned pdf searchable in browser', 'extract text from scanned pdf'],
+      metaTitle: 'OCR PDF Online Free No Upload — Make Scanned PDFs Searchable | LegalBates',
+      metaDescription:
+        'OCR PDF online free with no upload. Make scanned PDFs searchable in your browser and extract editable text from scanned PDFs locally with zero server retention.',
+    }
   ),
   '/jpg-to-pdf': makeSeoEntry(
     '/jpg-to-pdf',
     'CONVERT TO PDF',
     'JPG / PNG to PDF',
     'Convert photos & scans into formatted PDF pages',
-    'JPG / PNG to PDF Converter',
-    'Combine JPG, PNG, and WebP images into a formatted multi-page PDF with US Letter, A4, or Fit-to-Image sizing, orientation, and margins.',
+    'JPG to PDF Converter No Upload — Combine PNG & JPG Images into PDF',
+    'Convert JPG and PNG images to a single formatted US Letter, A4, or Fit-to-Image PDF locally in your browser with automatic EXIF stripping.',
     'Choose Paper Size, Orientation & Margin',
     'Select US Letter, A4, or Fit to Image, Portrait or Landscape orientation, and None, Small, or Standard margins.',
     'Are hidden camera EXIF and GPS tags removed when converting JPG to PDF?',
-    'Yes. Every image is normalized through an HTML5 Canvas prior to PDF embedding, stripping all hidden GPS coordinates and camera EXIF headers.'
+    'Yes. Every image is normalized through an HTML5 Canvas prior to PDF embedding, stripping all hidden GPS coordinates and camera EXIF headers.',
+    {
+      primaryKeyword: 'jpg to pdf converter no upload',
+      secondaryKeywords: ['png to pdf online free', 'images to single pdf'],
+      metaTitle: 'JPG to PDF Converter No Upload — PNG & Images to Single PDF | LegalBates',
+      metaDescription:
+        'JPG to PDF converter with no upload required. Convert PNG to PDF online free and combine JPG, PNG, and WebP images into a single formatted PDF locally.',
+    }
   ),
   '/word-to-pdf': makeSeoEntry(
     '/word-to-pdf',
     'CONVERT TO PDF',
     'Word to PDF',
     'Convert .docx documents to paginated PDF locally',
-    'Word (.DOCX) to PDF Converter',
-    'Upload a Word (.docx / .txt) document or paste document text to parse paragraphs locally and render a cleanly paginated US Letter or A4 PDF.',
+    'Word to PDF Converter Offline — Convert DOCX to PDF in Browser',
+    'Convert Microsoft Word (.docx) documents to cleanly paginated US Letter or A4 PDFs locally in your browser without uploading files.',
     'Review Parsed Document Content & Layout',
     'Inspect extracted paragraphs, adjust paper size and font typography, and export to PDF.',
     'How does Word to PDF conversion work without uploading my .docx file?',
-    'LegalBates unpacks the OpenXML word/document.xml stream from your .docx archive directly in browser memory and typesets it onto paginated PDF pages.'
+    'LegalBates unpacks the OpenXML word/document.xml stream from your .docx archive directly in browser memory and typesets it onto paginated PDF pages.',
+    {
+      primaryKeyword: 'word to pdf converter offline',
+      secondaryKeywords: ['docx to pdf in browser', 'convert word document to pdf locally'],
+      metaTitle: 'Word to PDF Converter Offline — Convert DOCX to PDF in Browser | LegalBates',
+      metaDescription:
+        'Offline Word to PDF converter in your browser. Convert DOCX to PDF locally with zero uploads, clean US Letter or A4 pagination, and automatic metadata stripping.',
+    }
   ),
   '/powerpoint-to-pdf': makeSeoEntry(
     '/powerpoint-to-pdf',
     'CONVERT TO PDF',
     'PowerPoint to PDF',
     'Convert .pptx slide decks into PDF handouts',
-    'PowerPoint (.PPTX) to PDF Converter',
-    'Extract slide titles and bullet points from .pptx presentations locally in your browser and export landscape slide pages to PDF.',
+    'PowerPoint to PDF Converter — Convert PPTX Slides to PDF Locally',
+    'Convert PowerPoint (.pptx) presentations to landscape PDF slides or portrait handouts online free and 100% locally in your browser.',
     'Verify Extracted Slides & Orientation',
     'Inspect the parsed slide text cards and export as Landscape Slide PDF or Portrait Handout PDF.',
     'How are .pptx slides parsed locally in the browser?',
-    'Our in-browser OpenXML reader extracts each slide XML (ppt/slides/slideN.xml) from the .pptx archive and renders formatted landscape slide pages.'
+    'Our in-browser OpenXML reader extracts each slide XML (ppt/slides/slideN.xml) from the .pptx archive and renders formatted landscape slide pages.',
+    {
+      primaryKeyword: 'powerpoint to pdf converter',
+      secondaryKeywords: ['pptx to pdf online free', 'convert slides to pdf locally'],
+      metaTitle: 'PowerPoint to PDF Converter — Convert PPTX Slides to PDF Free | LegalBates',
+      metaDescription:
+        'Free PowerPoint to PDF converter with zero uploads. Convert PPTX to PDF online free and export slide decks as landscape PDFs or handouts locally in your browser.',
+    }
   ),
   '/excel-to-pdf': makeSeoEntry(
     '/excel-to-pdf',
     'CONVERT TO PDF',
     'Excel to PDF',
     'Convert .xlsx & .csv spreadsheets into PDF tables',
-    'Excel (.XLSX / .CSV) to PDF Converter',
-    'Parse spreadsheet rows and columns locally in your browser and export a formatted tabular PDF in Landscape or Portrait orientation.',
+    'Excel to PDF Converter — Convert XLSX & CSV Spreadsheets Locally',
+    'Convert Excel (.xlsx) and CSV spreadsheets into cleanly formatted landscape or portrait PDF tables directly in your browser without uploading.',
     'Inspect Parsed Table Rows & Orientation',
     'Preview the tabular data grid, select Landscape or Portrait layout, and export to PDF.',
     'Does Excel to PDF support both .xlsx and .csv files?',
-    'Yes. You can drop .xlsx workbooks, .csv files, or paste tab/comma-delimited cells to generate a formatted table PDF.'
+    'Yes. You can drop .xlsx workbooks, .csv files, or paste tab/comma-delimited cells to generate a formatted table PDF.',
+    {
+      primaryKeyword: 'excel to pdf converter',
+      secondaryKeywords: ['xlsx to pdf online free', 'convert spreadsheet to pdf locally'],
+      metaTitle: 'Excel to PDF Converter — Convert XLSX Spreadsheets to PDF Free | LegalBates',
+      metaDescription:
+        'Free Excel to PDF converter in your browser. Convert XLSX to PDF online free and export tabular spreadsheets to clean landscape or portrait PDFs locally.',
+    }
   ),
   '/html-to-pdf': makeSeoEntry(
     '/html-to-pdf',
     'CONVERT TO PDF',
     'HTML to PDF',
     'Render pasted HTML markup into clean PDF pages',
-    'HTML Markup to PDF Converter',
-    'Paste raw HTML or upload an .html file, preview the sanitized document structure, and export to a paginated US Letter or A4 PDF.',
+    'HTML to PDF Converter — Render HTML Code & Webpage Markup Locally',
+    'Convert HTML code or render webpage markup to a paginated US Letter or A4 PDF inside an isolated browser sandbox with zero script execution.',
     'Edit HTML Markup & Page Settings',
     'Customize your HTML headings, paragraphs, and lists in the live editor and select paper size and margins.',
     'Are external tracking scripts or remote images executed when converting HTML to PDF?',
-    'No. HTML markup is parsed in an isolated DOMParser sandbox that extracts clean semantic headings, paragraphs, and lists without executing scripts.'
+    'No. HTML markup is parsed in an isolated DOMParser sandbox that extracts clean semantic headings, paragraphs, and lists without executing scripts.',
+    {
+      primaryKeyword: 'html to pdf converter',
+      secondaryKeywords: ['convert html code to pdf', 'render webpage markup to pdf'],
+      metaTitle: 'HTML to PDF Converter — Convert HTML Code & Markup to PDF Free | LegalBates',
+      metaDescription:
+        'Zero-upload HTML to PDF converter. Convert HTML code to PDF and render webpage markup into clean US Letter or A4 PDF pages safely in your browser.',
+    }
   ),
   '/pdf-to-jpg': makeSeoEntry(
     '/pdf-to-jpg',
     'CONVERT FROM PDF',
     'PDF to JPG',
     'Export PDF pages as high-res JPG/PNG images (.ZIP)',
-    'PDF to High-Resolution JPG / PNG Converter',
-    'Render every page of your PDF into crisp 150 DPI or 300 DPI JPG/PNG images in your browser and download individually or as a single .ZIP bundle.',
+    'PDF to JPG High Resolution — Export PDF Pages to PNG & ZIP Locally',
+    'Convert PDF pages to high-resolution 150 DPI or 300 DPI JPG and PNG images and export multi-page PDFs as a ZIP archive directly in your browser.',
     'Select Image Format & Render DPI',
     'Choose JPG or PNG output and select 150 DPI (Standard) or 300 DPI (High-Resolution Print).',
     'How are multi-page PDFs downloaded when converted to JPG?',
-    'Single-page PDFs download directly as a .jpg/.png file, while multi-page PDFs are bundled into a single .ZIP archive containing every rendered page.'
+    'Single-page PDFs download directly as a .jpg/.png file, while multi-page PDFs are bundled into a single .ZIP archive containing every rendered page.',
+    {
+      primaryKeyword: 'pdf to jpg high resolution',
+      secondaryKeywords: ['convert pdf pages to png images', 'export pdf to zip of images'],
+      metaTitle: 'PDF to JPG High Resolution — Convert PDF Pages to PNG & ZIP | LegalBates',
+      metaDescription:
+        'Convert PDF to JPG high resolution (150 or 300 DPI) locally. Convert PDF pages to PNG images or export multi-page PDFs to a ZIP of images with zero uploads.',
+    }
   ),
   '/pdf-to-word': makeSeoEntry(
     '/pdf-to-word',
     'CONVERT FROM PDF',
     'PDF to Word',
     'Extract PDF text & paragraphs into editable .docx',
-    'PDF to Word (.DOCX) Converter',
-    'Extract structured text and paragraphs from your PDF locally and package them into a valid Microsoft Word (.docx) document.',
+    'PDF to Word Converter No Upload — Convert PDF to Editable DOCX',
+    'Extract structured text and paragraphs from PDF files locally in your browser and convert PDFs to editable Microsoft Word (.docx) documents.',
     'Preview Extracted Text & Export .DOCX',
     'Verify the extracted page paragraphs and click "Convert & Download Word (.DOCX)" to generate a native OpenXML .docx file.',
     'Does PDF to Word produce a real .docx file that opens in Microsoft Word and Google Docs?',
-    'Yes. It builds a standards-compliant OpenXML (.docx) package containing Content_Types, relationships, and word/document.xml.'
+    'Yes. It builds a standards-compliant OpenXML (.docx) package containing Content_Types, relationships, and word/document.xml.',
+    {
+      primaryKeyword: 'pdf to word converter no upload',
+      secondaryKeywords: ['convert pdf to editable docx', 'pdf to word locally'],
+      metaTitle: 'PDF to Word Converter No Upload — Convert PDF to Editable DOCX | LegalBates',
+      metaDescription:
+        'PDF to Word converter with no upload. Convert PDF to editable DOCX locally in your browser with structured paragraphs and zero server retention.',
+    }
   ),
   '/pdf-to-powerpoint': makeSeoEntry(
     '/pdf-to-powerpoint',
     'CONVERT FROM PDF',
     'PDF to PowerPoint',
     'Convert PDF pages into editable .pptx presentation',
-    'PDF to PowerPoint (.PPTX) Slide Converter',
-    'Transform each page of your PDF into structured slide content and download a presentation deck package locally.',
+    'PDF to PowerPoint Converter — Convert PDF Pages to PPTX Slides',
+    'Convert PDF documents into editable PowerPoint (.pptx) slide decks locally in your browser with page-by-page heading and bullet extraction.',
     'Review Page-to-Slide Mapping',
     'Inspect the slide titles and bullet points extracted from each PDF page and export your presentation.',
     'How are PDF pages mapped into presentation slides?',
-    'Each PDF page is converted into a dedicated slide containing the page heading and structured bullet points.'
+    'Each PDF page is converted into a dedicated slide containing the page heading and structured bullet points.',
+    {
+      primaryKeyword: 'pdf to powerpoint converter',
+      secondaryKeywords: ['convert pdf to pptx slides', 'pdf to presentation locally'],
+      metaTitle: 'PDF to PowerPoint Converter — Convert PDF to PPTX Slides Locally | LegalBates',
+      metaDescription:
+        'Zero-upload PDF to PowerPoint converter. Convert PDF to PPTX slides and build structured presentations locally in your browser with zero server storage.',
+    }
   ),
   '/pdf-to-excel': makeSeoEntry(
     '/pdf-to-excel',
     'CONVERT FROM PDF',
     'PDF to Excel',
     'Extract tabular rows from PDF into Excel .csv/.xlsx',
-    'PDF to Excel (.CSV / Spreadsheet) Converter',
-    'Extract line items, schedules, and tabular columns from your PDF and download an Excel-ready .CSV spreadsheet.',
+    'PDF to Excel Converter — Extract PDF Tables to Spreadsheets Locally',
+    'Extract line items, schedules, and tabular columns from PDFs locally in your browser and convert PDFs to Excel-ready CSV/XLSX spreadsheets.',
     'Preview Extracted Spreadsheet Rows',
     'Inspect the detected columns and rows from each PDF page and download your Excel-compatible spreadsheet.',
     'Can Microsoft Excel and Google Sheets open the exported file directly?',
-    'Yes. The exported UTF-8 .CSV spreadsheet opens directly in Microsoft Excel, Apple Numbers, and Google Sheets with all columns preserved.'
+    'Yes. The exported UTF-8 .CSV spreadsheet opens directly in Microsoft Excel, Apple Numbers, and Google Sheets with all columns preserved.',
+    {
+      primaryKeyword: 'pdf to excel converter',
+      secondaryKeywords: ['extract pdf tables to xlsx', 'convert pdf to spreadsheet locally'],
+      metaTitle: 'PDF to Excel Converter — Extract PDF Tables to Spreadsheet Free | LegalBates',
+      metaDescription:
+        'Free browser PDF to Excel converter. Extract PDF tables to spreadsheet format and convert PDFs to Excel-compatible rows locally without uploading files.',
+    }
   ),
   '/pdf-to-pdfa': makeSeoEntry(
     '/pdf-to-pdfa',
     'CONVERT FROM PDF',
     'PDF to PDF/A',
     'Convert to ISO-standardized archival PDF/A-1b',
-    'PDF to Archival PDF/A Converter',
-    'Standardize your PDF for long-term court and regulatory archiving by embedding self-contained pages and ISO PDF/A conformance metadata.',
+    'Convert PDF to PDF/A for Court Filing — CM/ECF Archival Flattener',
+    'Flatten PDFs into ISO-standardized archival PDF/A-1b / PDF/A-2b documents locally for federal CM/ECF court filing and long-term preservation.',
     'Select PDF/A Conformance Profile',
     'Choose PDF/A-1b (Visual Preservation) or PDF/A-2b (Archival Flatten) and export your compliant document.',
     'Why do courts and government agencies require PDF/A files?',
-    'PDF/A prohibits external font links, JavaScript, and encryption so the document renders identically decades into the future.'
+    'PDF/A prohibits external font links, JavaScript, and encryption so the document renders identically decades into the future.',
+    {
+      primaryKeyword: 'convert pdf to pdf/a for court filing',
+      secondaryKeywords: ['flatten pdf to archival pdfa', 'cm ecf compliant pdf converter'],
+      metaTitle: 'Convert PDF to PDF/A for Court Filing — CM/ECF Archival Tool | LegalBates',
+      metaDescription:
+        'Convert PDF to PDF/A for court filing locally in your browser. Flatten PDF to archival PDF/A-1b with our zero-upload CM/ECF compliant PDF converter.',
+    }
   ),
   '/pdf-to-markdown': makeSeoEntry(
     '/pdf-to-markdown',
     'CONVERT FROM PDF',
     'PDF to Markdown',
     'Convert PDF pages into LLM-ready .md Markdown',
-    'PDF to Markdown (.MD) Converter',
-    'Convert PDF documents into clean, token-efficient Markdown (.md) with structured page headings and bullet lists for AI agents and documentation.',
+    'PDF to Markdown Converter — Extract Clean .MD for LLMs & Docs',
+    'Convert PDF documents into clean, token-efficient Markdown (.md) locally in your browser for AI prompts, RAG pipelines, and technical docs.',
     'Inspect Live Markdown Preview',
     'Review or edit the generated Markdown in the preview pane and copy or download the .md file.',
     'Why convert a PDF to Markdown before using it with AI tools?',
-    'Clean Markdown removes binary PDF overhead and layout noise, cutting token usage by up to 80% while preserving headings and clauses.'
+    'Clean Markdown removes binary PDF overhead and layout noise, cutting token usage by up to 80% while preserving headings and clauses.',
+    {
+      primaryKeyword: 'pdf to markdown converter',
+      secondaryKeywords: ['convert pdf to md for llm', 'extract clean markdown from pdf'],
+      metaTitle: 'PDF to Markdown Converter — Convert PDF to Clean .MD for LLMs | LegalBates',
+      metaDescription:
+        'Private PDF to Markdown converter in your browser. Convert PDF to .MD for LLMs and extract clean, structured Markdown from PDFs with zero server uploads.',
+    }
   ),
   '/rotate-pdf': makeSeoEntry(
     '/rotate-pdf',
     'EDIT & SIGN PDF',
     'Rotate PDF',
     'Rotate individual or all pages 90°, 180°, or 270°',
-    'Rotate PDF Pages Permanently',
-    'Rotate individual pages or the entire PDF by 90° clockwise, 180°, or 270° counter-clockwise and save the updated orientation permanently.',
+    'Rotate PDF Pages Permanently — Fix Upside-Down Scans Locally',
+    'Rotate a single page or all pages in a PDF by 90°, 180°, or 270° and permanently save the corrected page orientation in your browser.',
     'Rotate Individual Pages or All Pages',
     'Click the Rotate 90° button on any page card in the grid or apply a global rotation angle across all pages.',
     'Does rotating a PDF save the new orientation permanently?',
-    'Yes. Unlike a viewer-only rotation button, this tool updates the PDF page dictionary Rotate attribute and saves a new PDF file.'
+    'Yes. Unlike a viewer-only rotation button, this tool updates the PDF page dictionary Rotate attribute and saves a new PDF file.',
+    {
+      primaryKeyword: 'rotate pdf pages permanently',
+      secondaryKeywords: ['rotate single page in pdf', 'fix upside down pdf pages'],
+      metaTitle: 'Rotate PDF Pages Permanently — Fix Upside-Down Pages Locally | LegalBates',
+      metaDescription:
+        'Rotate PDF pages permanently online with zero uploads. Rotate a single page in a PDF or fix upside-down PDF pages 90°, 180°, or 270° locally in your browser.',
+    }
   ),
   '/add-page-numbers-pdf': makeSeoEntry(
     '/add-page-numbers-pdf',
     'EDIT & SIGN PDF',
     'Add Page Numbers',
     'Custom header/footer numbering (Page 1 of N)',
-    'Add Page Numbers to PDF',
-    'Stamp clean header or footer page numbers (1, Page 1, 1 of N, Page 1 of N) with live Page 1 placement preview, custom starting numbers, and cover-page skipping.',
+    'Add Page Numbers to PDF Online — Insert Page 1 of N Footers',
+    'Number PDF pages free in your browser with customizable header or footer layouts (Page 1 of N), custom start numbers, and cover-page skipping.',
     'Configure Format, Position & Start Number',
     'Choose Bottom/Top alignment, format (Page 1 of N), start number, font size (9pt–14pt), margin offset, and optional cover-page skip.',
     'Can I skip numbering on the cover page and start with 1 on Page 2?',
-    'Yes. Check "Skip Cover Page (Start numbering on Page 2)" so Page 1 remains unmarked while Page 2 begins at your starting number.'
+    'Yes. Check "Skip Cover Page (Start numbering on Page 2)" so Page 1 remains unmarked while Page 2 begins at your starting number.',
+    {
+      primaryKeyword: 'add page numbers to pdf online',
+      secondaryKeywords: ['insert page 1 of n footer pdf', 'number pdf pages free'],
+      metaTitle: 'Add Page Numbers to PDF Online — Insert Page 1 of N Footers | LegalBates',
+      metaDescription:
+        'Add page numbers to a PDF online for free with no uploads. Insert Page 1 of N headers or footers, skip cover pages, and number PDF pages locally.',
+    }
   ),
   '/watermark-pdf': makeSeoEntry(
     '/watermark-pdf',
     'EDIT & SIGN PDF',
     'Add Watermark',
     'Stamp custom text watermarks with opacity & color',
-    'Add Custom Watermark to PDF',
-    'Stamp diagonal, header, or footer text watermarks (DRAFT, CONFIDENTIAL, EXHIBIT COPY) across your PDF with adjustable font size, opacity, and color.',
+    'Add Watermark to PDF Free — Stamp Custom Text & Draft Watermarks',
+    'Batch-stamp custom text watermarks such as DRAFT, SAMPLE, or COPY diagonally or in headers/footers with adjustable opacity and color locally.',
     'Customize Watermark Text, Placement & Opacity',
     'Enter your watermark text, choose Diagonal Center, Top Header, or Bottom Footer placement, and set opacity and color.',
     'Can I control the transparency of the watermark so underlying text remains readable?',
-    'Yes. Adjust the Opacity slider between 10% and 90% so your watermark is clearly visible without obscuring underlying document text.'
+    'Yes. Adjust the Opacity slider between 10% and 90% so your watermark is clearly visible without obscuring underlying document text.',
+    {
+      primaryKeyword: 'add watermark to pdf free',
+      secondaryKeywords: ['custom text watermark pdf batch', 'stamp draft watermark on pdf'],
+      metaTitle: 'Add Watermark to PDF Free — Custom Text & Draft Watermarks | LegalBates',
+      metaDescription:
+        'Add a watermark to a PDF free without uploading files. Stamp custom text or DRAFT watermarks diagonally or in margins with custom opacity locally.',
+    }
   ),
   '/crop-pdf': makeSeoEntry(
     '/crop-pdf',
     'EDIT & SIGN PDF',
     'Crop PDF',
     'Trim page margins and adjust PDF CropBox dimensions',
-    'Crop PDF Page Margins',
-    'Trim unwanted white borders, scanner artifacts, or header/footer margins by setting exact Top, Bottom, Left, and Right crop insets across your PDF.',
+    'Crop PDF Pages Online — Trim White Margins & Adjust CropBox',
+    'Trim excess white margins, scanner borders, and header/footer edges by adjusting exact Top, Bottom, Left, and Right PDF CropBox values locally.',
     'Set Top, Bottom, Left & Right Crop Margins',
     'Specify the crop trim in points (pt) for each edge and preview the resulting page dimensions before exporting.',
     'How does PDF cropping work in pdf-lib?',
-    'It updates both the CropBox and MediaBox boundaries on each target page so PDF viewers and printers display only your trimmed region.'
+    'It updates both the CropBox and MediaBox boundaries on each target page so PDF viewers and printers display only your trimmed region.',
+    {
+      primaryKeyword: 'crop pdf pages online',
+      secondaryKeywords: ['trim white margins from pdf', 'adjust pdf crop box'],
+      metaTitle: 'Crop PDF Pages Online — Trim White Margins & PDF CropBox Free | LegalBates',
+      metaDescription:
+        'Crop PDF pages online with zero uploads. Trim white margins from PDF scans and adjust exact PDF CropBox dimensions directly in your browser.',
+    }
   ),
   '/edit-pdf': makeSeoEntry(
     '/edit-pdf',
     'EDIT & SIGN PDF',
     'Edit PDF',
     'Add text boxes, highlight callouts & rectangles',
-    'Edit PDF & Add Text Annotations',
-    'Add custom text callouts, highlight banners, and bordered annotation stamps onto any page of your PDF directly in your browser.',
+    'Edit PDF Text & Annotations Free — Add Text Boxes & Callouts Locally',
+    'Annotate PDFs in your browser by adding custom text boxes, highlight banners, and bordered callout stamps flattened into your PDF locally.',
     'Configure Annotation Text, Style & Page Placement',
     'Enter your annotation text, choose Callout Box, Highlight Banner, or Plain Text, and select the target page and position.',
     'Are annotations flattened into the exported PDF?',
-    'Yes. Added text callouts and highlight boxes are drawn directly into the PDF page content stream so they appear in every PDF viewer.'
+    'Yes. Added text callouts and highlight boxes are drawn directly into the PDF page content stream so they appear in every PDF viewer.',
+    {
+      primaryKeyword: 'edit pdf text and annotations free',
+      secondaryKeywords: ['annotate pdf in browser', 'add text boxes to pdf locally'],
+      metaTitle: 'Edit PDF Text & Annotations Free — Annotate PDF in Browser | LegalBates',
+      metaDescription:
+        'Edit PDF text and annotations free with zero uploads. Annotate PDFs in your browser and add text boxes, callouts, and highlights locally.',
+    }
   ),
   '/pdf-forms': makeSeoEntry(
     '/pdf-forms',
     'EDIT & SIGN PDF',
     'PDF Forms',
     'Inspect, fill, or flatten interactive AcroForm fields',
-    'PDF Forms Inspector, Filler & Flattener',
-    'Detect interactive AcroForm fields in your PDF, fill or edit field values, or flatten form fields into permanent static page content.',
+    'Fill and Flatten PDF Forms — AcroForm Inspector & Flattener',
+    'Inspect interactive AcroForm fields, fill or create form entries, and flatten interactive PDF forms into permanent static pages locally.',
     'Fill Detected Form Fields & Choose Flatten Mode',
     'Edit field values in the form inspector (or generate sample form fields) and optionally flatten the form so fields cannot be altered.',
     'Why should I flatten a filled PDF form before court filing?',
-    'Flattening converts interactive AcroForm inputs into static vector page graphics so opposing parties or court portals cannot modify your entries.'
+    'Flattening converts interactive AcroForm inputs into static vector page graphics so opposing parties or court portals cannot modify your entries.',
+    {
+      primaryKeyword: 'fill and flatten pdf forms',
+      secondaryKeywords: ['create fillable pdf form fields', 'flatten interactive pdf form'],
+      metaTitle: 'Fill and Flatten PDF Forms — Interactive AcroForm Flattener | LegalBates',
+      metaDescription:
+        'Fill and flatten PDF forms locally in your browser with zero uploads. Edit fillable PDF form fields and flatten interactive AcroForms for court filing.',
+    }
   ),
   '/sign-pdf': makeSeoEntry(
     '/sign-pdf',
     'EDIT & SIGN PDF',
     'Sign PDF',
     'Draw, type, or upload your signature onto any page',
-    'Sign PDF in Browser (Draw or Type Signature)',
-    'Draw your signature with your mouse/touchpad, type a formal signature stamp, and embed it onto any page of your PDF with optional date and title.',
+    'Sign PDF Online Free No Upload — Draw or Type Signatures Locally',
+    'Draw your electronic signature on a local canvas or type a formal signature stamp and embed it onto any PDF page without uploading files.',
     'Create Your Signature & Select Placement',
     'Draw on the interactive signature pad or type your name, pick the target page and corner placement, and stamp your signature.',
     'Is my drawn signature ever uploaded or stored on any server?',
-    'Never. Your signature is rendered on a local HTML5 Canvas in your browser tab and embedded directly into your PDF in memory.'
+    'Never. Your signature is rendered on a local HTML5 Canvas in your browser tab and embedded directly into your PDF in memory.',
+    {
+      primaryKeyword: 'sign pdf online free no upload',
+      secondaryKeywords: ['draw signature on pdf', 'electronic signature pdf locally'],
+      metaTitle: 'Sign PDF Online Free No Upload — Draw Electronic Signature Locally | LegalBates',
+      metaDescription:
+        'Sign PDF online free with no upload. Draw your signature on a PDF or add a typed electronic signature locally in your browser with zero server storage.',
+    }
   ),
   '/unlock-pdf': makeSeoEntry(
     '/unlock-pdf',
     'SECURITY & PDF INTELLIGENCE',
     'Unlock PDF',
     'Remove owner editing/printing restrictions locally',
-    'Unlock PDF & Strip Owner Restrictions',
-    'Remove owner-level printing, copying, and form-filling restriction flags by re-serializing an unencumbered PDF copy in your browser.',
+    'Unlock PDF Permissions Online — Remove Print & Copy Restrictions',
+    'Decrypt owner-locked PDFs and remove print, copy, and editing restrictions locally in your browser so documents can be stamped or merged.',
     'Enter Optional Passphrase & Strip Restrictions',
     'Load your restricted PDF and export a clean, unencrypted document structure ready for Bates stamping or merging.',
     'Can Unlock PDF open a file if I do not know the open password?',
-    'Owner permission locks (printing/copying restrictions) are removed automatically; files with strong AES user-open encryption require the known password.'
+    'Owner permission locks (printing/copying restrictions) are removed automatically; files with strong AES user-open encryption require the known password.',
+    {
+      primaryKeyword: 'unlock pdf permissions online',
+      secondaryKeywords: ['remove print and copy restrictions from pdf', 'decrypt owner locked pdf'],
+      metaTitle: 'Unlock PDF Permissions Online — Remove Print & Copy Locks Locally | LegalBates',
+      metaDescription:
+        'Unlock PDF permissions online with zero uploads. Remove print and copy restrictions from PDFs and decrypt owner-locked files directly in your browser.',
+    }
   ),
   '/protect-pdf': makeSeoEntry(
     '/protect-pdf',
     'SECURITY & PDF INTELLIGENCE',
     'Protect PDF',
     'Apply security passphrase & access control metadata',
-    'Protect PDF & Apply Access Control Envelope',
-    'Stamp a cryptographic chain-of-custody security header, embed access control policy declarations, and sanitize hidden author metadata.',
+    'Password Protect PDF Locally — Apply Access Control & Security Stamps',
+    'Protect PDF files in your browser with security passphrases, printing/copying restriction declarations, and automatic author metadata scrubbing.',
     'Configure Access Policy & Security Stamp',
     'Specify your document passphrase/reference ID, set printing and copying policy flags, and export the protected PDF.',
     'Does Protect PDF also strip hidden author and XMP metadata?',
-    'Yes. All original Author, Creator, Producer, and XMP streams are purged while applying your security policy header.'
+    'Yes. All original Author, Creator, Producer, and XMP streams are purged while applying your security policy header.',
+    {
+      primaryKeyword: 'password protect pdf locally',
+      secondaryKeywords: ['encrypt pdf with password in browser', 'restrict pdf printing and copying'],
+      metaTitle: 'Password Protect PDF Locally — Encrypt & Restrict PDF in Browser | LegalBates',
+      metaDescription:
+        'Password protect PDF files locally in your browser with zero uploads. Apply access control policies, restrict printing and copying, and scrub hidden metadata.',
+    }
   ),
   '/compare-pdf': makeSeoEntry(
     '/compare-pdf',
     'SECURITY & PDF INTELLIGENCE',
     'Compare PDF',
     'Side-by-side text & visual change diff inspector',
-    'Compare Two PDFs (Redline & Text Diff)',
-    'Upload an Original PDF and a Revised PDF to inspect page-by-page text additions, deletions, and structural differences with a downloadable Diff Report PDF.',
+    'Compare Two PDFs Visually — Side-by-Side PDF Diff & Redline Checker',
+    'Compare an Original PDF against a Revised PDF in your browser to highlight text and visual differences and export a downloadable Diff Report PDF.',
     'Upload Original & Revised PDFs',
     'Compare both documents side-by-side in browser memory to highlight modified clauses, added lines, and removed lines.',
     'Can I download a formal Redline Comparison Report PDF?',
-    'Yes. Click "Generate & Download Diff Report PDF" to export a formatted comparison summary listing all added and removed lines per page.'
+    'Yes. Click "Generate & Download Diff Report PDF" to export a formatted comparison summary listing all added and removed lines per page.',
+    {
+      primaryKeyword: 'compare two pdfs visually',
+      secondaryKeywords: ['pdf visual diff checker', 'highlight differences between two pdfs'],
+      metaTitle: 'Compare Two PDFs Visually — Private PDF Diff & Redline Checker | LegalBates',
+      metaDescription:
+        'Compare two PDFs visually and by text locally with zero uploads. Run a private PDF diff checker, highlight differences between PDFs, and export a redline report.',
+    }
   ),
   '/ai-pdf-summarizer': makeSeoEntry(
     '/ai-pdf-summarizer',
     'SECURITY & PDF INTELLIGENCE',
     'AI Summarizer',
     'Offline key-sentence & heading outline extraction',
-    'Offline PDF Summarizer & Key-Clause Extractor',
-    'Generate an instant 100% offline executive summary, heading outline, and key-sentence digest from any PDF using local TF-IDF legal density scoring.',
+    'AI PDF Summarizer Private — Summarize Long Legal PDFs Locally',
+    'Summarize long contracts, briefs, and legal PDFs 100% locally in your browser using deterministic TF-IDF key-point extraction with zero server uploads.',
     'Choose Summary Length & Focus',
     'Select Brief (3 Key Points), Standard (5 Key Points), or Comprehensive (8 Key Points) and export as PDF or Markdown.',
     'Does the PDF Summarizer send my confidential document to external AI servers?',
-    'No. By default, our extractive engine runs 100% offline in your browser using deterministic TF-IDF sentence scoring and heading detection.'
+    'No. By default, our extractive engine runs 100% offline in your browser using deterministic TF-IDF sentence scoring and heading detection.',
+    {
+      primaryKeyword: 'ai pdf summarizer private',
+      secondaryKeywords: ['summarize long legal pdf locally', 'extract key points from pdf'],
+      metaTitle: 'AI PDF Summarizer Private — Summarize Long Legal PDFs Locally | LegalBates',
+      metaDescription:
+        'Private AI PDF summarizer running 100% locally in your browser. Summarize long legal PDFs and extract key points and headings without uploading confidential files.',
+    }
   ),
   '/translate-pdf': makeSeoEntry(
     '/translate-pdf',
     'SECURITY & PDF INTELLIGENCE',
     'Translate PDF',
     'Multi-language document translation & PDF export',
-    'Translate PDF Document Locally',
-    'Extract PDF text and Clauses, translate document headings and legal terminology into Spanish, French, German, Hindi, or Portuguese, and export a translated PDF.',
+    'Translate PDF Document Online — Multilingual Legal PDF Translator',
+    'Translate PDF headings, clauses, and text into Spanish, French, German, Hindi, or Portuguese while preserving structured document export locally.',
     'Select Target Language & Preview Translation',
     'Choose your target language, inspect or refine the translated text page-by-page, and download a formatted Translated PDF or Markdown file.',
     'Can I edit the translated text before exporting the final PDF?',
-    'Yes. The live translation preview is fully editable so you can fine-tune any specialized terms before clicking "Export Translated PDF".'
-  ),
-  // Backward-compatible routes from previous turn
-  '/resize-pdf': makeSeoEntry(
-    '/resize-pdf',
-    'OPTIMIZE & REPAIR',
-    'PDF Resizer & Compressor',
-    'Resize to Letter/A4, add margins, or reduce file size',
-    'PDF Resizer & Compressor',
-    'Standardize PDF pages to US Letter, A4, US Legal, or custom scale with safe margin padding and optional DPI compression—100% locally in your browser.',
-    'Choose Page Size, Margin & Compression',
-    'Select US Letter, A4, US Legal, or Custom Scale %, add 0.25"–1.0" margin padding, and optionally enable 150/200/300 DPI compression.',
-    'Does resizing a PDF clip any text or signatures near the page edge?',
-    'No. The resizer embeds each source page proportionally inside the target paper dimensions and applies your chosen safe margin padding.'
+    'Yes. The live translation preview is fully editable so you can fine-tune any specialized terms before clicking "Export Translated PDF".',
+    {
+      primaryKeyword: 'translate pdf document online',
+      secondaryKeywords: ['translate legal pdf preserving text', 'multilingual pdf translator'],
+      metaTitle: 'Translate PDF Document Online — Private Multilingual Translator | LegalBates',
+      metaDescription:
+        'Translate PDF documents online locally in your browser. Translate legal PDFs while preserving text structure into Spanish, French, German, Hindi, or Portuguese.',
+    }
   ),
   '/image-resizer': makeSeoEntry(
     '/image-resizer',
     'CONVERT TO PDF',
     'Image Resizer & Compressor',
     'Batch resize by px, %, or target KB file size',
-    'Image Resizer & Compressor',
-    'Batch resize JPG, PNG, and WebP images by exact pixel dimensions, percentage, or presets, control compression quality, and strip EXIF/GPS metadata locally.',
+    'Image Resizer & Compressor — Resize JPG, PNG & WebP Locally',
+    'Batch resize JPG, PNG, and WebP images by exact pixel dimensions, percentage, or target KB file size without losing quality or uploading files.',
     'Set Resize Mode & Quality',
     'Choose Exact Width/Height (with aspect lock), Percentage (25%–200%), or Document Presets, and set the quality slider.',
     'Does resizing strip hidden camera EXIF and GPS location data?',
-    'Yes. When "Strip EXIF/GPS Metadata" is checked, each image is redrawn onto a clean HTML5 canvas, removing all embedded GPS coordinates.'
+    'Yes. When "Strip EXIF/GPS Metadata" is checked, each image is redrawn onto a clean HTML5 canvas, removing all embedded GPS coordinates.',
+    {
+      primaryKeyword: 'image resizer and compressor',
+      secondaryKeywords: [
+        'resize jpg png webp online free',
+        'compress image to exact kb size',
+        'bulk image resizer no upload',
+        'resize photo without losing quality',
+      ],
+      metaTitle: 'Free Image Resizer & Compressor — Resize JPG, PNG & WebP Locally | LegalBates',
+      metaDescription:
+        'Free image resizer and compressor in your browser. Resize JPG, PNG, and WebP online free, compress images to exact KB size, and bulk resize photos with zero uploads.',
+    }
+  ),
+  // Backward-compatible utility routes with distinct non-cannibalizing keyword clusters
+  '/resize-pdf': makeSeoEntry(
+    '/resize-pdf',
+    'OPTIMIZE & REPAIR',
+    'PDF Resizer & Compressor',
+    'Resize to Letter/A4, add margins, or reduce file size',
+    'PDF Page Dimension Resizer — Scale PDF to A4, Legal & Custom %',
+    'Scale PDF page dimensions to A4, US Legal, US Letter, or custom percentages with margin padding and optional DPI compression locally in your browser.',
+    'Choose Page Size, Margin & Compression',
+    'Select US Letter, A4, US Legal, or Custom Scale %, add 0.25"–1.0" margin padding, and optionally enable 150/200/300 DPI compression.',
+    'Does resizing a PDF clip any text or signatures near the page edge?',
+    'No. The resizer embeds each source page proportionally inside the target paper dimensions and applies your chosen safe margin padding.',
+    {
+      primaryKeyword: 'resize pdf page dimensions online',
+      secondaryKeywords: ['convert pdf to a4 or legal size', 'scale pdf pages by percentage'],
+      metaTitle: 'Resize PDF Page Dimensions — Scale PDF to A4, Legal or Custom % | LegalBates',
+      metaDescription:
+        'Resize PDF page dimensions online with zero uploads. Convert PDFs to A4, US Legal, or custom percentage scales with proportional fitting locally.',
+    }
   ),
   '/png-to-jpg': makeSeoEntry(
     '/png-to-jpg',
     'CONVERT TO PDF',
     'PNG to JPG / WebP Converter',
     'Batch convert PNG, JPG, and WebP locally',
-    'PNG to JPG / WebP Converter',
-    'Batch convert images between JPG, PNG, and WebP in your browser with customizable transparent background fill color and quality controls.',
+    'PNG to JPG & WebP Converter — Batch Convert Transparent Images Locally',
+    'Batch convert transparent PNGs to JPG or WebP locally in your browser with customizable background fill color and lossless quality controls.',
     'Choose Output Format & Background Fill',
     'Select JPG, PNG, or WebP output, pick a background fill color for transparent PNGs, and set encoding quality.',
     'What happens to transparent areas when converting a PNG to JPG?',
-    'Because the JPEG format does not support transparency, our converter fills transparent pixels with your chosen background color (#FFFFFF by default).'
+    'Because the JPEG format does not support transparency, our converter fills transparent pixels with your chosen background color (#FFFFFF by default).',
+    {
+      primaryKeyword: 'png to jpg webp converter offline',
+      secondaryKeywords: ['batch convert png to jpg locally', 'transparent png to jpg background fill'],
+      metaTitle: 'PNG to JPG & WebP Converter Offline — Batch Image Format Tool | LegalBates',
+      metaDescription:
+        'Convert PNG to JPG and WebP offline in your browser with zero uploads. Batch convert transparent PNGs with custom background fill and quality controls.',
+    }
   ),
   '/images-to-pdf': makeSeoEntry(
     '/images-to-pdf',
     'CONVERT TO PDF',
     'Images to PDF Converter',
     'Convert JPG/PNG images into a formatted PDF',
-    'Images to PDF Converter',
-    'Combine JPG, PNG, and WebP images into a clean, multi-page PDF document with selectable paper size (US Letter, A4, or Fit to Image), orientation, and margins.',
+    'Batch Photo Album to PDF Builder — Multi-Image PDF Packager',
+    'Package multiple WebP, PNG, and JPG photos into a paginated multi-image PDF document with custom page orientation and margins locally.',
     'Configure Page Size, Orientation & Margin',
     'Choose US Letter, A4, or Fit to Image, Portrait or Landscape orientation, and None, Small, or Standard margins.',
     'What is the difference between US Letter/A4 and "Fit to Image" page size?',
-    'US Letter and A4 place every image onto uniform standard-sized pages for printing or court filing, whereas "Fit to Image" sizes each PDF page to match the image.'
+    'US Letter and A4 place every image onto uniform standard-sized pages for printing or court filing, whereas "Fit to Image" sizes each PDF page to match the image.',
+    {
+      primaryKeyword: 'batch images to pdf builder',
+      secondaryKeywords: ['webp to pdf converter locally', 'combine multiple photos into pdf pages'],
+      metaTitle: 'Batch Images to PDF Builder — WebP, PNG & JPG Multi-Page PDF | LegalBates',
+      metaDescription:
+        'Combine multiple photos and WebP, PNG, or JPG images into a formatted multi-page PDF locally in your browser with custom margins and zero uploads.',
+    }
   ),
 };
 

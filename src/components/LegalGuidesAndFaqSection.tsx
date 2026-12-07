@@ -250,7 +250,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a
               href="/guides/how-to-add-bates-numbers-to-pdf"
               onClick={(e) => handleInternalLinkClick(e, '/guides/how-to-add-bates-numbers-to-pdf')}
@@ -258,7 +258,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             >
               <div>
                 <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
-                  <span>Litigation Basics • Bates Numbering Guide</span>
+                  <span>Litigation Basics • Bates Guide</span>
                   <span className="text-slate-400">6 min read</span>
                 </div>
                 <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1 transition-colors">
@@ -284,7 +284,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             >
               <div>
                 <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
-                  <span>Adobe Alternative • Batch Workflow</span>
+                  <span>Adobe Alternative • Batch</span>
                   <span className="text-slate-400">5 min read</span>
                 </div>
                 <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1 transition-colors">
@@ -297,6 +297,31 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
               </div>
               <span className="text-xs font-semibold text-[#2563EB] group-hover:underline">
                 Compare Adobe vs. browser Bates stamping →
+              </span>
+            </a>
+
+            <a
+              href="/guides/why-black-boxes-fail-pdf-redaction"
+              onClick={(e) =>
+                handleInternalLinkClick(e, '/guides/why-black-boxes-fail-pdf-redaction')
+              }
+              className="group bg-white border border-slate-200 hover:border-[#2563EB] rounded-xl p-4 transition-colors flex flex-col justify-between gap-2"
+            >
+              <div>
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
+                  <span>Forensic Privacy • FRCP 5.2</span>
+                  <span className="text-slate-400">6 min read</span>
+                </div>
+                <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1 transition-colors">
+                  Why Black Boxes Fail in PDF Redaction (FRCP 5.2 &amp; 300 DPI Guide)
+                </div>
+                <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                  See why cosmetic black boxes leave SSNs and HIPAA 18 identifiers copy-pasteable
+                  and how 300-DPI raster flattening removes hidden text permanently.
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-[#2563EB] group-hover:underline">
+                Read FRCP 5.2 &amp; 300-DPI redaction guide →
               </span>
             </a>
           </div>

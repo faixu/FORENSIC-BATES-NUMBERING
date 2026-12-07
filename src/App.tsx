@@ -338,6 +338,10 @@ export default function App() {
     if (metaDescEl) {
       metaDescEl.content = seoDef.description;
     }
+    const metaKeywordsEl = document.querySelector<HTMLMetaElement>('meta[name="keywords"]');
+    if (metaKeywordsEl) {
+      metaKeywordsEl.content = [seoDef.primaryKeyword, ...seoDef.secondaryKeywords].join(', ');
+    }
     const ogTitleEl = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
     if (ogTitleEl) {
       ogTitleEl.content = seoDef.title;

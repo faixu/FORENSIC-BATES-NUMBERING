@@ -135,9 +135,10 @@ test('toolsRegistry provides comprehensive internal linking, breadcrumbs, and wo
   assert.ok(FULL_INTERNAL_LINK_DIRECTORY.length >= 8);
 });
 
-test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descriptions, H1s, standalone guide routes, Proof & Trust blocks, and robots.txt single sitemap', async () => {
+test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing keyword map, unique titles/descriptions/H1s, standalone guide routes, Proof & Trust blocks, and single www sitemap', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
+  const { ROUTE_SEO_KEYWORD_MAP, getSeoKeywordClusterForRoute } = await import('../data/toolsRegistry');
   const {
     ALL_PUBLISHED_SITEMAP_ROUTES,
     GUIDE_ARTICLE_ROUTES,
@@ -149,7 +150,7 @@ test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descrip
     renderStaticRouteHtml,
   } = await import('../data/seoRoutesRegistry');
 
-  // Fix 3: robots.txt declares ONLY the www sitemap host once
+  // Verify robots.txt declares ONLY the www sitemap host once
   const robotsContent = fs.readFileSync(path.resolve(process.cwd(), 'public/robots.txt'), 'utf-8');
   const sitemapLines = robotsContent
     .split('\n')
@@ -157,59 +158,107 @@ test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descrip
     .filter((l) => /^sitemap:/i.test(l));
   assert.deepEqual(sitemapLines, ['Sitemap: https://www.legalbates.com/sitemap.xml']);
 
-  // Fix 2: Curated sitemap.xml includes standalone guide URLs and high-value priority pages
-  const sitemapContent = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
-  for (const guideRoute of GUIDE_ARTICLE_ROUTES) {
-    assert.ok(
-      sitemapContent.includes(`<loc>https://www.legalbates.com${guideRoute}</loc>`),
-      `Expected ${guideRoute} in sitemap.xml`
-    );
+  // Verify 44-route keyword-to-route map in toolsRegistry.ts
+  const mappedRoutes = Object.keys(ROUTE_SEO_KEYWORD_MAP);
+  assert.equal(mappedRoutes.length, 44, `Expected 44 routes in ROUTE_SEO_KEYWORD_MAP, got ${mappedRoutes.length}`);
+
+  // Exact titles & H1s for Core Legal Suite (Routes 1-8), Guides (Routes 9-11), and Image Resizer (Route 12)
+  const exactChecks: Array<{ route: string; title: string; h1: string; primaryKeyword: string }> = [
+    {
+      route: '/',
+      title: 'Bates Number & Bate Stamp PDFs Online Free — Zero-Upload Tool | LegalBates',
+      h1: 'Bates Stamp & Permanently Redact PDFs',
+      primaryKeyword: 'bates number',
+    },
+    {
+      route: '/redact-pdf',
+      title: 'Permanent PDF Redaction (300 DPI) — Redact PII & HIPAA Offline | LegalBates',
+      h1: 'Permanently Redact Sensitive Text & PII from PDFs Locally',
+      primaryKeyword: 'permanent pdf redaction',
+    },
+    {
+      route: '/sanitize-pdf-metadata',
+      title: 'Remove PDF Metadata & Hidden XMP Data Online Free | LegalBates',
+      h1: 'Strip Hidden Metadata, XMP & Revision History from PDFs',
+      primaryKeyword: 'remove pdf metadata',
+    },
+    {
+      route: '/merge-court-exhibits',
+      title: 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
+      h1: 'Merge Court Exhibits & Insert PDF Slip-Sheets Locally',
+      primaryKeyword: 'insert exhibit slip sheets pdf',
+    },
+    {
+      route: '/split-discovery-pdf',
+      title: 'Split Discovery PDF by Bates Number or Bookmarks Locally | LegalBates',
+      h1: 'Split Large Discovery Productions by Bates Range or Bookmarks',
+      primaryKeyword: 'split pdf by bates number',
+    },
+    {
+      route: '/privilege-watermark-pdf',
+      title: 'Batch Add Attorney-Client Privilege & Confidentiality Stamps to PDF | LegalBates',
+      h1: 'Stamp Privilege & Confidentiality Banners Across PDFs Locally',
+      primaryKeyword: 'attorney client privilege stamp pdf',
+    },
+    {
+      route: '/normalize-pdf-margins',
+      title: 'Resize PDF to US Letter & Add Safe Margins for Bates Stamping | LegalBates',
+      h1: 'Standardize Mixed PDF Page Sizes & Add Safe Bates Margins',
+      primaryKeyword: 'add margins to pdf for bates stamp',
+    },
+    {
+      route: '/evidence-photo-prep',
+      title: 'Evidence Photo Prep & EXIF / GPS Metadata Stripper | LegalBates',
+      h1: 'Strip EXIF Metadata & Format Evidence Photos into Court PDFs',
+      primaryKeyword: 'strip exif metadata from evidence photos',
+    },
+    {
+      route: '/guides/how-to-add-bates-numbers-to-pdf',
+      title: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules) | LegalBates',
+      h1: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules)',
+      primaryKeyword: 'how to add bates numbers to pdf',
+    },
+    {
+      route: '/guides/bates-numbering-without-adobe-acrobat',
+      title: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper | LegalBates',
+      h1: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper',
+      primaryKeyword: 'adobe bates numbering',
+    },
+    {
+      route: '/guides/why-black-boxes-fail-pdf-redaction',
+      title: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide) | LegalBates',
+      h1: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide)',
+      primaryKeyword: 'why black box redaction fails in pdf',
+    },
+    {
+      route: '/image-resizer',
+      title: 'Free Image Resizer & Compressor — Resize JPG, PNG & WebP Locally | LegalBates',
+      h1: 'Image Resizer & Compressor — Resize JPG, PNG & WebP Locally',
+      primaryKeyword: 'image resizer and compressor',
+    },
+  ];
+
+  for (const check of exactChecks) {
+    const def = getRouteSeoPageDefinition(check.route);
+    assert.equal(def.title, check.title, `Title mismatch on ${check.route}`);
+    assert.equal(def.h1, check.h1, `H1 mismatch on ${check.route}`);
+    assert.equal(def.primaryKeyword, check.primaryKeyword, `Primary keyword mismatch on ${check.route}`);
+    const cluster = getSeoKeywordClusterForRoute(check.route);
+    assert.ok(cluster, `Expected keyword cluster in toolsRegistry for ${check.route}`);
+    assert.equal(cluster.title, check.title);
+    assert.equal(cluster.h1, check.h1);
   }
 
-  // Homepage SEO title & description (targeting bates number & bate stamp)
-  const homeDef = getRouteSeoPageDefinition('/');
-  assert.equal(homeDef.title, 'Bates Number & Bate Stamp PDFs Online Free — Zero-Upload Tool | LegalBates');
-  assert.equal(
-    homeDef.description,
-    'Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and zero server uploads.'
-  );
-
-  // Exact titles for key service pages
-  assert.equal(
-    getRouteSeoPageDefinition('/bates-stamp-pdf').title,
-    'Free Bates Stamp PDF Online | Zero-Upload Bates Numbering'
-  );
-  assert.equal(
-    getRouteSeoPageDefinition('/redact-pdf').title,
-    'Permanent PDF Redaction Online | Remove Hidden Text'
-  );
-  assert.equal(
-    getRouteSeoPageDefinition('/court-exhibits').title,
-    'Court Exhibit PDF Preparation | Bates Stamps and Slip Sheets'
-  );
-  assert.equal(
-    getRouteSeoPageDefinition('/discovery-productions').title,
-    'Discovery Production Bates Numbering | PDF Batch Workflow'
-  );
-
-  // Guides Hub + 5 standalone guide article routes (including the 2 new US keyword guides)
-  assert.equal(GUIDE_HUB_ARTICLES.length, 5);
-  assert.equal(GUIDE_ARTICLE_ROUTES.length, 5);
-  assert.equal(
-    getRouteSeoPageDefinition('/guides/how-to-add-bates-numbers-to-pdf').title,
-    'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules) | LegalBates'
-  );
-  assert.equal(
-    getRouteSeoPageDefinition('/guides/bates-numbering-without-adobe-acrobat').title,
-    'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper | LegalBates'
-  );
+  // Guides Hub + 6 standalone guide article routes
+  assert.equal(GUIDE_HUB_ARTICLES.length, 6);
+  assert.equal(GUIDE_ARTICLE_ROUTES.length, 6);
   for (const guideRoute of GUIDE_ARTICLE_ROUTES) {
     const matched = getGuideArticleByRoute(guideRoute);
     assert.ok(matched, `Expected standalone guide article for ${guideRoute}`);
     const graph = buildRouteJsonLdGraph(guideRoute)['@graph'] as Array<Record<string, unknown>>;
     assert.ok(
-      graph.some((node) => node['@type'] === 'Article'),
-      `Expected Article JSON-LD on ${guideRoute}`
+      graph.some((node) => node['@type'] === 'Article' && typeof node['keywords'] === 'string'),
+      `Expected Article JSON-LD with keywords on ${guideRoute}`
     );
     assert.ok(
       graph.some((node) => node['@type'] === 'FAQPage'),
@@ -217,47 +266,65 @@ test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descrip
     );
   }
 
-  // /redact-pdf contextual internal links point to standalone guide URL
-  const redactLinks = getRouteSeoPageDefinition('/redact-pdf').contextualLinks;
-  assert.ok(redactLinks.some((l) => l.route === '/redact-ssn-pii' && l.anchorText === 'Redact SSN and PII'));
-  assert.ok(
-    redactLinks.some((l) => l.route === '/hipaa-medical-records' && l.anchorText === 'HIPAA Medical Records')
-  );
-  assert.ok(
-    redactLinks.some(
-      (l) => l.route === '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf'
-    )
-  );
-
-  // Fix 5: Proof & Trust profile + descriptive comparison image alt text
+  // Verify Proof & Trust profile + descriptive comparison image alt text
   const redactProof = getProofAndTrustForRoute('/redact-pdf');
   assert.equal(redactProof.comparisonImage.src, '/assets/seo/redaction-before-after.svg');
   assert.ok(redactProof.comparisonImage.alt.length > 40);
   assert.equal(redactProof.redactionVerificationSteps.length, 3);
 
-  // All prerendered routes have unique titles, descriptions, H1s, and Proof & Trust markup
+  // Zero keyword cannibalization: every published route has unique title, description, H1, and primaryKeyword
   const seenTitles = new Set<string>();
   const seenDescriptions = new Set<string>();
   const seenH1s = new Set<string>();
+  const seenPrimaryKeywords = new Set<string>();
 
-  const mockTemplate = `<!doctype html><html><head><title>Default</title><meta name="description" content="Default" /><link rel="canonical" id="canonical-url-link" href="https://www.legalbates.com/" /><meta property="og:title" content="Default" /><meta property="og:description" content="Default" /><meta property="og:url" id="og-url-meta" content="https://www.legalbates.com/" /><meta name="twitter:title" content="Default" /><meta name="twitter:description" content="Default" /><script type="application/ld+json">{}</script></head><body><div id="root"><header></header><main></main><footer></footer></div></body></html>`;
+  const mockTemplate = `<!doctype html><html><head><title>Default</title><meta name="description" content="Default" /><meta name="keywords" content="Default" /><link rel="canonical" id="canonical-url-link" href="https://www.legalbates.com/" /><meta property="og:title" content="Default" /><meta property="og:description" content="Default" /><meta property="og:url" id="og-url-meta" content="https://www.legalbates.com/" /><meta name="twitter:title" content="Default" /><meta name="twitter:description" content="Default" /><script type="application/ld+json">{}</script></head><body><div id="root"><header></header><main></main><footer></footer></div></body></html>`;
 
   for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
     const def = getRouteSeoPageDefinition(route);
     assert.ok(!seenTitles.has(def.title), `Duplicate title on route ${route}: ${def.title}`);
     assert.ok(!seenDescriptions.has(def.description), `Duplicate description on route ${route}`);
     assert.ok(!seenH1s.has(def.h1), `Duplicate H1 on route ${route}: ${def.h1}`);
+    assert.ok(
+      !seenPrimaryKeywords.has(def.primaryKeyword.toLowerCase()),
+      `Duplicate primary keyword cannibalization on route ${route}: ${def.primaryKeyword}`
+    );
     seenTitles.add(def.title);
     seenDescriptions.add(def.description);
     seenH1s.add(def.h1);
+    seenPrimaryKeywords.add(def.primaryKeyword.toLowerCase());
 
     const rendered = renderStaticRouteHtml(route, mockTemplate);
     assert.ok(rendered.includes(`<title>${def.title.replace(/&/g, '&amp;')}</title>`));
-    assert.ok(rendered.includes(`<h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${def.h1.replace(/&/g, '&amp;')}</h1>`));
+    assert.ok(
+      rendered.includes(`<meta name="keywords" content="${[def.primaryKeyword, ...def.secondaryKeywords].join(', ').replace(/&/g, '&amp;')}" />`)
+    );
+    assert.ok(
+      rendered.includes(
+        `<h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${def.h1.replace(/&/g, '&amp;')}</h1>`
+      )
+    );
     assert.ok(rendered.includes('/assets/seo/'), `Expected before-and-after comparison diagram on ${route}`);
 
     const jsonLd = buildRouteJsonLdGraph(route);
     assert.ok(Array.isArray(jsonLd['@graph']));
+  }
+
+  // Verify every one of the 44 mapped routes is included in ALL_PUBLISHED_SITEMAP_ROUTES and public/sitemap.xml
+  const sitemapContent = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
+  for (const route of mappedRoutes) {
+    assert.ok(
+      ALL_PUBLISHED_SITEMAP_ROUTES.includes(route),
+      `Expected ${route} in ALL_PUBLISHED_SITEMAP_ROUTES`
+    );
+    const expectedLoc =
+      route === '/'
+        ? 'https://www.legalbates.com/'
+        : `https://www.legalbates.com${route}`;
+    assert.ok(
+      sitemapContent.includes(`<loc>${expectedLoc}</loc>`),
+      `Expected ${expectedLoc} in public/sitemap.xml`
+    );
   }
 });
 

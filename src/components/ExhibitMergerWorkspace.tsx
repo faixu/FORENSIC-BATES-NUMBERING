@@ -419,7 +419,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
           <span>Exhibit Merger &amp; Slip-Sheet Inserter</span>
         </div>
         <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
-          Court-Ready PDF Merger &amp; Exhibit Slip-Sheets
+          Merge Court Exhibits &amp; Insert PDF Slip-Sheets Locally
         </h1>
         <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
           Combine multiple exhibit PDFs, insert separator slip-sheets, prepend an Exhibit Index cover
