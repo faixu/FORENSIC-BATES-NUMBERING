@@ -88,6 +88,8 @@ const VALID_SPA_PATHS = new Set([
   '/financial-redaction',
   '/hipaa-medical-records',
   '/guides',
+  '/guides/how-to-add-bates-numbers-to-pdf',
+  '/guides/bates-numbering-without-adobe-acrobat',
   '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
   '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
   '/guides/pdf-metadata-removal-before-discovery-production',

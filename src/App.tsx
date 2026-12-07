@@ -2153,9 +2153,9 @@ export default function App() {
                     <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
                       {currentRoutePath === '/' ? (
                         <>
-                          Professional legal document processing in your browser. Zero server retention.
+                          Add sequential Bates numbers, apply bate stamps, and permanently redact sensitive legal PDFs directly in your browser.
                           <br />
-                          No signup. Free forever.
+                          Zero server uploads. No signup. Free forever.
                         </>
                       ) : (
                         activeRouteSeo.subtitle

@@ -232,31 +232,31 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           {seoDef.subtitle}
         </p>
 
-        {/* Direct Links to the 3 Dedicated Standalone Guide Article Pages */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
-          {GUIDE_HUB_ARTICLES.map((article, idx) => {
+        {/* Prominent Editorial Cards Linking to All Standalone Guide Pages */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
+          {GUIDE_HUB_ARTICLES.map((article) => {
             const articleRoute = `/guides/${article.slug}`;
             return (
               <a
                 key={article.id}
                 href={articleRoute}
                 onClick={(e) => navigateInternalLink(e, articleRoute, onNavigateToRoute)}
-                className="group p-4 bg-white rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-[#F8FAFC] transition-all shadow-2xs flex flex-col justify-between"
+                className="group p-5 bg-white rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-[#F8FAFC] transition-all shadow-2xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
-                    <span>Article 0{idx + 1}</span>
-                    <span className="text-slate-400">{article.readingTime}</span>
+                    <span className="truncate">{article.categoryBadge}</span>
+                    <span className="text-slate-400 shrink-0">{article.readingTime}</span>
                   </div>
-                  <h2 className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1.5 transition-colors">
+                  <h2 className="text-sm sm:text-base font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-2 transition-colors leading-snug">
                     {article.title}
                   </h2>
-                  <p className="text-xs text-[#64748B] mt-1.5 line-clamp-3 leading-relaxed">
+                  <p className="text-xs text-[#64748B] mt-2 line-clamp-3 leading-relaxed">
                     {article.summary}
                   </p>
                 </div>
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#2563EB]">
-                  <span>Open full guide page</span>
+                <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#2563EB]">
+                  <span>Read full guide</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                 </div>
               </a>
@@ -441,45 +441,117 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
           {article.summary}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <a
-            href={article.primaryToolLink.route}
-            onClick={(e) => navigateInternalLink(e, article.primaryToolLink.route, onNavigateToRoute)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-2xs"
+        {/* Top Callout Card (#F8FAFC) with Direct Royal-Blue CTA Button */}
+        {article.topCallout ? (
+          <div
+            data-testid="guide-top-callout-card"
+            className="mt-6 p-5 sm:p-6 rounded-2xl bg-[#F8FAFC] border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
           >
-            <span>{article.primaryToolLink.anchorText}</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </a>
-          {article.secondaryLinks.map((secLink) => (
+            <div className="space-y-1.5">
+              {article.topCallout.eyebrow && (
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+                  {article.topCallout.eyebrow}
+                </div>
+              )}
+              <p className="text-sm text-[#334155] leading-relaxed max-w-2xl">
+                {article.topCallout.description}
+              </p>
+              <p className="text-xs font-medium text-[#64748B] pt-0.5">
+                {article.topCallout.trustLine}
+              </p>
+            </div>
             <a
-              key={secLink.route}
-              href={secLink.route}
-              onClick={(e) => navigateInternalLink(e, secLink.route, onNavigateToRoute)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+              href={article.topCallout.ctaRoute}
+              onClick={(e) => navigateInternalLink(e, article.topCallout!.ctaRoute, onNavigateToRoute)}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-2xs shrink-0 whitespace-nowrap"
             >
-              <span>{secLink.anchorText}</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{article.topCallout.ctaLabel}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
-          ))}
-        </div>
+          </div>
+        ) : (
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href={article.primaryToolLink.route}
+              onClick={(e) => navigateInternalLink(e, article.primaryToolLink.route, onNavigateToRoute)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-2xs"
+            >
+              <span>{article.primaryToolLink.anchorText}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            {article.secondaryLinks.map((secLink) => (
+              <a
+                key={secLink.route}
+                href={secLink.route}
+                onClick={(e) => navigateInternalLink(e, secLink.route, onNavigateToRoute)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+              >
+                <span>{secLink.anchorText}</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Main Article Body */}
       <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
         {article.sections.map((sec) => (
-          <div key={sec.heading} className="p-5 rounded-xl bg-[#F8FAFC] border border-slate-200/80">
+          <div key={sec.heading} className="p-5 sm:p-6 rounded-xl bg-[#F8FAFC] border border-slate-200/80">
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">{sec.heading}</h2>
             <div className="mt-2.5 space-y-3 text-sm sm:text-base text-[#334155] leading-relaxed">
               {sec.paragraphs.map((p, idx) => (
                 <p key={idx}>{p}</p>
               ))}
             </div>
+
+            {sec.table && (
+              <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <caption className="sr-only">{sec.table.caption}</caption>
+                  <thead>
+                    <tr className="bg-[#F8FAFC] border-b border-slate-200">
+                      {sec.table.headers.map((header) => (
+                        <th
+                          key={header}
+                          scope="col"
+                          className="px-4 py-3 font-semibold text-[#0F172A] whitespace-nowrap"
+                        >
+                          {header}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {sec.table.rows.map((row, rIdx) => (
+                      <tr key={rIdx} className="hover:bg-[#F8FAFC]/60 transition-colors">
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className={`px-4 py-3 align-top ${
+                              cIdx === 0
+                                ? 'font-semibold text-[#0F172A]'
+                                : cIdx === 1 && cell.includes('-') && /[0-9]{3,}/.test(cell)
+                                ? 'font-mono text-xs text-[#2563EB] font-semibold'
+                                : 'text-[#334155]'
+                            }`}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
             {sec.checklist && sec.checklist.length > 0 && (
-              <ul className="mt-4 space-y-2 border-t border-slate-200/70 pt-3.5">
+              <ul className="mt-4 space-y-2.5 border-t border-slate-200/70 pt-4">
                 {sec.checklist.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#0F172A] font-medium"
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#0F172A] font-medium leading-relaxed"
                   >
                     <CheckCircle2
                       className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5"
@@ -489,6 +561,25 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
                   </li>
                 ))}
               </ul>
+            )}
+
+            {sec.inlineLinks && sec.inlineLinks.length > 0 && (
+              <div className="mt-4 pt-4 border-t border-slate-200/70 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {sec.inlineLinks.map((il) => (
+                  <a
+                    key={il.route + il.label}
+                    href={il.route}
+                    onClick={(e) => navigateInternalLink(e, il.route, onNavigateToRoute)}
+                    className="group p-3.5 rounded-xl bg-white border border-slate-200 hover:border-[#2563EB] transition-colors flex flex-col justify-between gap-1.5"
+                  >
+                    <span className="text-xs sm:text-sm font-bold text-[#2563EB] group-hover:underline flex items-center justify-between gap-2">
+                      <span>{il.label}</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs text-[#475569] leading-relaxed">{il.context}</span>
+                  </a>
+                ))}
+              </div>
             )}
           </div>
         ))}

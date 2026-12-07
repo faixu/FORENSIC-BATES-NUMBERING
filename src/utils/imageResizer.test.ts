@@ -166,12 +166,12 @@ test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descrip
     );
   }
 
-  // Homepage SEO title & description
+  // Homepage SEO title & description (targeting bates number & bate stamp)
   const homeDef = getRouteSeoPageDefinition('/');
-  assert.equal(homeDef.title, 'Legal PDF Tools: Bates Stamping and Permanent Redaction');
+  assert.equal(homeDef.title, 'Bates Number & Bate Stamp PDFs Online Free — Zero-Upload Tool | LegalBates');
   assert.equal(
     homeDef.description,
-    'Stamp Bates numbers, permanently redact sensitive PDF content, and sanitize metadata in your browser with zero server retention.'
+    'Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and zero server uploads.'
   );
 
   // Exact titles for key service pages
@@ -192,16 +192,28 @@ test('seoRoutesRegistry satisfies all SEO audit findings: unique titles, descrip
     'Discovery Production Bates Numbering | PDF Batch Workflow'
   );
 
-  // Fix 4: Guides Hub + 3 standalone guide article routes
-  assert.equal(GUIDE_HUB_ARTICLES.length, 3);
-  assert.equal(GUIDE_ARTICLE_ROUTES.length, 3);
+  // Guides Hub + 5 standalone guide article routes (including the 2 new US keyword guides)
+  assert.equal(GUIDE_HUB_ARTICLES.length, 5);
+  assert.equal(GUIDE_ARTICLE_ROUTES.length, 5);
+  assert.equal(
+    getRouteSeoPageDefinition('/guides/how-to-add-bates-numbers-to-pdf').title,
+    'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules) | LegalBates'
+  );
+  assert.equal(
+    getRouteSeoPageDefinition('/guides/bates-numbering-without-adobe-acrobat').title,
+    'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper | LegalBates'
+  );
   for (const guideRoute of GUIDE_ARTICLE_ROUTES) {
     const matched = getGuideArticleByRoute(guideRoute);
     assert.ok(matched, `Expected standalone guide article for ${guideRoute}`);
     const graph = buildRouteJsonLdGraph(guideRoute)['@graph'] as Array<Record<string, unknown>>;
     assert.ok(
-      graph.some((node) => node['@type'] === 'TechArticle'),
-      `Expected TechArticle JSON-LD on ${guideRoute}`
+      graph.some((node) => node['@type'] === 'Article'),
+      `Expected Article JSON-LD on ${guideRoute}`
+    );
+    assert.ok(
+      graph.some((node) => node['@type'] === 'FAQPage'),
+      `Expected FAQPage JSON-LD on ${guideRoute}`
     );
   }
 

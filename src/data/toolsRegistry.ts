@@ -415,7 +415,15 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
 
   const SPECIAL_BREADCRUMB_LABELS: Record<string, { category?: { label: string; route: string }; label: string }> = {
     '/guides': {
-      label: 'Legal PDF Practice Guides',
+      label: 'Guides',
+    },
+    '/guides/how-to-add-bates-numbers-to-pdf': {
+      category: { label: 'Guides', route: '/guides' },
+      label: 'How to Add Bates Numbers to a PDF',
+    },
+    '/guides/bates-numbering-without-adobe-acrobat': {
+      category: { label: 'Guides', route: '/guides' },
+      label: 'Adobe Bates Numbering Alternative',
     },
     '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits': {
       category: { label: 'Legal PDF Practice Guides', route: '/guides' },

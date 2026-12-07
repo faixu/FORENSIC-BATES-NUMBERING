@@ -31,13 +31,40 @@ export interface RouteFaqItem {
   answer: string;
 }
 
+export interface GuideArticleTable {
+  caption: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface GuideArticleSection {
+  heading: string;
+  paragraphs: string[];
+  checklist?: string[];
+  table?: GuideArticleTable;
+  inlineLinks?: Array<{
+    label: string;
+    route: string;
+    context: string;
+  }>;
+}
+
 export interface GuideArticleDefinition {
   id: string;
   slug: string;
   categoryBadge: string;
   title: string;
+  seoTitle?: string;
+  metaDescription?: string;
   summary: string;
   readingTime: string;
+  topCallout?: {
+    eyebrow?: string;
+    description: string;
+    ctaLabel: string;
+    ctaRoute: string;
+    trustLine: string;
+  };
   primaryToolLink: {
     anchorText: string;
     route: string;
@@ -46,12 +73,9 @@ export interface GuideArticleDefinition {
     anchorText: string;
     route: string;
   }>;
-  sections: Array<{
-    heading: string;
-    paragraphs: string[];
-    checklist?: string[];
-  }>;
+  sections: GuideArticleSection[];
   keyTakeaway: string;
+  faqs?: RouteFaqItem[];
 }
 
 export interface RouteSeoPageDefinition {
@@ -72,9 +96,245 @@ export interface RouteSeoPageDefinition {
 
 export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
   {
+    id: 'how-to-add-bates-numbers-to-pdf',
+    slug: 'how-to-add-bates-numbers-to-pdf',
+    categoryBadge: 'Litigation Basics • Bates Numbering Guide',
+    title: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules)',
+    seoTitle: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules) | LegalBates',
+    metaDescription:
+      'Learn what Bates numbering is, standard legal prefix and zero-padding rules, and how to add sequential Bates numbers to a PDF in 4 steps directly in your browser.',
+    summary:
+      'A complete practitioner guide to what Bates numbering is in legal discovery, standard prefix and zero-padding formatting rules, and how to add sequential Bates numbers to PDFs locally in 4 steps.',
+    readingTime: '6 min read',
+    topCallout: {
+      eyebrow: 'Zero-Upload Browser Bates Stamper',
+      description:
+        'Need to add sequential Bates numbers or bate stamps to a court exhibit or discovery PDF right now? Run everything locally inside your browser without installing desktop software.',
+      ctaLabel: 'Open Free Browser Bates Numbering Tool',
+      ctaRoute: '/',
+      trustLine: 'Up to 50MB • No server upload • Processed locally',
+    },
+    primaryToolLink: {
+      anchorText: 'Open Free Browser Bates Numbering Tool',
+      route: '/',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Free Bates Stamp PDF Online',
+        route: '/bates-stamp-pdf',
+      },
+      {
+        anchorText: 'Discovery Production Batch Workflow',
+        route: '/discovery-productions',
+      },
+      {
+        anchorText: 'Adobe Bates Numbering Alternative Guide',
+        route: '/guides/bates-numbering-without-adobe-acrobat',
+      },
+    ],
+    sections: [
+      {
+        heading: 'What Is Bates Numbering in Legal Discovery?',
+        paragraphs: [
+          'Bates numbering (also commonly called Bates stamping or bate stamping) is the standard legal practice of placing a unique, sequential alphanumeric identifier on every single page of a document production, court exhibit binder, or evidentiary record. Named after Edwin G. Bates’s 19th-century mechanical numbering machine, modern digital Bates numbering ensures that judges, opposing counsel, witnesses, and court reporters can reference an exact page—such as DEF-000142—with zero ambiguity during depositions, motions, and trial.',
+          'Unlike ordinary page numbers that reset to "Page 1" at the start of every new contract or email thread, Bates numbers run continuously across an entire discovery production set. Whether your production contains three PDFs or three hundred custodial files, every page receives one permanent, non-repeating identifier that anchors your privilege log, exhibit list, and chain-of-custody record.',
+        ],
+      },
+      {
+        heading: 'Standard Bates Numbering Format & Prefix Examples',
+        paragraphs: [
+          'Courts and Electronically Stored Information (ESI) protocols expect consistent, machine-sortable Bates identifiers. A standard Bates number combines an uppercase party or exhibit prefix, a separator hyphen, and a fixed-width zero-padded integer. Using 5 to 8 digits of zero-padding (for example, 000001 instead of 1) prevents alphabetical sorting errors in Relativity, Concordance, macOS Finder, and Windows Explorer—ensuring page 000002 always appears before page 000010.',
+          'Choose your prefix and digit width before producing Volume 1 so supplemental productions can continue seamlessly without renumbering earlier exhibits:',
+        ],
+        table: {
+          caption: 'Common Legal Bates Numbering Prefix & Zero-Padding Conventions',
+          headers: ['Workflow / Party', 'Example Bates Stamp', 'Recommended Padding', 'Typical Placement'],
+          rows: [
+            ['Defendant Discovery Production', 'DEF-000001 .. DEF-004850', '6 to 7 digits', 'Bottom-right margin (Helvetica 10pt)'],
+            ['Plaintiff Production Set', 'PLF-00001 .. PLF-01240', '5 to 6 digits', 'Bottom-right margin (Helvetica 10pt)'],
+            ['Motion or Trial Exhibit', 'EXH-A-001 .. EXH-A-048', '3 to 4 digits', 'Top-right or bottom-right (Times-Roman 11pt)'],
+            ['Multi-Volume Annual Production', 'PROD-2026-00001 .. PROD-2026-09500', '5 to 8 digits', 'Bottom-right + protective legend bottom-left'],
+          ],
+        },
+        checklist: [
+          'Use 5–6 digits for standard civil discovery (up to 999,999 pages) and 7–8 digits for multi-volume class action or MDL productions.',
+          'Avoid spaces or slashes inside prefixes—stick to uppercase letters and hyphens (e.g., DEF-000001) for clean file naming.',
+          'Keep font size between 9pt and 11pt in high-contrast dark slate or black so stamps remain legible on scanned pages.',
+        ],
+      },
+      {
+        heading: 'How to Bates Number a PDF in 4 Steps (Zero-Upload Method)',
+        paragraphs: [
+          'You can add sequential Bates numbers to single or multi-file PDF sets directly in your browser with zero server uploads using LegalBates’ WebAssembly PDF engine:',
+        ],
+        checklist: [
+          'Step 1 — Check Margin Safety & Load Your PDFs: Drop one or multiple PDFs (up to 50MB per session) into the browser workspace. If your packet mixes scanned receipts with US Letter pleadings, run the Page Size & Margin Normalizer first so every page has a clean 32pt safe margin zone.',
+          'Step 2 — Configure Prefix, Suffix & Zero-Padding: Enter your party or exhibit prefix (such as DEF-, PLF-, EXH-A-, or PROD-2026-), optional confidentiality suffix, starting sequence number, and 5 to 8 zero-padding digits.',
+          'Step 3 — Maintain Start-Number Continuity Across Batches: When numbering multiple PDFs in one session, queue files in production order so LegalBates automatically carries the sequence forward without gaps or duplicates. For supplemental productions, set Start Number to the previous production’s last page + 1.',
+          'Step 4 — Inspect Live Placement, Strip Metadata & Export: Verify on the live preview canvas that the Bates stamp clears existing headers, footers, and signature blocks, keep Document Info & XMP metadata stripping enabled, and download your stamped PDF.',
+        ],
+        inlineLinks: [
+          {
+            label: 'Normalize Mixed Scan Margins to US Letter (/normalize-pdf-margins)',
+            route: '/normalize-pdf-margins',
+            context: 'Create uniform 32pt safe margins before stamping dense scans.',
+          },
+          {
+            label: 'Permanently Redact SSNs & PII at 300 DPI (/redact-pdf)',
+            route: '/redact-pdf',
+            context: 'Burn permanent redactions and remove hidden text layers before applying Bates stamps.',
+          },
+        ],
+      },
+    ],
+    keyTakeaway:
+      'Pick a clear party or exhibit prefix, use 5–8 zero-padded digits so files sort accurately across eDiscovery platforms, verify stamp clearance on page 1, and strip hidden author metadata before serving your production.',
+    faqs: [
+      {
+        question: 'How many digits should a Bates number have?',
+        answer:
+          'Most civil litigation productions use 6 digits (e.g., DEF-000001) to accommodate up to 999,999 pages cleanly. Smaller motion exhibit sets often use 3 to 4 digits (EXH-A-001), while large multi-volume discovery productions use 7 to 8 zero-padded digits so files sort chronologically across eDiscovery platforms.',
+      },
+      {
+        question: 'Where should Bates stamps be placed on a page?',
+        answer:
+          'Bottom-right margin is the universal convention for discovery productions (e.g., DEF-000001), leaving the bottom-left margin available for confidentiality designations such as CONFIDENTIAL. Top-right placement is also common for standalone court exhibits when existing footers occupy the bottom edge.',
+      },
+      {
+        question: 'Can I Bates number scanned PDFs without losing text?',
+        answer:
+          'Yes. LegalBates stamps vector Bates text directly into the page margin without rasterizing or re-compressing your existing pages, preserving selectable OCR text layers, bookmarks, and original image crispness.',
+      },
+      {
+        question: 'Does browser-based Bates stamping upload client files?',
+        answer:
+          'No. LegalBates parses PDFs, embeds fonts, writes sequential Bates stamps, and strips XMP metadata 100% locally inside your browser’s WebAssembly memory. Zero bytes of your client documents are uploaded to or retained on any server.',
+      },
+    ],
+  },
+  {
+    id: 'bates-numbering-without-adobe-acrobat',
+    slug: 'bates-numbering-without-adobe-acrobat',
+    categoryBadge: 'Adobe Alternative • Zero-Upload Batch Workflow',
+    title: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper',
+    seoTitle: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper | LegalBates',
+    metaDescription:
+      'Looking for an Adobe Bates numbering alternative? Compare Adobe Acrobat Pro vs. LegalBates and learn how to Bates stamp multiple PDFs free in your browser without Adobe.',
+    summary:
+      'Compare Adobe Acrobat Pro Bates numbering against LegalBates’ zero-upload browser engine, and follow our step-by-step guide to batch Bates stamping PDFs on Windows, Mac, or Chromebook without paying $239+/year.',
+    readingTime: '5 min read',
+    topCallout: {
+      eyebrow: 'No Desktop License Required',
+      description:
+        'Skip Adobe Acrobat Pro subscriptions and buried Header & Footer menus. Stamp sequential Bates numbers across single or multi-file discovery PDFs free in your browser.',
+      ctaLabel: 'Start Bates Stamping Without Adobe',
+      ctaRoute: '/',
+      trustLine: 'Up to 50MB • No server upload • Processed locally',
+    },
+    primaryToolLink: {
+      anchorText: 'Start Bates Stamping Without Adobe',
+      route: '/',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Normalize Mixed Scan Margins (/normalize-pdf-margins)',
+        route: '/normalize-pdf-margins',
+      },
+      {
+        anchorText: 'Permanent 300-DPI PDF Redaction (/redact-pdf)',
+        route: '/redact-pdf',
+      },
+      {
+        anchorText: 'How to Add Bates Numbers to a PDF Guide',
+        route: '/guides/how-to-add-bates-numbers-to-pdf',
+      },
+    ],
+    sections: [
+      {
+        heading: 'How Adobe Bates Numbering Works vs. Browser-Based Stamping',
+        paragraphs: [
+          'For years, legal teams assumed that Bates numbering required an expensive Adobe Acrobat Pro desktop license. In Adobe Acrobat Pro, applying Bates stamps requires navigating a multi-step menu tree (All Tools → Organize Pages → More → Bates Numbering → Add), selecting files, configuring output folders, and separately running Sanitize Document and Apply Redactions. If you are a solo practitioner, contract paralegal, or working on a Mac, Windows laptop, or Chromebook without an active Creative Cloud subscription, Acrobat blocks Bates numbering behind a $239+/year paywall.',
+          'LegalBates replaces that workflow with a dedicated browser-native WebAssembly engine built specifically for litigation teams. Your files stay completely on your local device—just like desktop software—while bundling sequential Bates numbering, 300-DPI permanent redaction, and Document Info / XMP metadata sanitization into one clean workspace:',
+        ],
+        table: {
+          caption: 'Adobe Acrobat Pro vs. LegalBates Browser Bates Stamper Comparison',
+          headers: ['Feature / Requirement', 'Adobe Acrobat Pro', 'LegalBates (Browser Engine)'],
+          rows: [
+            ['Annual Cost & Licensing', '$239+/yr subscription per seat', 'Free forever — no signup or license key'],
+            ['Installation & OS Support', 'Large desktop install (Windows / macOS only)', 'Instant browser launch (Windows, Mac, Chromebook, Linux)'],
+            ['File Privacy & Data Flow', 'Local desktop (optional Document Cloud sync)', '0 uploads — 100% local WebAssembly execution in browser'],
+            ['Bates Numbering Menu Path', 'Complex: Organize Pages → Header & Footer → Bates Numbering', 'Immediate live preview with Prefix, Start #, Padding & 6 margin zones'],
+            ['Continuous Multi-File Batching', 'Supported via Output Options dialog', 'Instant multi-PDF batch queue + Chain-of-Custody Certificate PDF'],
+            ['300-DPI Permanent Redaction & XMP Purge', 'Requires separate Redact + Sanitize tools', 'Built-in 300-DPI raster redaction + automatic XMP metadata stripping'],
+          ],
+        },
+      },
+      {
+        heading: 'Step-by-Step: How to Bates Stamp Multiple PDFs Without Adobe',
+        paragraphs: [
+          'Paralegals, solo attorneys, and litigation support staff can Bates stamp an entire multi-document discovery production on Windows, Mac, or Chromebook in under two minutes without installing Adobe Acrobat:',
+        ],
+        checklist: [
+          'Step 1 — Open LegalBates & Enable Batch Mode: Open the free browser workspace and drag-and-drop all PDFs for your production volume (up to 50MB per session) directly into the file queue.',
+          'Step 2 — Arrange Production Order & Prefix: Reorder queued PDFs into your desired production sequence and enter your prefix (e.g., DEF- or PROD-2026-), starting page number, and 6- or 7-digit zero-padding.',
+          'Step 3 — Preview Continuous Bates Ranges: Inspect the calculated start and end Bates range for every file in the queue (for example, File 1: PROD-0000001 to PROD-0000024; File 2: PROD-0000025 to PROD-0000060) and confirm margin placement on the live canvas.',
+          'Step 4 — Export Stamped PDFs & Production Certificate: Keep XMP metadata sanitization checked and click Stamp & Download PDF to save your Bates-numbered documents locally along with a Chain-of-Custody Production Certificate PDF.',
+        ],
+      },
+      {
+        heading: 'Preparing Mixed-Size Scans Before Bates Stamping',
+        paragraphs: [
+          'One common frustration in both Adobe Acrobat and browser stampers is applying Bates numbers to a production packet containing mixed page sizes—such as mobile phone receipts, landscape spreadsheets, and standard US Letter contracts. Because page widths and heights differ, a fixed corner stamp can look oversized on small pages or collide with scanned footer text.',
+          'Before running your final Bates sequence, normalize mixed-size PDFs to uniform US Letter (8.5 × 11 in) dimensions with a dedicated safe margin zone, and complete any required FRCP Rule 5.2 or HIPAA redactions first so your Bates numbers are applied cleanly on top of the final redacted pages:',
+        ],
+        inlineLinks: [
+          {
+            label: 'Page Size & Margin Normalizer (/normalize-pdf-margins)',
+            route: '/normalize-pdf-margins',
+            context: 'Standardize mixed scan dimensions to US Letter with clean Bates margins before stamping.',
+          },
+          {
+            label: 'Permanent 300-DPI PDF Redaction (/redact-pdf)',
+            route: '/redact-pdf',
+            context: 'Auto-detect and permanently flatten SSNs, financial accounts, and HIPAA PHI prior to Bates numbering.',
+          },
+          {
+            label: 'Exhibit Merger & Slip-Sheets (/merge-court-exhibits)',
+            route: '/merge-court-exhibits',
+            context: 'Combine court exhibits with divider slip-sheets, Table of Contents, and PDF bookmarks.',
+          },
+        ],
+      },
+    ],
+    keyTakeaway:
+      'You do not need a $239+/year Adobe Acrobat Pro license to run litigation-grade Bates numbering. LegalBates executes batch Bates stamping, margin normalization, 300-DPI redaction, and XMP metadata removal locally in your browser at zero cost.',
+    faqs: [
+      {
+        question: 'Can I add Bates numbers to a PDF without Adobe Acrobat Pro?',
+        answer:
+          'Yes. LegalBates lets you apply sequential Bates numbers, custom prefixes, suffixes, and 3 to 8 digit zero-padding directly in Chrome, Safari, Edge, or Firefox without installing Adobe Acrobat Pro or paying for a subscription.',
+      },
+      {
+        question: 'Does browser-based Bates numbering work on Chromebook, Mac, and Windows?',
+        answer:
+          'Yes. Because LegalBates runs inside standard HTML5 and WebAssembly browser APIs, it works identically on Windows PCs, macOS laptops, Linux workstations, and Chromebooks with zero desktop installation.',
+      },
+      {
+        question: 'How do I keep continuous Bates numbers across multiple PDFs without Adobe?',
+        answer:
+          'Drop multiple PDFs into LegalBates’ Discovery Productions batch queue. The tool automatically counts each document’s pages and continues the Bates sequence from the end of one file to the start of the next with zero gaps.',
+      },
+      {
+        question: 'Is a free browser Bates stamper safe for confidential client discovery?',
+        answer:
+          'Yes—provided processing runs locally rather than on a remote cloud server. LegalBates processes every PDF strictly inside your local browser memory with zero network uploads and strips hidden Document Info and XMP metadata on export.',
+      },
+    ],
+  },
+  {
     id: 'how-to-bates-stamp-a-pdf-for-court-exhibits',
     slug: 'how-to-bates-stamp-a-pdf-for-court-exhibits',
-    categoryBadge: 'Guide 01 • Court Exhibits & E-Filing',
+    categoryBadge: 'Court Exhibits & E-Filing',
     title: 'How to Bates Stamp a PDF for Court Exhibits',
     summary:
       'Learn how litigation teams format sequential exhibit prefixes (EXHIBIT-A-0001), reserve safe margin zones, insert US Letter slip-sheets, and stamp PDFs locally in the browser.',
@@ -244,29 +504,29 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
 const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
   '/': {
     route: '/',
-    title: 'Legal PDF Tools: Bates Stamping and Permanent Redaction',
+    title: 'Bates Number & Bate Stamp PDFs Online Free — Zero-Upload Tool | LegalBates',
     description:
-      'Stamp Bates numbers, permanently redact sensitive PDF content, and sanitize metadata in your browser with zero server retention.',
-    h1: 'Bates Stamp & Permanently Redact PDFs',
-    heroBadge: '100% Client-Side Legal PDF Suite • Zero Server Retention',
+      'Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and zero server uploads.',
+    h1: 'Bates Number & Bate Stamp PDFs',
+    heroBadge: '100% Client-Side Legal PDF Suite • Zero Server Uploads',
     subtitle:
-      'Stamp Bates numbers, permanently redact sensitive PDF content at 300 DPI, and sanitize hidden metadata in your browser. No server uploads. No signup.',
+      'Add sequential Bates numbers, apply bate stamps, and permanently redact sensitive legal PDFs directly in your browser. Zero server uploads. No signup. Free forever.',
     introParagraphs: [
-      'LegalBates (LegalPDFTools) provides litigation attorneys, paralegals, and eDiscovery teams with a zero-upload browser workspace to apply sequential Bates numbering, permanently redact SSNs, financial PII, and HIPAA Safe Harbor identifiers at 300 DPI, and purge hidden PDF Document Info and XMP metadata.',
-      'Every PDF operation executes locally in your browser memory via WebAssembly and HTML5 Canvas so confidential court exhibits, medical records, and discovery productions never touch an external server.',
+      'LegalBates (LegalPDFTools) gives litigation attorneys, paralegals, and eDiscovery teams a free, zero-upload browser workspace to add sequential Bates numbers, apply bate stamps with custom prefixes and 3–8 digit zero-padding, permanently redact SSNs, financial PII, and HIPAA Safe Harbor identifiers at 300 DPI, and purge hidden PDF Document Info and XMP metadata.',
+      'Whether you need a fast Bates numbering PDF tool for court exhibits or a free Adobe Bates numbering alternative for multi-volume discovery productions, every operation runs 100% locally in your browser memory via WebAssembly and HTML5 Canvas so confidential client records never leave your machine.',
     ],
     primaryActionLabel: 'Stamp & Download PDF',
     primaryActionRoute: '/bates-stamp-pdf',
     examples: [
       {
-        label: 'Court Exhibit Stamping',
+        label: 'Court Exhibit Bate Stamp',
         codeSample: 'EXHIBIT-A-0001 .. EXHIBIT-A-0048',
-        useCase: 'Top-right Times-Roman 11pt numbering for motion appendices & trial exhibits.',
+        useCase: 'Top-right Times-Roman 11pt Bates numbering for motion appendices & trial exhibits.',
       },
       {
-        label: 'Discovery Batch Production',
-        codeSample: 'PROD-0000001 .. PROD-0002450',
-        useCase: '7-digit continuous sequential numbering across multi-file production volumes.',
+        label: 'Discovery Batch Bates Numbering',
+        codeSample: 'DEF-000001 .. DEF-002450',
+        useCase: '6- to 7-digit continuous sequential Bates numbers across multi-file production volumes.',
       },
       {
         label: '300-DPI Permanent Redaction',
@@ -276,29 +536,29 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     ],
     contextualLinks: [
       {
-        roleLabel: 'Core Tool',
-        anchorText: 'Bates stamp a PDF',
-        route: '/bates-stamp-pdf',
-        description: 'Configure sequential prefixes, 3–8 digit zero-padding, and margin placement.',
+        roleLabel: 'Step-by-Step Guide',
+        anchorText: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules)',
+        route: '/guides/how-to-add-bates-numbers-to-pdf',
+        description: 'Learn what Bates numbering is, standard legal prefix/padding rules (DEF-000001, EXH-A-001), and 4-step browser stamping.',
+      },
+      {
+        roleLabel: 'Adobe Alternative Guide',
+        anchorText: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper',
+        route: '/guides/bates-numbering-without-adobe-acrobat',
+        description: 'Compare Adobe Acrobat Pro vs. LegalBates and batch Bates stamp PDFs on Windows, Mac, or Chromebook without Adobe.',
       },
       {
         roleLabel: 'Core Tool',
         anchorText: 'permanently redact sensitive PDF text',
         route: '/redact-pdf',
-        description: 'Auto-detect SSNs, financial PII, and HIPAA PHI and flatten at 300 DPI.',
-      },
-      {
-        roleLabel: 'Practice Hub',
-        anchorText: 'Legal PDF Practice Guides',
-        route: '/guides',
-        description: 'Step-by-step tutorials on court exhibit Bates numbering, PHI redaction, and metadata removal.',
+        description: 'Auto-detect SSNs, financial PII, and HIPAA PHI and flatten at 300 DPI before Bates stamping.',
       },
     ],
     faqs: [
       {
         question: 'How does zero-upload browser Bates stamping protect client confidentiality?',
         answer:
-          'LegalBates executes PDF parsing, Bates stamping, and 300-DPI raster redaction directly inside your browser memory using WebAssembly and HTML5 Canvas. Confidential court exhibits, discovery productions, and medical records are never stored on external servers.',
+          'LegalBates executes PDF parsing, Bates numbering, bate stamping, and 300-DPI raster redaction directly inside your browser memory using WebAssembly and HTML5 Canvas. Confidential court exhibits, discovery productions, and medical records are never stored on external servers.',
       },
       {
         question: 'Why is high-DPI raster flattening required for permanent PDF redaction?',
@@ -306,12 +566,12 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
           'Drawing a black rectangle over text in a basic PDF editor leaves the underlying text stream intact and copy-pasteable. LegalBates burns opaque black boxes into a 300-DPI rasterized page image, removes the underlying text layer, and strips XMP metadata.',
       },
       {
-        question: 'Can I apply continuous Bates numbering across multiple discovery production PDFs?',
+        question: 'Can I apply continuous Bates numbering across multiple discovery production PDFs without Adobe Acrobat?',
         answer:
-          'Yes. Enable Discovery Productions batch mode to calculate continuous sequential Bates ranges across multiple PDFs and export a signed Chain-of-Custody Production Certificate PDF.',
+          'Yes. Enable Discovery Productions batch mode to calculate continuous sequential Bates ranges across multiple PDFs directly in your browser and export a signed Chain-of-Custody Production Certificate PDF—no Adobe Acrobat license required.',
       },
     ],
-    schemaCategory: 'Legal Document Processing & eDiscovery Software',
+    schemaCategory: 'Legal Document Processing, Bates Numbering & eDiscovery Software',
   },
 
   '/bates-stamp-pdf': {
@@ -1569,6 +1829,10 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
   const matchedGuide = getGuideArticleByRoute(cleanRoute);
   if (matchedGuide) {
     const guideTitleMap: Record<string, string> = {
+      'how-to-add-bates-numbers-to-pdf':
+        'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules) | LegalBates',
+      'bates-numbering-without-adobe-acrobat':
+        'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper | LegalBates',
       'how-to-bates-stamp-a-pdf-for-court-exhibits':
         'How to Bates Stamp a PDF for Court Exhibits | LegalBates Guide',
       'how-to-permanently-redact-ssns-and-phi-in-a-pdf':
@@ -1616,10 +1880,18 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
       ],
     };
 
+    const resolvedFaqs =
+      matchedGuide.faqs && matchedGuide.faqs.length > 0
+        ? matchedGuide.faqs
+        : guideFaqMap[matchedGuide.slug] || [];
+
     return {
       route: cleanRoute,
-      title: guideTitleMap[matchedGuide.slug] || `${matchedGuide.title} | LegalBates Guide`,
-      description: matchedGuide.summary,
+      title:
+        matchedGuide.seoTitle ||
+        guideTitleMap[matchedGuide.slug] ||
+        `${matchedGuide.title} | LegalBates Guide`,
+      description: matchedGuide.metaDescription || matchedGuide.summary,
       h1: matchedGuide.title,
       heroBadge: `${matchedGuide.categoryBadge} • ${matchedGuide.readingTime}`,
       subtitle: matchedGuide.summary,
@@ -1648,8 +1920,8 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
           description: `Open ${l.anchorText} in your browser with zero server uploads.`,
         })),
       ],
-      faqs: guideFaqMap[matchedGuide.slug] || [],
-      schemaCategory: 'TechArticle',
+      faqs: resolvedFaqs,
+      schemaCategory: 'Article',
     };
   }
 
@@ -1773,14 +2045,18 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
 
   const primaryEntity: Record<string, unknown> = matchedGuide
     ? {
-        '@type': 'TechArticle',
+        '@type': 'Article',
         '@id': `${canonicalUrl}#article`,
         headline: matchedGuide.title,
         name: def.title,
-        description: matchedGuide.summary,
+        description: def.description,
         url: canonicalUrl,
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': canonicalUrl,
+        },
         image: `https://www.legalbates.com${proofProfile.comparisonImage.src}`,
-        datePublished: '2026-12-05',
+        datePublished: '2026-12-06',
         dateModified: '2026-12-06',
         author: {
           '@type': 'Organization',
@@ -1818,12 +2094,12 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
   if (def.route === '/guides') {
     for (const article of GUIDE_HUB_ARTICLES) {
       graph.push({
-        '@type': 'TechArticle',
+        '@type': 'Article',
         '@id': `https://www.legalbates.com/guides/${article.slug}`,
         headline: article.title,
-        description: article.summary,
+        description: article.metaDescription || article.summary,
         url: `https://www.legalbates.com/guides/${article.slug}`,
-        datePublished: '2026-12-05',
+        datePublished: '2026-12-06',
         dateModified: '2026-12-06',
         author: {
           '@type': 'Organization',
@@ -1878,22 +2154,71 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           : `<h2 class="text-2xl font-bold text-slate-900 mt-1"><a href="/guides/${escapeHtml(art.slug)}" class="hover:text-blue-600">${escapeHtml(art.title)}</a></h2>`
       }
       <p class="text-sm text-slate-600 mt-2">${escapeHtml(art.summary)}</p>
+      ${
+        isStandalone && art.topCallout
+          ? `<div class="mt-5 p-5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-sm text-slate-700">${escapeHtml(art.topCallout.description)}</p>
+              <a href="${escapeHtml(art.topCallout.ctaRoute)}" class="inline-block mt-3 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">${escapeHtml(art.topCallout.ctaLabel)} →</a>
+              <p class="text-xs text-slate-500 mt-2">${escapeHtml(art.topCallout.trustLine)}</p>
+            </div>`
+          : ''
+      }
       ${art.sections
         .map(
-          (sec) => `<div class="mt-4">
-            <h3 class="text-lg font-bold text-slate-900">${escapeHtml(sec.heading)}</h3>
-            ${sec.paragraphs.map((p) => `<p class="text-sm text-slate-700 mt-1.5">${escapeHtml(p)}</p>`).join('')}
+          (sec) => `<div class="mt-6">
+            ${
+              isStandalone
+                ? `<h2 class="text-xl font-bold text-slate-900">${escapeHtml(sec.heading)}</h2>`
+                : `<h3 class="text-lg font-bold text-slate-900">${escapeHtml(sec.heading)}</h3>`
+            }
+            ${sec.paragraphs.map((p) => `<p class="text-sm text-slate-700 mt-2">${escapeHtml(p)}</p>`).join('')}
+            ${
+              sec.table
+                ? `<div class="mt-4 overflow-x-auto">
+                    <table class="w-full text-left border-collapse border border-slate-200 text-xs sm:text-sm">
+                      <caption class="sr-only">${escapeHtml(sec.table.caption)}</caption>
+                      <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200">
+                          ${sec.table.headers
+                            .map((h) => `<th class="px-3 py-2 font-semibold text-slate-900">${escapeHtml(h)}</th>`)
+                            .join('')}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${sec.table.rows
+                          .map(
+                            (row) => `<tr class="border-b border-slate-100">
+                              ${row
+                                .map((cell) => `<td class="px-3 py-2 text-slate-700">${escapeHtml(cell)}</td>`)
+                                .join('')}
+                            </tr>`
+                          )
+                          .join('')}
+                      </tbody>
+                    </table>
+                  </div>`
+                : ''
+            }
             ${
               sec.checklist
-                ? `<ul class="mt-2 list-disc pl-5 text-sm text-slate-700">${sec.checklist
+                ? `<ul class="mt-3 list-disc pl-5 text-sm text-slate-700 space-y-1.5">${sec.checklist
                     .map((item) => `<li>${escapeHtml(item)}</li>`)
+                    .join('')}</ul>`
+                : ''
+            }
+            ${
+              sec.inlineLinks && sec.inlineLinks.length > 0
+                ? `<ul class="mt-3 space-y-1.5 text-sm">${sec.inlineLinks
+                    .map(
+                      (il) => `<li><a href="${escapeHtml(il.route)}" class="font-semibold text-blue-600 underline">${escapeHtml(il.label)}</a> — ${escapeHtml(il.context)}</li>`
+                    )
                     .join('')}</ul>`
                 : ''
             }
           </div>`
         )
         .join('')}
-      <p class="mt-4 text-sm font-semibold text-slate-900">Key Takeaway: ${escapeHtml(art.keyTakeaway)}</p>
+      <p class="mt-5 text-sm font-semibold text-slate-900">Key Takeaway: ${escapeHtml(art.keyTakeaway)}</p>
       <div class="mt-4 flex flex-wrap items-center gap-4 text-sm font-semibold text-blue-600">
         <a href="${escapeHtml(art.primaryToolLink.route)}">${escapeHtml(art.primaryToolLink.anchorText)}</a>
         ${art.secondaryLinks

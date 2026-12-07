@@ -131,6 +131,8 @@
     { "source": "/financial-redaction", "destination": "/financial-redaction/index.html" },
     { "source": "/hipaa-medical-records", "destination": "/hipaa-medical-records/index.html" },
     { "source": "/guides", "destination": "/guides/index.html" },
+    { "source": "/guides/how-to-add-bates-numbers-to-pdf", "destination": "/guides/how-to-add-bates-numbers-to-pdf/index.html" },
+    { "source": "/guides/bates-numbering-without-adobe-acrobat", "destination": "/guides/bates-numbering-without-adobe-acrobat/index.html" },
     { "source": "/guides/how-to-bates-stamp-a-pdf-for-court-exhibits", "destination": "/guides/how-to-bates-stamp-a-pdf-for-court-exhibits/index.html" },
     { "source": "/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf", "destination": "/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf/index.html" },
     { "source": "/guides/pdf-metadata-removal-before-discovery-production", "destination": "/guides/pdf-metadata-removal-before-discovery-production/index.html" },
