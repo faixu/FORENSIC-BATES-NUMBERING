@@ -31,6 +31,7 @@ export default defineConfig(() => {
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
           'robots.txt',
+          'ads.txt',
           'sitemap.xml',
           'assets/seo/bates-before-after.svg',
           'assets/seo/redaction-before-after.svg',
@@ -91,6 +92,7 @@ export default defineConfig(() => {
             /^\/yandex_e0653b89191fb4e0\.html$/i,
             /^\/sitemap\.xml$/i,
             /^\/robots\.txt$/i,
+            /^\/ads\.txt$/i,
           ],
           runtimeCaching: [
             {

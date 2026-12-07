@@ -213,6 +213,13 @@ async function startServer() {
     res.sendFile(robotsPath);
   });
 
+  // Google AdSense ads.txt publisher verification file
+  app.get('/ads.txt', (_req: Request, res: Response) => {
+    const adsTxtPath = path.join(__dirname, 'public', 'ads.txt');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.sendFile(adsTxtPath);
+  });
+
   // llms.txt served as plain text
   app.get('/llms.txt', (_req: Request, res: Response) => {
     const llmsPath = path.join(__dirname, 'public', 'llms.txt');

@@ -5,6 +5,9 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Link: </llms.txt>; rel="llms-txt"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"
 
+/ads.txt
+  Content-Type: text/plain; charset=utf-8
+
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 
