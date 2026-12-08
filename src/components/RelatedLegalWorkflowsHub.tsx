@@ -188,7 +188,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
         <div className="space-y-2.5">
           <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
-            <span>Core Litigation PDF Suite</span>
+            <span>Legal Tools</span>
           </div>
           <ul className="space-y-2">
             {CORE_LEGAL_HUB_LINKS.map((item) => {

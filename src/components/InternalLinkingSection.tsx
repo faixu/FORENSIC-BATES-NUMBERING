@@ -90,7 +90,7 @@ interface RelatedToolsInternalLinksProps {
 export const RelatedToolsInternalLinks: React.FC<RelatedToolsInternalLinksProps> = ({
   route,
   onNavigate,
-  heading = 'Related Legal, PDF & Image Tools',
+  heading = 'Related Legal Tools, PDF Tools & Image Tools',
 }) => {
   const cleanRoute = route.replace(/\/+$/, '').toLowerCase() || '/';
   const relatedTools = getContextualRelatedToolsForRoute(cleanRoute);
@@ -151,7 +151,7 @@ export const RelatedToolsInternalLinks: React.FC<RelatedToolsInternalLinksProps>
         <summary className="flex items-center justify-between gap-3 cursor-pointer list-none text-xs font-bold text-[#0F172A]">
           <span className="inline-flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#2563EB]" />
-            <span>Explore Complete Legal, PDF &amp; Image Tools Directory (40+ Zero-Upload Tools)</span>
+            <span>Explore Complete Legal Tools, PDF Tools &amp; Image Tools Directory (40+ Zero-Upload Tools)</span>
           </span>
           <span className="text-[11px] font-semibold text-[#2563EB] group-open:underline">
             View All Internal Tool Links ▾

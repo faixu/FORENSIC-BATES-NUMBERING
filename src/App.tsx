@@ -990,7 +990,7 @@ export default function App() {
             </span>
           </a>
 
-          {/* Center Navigation: Tools ▾, PDF & Image Tools ▾, Image Tools ▾, and Guides */}
+          {/* Center Navigation: Legal Tools ▾, PDF Tools ▾, Image Tools ▾, and Guides */}
           <nav
             aria-label="Primary Navigation"
             className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-[#0F172A]"
@@ -1007,7 +1007,7 @@ export default function App() {
                 aria-controls="unified-tools-dropdown"
                 className="inline-flex items-center gap-1 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md transition-colors whitespace-nowrap shrink-0 py-1 px-1.5"
               >
-                <span>Tools</span>
+                <span>Legal Tools</span>
                 <ChevronDown
                   className={`w-4 h-4 text-slate-500 transition-transform ${
                     toolsMenuOpen ? 'rotate-180 text-[#2563EB]' : ''
@@ -1019,7 +1019,7 @@ export default function App() {
                 <div
                   id="unified-tools-dropdown"
                   role="menu"
-                  aria-label="Legal PDF Tools Menu"
+                  aria-label="Legal Tools Menu"
                   className="absolute left-0 mt-2 w-[560px] max-w-[92vw] grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-lg z-40"
                 >
                   {/* LEFT COLUMN: DISCOVERY & REDACTION */}
@@ -1445,7 +1445,7 @@ export default function App() {
               )}
             </div>
 
-            {/* Second Top-Level Header Dropdown: Categorized PDF & Image Tools ▾ Mega-Dropdown */}
+            {/* Second Top-Level Header Dropdown: Categorized PDF Tools ▾ Mega-Dropdown */}
             <div ref={pdfImageDropdownRef} className="relative">
               <button
                 type="button"
@@ -1458,7 +1458,7 @@ export default function App() {
                 aria-controls="pdf-image-tools-dropdown"
                 className="inline-flex items-center gap-1 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md transition-colors whitespace-nowrap shrink-0 py-1 px-1.5"
               >
-                <span>PDF &amp; Image Tools</span>
+                <span>PDF Tools</span>
                 <ChevronDown
                   className={`w-4 h-4 text-slate-500 transition-transform ${
                     pdfImageMenuOpen ? 'rotate-180 text-[#2563EB]' : ''
@@ -1470,7 +1470,7 @@ export default function App() {
                 <div
                   id="pdf-image-tools-dropdown"
                   role="menu"
-                  aria-label="PDF and Image Tools Mega-Menu"
+                  aria-label="PDF Tools Mega-Menu"
                   className="fixed left-1/2 -translate-x-1/2 top-[62px] w-[920px] max-w-[95vw] max-h-[82vh] overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 p-5 bg-white rounded-xl border border-slate-200 shadow-xl z-50"
                 >
                   {/* Top Quick-Filter Search Bar */}
@@ -1481,8 +1481,8 @@ export default function App() {
                         type="search"
                         value={megaMenuSearchQuery}
                         onChange={(e) => setMegaMenuSearchQuery(e.target.value)}
-                        placeholder="Filter 30+ PDF & Image tools (e.g., Merge, Compress, OCR, Word, Sign, Compare)..."
-                        aria-label="Filter 30+ PDF & Image tools"
+                        placeholder="Filter 30+ PDF tools (e.g., Merge, Compress, OCR, Word, Sign, Compare)..."
+                        aria-label="Filter 30+ PDF tools"
                         data-testid="mega-menu-search-input"
                         className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:bg-white"
                       />
@@ -1658,7 +1658,7 @@ export default function App() {
                 aria-controls="mobile-tools-accordion-list"
                 className="w-full flex items-center justify-between px-2 py-2 text-sm font-bold text-[#0F172A] rounded-lg hover:bg-[#F8FAFC]"
               >
-                <span>Tools</span>
+                <span>Legal Tools</span>
                 <ChevronDown
                   className={`w-4 h-4 text-slate-500 transition-transform ${
                     mobileToolsAccordionOpen ? 'rotate-180 text-[#2563EB]' : ''
@@ -1896,7 +1896,7 @@ export default function App() {
               )}
             </div>
 
-            {/* Mobile Collapsible Section: PDF & Image Tools */}
+            {/* Mobile Collapsible Section: PDF Tools */}
             <div className="pt-2 border-t border-slate-100">
               <button
                 type="button"
@@ -1905,7 +1905,7 @@ export default function App() {
                 aria-controls="mobile-pdf-image-accordion-list"
                 className="w-full flex items-center justify-between px-2 py-2 text-sm font-bold text-[#0F172A] rounded-lg hover:bg-[#F8FAFC]"
               >
-                <span>PDF &amp; Image Tools</span>
+                <span>PDF Tools</span>
                 <ChevronDown
                   className={`w-4 h-4 text-slate-500 transition-transform ${
                     mobilePdfImageAccordionOpen ? 'rotate-180 text-[#2563EB]' : ''
@@ -1923,8 +1923,8 @@ export default function App() {
                       type="search"
                       value={megaMenuSearchQuery}
                       onChange={(e) => setMegaMenuSearchQuery(e.target.value)}
-                      placeholder="Filter 30+ PDF & Image tools..."
-                      aria-label="Filter PDF and Image tools on mobile"
+                      placeholder="Filter 30+ PDF tools..."
+                      aria-label="Filter PDF tools on mobile"
                       className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A]"
                     />
                   </div>
@@ -3134,10 +3134,10 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white pt-10 pb-8 px-6">
         <div className="max-w-[1380px] mx-auto text-xs text-slate-500">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 pb-8">
-            {/* Column 1: Core Legal PDF Tools */}
+            {/* Column 1: Core Legal Tools */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Legal PDF Tools
+                Legal Tools
               </h2>
               <ul className="space-y-2">
                 {[
@@ -3202,10 +3202,10 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 3: Organize & Optimize PDF */}
+            {/* Column 3: PDF Tools — Organize & Optimize */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Organize &amp; Optimize
+                PDF Tools: Organize
               </h2>
               <ul className="space-y-2">
                 {(
@@ -3239,10 +3239,10 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 4: Convert PDF & Images */}
+            {/* Column 4: PDF Tools — Convert */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Convert PDF &amp; Images
+                PDF Tools: Convert
               </h2>
               <ul className="space-y-2">
                 {(
@@ -3280,10 +3280,10 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 5: Edit, Sign & Security */}
+            {/* Column 5: PDF Tools — Edit, Sign & Security */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Edit, Sign &amp; Security
+                PDF Tools: Edit &amp; Sign
               </h2>
               <ul className="space-y-2">
                 {(
