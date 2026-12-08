@@ -26,7 +26,14 @@ import {
   isComparisonRoute,
   isHighIntentPresetRoute,
 } from './asymmetricSeoData';
-import { buildAsymmetricJsonLdGraph } from '../utils/seoJsonLd';
+import {
+  buildAsymmetricJsonLdGraph,
+  LEGALBATES_ORGANIZATION_SCHEMA,
+} from '../utils/seoJsonLd';
+import {
+  getGeoAeoBundleForRoute,
+  mergeDeduplicatedFaqs,
+} from './geoAeoContent';
 
 export interface ContextualServiceInternalLink {
   roleLabel: string;
@@ -2745,6 +2752,10 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
   const def = getRouteSeoPageDefinition(rawRoute);
   const matchedGuide = getGuideArticleByRoute(def.route);
   const proofProfile = getProofAndTrustForRoute(def.route);
+  const geoAeo = getGeoAeoBundleForRoute(def.route);
+  const synchronizedFaqs = matchedGuide
+    ? def.faqs
+    : mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
   const canonicalUrl =
     def.route === '/'
       ? 'https://www.legalbates.com/'
@@ -2754,6 +2765,7 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
     const breadcrumbSchema = buildBreadcrumbJsonLdForRoute(def.route);
     const routeKeywordsString = [def.primaryKeyword, ...def.secondaryKeywords].join(', ');
     const graph: Array<Record<string, unknown>> = [
+      LEGALBATES_ORGANIZATION_SCHEMA,
       breadcrumbSchema,
       {
         '@type': 'CollectionPage',
@@ -2763,6 +2775,9 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
         url: canonicalUrl,
         keywords: routeKeywordsString,
         description: def.description,
+        publisher: {
+          '@id': 'https://www.legalbates.com/#organization',
+        },
       },
       ...GUIDE_HUB_ARTICLES.map((article) => ({
         '@type': 'Article',
@@ -2771,19 +2786,22 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
         description: article.metaDescription || article.summary,
         url: `https://www.legalbates.com/guides/${article.slug}`,
         datePublished: '2026-12-07',
-        dateModified: '2026-12-07',
+        dateModified: '2026-12-08',
         author: {
           '@type': 'Organization',
           name: proofProfile.authorName,
           url: 'https://www.legalbates.com/about',
         },
+        publisher: {
+          '@id': 'https://www.legalbates.com/#organization',
+        },
       })),
     ];
-    if (def.faqs.length > 0) {
+    if (synchronizedFaqs.length > 0) {
       graph.push({
         '@type': 'FAQPage',
         '@id': `${canonicalUrl}#faq`,
-        mainEntity: def.faqs.map((f) => ({
+        mainEntity: synchronizedFaqs.map((f) => ({
           '@type': 'Question',
           name: f.question,
           acceptedAnswer: {
@@ -2810,7 +2828,7 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
     description: def.description,
     h1: def.h1,
     keywords: [def.primaryKeyword, ...def.secondaryKeywords],
-    faqs: def.faqs,
+    faqs: synchronizedFaqs,
     isGuideArticle: Boolean(matchedGuide),
     articleHeadline: matchedGuide?.title,
     articleImageSrc: proofProfile.comparisonImage.src,
@@ -3073,12 +3091,86 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
         </section>`
       : '';
 
+  const geoAeo = getGeoAeoBundleForRoute(def.route);
+  const synchronizedFaqs = matchedGuide
+    ? def.faqs
+    : mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
+
+  const aeoDirectAnswersHtml = `<section aria-label="Direct Answers and Local-Browser Architecture" class="mt-10 space-y-6">
+          <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200">
+            <p class="text-sm font-medium text-slate-900 leading-relaxed">${escapeHtml(geoAeo.entitySummary)}</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            ${geoAeo.directAnswers
+              .map(
+                (block) => `<article class="p-6 bg-white rounded-2xl border border-slate-200">
+                  <h2 class="text-lg font-bold text-slate-900">${escapeHtml(block.questionHeading)}</h2>
+                  <p class="text-sm text-slate-700 mt-2 leading-relaxed">${escapeHtml(block.directAnswer)}</p>
+                </article>`
+              )
+              .join('\n')}
+          </div>
+        </section>`;
+
+  const geoComparisonAndSpecsHtml = !matchedComparison
+    ? `<section aria-label="Architecture Comparison and Technical Specifications" class="mt-10 space-y-6">
+          <div class="p-6 bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <h2 class="text-xl font-bold text-slate-900">${escapeHtml(geoAeo.comparisonTitle)}</h2>
+            <table class="w-full mt-4 text-left border-collapse border border-slate-200 text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                  <th scope="col" class="px-4 py-3 font-semibold text-slate-900">Evaluation Criterion</th>
+                  <th scope="col" class="px-4 py-3 font-semibold text-blue-700">LegalBates (Client-Side Browser)</th>
+                  <th scope="col" class="px-4 py-3 font-semibold text-slate-700">Cloud E-Discovery (Logikcull / Everlaw)</th>
+                  <th scope="col" class="px-4 py-3 font-semibold text-slate-700">Desktop Adobe Acrobat Pro</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${geoAeo.comparisonRows
+                  .map(
+                    (row) => `<tr class="border-b border-slate-100">
+                      <th scope="row" class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(row.criterion)}</th>
+                      <td class="px-4 py-3 text-slate-900">${escapeHtml(row.legalBates)}</td>
+                      <td class="px-4 py-3 text-slate-600">${escapeHtml(row.cloudEDiscovery)}</td>
+                      <td class="px-4 py-3 text-slate-600">${escapeHtml(row.adobeAcrobat)}</td>
+                    </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="p-6 bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <h2 class="text-xl font-bold text-slate-900">${escapeHtml(geoAeo.techSpecsTitle)}</h2>
+            <table class="w-full mt-4 text-left border-collapse border border-slate-200 text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                  <th scope="col" class="px-4 py-3 font-semibold text-slate-900">Parameter</th>
+                  <th scope="col" class="px-4 py-3 font-semibold text-slate-900">Supported Specification</th>
+                  <th scope="col" class="px-4 py-3 font-semibold text-slate-700">Legal &amp; Compliance Impact</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${geoAeo.techSpecs
+                  .map(
+                    (spec) => `<tr class="border-b border-slate-100">
+                      <th scope="row" class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(spec.parameter)}</th>
+                      <td class="px-4 py-3 font-mono text-xs text-slate-900">${escapeHtml(spec.specification)}</td>
+                      <td class="px-4 py-3 text-slate-600">${escapeHtml(spec.complianceImpact)}</td>
+                    </tr>`
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>`
+    : '';
+
   const faqsHtml =
-    def.faqs.length > 0
+    synchronizedFaqs.length > 0
       ? `<section aria-label="Frequently Asked Questions" class="mt-10">
           <h2 class="text-2xl font-bold text-slate-900">Frequently Asked Questions</h2>
           <div class="mt-4 space-y-4">
-            ${def.faqs
+            ${synchronizedFaqs
               .map(
                 (faq) => `<div class="p-4 bg-white rounded-xl border border-slate-200">
                   <h3 class="text-base font-bold text-slate-900">${escapeHtml(faq.question)}</h3>
@@ -3097,17 +3189,16 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             <span>LegalPDFTools (LegalBates)</span>
           </a>
           <nav aria-label="Primary Navigation" class="flex items-center gap-6 text-sm font-medium text-slate-700">
-            <a href="/bates-stamp-pdf">Bates Stamp PDF</a>
+            <a href="/bates-stamp-pdf">Legal Tools</a>
+            <a href="/merge-pdf">PDF Tools</a>
+            <a href="/compress-image">Image Tools</a>
             <a href="/redact-pdf">Permanent PDF Redaction</a>
-            <a href="/court-exhibits">Court Exhibits</a>
-            <a href="/discovery-productions">Discovery Productions</a>
             <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
             <a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a>
-            <a href="/image-resizer">Image Resizer</a>
             <a href="/guides">Guides</a>
+            <a href="/about">About</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
-            <a href="/about">About</a>
             <a href="/contact">Contact</a>
           </nav>
         </div>
@@ -3124,9 +3215,11 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             <a href="${escapeHtml(def.primaryActionRoute)}" class="inline-block px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg">${escapeHtml(def.primaryActionLabel)}</a>
           </div>
         </section>
+        ${aeoDirectAnswersHtml}
         ${presetWorkflowHtml}
         ${comparisonTableHtml}
         ${guidesArticlesHtml}
+        ${geoComparisonAndSpecsHtml}
         ${proofAndTrustHtml}
         ${examplesHtml}
         ${contextualLinksHtml}
@@ -3145,6 +3238,8 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             <a href="/compare/legalbates-vs-xodo-pdf-redaction">vs. Xodo PDF</a>
             <a href="/guides/how-client-side-redaction-works">How Client-Side Redaction Works</a>
             <a href="/guides">Guides</a>
+            <a href="/llms.txt">llms.txt</a>
+            <a href="/llms-full.txt">llms-full.txt</a>
             <a href="/about">About</a>
             <a href="/privacy">Privacy Policy</a>
             <a href="/terms">Terms of Use</a>
@@ -3202,14 +3297,12 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
     `<meta name="twitter:description" content="${escapeHtml(def.description)}" />`
   );
 
-  // Replace JSON-LD block in <head> when non-homepage route is rendered
-  if (def.route !== '/') {
-    const jsonLdString = JSON.stringify(buildRouteJsonLdGraph(def.route), null, 2);
-    html = html.replace(
-      /<script type="application\/ld\+json">[\s\S]*?<\/script>/i,
-      `<script id="dynamic-route-jsonld" type="application/ld+json">\n${jsonLdString}\n    </script>`
-    );
-  }
+  // Inject complete route-specific JSON-LD @graph (Organization, SoftwareApplication/Article, HowTo, FAQPage, BreadcrumbList) on every route including '/'
+  const jsonLdString = JSON.stringify(buildRouteJsonLdGraph(def.route), null, 2);
+  html = html.replace(
+    /<script(?:\s+id="dynamic-route-jsonld")?\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+    `<script id="dynamic-route-jsonld" type="application/ld+json">\n${jsonLdString}\n    </script>`
+  );
 
   // Replace <div id="root">...</div> before <script type="module"
   html = html.replace(

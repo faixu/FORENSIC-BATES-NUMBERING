@@ -21,6 +21,7 @@ export default defineConfig(() => {
           'BingSiteAuth.xml',
           'yandex_e0653b89191fb4e0.html',
           'llms.txt',
+          'llms-full.txt',
           'index.md',
           '404.html',
           '.well-known/mcp/server-card.json',
@@ -87,6 +88,7 @@ export default defineConfig(() => {
             /^\/health/,
             /^\/\.well-known\//,
             /^\/llms\.txt$/i,
+            /^\/llms-full\.txt$/i,
             /^\/index\.md$/i,
             /^\/google272431db41c0e72c\.html$/,
             /^\/BingSiteAuth\.xml$/i,
@@ -283,6 +285,24 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/pdfjs-dist')) {
+              return 'pdfjs-vendor';
+            }
+            if (id.includes('node_modules/pdf-lib') || id.includes('node_modules/@pdf-lib')) {
+              return 'pdf-lib-vendor';
+            }
+            if (id.includes('node_modules/lucide-react')) {
+              return 'icons-vendor';
+            }
+            return undefined;
+          },
+        },
       },
     },
     server: {

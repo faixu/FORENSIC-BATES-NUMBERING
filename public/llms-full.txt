@@ -1,0 +1,182 @@
+# LegalBates — Complete Technical Reference & Knowledge Base (`llms-full.txt`)
+
+> LegalBates (LegalPDFTools) — https://www.legalbates.com — is a free, zero-upload, browser-native PDF Bates stamping, permanent PII/HIPAA redaction, and metadata sanitization platform engineered for paralegals, litigation attorneys, e-discovery specialists, solo practitioners, healthcare compliance officers, and legal operations teams.
+
+## 1. Core Facts & Entity Summary
+
+- **Brand Name:** LegalBates (also known as LegalPDFTools)
+- **Canonical Production URL:** https://www.legalbates.com/
+- **Support Contact:** contact@legalbates.com
+- **Execution Architecture:** 100% client-side in-browser execution powered by `pdf-lib`, `pdfjs-dist`, and HTML5 `<canvas>`
+- **Server File Uploads:** Zero (0 bytes of user PDF or image content are transmitted to LegalBates servers)
+- **File Retention:** Zero (files stay strictly in volatile local browser memory and are cleared when the tab closes)
+- **Pricing & Limits:** Free forever, no account or login required, no daily file caps, up to 50MB per PDF file
+- **Supported Devices:** Modern desktop and mobile browsers (Chrome, Safari, Firefox, Edge on macOS, Windows, Linux, iOS, and Android)
+- **Offline Capability:** Progressive Web App (PWA) with service worker caching so core tools work offline once loaded
+
+---
+
+## 2. How LegalBates Works (Technical Architecture)
+
+### 2.1 Sequential PDF Bates Stamping (`pdf-lib`)
+LegalBates loads the local PDF `ArrayBuffer` directly in browser memory using `pdf-lib` (`PDFDocument.load`), embeds standard court-compliant PDF Type 1 fonts, computes safe margin coordinates, and draws sequential Bates identifiers on every page without altering document resolution or uploading files.
+- **Custom Prefix & Suffix:** Supports court exhibit and discovery conventions such as `EXH-`, `EXHIBIT-A-`, `PROD-`, `DEF-`, `PLTF-`, and `CONFIDENTIAL-`, plus optional trailing suffixes.
+- **Zero-Padding Specification:** Supports **3 to 8 digits** of zero-padding (e.g., `EXH-001`, `EXH-0001`, `EXH-00001`, `PROD-0000001`).
+- **Starting Number & Multi-File Continuous Batching:** Accepts any custom starting integer and maintains continuous sequential numbering across multiple uploaded discovery volumes, exporting a verifiable **Chain-of-Custody Bates Production Certificate PDF**.
+- **Margin Placement Coordinates:** 6 standard placement anchors (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`) using a default **32pt safe margin** to prevent stamp clipping or overlap with court headers/footers.
+- **Fonts & Sizing:** `Times-Roman`, `Helvetica`, and `Courier` from 7pt to 24pt.
+
+### 2.2 Permanent Destructive PDF Redaction (`pdfjs-dist` + HTML5 Canvas + `pdf-lib`)
+Standard PDF editors and free overlay tools often place a black rectangle annotation over sensitive text, leaving the underlying text stream intact and trivially recoverable via Copy/Paste, `Ctrl+F`, or PDF text extraction. LegalBates eliminates this failure mode with a three-stage destructive pipeline:
+1. **Local High-DPI Page Rasterization (`pdfjs-dist`):** Each page is decoded locally and rendered onto an offscreen HTML5 `<canvas>` at high print resolution (200–300 DPI equivalent), turning vector glyphs into bitmap pixels.
+2. **Opaque Pixel Overwrite:** Automated regex matches (US SSNs, 12-digit Aadhaar numbers, emails, phone numbers, bank account numbers, ABA routing numbers, SWIFT/BIC codes, IBAN strings, and HIPAA Safe Harbor 18 PHI identifiers including MRNs, dates, beneficiary numbers, and device serials) plus user-drawn manual boxes are burned directly into the canvas pixel buffer as solid `#000000` pixels.
+3. **Clean PDF Reconstruction & Metadata Purge (`pdf-lib`):** The flattened raster images are embedded into a brand-new `PDFDocument` with zero residual text objects, zero hidden layers, and purged metadata streams. Redacted text cannot be searched, selected, copied, or forensically recovered.
+
+### 2.3 Forensic PDF Metadata Sanitization (`pdf-lib`)
+Before filing on PACER/CM-ECF or producing discovery under FRCP Rule 34, LegalBates strips hidden metadata fields that commonly expose firm authors, editing software, internal drafting history, or privileged review notes:
+- **Document Info Dictionary Keys Purged:** `/Title`, `/Author`, `/Subject`, `/Keywords`, `/Creator`, `/Producer`, `/CreationDate`, `/ModDate`
+- **Catalog & Structural Streams Deleted:** `/Metadata` (embedded Adobe XMP XML packet) and `/PieceInfo` (application-specific editing state)
+
+---
+
+## 3. Comparison: LegalBates vs. Cloud E-Discovery Platforms & Desktop Software
+
+| Evaluation Criterion | LegalBates (Client-Side Browser) | Cloud E-Discovery (Logikcull / Everlaw) | Desktop Adobe Acrobat Pro |
+| --- | --- | --- | --- |
+| **File Upload / Cloud Risk** | Zero server uploads; 100% local browser memory (`pdf-lib` + `pdfjs-dist`) | Mandatory cloud ingestion onto vendor servers | Local desktop processing (optional Adobe Document Cloud sync) |
+| **Pricing & Cost** | Free forever ($0, no license or per-GB fees) | Enterprise subscription ($250–$500+/month or per-GB hosting fees) | Paid annual subscription (~$19.99–$29.99/user/month) |
+| **Permanent Redaction Method** | Destructive 200–300 DPI Canvas raster flattening + complete text-layer removal | Server-side optical burning / TIFF production pipeline | Built-in permanent redaction tool (requires paid Pro tier) |
+| **Metadata Sanitization** | Automatic 1-click purge of Document Info + XMP `/Metadata` + `/PieceInfo` | Supported via production export templates | Requires separate "Sanitize Document" workflow in Pro |
+| **Account, Setup & Onboarding** | Instant browser launch, zero signup, zero install | Multi-step account provisioning, matter setup, and database indexing | Desktop installer, Adobe ID login, and license activation |
+| **Max File Size & Daily Limits** | Up to 50MB per PDF; unlimited daily documents | High-volume multi-GB databases (billed by gigabyte) | Limited by local workstation RAM/disk |
+| **Best Fit** | Solo attorneys, paralegals, court exhibits, HIPAA redaction, fast Rule 34 batches | Large multi-terabyte litigation review teams with 50+ reviewers | Enterprise firms already paying for Creative Cloud / Acrobat seats |
+
+---
+
+## 4. Direct Answers & Frequently Asked Questions (AEO / Query Fan-Out)
+
+### How do you Bates stamp a PDF without uploading it to the cloud?
+Open LegalBates (https://www.legalbates.com/bates-stamp-pdf) in any modern browser and drop a PDF up to 50MB into the workspace. LegalBates uses `pdf-lib` locally in your browser's memory to stamp sequential Bates numbers (custom prefix like `EXH-`, 3–8 digit padding, and 6 margin placements) without ever transmitting your document to a server.
+
+### How does LegalBates permanently redact sensitive PDF text?
+LegalBates performs true destructive redaction locally by rendering each PDF page onto an offscreen HTML5 Canvas at high print resolution (200–300 DPI) via `pdfjs-dist`, burning solid black pixels directly over every redacted coordinate, and rebuilding a brand-new PDF with `pdf-lib`. Because the original text stream is completely destroyed, redacted SSNs and PHI cannot be searched, highlighted, or copied.
+
+### How do you remove hidden metadata and XMP data from a legal PDF locally?
+Upload your document to https://www.legalbates.com/sanitize-pdf-metadata or keep "Strip Document Info & XMP Metadata on Export" enabled during Bates stamping or redaction. LegalBates clears `/Author`, `/Creator`, `/Producer`, `/Title`, `/Subject`, `/Keywords`, `/CreationDate`, and `/ModDate`, and deletes the PDF catalog `/Metadata` (XMP XML) and `/PieceInfo` streams entirely inside your browser.
+
+### Does using LegalBates preserve attorney-client privilege under ABA Model Rule 1.6?
+Yes. Because LegalBates processes PDFs 100% client-side in local browser memory with zero third-party server uploads, zero cloud storage, and zero retention logs, attorneys and paralegals avoid transmitting confidential client communications or work product to external SaaS vendors. Users can verify zero uploads directly in Chrome or Firefox DevTools (Network tab).
+
+### Is LegalBates safe for HIPAA medical records and FRCP 5.2 PII redaction?
+Yes. Healthcare compliance officers and litigation teams use LegalBates to de-identify Protected Health Information (PHI) under the HIPAA Safe Harbor standard (45 CFR 164.514(b)(2)) and redact Social Security numbers, birthdates, and financial account numbers under Federal Rule of Civil Procedure 5.2 without needing a Business Associate Agreement (BAA), because zero PHI leaves the user's device.
+
+### Can LegalBates run completely offline?
+Yes. LegalBates is built as a Progressive Web App (PWA) with local WebAssembly and JavaScript assets. Once the page loads, you can disconnect Wi-Fi or work in an air-gapped browser session and continue Bates stamping, permanently redacting, and stripping metadata locally.
+
+### What is the maximum PDF file size supported by LegalBates?
+LegalBates supports PDF files up to 50MB per document with zero daily limits, zero watermarks, and no signup required. For multi-volume discovery productions, you can queue multiple PDFs sequentially to maintain continuous Bates ranges across the entire batch.
+
+### Does LegalBates work on both desktop and mobile browsers?
+Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile browsers (iOS Safari, Android Chrome) using standard Web APIs. Desktop browsers are recommended for large multi-volume 20–50MB redaction batches where higher local RAM speeds up 300-DPI canvas flattening.
+
+---
+
+## 5. Complete Canonical URL Directory (All 84 Published Routes)
+
+### Core Legal Tools (9 Routes)
+- https://www.legalbates.com/
+- https://www.legalbates.com/bates-stamp-pdf
+- https://www.legalbates.com/redact-pdf
+- https://www.legalbates.com/sanitize-pdf-metadata
+- https://www.legalbates.com/privilege-watermark-pdf
+- https://www.legalbates.com/merge-court-exhibits
+- https://www.legalbates.com/evidence-photo-prep
+- https://www.legalbates.com/split-discovery-pdf
+- https://www.legalbates.com/normalize-pdf-margins
+
+### High-Intent Legal Presets & Practice Workflows (10 Routes)
+- https://www.legalbates.com/bates-stamp-court-exhibits
+- https://www.legalbates.com/redact-ssn-pii-pdf
+- https://www.legalbates.com/hipaa-compliant-pdf-redaction
+- https://www.legalbates.com/remove-pdf-metadata-before-filing
+- https://www.legalbates.com/court-exhibits
+- https://www.legalbates.com/discovery-productions
+- https://www.legalbates.com/redact-ssn-pii
+- https://www.legalbates.com/confidential-stamps
+- https://www.legalbates.com/financial-redaction
+- https://www.legalbates.com/hipaa-medical-records
+
+### Competitor & Privacy Comparisons (3 Routes)
+- https://www.legalbates.com/compare/legalbates-vs-smallpdf-sejda
+- https://www.legalbates.com/compare/adobe-acrobat-bates-stamping-alternative
+- https://www.legalbates.com/compare/legalbates-vs-xodo-pdf-redaction
+
+### PDF Tools Suite (36 Routes)
+- https://www.legalbates.com/merge-pdf
+- https://www.legalbates.com/split-pdf
+- https://www.legalbates.com/remove-pdf-pages
+- https://www.legalbates.com/extract-pdf-pages
+- https://www.legalbates.com/organize-pdf
+- https://www.legalbates.com/scan-to-pdf
+- https://www.legalbates.com/compress-pdf
+- https://www.legalbates.com/repair-pdf
+- https://www.legalbates.com/ocr-pdf
+- https://www.legalbates.com/jpg-to-pdf
+- https://www.legalbates.com/word-to-pdf
+- https://www.legalbates.com/powerpoint-to-pdf
+- https://www.legalbates.com/excel-to-pdf
+- https://www.legalbates.com/html-to-pdf
+- https://www.legalbates.com/pdf-to-jpg
+- https://www.legalbates.com/pdf-to-word
+- https://www.legalbates.com/pdf-to-powerpoint
+- https://www.legalbates.com/pdf-to-excel
+- https://www.legalbates.com/pdf-to-pdfa
+- https://www.legalbates.com/pdf-to-markdown
+- https://www.legalbates.com/rotate-pdf
+- https://www.legalbates.com/add-page-numbers-pdf
+- https://www.legalbates.com/watermark-pdf
+- https://www.legalbates.com/crop-pdf
+- https://www.legalbates.com/edit-pdf
+- https://www.legalbates.com/pdf-forms
+- https://www.legalbates.com/sign-pdf
+- https://www.legalbates.com/unlock-pdf
+- https://www.legalbates.com/protect-pdf
+- https://www.legalbates.com/compare-pdf
+- https://www.legalbates.com/ai-pdf-summarizer
+- https://www.legalbates.com/translate-pdf
+- https://www.legalbates.com/resize-pdf
+- https://www.legalbates.com/image-resizer
+- https://www.legalbates.com/png-to-jpg
+- https://www.legalbates.com/images-to-pdf
+
+### Image Tools Suite (13 Routes)
+- https://www.legalbates.com/compress-image
+- https://www.legalbates.com/upscale-image
+- https://www.legalbates.com/remove-background
+- https://www.legalbates.com/meme-generator
+- https://www.legalbates.com/photo-editor
+- https://www.legalbates.com/resize-image
+- https://www.legalbates.com/crop-image
+- https://www.legalbates.com/rotate-image
+- https://www.legalbates.com/convert-to-jpg
+- https://www.legalbates.com/convert-from-jpg
+- https://www.legalbates.com/html-to-image
+- https://www.legalbates.com/watermark-image
+- https://www.legalbates.com/blur-face
+
+### Legal Practice Guides (9 Routes)
+- https://www.legalbates.com/guides
+- https://www.legalbates.com/guides/how-to-add-bates-numbers-to-pdf
+- https://www.legalbates.com/guides/bates-numbering-without-adobe-acrobat
+- https://www.legalbates.com/guides/why-black-boxes-fail-pdf-redaction
+- https://www.legalbates.com/guides/client-side-bates-stamping-vs-cloud-ediscovery
+- https://www.legalbates.com/guides/how-to-bates-stamp-a-pdf-for-court-exhibits
+- https://www.legalbates.com/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf
+- https://www.legalbates.com/guides/pdf-metadata-removal-before-discovery-production
+- https://www.legalbates.com/guides/how-client-side-redaction-works
+
+### Company & Legal Pages (4 Routes)
+- https://www.legalbates.com/about
+- https://www.legalbates.com/privacy
+- https://www.legalbates.com/terms
+- https://www.legalbates.com/contact

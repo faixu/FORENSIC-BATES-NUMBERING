@@ -1,6 +1,5 @@
 import { PDFDocument, PDFName, StandardFonts, rgb, type PDFFont } from 'pdf-lib';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import type * as PdfJsNamespace from 'pdfjs-dist';
 import {
   calculateBatesPosition,
   formatBatesLabel,
@@ -11,11 +10,32 @@ import {
   type StampFontFamily,
 } from './legalWorkflows';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+let pdfJsLoaderPromise: Promise<typeof PdfJsNamespace> | null = null;
+
+/**
+ * Memoized on-demand loader for pdfjs-dist and its web worker.
+ * Defers downloading the ~380KB PDF worker until a user actually uploads or previews a PDF,
+ * protecting initial LCP, FCP, and INP without affecting live preview latency.
+ */
+async function getPdfJs(): Promise<typeof PdfJsNamespace> {
+  if (!pdfJsLoaderPromise) {
+    pdfJsLoaderPromise = Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]).then(([pdfjsMod, workerMod]) => {
+      if (!pdfjsMod.GlobalWorkerOptions.workerSrc) {
+        pdfjsMod.GlobalWorkerOptions.workerSrc = workerMod.default;
+      }
+      return pdfjsMod;
+    });
+  }
+  return pdfJsLoaderPromise;
+}
 
 export async function loadPdfJsDocument(
   data: Uint8Array
-): Promise<pdfjsLib.PDFDocumentProxy> {
+): Promise<PdfJsNamespace.PDFDocumentProxy> {
+  const pdfjsLib = await getPdfJs();
   // Pass a copy of Uint8Array so pdfjs worker transfer doesn't detach the caller's buffer
   const cloned = new Uint8Array(data);
   const loadingTask = pdfjsLib.getDocument({
@@ -68,7 +88,7 @@ export function sanitizePdfLibDocumentMetadata(pdfDoc: PDFDocument): void {
 }
 
 export async function extractPdfTextItems(
-  pdfProxy: pdfjsLib.PDFDocumentProxy
+  pdfProxy: PdfJsNamespace.PDFDocumentProxy
 ): Promise<ExtractedTextItem[]> {
   const extracted: ExtractedTextItem[] = [];
 

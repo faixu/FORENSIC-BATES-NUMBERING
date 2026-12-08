@@ -2,10 +2,11 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Reusable Schema.org JSON-LD builder generating valid rich-snippet graphs:
- * - SoftwareApplication (with BusinessApplication, operatingSystem: "Any", free USD Offer)
- * - FAQPage (1:1 synced with visible route Q&A)
- * - HowTo (3-step client-side workflow: Select PDF -> Configure Bates/Redaction -> Download Flattened PDF)
+ * Reusable Schema.org JSON-LD builder generating valid rich-snippet & GEO/AEO graphs:
+ * - Organization (LegalBates / LegalPDFTools canonical publisher entity)
+ * - SoftwareApplication (BusinessApplication, operatingSystem: "Any", featureList, browserRequirements, free USD Offer)
+ * - HowTo (4-step client-side workflow: Upload locally -> Configure -> Preview -> Download)
+ * - FAQPage (1:1 synchronized word-for-word with visible route Q&A blocks)
  * - BreadcrumbList (and Article for /guides/* routes)
  */
 
@@ -34,20 +35,58 @@ export interface BuildAsymmetricJsonLdOptions {
   breadcrumbItems?: Array<{ name: string; item: string }>;
   howToName?: string;
   howToSteps?: SeoHowToStep[];
+  featureList?: string[];
 }
+
+export const LEGALBATES_ORGANIZATION_SCHEMA: Record<string, unknown> = {
+  '@type': 'Organization',
+  '@id': 'https://www.legalbates.com/#organization',
+  name: 'LegalBates',
+  alternateName: 'LegalPDFTools',
+  url: 'https://www.legalbates.com/',
+  logo: 'https://www.legalbates.com/favicon.svg',
+  email: 'contact@legalbates.com',
+  description:
+    'Free, zero-upload browser-native legal PDF software for sequential Bates stamping, permanent 300-DPI PII/HIPAA redaction, and forensic metadata sanitization.',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '548 Market St, Suite 38410',
+    addressLocality: 'San Francisco',
+    addressRegion: 'CA',
+    postalCode: '94104',
+    addressCountry: 'US',
+  },
+  sameAs: [
+    'https://github.com/legalbates',
+    'https://www.linkedin.com/company/legalbates',
+    'https://x.com/legalbates',
+  ],
+};
+
+export const DEFAULT_SOFTWARE_FEATURE_LIST: string[] = [
+  '100% client-side in-browser execution using pdf-lib, pdfjs-dist, and HTML5 Canvas with zero server uploads and zero file retention',
+  'Sequential PDF Bates numbering with custom prefix (e.g., EXH-, PROD-), optional suffix, custom start number, 3-8 digit zero-padding, and 6 safe margin placements',
+  'Destructive 200-300 DPI HTML5 Canvas raster-flattened permanent PDF redaction that removes underlying text streams for SSN, PII, financial, and HIPAA Safe Harbor 18 PHI compliance',
+  'Forensic PDF metadata sanitizer stripping /Author, /Creator, /Producer, /Title, /Subject, /Keywords, /CreationDate, /ModDate, XMP /Metadata XML, and /PieceInfo',
+  'Free forever with no signup, no daily limits, offline PWA capability, and local processing for PDF files up to 50MB',
+];
 
 export const DEFAULT_CLIENT_SIDE_HOWTO_STEPS: SeoHowToStep[] = [
   {
-    name: 'Select PDF Locally',
-    text: 'Drag and drop your legal or medical PDF (up to 50 MB) into the browser workspace. Files stay strictly in local browser memory with zero server uploads.',
+    name: 'Select PDF Locally in Your Browser',
+    text: 'Drag and drop your legal or medical PDF (up to 50MB) into the browser workspace. Files remain strictly in local browser memory with zero server uploads.',
   },
   {
-    name: 'Configure Bates Numbering, Redaction, or Metadata Scrubbing',
-    text: 'Choose your Bates prefix, zero-padding, and margin placement, run automated SSN/PII or HIPAA Safe Harbor redaction detection, or enable forensic Document Info and XMP metadata stripping.',
+    name: 'Configure Bates Prefix, Padding, Redactions, or Metadata Scrubbing',
+    text: 'Set your Bates prefix (such as EXH- or PROD-), starting number, 3-8 digit zero-padding, and margin placement, run automated SSN/PII or HIPAA Safe Harbor detection, or enable Document Info and XMP metadata sanitization.',
+  },
+  {
+    name: 'Preview Live Canvas Output',
+    text: 'Inspect the live rendered PDF page preview to verify Bates stamp coordinates, safe 32pt margins, and every staged redaction box before exporting.',
   },
   {
     name: 'Download Flattened & Sanitized PDF',
-    text: 'Export your court-ready Bates-stamped or permanently raster-flattened PDF instantly from your browser with zero watermarks, zero daily limits, and zero server retention.',
+    text: 'Export your court-ready Bates-stamped or permanently raster-flattened PDF instantly from browser memory with zero watermarks, zero daily limits, and zero server retention.',
   },
 ];
 
@@ -61,7 +100,7 @@ export function buildAsymmetricJsonLdGraph(
 ): Record<string, unknown> {
   const canonicalUrl = buildCanonicalUrl(options.route);
   const keywordsStr = options.keywords.filter(Boolean).join(', ');
-  const graph: Array<Record<string, unknown>> = [];
+  const graph: Array<Record<string, unknown>> = [LEGALBATES_ORGANIZATION_SCHEMA];
 
   if (options.breadcrumbItems && options.breadcrumbItems.length > 0) {
     graph.push({
@@ -93,16 +132,14 @@ export function buildAsymmetricJsonLdGraph(
         ? `https://www.legalbates.com${options.articleImageSrc}`
         : 'https://www.legalbates.com/assets/seo/redaction-before-after.svg',
       datePublished: '2026-12-07',
-      dateModified: '2026-12-07',
+      dateModified: '2026-12-08',
       author: {
         '@type': 'Organization',
         name: options.authorName || 'LegalBates Legal Engineering Team',
         url: 'https://www.legalbates.com/about',
       },
       publisher: {
-        '@type': 'Organization',
-        name: 'LegalBates (LegalPDFTools)',
-        url: 'https://www.legalbates.com/',
+        '@id': 'https://www.legalbates.com/#organization',
       },
     });
   } else {
@@ -110,16 +147,22 @@ export function buildAsymmetricJsonLdGraph(
       '@type': 'SoftwareApplication',
       '@id': `${canonicalUrl}#software`,
       name: options.title,
-      alternateName: 'LegalBates',
+      alternateName: 'LegalBates (LegalPDFTools)',
       headline: options.h1,
       url: canonicalUrl,
       keywords: keywordsStr,
       applicationCategory: 'BusinessApplication',
-      applicationSubCategory: options.schemaSubCategory || 'Legal Document Processing & PDF Redaction',
+      applicationSubCategory:
+        options.schemaSubCategory || 'Legal Document Processing, Bates Numbering & PDF Redaction',
       operatingSystem: 'Any',
-      browserRequirements: 'Requires HTML5 Canvas and WebAssembly-capable browser',
+      browserRequirements: 'Requires JavaScript, HTML5 Canvas, and WebAssembly-capable browser',
+      softwareVersion: '2.6',
       isAccessibleForFree: true,
       description: options.description,
+      featureList:
+        options.featureList && options.featureList.length > 0
+          ? options.featureList
+          : DEFAULT_SOFTWARE_FEATURE_LIST,
       offers: {
         '@type': 'Offer',
         price: '0',
@@ -127,17 +170,16 @@ export function buildAsymmetricJsonLdGraph(
         availability: 'https://schema.org/InStock',
       },
       publisher: {
-        '@type': 'Organization',
-        name: 'LegalBates (LegalPDFTools)',
-        url: 'https://www.legalbates.com/',
+        '@id': 'https://www.legalbates.com/#organization',
       },
     });
   }
 
-  // 3-Step Client-Side HowTo Schema
-  const steps = options.howToSteps && options.howToSteps.length > 0
-    ? options.howToSteps
-    : DEFAULT_CLIENT_SIDE_HOWTO_STEPS;
+  // 4-Step Client-Side HowTo Schema
+  const steps =
+    options.howToSteps && options.howToSteps.length > 0
+      ? options.howToSteps
+      : DEFAULT_CLIENT_SIDE_HOWTO_STEPS;
 
   graph.push({
     '@type': 'HowTo',
@@ -153,7 +195,7 @@ export function buildAsymmetricJsonLdGraph(
     })),
   });
 
-  // FAQPage Schema matching visible Q&A section
+  // FAQPage Schema synchronized 1:1 with visible Q&A section
   if (options.faqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',

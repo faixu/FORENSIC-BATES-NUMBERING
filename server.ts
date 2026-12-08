@@ -126,7 +126,7 @@ const VALID_SPA_PATHS = new Set([
 ]);
 
 const AGENT_LINK_HEADER =
-  '</llms.txt>; rel="llms-txt"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"';
+  '</llms.txt>; rel="llms-txt"; type="text/plain", </llms-full.txt>; rel="llms-full-txt"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"';
 
 // In-memory sliding-window rate limiter per client IP
 const rateLimitStore = new Map<string, number[]>();
@@ -245,11 +245,17 @@ async function startServer() {
     res.sendFile(adsTxtPath);
   });
 
-  // llms.txt served as plain text
+  // llms.txt & llms-full.txt served as plain text
   app.get('/llms.txt', (_req: Request, res: Response) => {
     const llmsPath = path.join(__dirname, 'public', 'llms.txt');
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.sendFile(llmsPath);
+  });
+
+  app.get('/llms-full.txt', (_req: Request, res: Response) => {
+    const llmsFullPath = path.join(__dirname, 'public', 'llms-full.txt');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.sendFile(llmsFullPath);
   });
 
   // Markdown representation endpoint (/index.md)

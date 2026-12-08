@@ -85,3 +85,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({ route }) => {
 
   return null;
 };
+
+export const SchemaMarkup = SEOHead;
+

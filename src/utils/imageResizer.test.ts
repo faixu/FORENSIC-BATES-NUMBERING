@@ -427,5 +427,81 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
   }
 });
 
+test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in llms.txt & llms-full.txt, Organization + SoftwareApplication JSON-LD, and static AEO/GEO HTML', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const {
+    ALL_PUBLISHED_SITEMAP_ROUTES,
+    buildRouteJsonLdGraph,
+    renderStaticRouteHtml,
+  } = await import('../data/seoRoutesRegistry');
+
+  // 1. Validate robots.txt allows all required search & AI crawlers and stays RFC 9309 clean
+  const robotsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/robots.txt'), 'utf-8');
+  for (const bot of ['Googlebot', 'Google-Extended', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot']) {
+    assert.ok(
+      robotsTxt.includes(`User-agent: ${bot}`),
+      `Expected explicit User-agent allow block for ${bot} in public/robots.txt`
+    );
+  }
+  assert.ok(!/Content-Signal/i.test(robotsTxt), 'robots.txt must not contain invalid Content-Signal directives');
+
+  // 2. Validate 100% route parity across ALL_PUBLISHED_SITEMAP_ROUTES, llms.txt, and llms-full.txt
+  const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf-8');
+  const llmsFullTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms-full.txt'), 'utf-8');
+  assert.ok(llmsTxt.startsWith('# LegalBates'), 'llms.txt must start with # LegalBates');
+  assert.ok(llmsTxt.includes('https://www.legalbates.com/llms-full.txt'), 'llms.txt must link to llms-full.txt');
+
+  for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
+    const canonical =
+      route === '/'
+        ? 'https://www.legalbates.com/'
+        : `https://www.legalbates.com${route}`;
+    assert.ok(llmsTxt.includes(canonical), `Expected ${canonical} in public/llms.txt`);
+    assert.ok(llmsFullTxt.includes(canonical), `Expected ${canonical} in public/llms-full.txt`);
+  }
+
+  // 3. Validate rich JSON-LD graph (Organization, SoftwareApplication with featureList & Offer, HowTo, FAQPage, BreadcrumbList)
+  const mockTemplate = `<!doctype html><html><head><title>Default</title><meta name="description" content="Default" /><meta name="keywords" content="Default" /><link rel="canonical" id="canonical-url-link" href="https://www.legalbates.com/" /><meta property="og:title" content="Default" /><meta property="og:description" content="Default" /><meta property="og:url" id="og-url-meta" content="https://www.legalbates.com/" /><meta name="twitter:title" content="Default" /><meta name="twitter:description" content="Default" /><script type="application/ld+json">{}</script></head><body><div id="root"><header></header><main></main><footer></footer></div></body></html>`;
+
+  for (const keyRoute of ['/', '/bates-stamp-pdf', '/redact-pdf', '/sanitize-pdf-metadata']) {
+    const graph = buildRouteJsonLdGraph(keyRoute)['@graph'] as Array<Record<string, unknown>>;
+    assert.ok(
+      graph.some((n) => n['@type'] === 'Organization' && n['name'] === 'LegalBates'),
+      `Expected Organization node on ${keyRoute}`
+    );
+    assert.ok(
+      graph.some(
+        (n) =>
+          n['@type'] === 'SoftwareApplication' &&
+          Array.isArray(n['featureList']) &&
+          (n['featureList'] as unknown[]).length >= 3 &&
+          typeof n['browserRequirements'] === 'string' &&
+          typeof n['offers'] === 'object'
+      ),
+      `Expected SoftwareApplication with featureList, browserRequirements, and Offer on ${keyRoute}`
+    );
+    assert.ok(graph.some((n) => n['@type'] === 'HowTo'), `Expected HowTo on ${keyRoute}`);
+    assert.ok(graph.some((n) => n['@type'] === 'FAQPage'), `Expected FAQPage on ${keyRoute}`);
+
+    const renderedHtml = renderStaticRouteHtml(keyRoute, mockTemplate);
+    assert.ok(
+      renderedHtml.includes('Logikcull / Everlaw'),
+      `Expected GEO platform comparison table in static HTML on ${keyRoute}`
+    );
+    assert.ok(
+      renderedHtml.includes('/Author, /Creator, /Producer'),
+      `Expected technical metadata specification table in static HTML on ${keyRoute}`
+    );
+    const jsonLdMatch = renderedHtml.match(
+      /<script id="dynamic-route-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/
+    );
+    assert.ok(jsonLdMatch, `Expected rendered JSON-LD script block on ${keyRoute}`);
+    const parsed = JSON.parse(jsonLdMatch[1]);
+    assert.equal(parsed['@context'], 'https://schema.org');
+  }
+});
+
+
 
 

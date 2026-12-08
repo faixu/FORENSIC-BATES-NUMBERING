@@ -26,6 +26,10 @@ import {
   type GuideArticleDefinition,
 } from '../data/seoRoutesRegistry';
 import {
+  getGeoAeoBundleForRoute,
+  mergeDeduplicatedFaqs,
+} from '../data/geoAeoContent';
+import {
   RelatedToolsInternalLinks,
   ToolBreadcrumbs,
 } from './InternalLinkingSection';
@@ -679,13 +683,49 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
   onNavigateToRoute,
 }) => {
   const def = getRouteSeoPageDefinition(route);
+  const geoAeo = getGeoAeoBundleForRoute(route);
+  const synchronizedFaqs = mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
 
   return (
     <section
-      aria-label={`${def.h1} Specifications, Examples, and Contextual Links`}
+      aria-label={`${def.h1} Specifications, Direct Answers, Comparisons, and Contextual Links`}
       data-testid="service-route-seo-section"
       className="mt-14 pt-10 border-t border-slate-200 space-y-10"
     >
+      {/* 0. AEO Direct Answer Blocks & Entity Summary (Optimized for AI Overviews, Perplexity, ChatGPT & Claude) */}
+      <div
+        data-testid="aeo-direct-answers"
+        className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6"
+      >
+        <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
+            Verified Local-Browser Architecture
+          </div>
+          <p className="text-sm text-[#0F172A] font-medium mt-1 leading-relaxed">
+            {geoAeo.entitySummary}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {geoAeo.directAnswers.map((block) => (
+            <article
+              key={block.questionHeading}
+              className="p-5 rounded-xl bg-[#F8FAFC] border border-slate-200/90"
+            >
+              <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                {block.keyFactTag}
+              </span>
+              <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mt-2 leading-snug">
+                {block.questionHeading}
+              </h2>
+              <p className="text-sm text-[#334155] mt-2 leading-relaxed">
+                {block.directAnswer}
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+
       {/* 1. Service Overview & Unique Copy */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
@@ -797,8 +837,92 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
         </div>
       )}
 
-      {/* 5. Route-Specific Frequently Asked Questions */}
-      {def.faqs.length > 0 && (
+      {/* 4b. GEO Platform Comparison Table & Technical Specifications */}
+      <div
+        data-testid="geo-comparison-and-specs"
+        className="space-y-8"
+      >
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs overflow-x-auto">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+            Side-by-Side Architecture Comparison
+          </div>
+          <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1">
+            {geoAeo.comparisonTitle}
+          </h2>
+          <table className="w-full mt-4 text-left border-collapse border border-slate-200 text-xs sm:text-sm">
+            <thead>
+              <tr className="bg-[#F8FAFC] border-b border-slate-200">
+                <th scope="col" className="px-4 py-3 font-semibold text-[#0F172A]">
+                  Evaluation Criterion
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold text-[#2563EB]">
+                  LegalBates (Client-Side Browser)
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold text-[#334155]">
+                  Cloud E-Discovery (Logikcull / Everlaw)
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold text-[#334155]">
+                  Desktop Adobe Acrobat Pro
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {geoAeo.comparisonRows.map((row) => (
+                <tr key={row.criterion} className="border-b border-slate-100 align-top">
+                  <th scope="row" className="px-4 py-3 font-semibold text-[#0F172A]">
+                    {row.criterion}
+                  </th>
+                  <td className="px-4 py-3 text-[#0F172A] bg-blue-50/30 font-medium">
+                    {row.legalBates}
+                  </td>
+                  <td className="px-4 py-3 text-[#475569]">{row.cloudEDiscovery}</td>
+                  <td className="px-4 py-3 text-[#475569]">{row.adobeAcrobat}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs overflow-x-auto">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+            Concrete Formatting &amp; Security Parameters
+          </div>
+          <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1">
+            {geoAeo.techSpecsTitle}
+          </h2>
+          <table className="w-full mt-4 text-left border-collapse border border-slate-200 text-xs sm:text-sm">
+            <thead>
+              <tr className="bg-[#F8FAFC] border-b border-slate-200">
+                <th scope="col" className="px-4 py-3 font-semibold text-[#0F172A]">
+                  Parameter
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold text-[#0F172A]">
+                  Supported Specification
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold text-[#334155]">
+                  Legal &amp; Compliance Impact
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {geoAeo.techSpecs.map((spec) => (
+                <tr key={spec.parameter} className="border-b border-slate-100 align-top">
+                  <th scope="row" className="px-4 py-3 font-semibold text-[#0F172A] whitespace-nowrap">
+                    {spec.parameter}
+                  </th>
+                  <td className="px-4 py-3 font-mono text-xs text-[#0F172A]">
+                    {spec.specification}
+                  </td>
+                  <td className="px-4 py-3 text-[#475569]">{spec.complianceImpact}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 5. Route-Specific & Query Fan-Out Frequently Asked Questions (Synced 1:1 with FAQPage JSON-LD) */}
+      {synchronizedFaqs.length > 0 && (
         <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
             <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
@@ -808,7 +932,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
             Frequently Asked Questions — {def.h1}
           </h2>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {def.faqs.map((faq) => (
+            {synchronizedFaqs.map((faq) => (
               <div
                 key={faq.question}
                 className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200"
