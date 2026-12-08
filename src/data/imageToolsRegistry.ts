@@ -74,7 +74,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Compress IMAGE',
     shortDesc: 'Shrink JPG, PNG & WEBP size locally',
     iconKey: 'minimize',
-    title: 'Compress Image Online Free — Batch JPG, PNG & WEBP Compressor | LegalBates',
+    title: 'Compress Image Free — JPG, PNG & WebP Local | LegalBates',
     description:
       'Compress JPG, PNG, and WEBP images in your browser with a live quality slider, max-dimension cap, and real-time file size reduction percentage. 100% local processing.',
     h1: 'Compress Images Online Without Uploading',
@@ -114,7 +114,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Upscale',
     shortDesc: 'Enlarge 2x or 4x with clarity sharpening',
     iconKey: 'maximize',
-    title: 'Upscale Image Online Free (2x & 4x) — Client-Side Image Enlarger | LegalBates',
+    title: 'Upscale Image Free (2x & 4x) — Browser Tool | LegalBates',
     description:
       'Enlarge low-resolution photos 2x or 4x directly in your browser using high-quality bicubic smoothing, adjustable unsharp mask clarity sharpening, and a split before/after comparison.',
     h1: 'Upscale Images 2x & 4x Locally in Your Browser',
@@ -154,7 +154,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Remove background',
     shortDesc: 'Magic Wand & manual brush cutout to PNG',
     iconKey: 'eraser',
-    title: 'Remove Background from Image Free — Browser Cutout & Magic Wand | LegalBates',
+    title: 'Remove Image Background Free — Browser Cutout | LegalBates',
     description:
       'Remove image backgrounds 100% locally using Smart Color Magic Wand with tolerance and edge feathering, plus a manual Precision Erase & Restore brush. Export transparent PNGs.',
     h1: 'Remove Image Backgrounds Locally to Transparent PNG',
@@ -196,7 +196,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Meme generator',
     shortDesc: 'Custom captions, draggable text & Impact font',
     iconKey: 'smile',
-    title: 'Free Meme Generator Online — Zero-Upload Custom Meme Maker | LegalBates',
+    title: 'Free Meme Generator — Local Browser Maker | LegalBates',
     description:
       'Create memes directly in your browser with Top Text, Bottom Text, draggable custom text boxes, Impact/Inter/Arial fonts, outline stroke controls, and optional white caption bars.',
     h1: 'Create Custom Memes Locally in Your Browser',
@@ -236,7 +236,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Photo editor',
     shortDesc: 'Filters, adjustments, draw, text & shapes',
     iconKey: 'sliders',
-    title: 'Free Online Photo Editor — Filters, Brush, Text & Shapes Locally | LegalBates',
+    title: 'Free Photo Editor — Filters & Markup Local | LegalBates',
     description:
       'Edit photos in your browser with Brightness, Contrast, Saturation, Exposure, Blur, Grayscale, Sepia, one-click filter presets, freehand drawing, text/shape overlays, and Undo/Redo.',
     h1: 'Browser Photo Editor — Filters, Draw, Text & Shapes',
@@ -278,7 +278,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Resize IMAGE',
     shortDesc: 'Pixels, percentage, presets & target KB',
     iconKey: 'scaling',
-    title: 'Resize Image Online Free — Exact Pixels, Percentage & Target KB | LegalBates',
+    title: 'Resize Image Free — Exact Pixels & Target KB | LegalBates',
     description:
       'Resize JPG, PNG, and WEBP images by exact pixel width and height with aspect ratio lock, percentage presets, social/passport templates, and an optional target KB size optimizer.',
     h1: 'Resize Images by Pixels, Percentage, or Presets Locally',
@@ -318,7 +318,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Crop IMAGE',
     shortDesc: 'Interactive crop box & aspect ratio presets',
     iconKey: 'crop',
-    title: 'Crop Image Online Free — Interactive Aspect Ratio Cropper | LegalBates',
+    title: 'Crop Image Online Free — Aspect Ratio Tool | LegalBates',
     description:
       'Crop JPG, PNG, and WEBP images locally with a draggable, resizable crop frame, rule-of-thirds overlay, and Free, 1:1, 4:3, 16:9, 3:2, and 4:5 aspect ratio presets.',
     h1: 'Crop Images Precisely with Interactive Aspect Ratios',
@@ -358,7 +358,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Rotate IMAGE',
     shortDesc: '90°/180° rotate, flip & -45° to +45° straighten',
     iconKey: 'rotate',
-    title: 'Rotate & Flip Image Online Free — Straighten Photos Locally | LegalBates',
+    title: 'Rotate & Flip Image Free — Local Browser | LegalBates',
     description:
       'Rotate images 90° left, 90° right, or 180°, flip horizontally or vertically, and straighten tilted horizons from -45° to +45° with auto-fit or transparent fill.',
     h1: 'Rotate, Flip & Straighten Images Locally in Your Browser',
@@ -400,7 +400,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Convert to JPG',
     shortDesc: 'Batch PNG, WEBP, GIF, BMP & SVG to .jpg',
     iconKey: 'file-image',
-    title: 'Convert Image to JPG Online Free — Batch PNG, WEBP, SVG & BMP to JPG | LegalBates',
+    title: 'Convert Image to JPG Free — PNG & WebP Batch | LegalBates',
     description:
       'Batch convert PNG, WEBP, GIF, BMP, and SVG images into universal .jpg files locally in your browser with custom transparency background fill and JPG quality controls.',
     h1: 'Batch Convert PNG, WEBP, GIF, BMP & SVG to JPG',
@@ -440,7 +440,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Convert from JPG',
     shortDesc: 'Batch JPG to PNG, WEBP or multi-page PDF',
     iconKey: 'images',
-    title: 'Convert from JPG Online Free — JPG to PNG, WEBP & Multi-Page PDF | LegalBates',
+    title: 'Convert from JPG Free — PNG, WebP & PDF | LegalBates',
     description:
       'Convert JPG/JPEG photos locally in your browser into lossless PNG, lightweight WEBP, or a formatted multi-page PDF document with customizable margins and quality.',
     h1: 'Convert JPG Images to PNG, WEBP, or Multi-Page PDF',
@@ -480,7 +480,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'HTML to IMAGE',
     shortDesc: 'Live HTML/CSS editor & PNG/JPG screenshot',
     iconKey: 'code',
-    title: 'HTML to Image Converter Online — Live HTML/CSS to PNG & JPG | LegalBates',
+    title: 'HTML to Image Converter — PNG & JPG Local | LegalBates',
     description:
       'Write or paste HTML and CSS in a live split-pane editor, preview at Desktop, Tablet, Mobile, or 1200×630 Social Card sizes, and export crisp PNG or JPG images locally.',
     h1: 'Convert Live HTML & CSS to High-Resolution PNG or JPG',
@@ -522,7 +522,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Watermark IMAGE',
     shortDesc: 'Text or logo overlay, 9-point grid & tiled repeat',
     iconKey: 'stamp',
-    title: 'Watermark Image Online Free — Text, Logo & Tiled Diagonal Protection | LegalBates',
+    title: 'Watermark Image Free — Text & Logo Stamps | LegalBates',
     description:
       'Stamp custom text or logo image watermarks onto photos in your browser with opacity, size, rotation, color, 9-point position grid, and Tiled Diagonal Repeat protection.',
     h1: 'Add Text or Logo Watermarks to Images Locally',
@@ -562,7 +562,7 @@ export const IMAGE_TOOLS_DEFINITIONS: ImageToolDefinition[] = [
     navLabel: 'Blur face',
     shortDesc: 'Auto-detect faces, drag boxes & pixelate brush',
     iconKey: 'eye-off',
-    title: 'Blur Face in Photo Online Free — Privacy Face & Plate Redactor | LegalBates',
+    title: 'Blur Face in Photo Free — Privacy Redactor | LegalBates',
     description:
       'Blur or pixelate faces, license plates, and sensitive text locally in your browser with Auto-Detect Faces, click-and-drag redaction boxes, and a freehand blur/pixelate brush.',
     h1: 'Blur or Pixelate Faces, Plates & Sensitive Details Locally',

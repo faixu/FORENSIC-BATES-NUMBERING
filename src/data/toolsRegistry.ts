@@ -51,7 +51,7 @@ export interface RouteSeoKeywordEntry {
 export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   '/': {
     route: '/',
-    title: 'Bates Number & Bate Stamp PDFs Online Free — Zero-Upload Tool | LegalBates',
+    title: 'Bates Stamp & Number PDFs Free — Zero-Upload | LegalBates',
     h1: 'Bates Stamp & Permanently Redact PDFs',
     primaryKeyword: 'bates number',
     secondaryKeywords: [
@@ -65,7 +65,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/redact-pdf': {
     route: '/redact-pdf',
-    title: 'Permanent PDF Redaction (300 DPI) — Redact PII & HIPAA Offline | LegalBates',
+    title: 'Permanent PDF Redaction (300 DPI) Offline | LegalBates',
     h1: 'Permanently Redact Sensitive Text & PII from PDFs Locally',
     primaryKeyword: 'permanent pdf redaction',
     secondaryKeywords: [
@@ -79,7 +79,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/sanitize-pdf-metadata': {
     route: '/sanitize-pdf-metadata',
-    title: 'Remove PDF Metadata & Hidden XMP Data Online Free | LegalBates',
+    title: 'Remove PDF Metadata & XMP Data Free Online | LegalBates',
     h1: 'Strip Hidden Metadata, XMP & Revision History from PDFs',
     primaryKeyword: 'remove pdf metadata',
     secondaryKeywords: [
@@ -92,7 +92,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/merge-court-exhibits': {
     route: '/merge-court-exhibits',
-    title: 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
+    title: 'Court PDF Merger & Exhibit Slip-Sheets Free | LegalBates',
     h1: 'Merge Court Exhibits & Insert PDF Slip-Sheets Locally',
     primaryKeyword: 'insert exhibit slip sheets pdf',
     secondaryKeywords: [
@@ -105,7 +105,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/split-discovery-pdf': {
     route: '/split-discovery-pdf',
-    title: 'Split Discovery PDF by Bates Number or Bookmarks Locally | LegalBates',
+    title: 'Split Discovery PDF by Bates Range Locally | LegalBates',
     h1: 'Split Large Discovery Productions by Bates Range or Bookmarks',
     primaryKeyword: 'split pdf by bates number',
     secondaryKeywords: [
@@ -117,7 +117,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/privilege-watermark-pdf': {
     route: '/privilege-watermark-pdf',
-    title: 'Batch Add Attorney-Client Privilege & Confidentiality Stamps to PDF | LegalBates',
+    title: 'Privilege & Confidentiality PDF Stamps Free | LegalBates',
     h1: 'Stamp Privilege & Confidentiality Banners Across PDFs Locally',
     primaryKeyword: 'attorney client privilege stamp pdf',
     secondaryKeywords: [
@@ -129,7 +129,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/normalize-pdf-margins': {
     route: '/normalize-pdf-margins',
-    title: 'Resize PDF to US Letter & Add Safe Margins for Bates Stamping | LegalBates',
+    title: 'Resize PDF to US Letter & Add Bates Margins | LegalBates',
     h1: 'Standardize Mixed PDF Page Sizes & Add Safe Bates Margins',
     primaryKeyword: 'add margins to pdf for bates stamp',
     secondaryKeywords: [
@@ -141,7 +141,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/evidence-photo-prep': {
     route: '/evidence-photo-prep',
-    title: 'Evidence Photo Prep & EXIF / GPS Metadata Stripper | LegalBates',
+    title: 'Evidence Photo Prep & EXIF/GPS Stripper | LegalBates',
     h1: 'Strip EXIF Metadata & Format Evidence Photos into Court PDFs',
     primaryKeyword: 'strip exif metadata from evidence photos',
     secondaryKeywords: [
@@ -153,7 +153,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/guides/how-to-add-bates-numbers-to-pdf': {
     route: '/guides/how-to-add-bates-numbers-to-pdf',
-    title: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules) | LegalBates',
+    title: 'How to Add Bates Numbers to a PDF (Rules) | LegalBates',
     h1: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules)',
     primaryKeyword: 'how to add bates numbers to pdf',
     secondaryKeywords: [
@@ -165,7 +165,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/guides/bates-numbering-without-adobe-acrobat': {
     route: '/guides/bates-numbering-without-adobe-acrobat',
-    title: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper | LegalBates',
+    title: 'Adobe Bates Numbering Alternative (Free) | LegalBates',
     h1: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper',
     primaryKeyword: 'adobe bates numbering',
     secondaryKeywords: [
@@ -177,7 +177,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/guides/why-black-boxes-fail-pdf-redaction': {
     route: '/guides/why-black-boxes-fail-pdf-redaction',
-    title: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide) | LegalBates',
+    title: 'Why Black Boxes Fail PDF Redaction (FRCP 5.2) | LegalBates',
     h1: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide)',
     primaryKeyword: 'why black box redaction fails in pdf',
     secondaryKeywords: [

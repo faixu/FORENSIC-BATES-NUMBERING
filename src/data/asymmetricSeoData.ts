@@ -103,7 +103,7 @@ export function isComparisonRoute(route: string): route is ComparisonRoute {
 export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPresetConfig> = {
   '/bates-stamp-court-exhibits': {
     route: '/bates-stamp-court-exhibits',
-    title: 'Bates Stamp Court Exhibits Online Free — Zero-Upload PDF Tool | LegalBates',
+    title: 'Bates Stamp Court Exhibits Free — Offline PDF | LegalBates',
     description:
       'Bates stamp court exhibits online free with pre-configured EXH- prefix, 4-digit zero-padding, and bottom-right placement. 100% browser-based with zero server uploads.',
     h1: 'Bates Stamp Court Exhibits Online Free (EXH-0001 Bottom-Right)',
@@ -197,7 +197,7 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
 
   '/redact-ssn-pii-pdf': {
     route: '/redact-ssn-pii-pdf',
-    title: 'Permanent SSN & PII Redaction PDF Offline (Flattened) | LegalBates',
+    title: 'Permanent SSN & PII PDF Redaction Offline | LegalBates',
     description:
       'Permanently redact Social Security Numbers and PII from PDFs offline in your browser. Burns opaque black boxes into rasterized page images so redacted text can never be copied.',
     h1: 'Permanent SSN & PII Redaction for PDFs (Offline Raster Flattening)',
@@ -283,7 +283,7 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
 
   '/hipaa-compliant-pdf-redaction': {
     route: '/hipaa-compliant-pdf-redaction',
-    title: 'HIPAA Compliant PDF Redaction Tool Free (Zero-Upload PHI) | LegalBates',
+    title: 'HIPAA-Compliant PDF Redaction Tool Free | LegalBates',
     description:
       'Free HIPAA compliant PDF redaction tool for medical records. Auto-detects 45 CFR 164.514(b) Safe Harbor PHI identifiers and permanently flattens pages locally with zero uploads.',
     h1: 'HIPAA-Compliant PDF Redaction for Medical Records (Zero Server Uploads)',
@@ -369,7 +369,7 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
 
   '/remove-pdf-metadata-before-filing': {
     route: '/remove-pdf-metadata-before-filing',
-    title: 'Strip Hidden Metadata from Legal PDF Before Filing (Free) | LegalBates',
+    title: 'Remove Legal PDF Metadata Before Filing Free | LegalBates',
     description:
       'Strip hidden metadata from legal PDFs before e-filing: inspect and purge Author, Creator, Producer, timestamps, PieceInfo, and XMP XML streams locally with zero uploads.',
     h1: 'Strip Hidden Metadata & XMP Data from Legal PDFs Before E-Filing',
@@ -456,7 +456,7 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
 export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition> = {
   '/compare/legalbates-vs-smallpdf-sejda': {
     route: '/compare/legalbates-vs-smallpdf-sejda',
-    title: 'LegalBates vs. Smallpdf & Sejda — Zero-Upload Legal PDF Privacy | LegalBates',
+    title: 'LegalBates vs. Smallpdf & Sejda — Privacy Compare',
     description:
       'Compare LegalBates client-side PDF Bates stamping and redaction against cloud tools like Smallpdf and Sejda. Protect attorney-client privilege with zero uploads and no daily limits.',
     h1: 'LegalBates vs. Smallpdf & Sejda: Why Cloud Uploads Risk Client Privilege',
@@ -553,7 +553,7 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
 
   '/compare/adobe-acrobat-bates-stamping-alternative': {
     route: '/compare/adobe-acrobat-bates-stamping-alternative',
-    title: 'Free Adobe Acrobat Bates Stamping & Redaction Alternative | LegalBates',
+    title: 'Free Adobe Acrobat Bates Stamping Alternative | LegalBates',
     description:
       'Compare LegalBates against Adobe Acrobat Pro for Bates numbering and permanent PDF redaction. Zero install, zero monthly subscription, and 100% local browser execution.',
     h1: 'Adobe Acrobat Pro Alternative for Bates Stamping & Permanent Redaction',
@@ -650,7 +650,7 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
 
   '/compare/legalbates-vs-xodo-pdf-redaction': {
     route: '/compare/legalbates-vs-xodo-pdf-redaction',
-    title: 'LegalBates vs. Xodo PDF Redaction — Unlimited Offline Flattening | LegalBates',
+    title: 'LegalBates vs. Xodo PDF Redaction — Privacy & Cost',
     description:
       'Compare LegalBates unlimited client-side PDF redaction with flattened rasterization against Xodo daily file caps and subscription tiers. Zero uploads, zero signup.',
     h1: 'LegalBates vs. Xodo PDF Redaction: Unlimited Local Flattening vs. Daily Caps',

@@ -166,73 +166,73 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
   const exactChecks: Array<{ route: string; title: string; h1: string; primaryKeyword: string }> = [
     {
       route: '/',
-      title: 'Bates Number & Bate Stamp PDFs Online Free — Zero-Upload Tool | LegalBates',
+      title: 'Bates Stamp & Number PDFs Free — Zero-Upload | LegalBates',
       h1: 'Bates Stamp & Permanently Redact PDFs',
       primaryKeyword: 'bates number',
     },
     {
       route: '/redact-pdf',
-      title: 'Permanent PDF Redaction (300 DPI) — Redact PII & HIPAA Offline | LegalBates',
+      title: 'Permanent PDF Redaction (300 DPI) Offline | LegalBates',
       h1: 'Permanently Redact Sensitive Text & PII from PDFs Locally',
       primaryKeyword: 'permanent pdf redaction',
     },
     {
       route: '/sanitize-pdf-metadata',
-      title: 'Remove PDF Metadata & Hidden XMP Data Online Free | LegalBates',
+      title: 'Remove PDF Metadata & XMP Data Free Online | LegalBates',
       h1: 'Strip Hidden Metadata, XMP & Revision History from PDFs',
       primaryKeyword: 'remove pdf metadata',
     },
     {
       route: '/merge-court-exhibits',
-      title: 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
+      title: 'Court PDF Merger & Exhibit Slip-Sheets Free | LegalBates',
       h1: 'Merge Court Exhibits & Insert PDF Slip-Sheets Locally',
       primaryKeyword: 'insert exhibit slip sheets pdf',
     },
     {
       route: '/split-discovery-pdf',
-      title: 'Split Discovery PDF by Bates Number or Bookmarks Locally | LegalBates',
+      title: 'Split Discovery PDF by Bates Range Locally | LegalBates',
       h1: 'Split Large Discovery Productions by Bates Range or Bookmarks',
       primaryKeyword: 'split pdf by bates number',
     },
     {
       route: '/privilege-watermark-pdf',
-      title: 'Batch Add Attorney-Client Privilege & Confidentiality Stamps to PDF | LegalBates',
+      title: 'Privilege & Confidentiality PDF Stamps Free | LegalBates',
       h1: 'Stamp Privilege & Confidentiality Banners Across PDFs Locally',
       primaryKeyword: 'attorney client privilege stamp pdf',
     },
     {
       route: '/normalize-pdf-margins',
-      title: 'Resize PDF to US Letter & Add Safe Margins for Bates Stamping | LegalBates',
+      title: 'Resize PDF to US Letter & Add Bates Margins | LegalBates',
       h1: 'Standardize Mixed PDF Page Sizes & Add Safe Bates Margins',
       primaryKeyword: 'add margins to pdf for bates stamp',
     },
     {
       route: '/evidence-photo-prep',
-      title: 'Evidence Photo Prep & EXIF / GPS Metadata Stripper | LegalBates',
+      title: 'Evidence Photo Prep & EXIF/GPS Stripper | LegalBates',
       h1: 'Strip EXIF Metadata & Format Evidence Photos into Court PDFs',
       primaryKeyword: 'strip exif metadata from evidence photos',
     },
     {
       route: '/guides/how-to-add-bates-numbers-to-pdf',
-      title: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules) | LegalBates',
+      title: 'How to Add Bates Numbers to a PDF (Rules) | LegalBates',
       h1: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules)',
       primaryKeyword: 'how to add bates numbers to pdf',
     },
     {
       route: '/guides/bates-numbering-without-adobe-acrobat',
-      title: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper | LegalBates',
+      title: 'Adobe Bates Numbering Alternative (Free) | LegalBates',
       h1: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper',
       primaryKeyword: 'adobe bates numbering',
     },
     {
       route: '/guides/why-black-boxes-fail-pdf-redaction',
-      title: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide) | LegalBates',
+      title: 'Why Black Boxes Fail PDF Redaction (FRCP 5.2) | LegalBates',
       h1: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide)',
       primaryKeyword: 'why black box redaction fails in pdf',
     },
     {
       route: '/image-resizer',
-      title: 'Free Image Resizer & Compressor — Resize JPG, PNG & WebP Locally | LegalBates',
+      title: 'Free Image Resizer & Compressor — Local Tool | LegalBates',
       h1: 'Image Resizer & Compressor — Resize JPG, PNG & WebP Locally',
       primaryKeyword: 'image resizer and compressor',
     },
@@ -255,7 +255,7 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
   const cloudCompareDef = getRouteSeoPageDefinition('/guides/client-side-bates-stamping-vs-cloud-ediscovery');
   assert.equal(
     cloudCompareDef.title,
-    'Client-Side Bates Stamping vs. Cloud E-Discovery Software for Small Law Firms | LegalBates'
+    'Client-Side Bates vs. Cloud E-Discovery | LegalBates'
   );
   assert.equal(
     cloudCompareDef.description,
@@ -433,6 +433,7 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   const {
     ALL_PUBLISHED_SITEMAP_ROUTES,
     buildRouteJsonLdGraph,
+    getRouteSeoPageDefinition,
     renderStaticRouteHtml,
   } = await import('../data/seoRoutesRegistry');
 
@@ -500,7 +501,58 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
     const parsed = JSON.parse(jsonLdMatch[1]);
     assert.equal(parsed['@context'], 'https://schema.org');
   }
+
+  // 4. Verify <= 60-char titles, hero eager LCP image, zero orphan routes, vercel.json security headers & 308 redirect, and ai-catalog.json
+  const homeHtml = renderStaticRouteHtml('/', mockTemplate);
+  assert.ok(!homeHtml.includes('loading="lazy"'), 'Hero/primary image on homepage must not use loading="lazy"');
+  assert.ok(homeHtml.includes('loading="eager" fetchpriority="high"'), 'Hero/primary image must use loading="eager" fetchpriority="high"');
+
+  for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
+    const def = getRouteSeoPageDefinition(route);
+    assert.ok(
+      def.title.length <= 60,
+      `Title exceeds 60 chars (${def.title.length}) on ${route}: ${def.title}`
+    );
+    if (route !== '/') {
+      assert.ok(
+        homeHtml.includes(`href="${route}"`),
+        `Orphan route detected — ${route} is not linked from static homepage HTML`
+      );
+    }
+  }
+
+  const vercelConfig = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8'));
+  assert.ok(
+    Array.isArray(vercelConfig.redirects) &&
+      vercelConfig.redirects.some(
+        (r: { statusCode?: number; destination?: string }) =>
+          r.statusCode === 308 && r.destination === 'https://www.legalbates.com/$1'
+      ),
+    'Expected 308 apex-to-www canonical redirect in vercel.json'
+  );
+  const globalHeaders = vercelConfig.headers[0].headers as Array<{ key: string; value: string }>;
+  assert.ok(
+    globalHeaders.some(
+      (h) => h.key === 'Strict-Transport-Security' && h.value.includes('max-age=63072000')
+    ),
+    'Expected strong HSTS header in vercel.json'
+  );
+  assert.ok(
+    globalHeaders.some((h) => h.key === 'Content-Security-Policy' && h.value.includes("worker-src 'self' blob:")),
+    'Expected compatible CSP header in vercel.json'
+  );
+  assert.ok(
+    globalHeaders.some((h) => h.key === 'X-Frame-Options' && h.value === 'DENY'),
+    'Expected X-Frame-Options DENY in vercel.json'
+  );
+
+  const aiCatalog = JSON.parse(
+    fs.readFileSync(path.resolve(process.cwd(), 'public/.well-known/ai-catalog.json'), 'utf-8')
+  );
+  assert.equal(aiCatalog.canonical_url, 'https://www.legalbates.com/');
+  assert.equal(aiCatalog.resources.llms_txt, 'https://www.legalbates.com/llms.txt');
 });
+
 
 
 

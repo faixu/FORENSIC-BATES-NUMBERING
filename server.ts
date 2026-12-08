@@ -123,6 +123,7 @@ const VALID_SPA_PATHS = new Set([
   '/privacy',
   '/terms',
   '/contact',
+  '/sitemap',
 ]);
 
 const AGENT_LINK_HEADER =
@@ -179,6 +180,7 @@ async function startServer() {
 
   // Security headers & CORS middleware
   app.use((req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
@@ -271,6 +273,14 @@ async function startServer() {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.sendFile(cardPath);
+  });
+
+  // AI Tool Catalog endpoint (/.well-known/ai-catalog.json)
+  app.get('/.well-known/ai-catalog.json', (_req: Request, res: Response) => {
+    const catalogPath = path.join(__dirname, 'public', '.well-known', 'ai-catalog.json');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.sendFile(catalogPath);
   });
 
   // Health Check endpoint (/health and /api/health)

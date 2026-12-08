@@ -81,7 +81,7 @@ Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile brow
 
 ---
 
-## 5. Complete Canonical URL Directory (All 84 Published Routes)
+## 5. Complete Canonical URL Directory (All 85 Published Routes)
 
 ### Core Legal Tools (9 Routes)
 - https://www.legalbates.com/
@@ -175,8 +175,9 @@ Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile brow
 - https://www.legalbates.com/guides/pdf-metadata-removal-before-discovery-production
 - https://www.legalbates.com/guides/how-client-side-redaction-works
 
-### Company & Legal Pages (4 Routes)
+### Company & Legal Pages (5 Routes)
 - https://www.legalbates.com/about
 - https://www.legalbates.com/privacy
 - https://www.legalbates.com/terms
 - https://www.legalbates.com/contact
+- https://www.legalbates.com/sitemap

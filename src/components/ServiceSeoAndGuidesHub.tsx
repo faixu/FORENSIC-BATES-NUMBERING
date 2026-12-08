@@ -111,7 +111,8 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
               alt={proof.comparisonImage.alt}
               width={proof.comparisonImage.width}
               height={proof.comparisonImage.height}
-              loading="lazy"
+              loading="eager"
+              fetchPriority="high"
               className="w-full h-auto rounded-lg block"
             />
           </div>
@@ -920,6 +921,17 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
           </table>
         </div>
       </div>
+
+      {/* 4c. Contextual Related Sibling Tools (4-6 links per tool page for <=2-click crawl depth) */}
+      {route !== '/' && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
+          <RelatedToolsInternalLinks
+            route={route}
+            onNavigate={onNavigateToRoute}
+            heading="Related Client-Side Legal & PDF Tools"
+          />
+        </div>
+      )}
 
       {/* 5. Route-Specific & Query Fan-Out Frequently Asked Questions (Synced 1:1 with FAQPage JSON-LD) */}
       {synchronizedFaqs.length > 0 && (

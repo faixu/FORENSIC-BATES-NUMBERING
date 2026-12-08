@@ -102,6 +102,8 @@ import {
 } from './components/ServiceSeoAndGuidesHub';
 import { ToolBreadcrumbs } from './components/InternalLinkingSection';
 import {
+  IMAGE_TOOL_ROUTES,
+  IMAGE_TOOLS_DEFINITIONS,
   isImageToolRoute,
   type ImageToolRoute,
 } from './data/imageToolsRegistry';
@@ -111,6 +113,7 @@ import {
 } from './components/image-tools/ImageToolsMegaMenu';
 import { ImageToolsWorkspaceRouter } from './components/image-tools/ImageToolsWorkspaceRouter';
 import { SEOHead } from './components/SEOHead';
+import { HtmlSitemapPage } from './components/HtmlSitemapPage';
 import { ZeroUploadProofBadge } from './components/ZeroUploadProofBadge';
 import { ComparisonLandingPage } from './components/ComparisonLandingPage';
 import {
@@ -2069,6 +2072,8 @@ export default function App() {
               onNavigateToRoute={navigateToPath}
             />
           </>
+        ) : currentRoutePath === '/sitemap' ? (
+          <HtmlSitemapPage onNavigateToRoute={navigateToPath} />
         ) : currentRoutePath === '/guides' ? (
           <>
             <GuidesTopicalHubView onNavigateToRoute={navigateToPath} />
@@ -3130,10 +3135,10 @@ export default function App() {
       {/* Workbox Offline Status Banner */}
       <OfflineIndicator />
 
-      {/* Quiet Editorial Footer */}
+      {/* Quiet Editorial Footer — Complete Categorized Directory (Zero Orphan Routes) */}
       <footer className="border-t border-slate-200 bg-white pt-10 pb-8 px-6">
         <div className="max-w-[1380px] mx-auto text-xs text-slate-500">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 pb-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-7 pb-8">
             {/* Column 1: Core Legal Tools */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
@@ -3167,10 +3172,10 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 2: Workflow Presets, Comparisons & Guides */}
+            {/* Column 2: Workflow Presets & Practice Areas */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Presets, Comparisons &amp; Guides
+                Presets &amp; Workflows
               </h2>
               <ul className="space-y-2">
                 {[
@@ -3178,12 +3183,12 @@ export default function App() {
                   { label: 'Permanent SSN & PII Redaction', route: '/redact-ssn-pii-pdf' },
                   { label: 'HIPAA-Compliant PDF Redaction', route: '/hipaa-compliant-pdf-redaction' },
                   { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
-                  { label: 'LegalBates vs. Smallpdf & Sejda', route: '/compare/legalbates-vs-smallpdf-sejda' },
-                  { label: 'Adobe Acrobat Bates Alternative', route: '/compare/adobe-acrobat-bates-stamping-alternative' },
-                  { label: 'LegalBates vs. Xodo PDF Redaction', route: '/compare/legalbates-vs-xodo-pdf-redaction' },
-                  { label: 'How Client-Side Redaction Works', route: '/guides/how-client-side-redaction-works' },
-                  { label: 'How to Add Bates Numbers', route: '/guides/how-to-add-bates-numbers-to-pdf' },
-                  { label: 'All Practice Guides', route: '/guides' },
+                  { label: 'Court Exhibits Workflow', route: '/court-exhibits' },
+                  { label: 'Discovery Productions Batch', route: '/discovery-productions' },
+                  { label: 'Redact SSN & PII Workflow', route: '/redact-ssn-pii' },
+                  { label: 'Confidential Stamps', route: '/confidential-stamps' },
+                  { label: 'Financial Redaction', route: '/financial-redaction' },
+                  { label: 'HIPAA Medical Records', route: '/hipaa-medical-records' },
                 ].map((item) => (
                   <li key={item.route}>
                     <a
@@ -3202,12 +3207,12 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 3: PDF Tools — Organize & Optimize */}
+            {/* Column 3: PDF Tools — Organize & Convert */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                PDF Tools: Organize
+                PDF: Organize &amp; Convert
               </h2>
-              <ul className="space-y-2">
+              <ul className="space-y-1.5">
                 {(
                   [
                     '/merge-pdf',
@@ -3220,33 +3225,6 @@ export default function App() {
                     '/resize-pdf',
                     '/repair-pdf',
                     '/ocr-pdf',
-                  ] as PdfImageToolRoute[]
-                ).map((r) => (
-                  <li key={r}>
-                    <a
-                      href={r}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateToPath(r);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
-                    >
-                      {PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 4: PDF Tools — Convert */}
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                PDF Tools: Convert
-              </h2>
-              <ul className="space-y-2">
-                {(
-                  [
                     '/image-resizer',
                     '/jpg-to-pdf',
                     '/png-to-jpg',
@@ -3255,12 +3233,6 @@ export default function App() {
                     '/powerpoint-to-pdf',
                     '/excel-to-pdf',
                     '/html-to-pdf',
-                    '/pdf-to-jpg',
-                    '/pdf-to-word',
-                    '/pdf-to-powerpoint',
-                    '/pdf-to-excel',
-                    '/pdf-to-pdfa',
-                    '/pdf-to-markdown',
                   ] as PdfImageToolRoute[]
                 ).map((r) => (
                   <li key={r}>
@@ -3280,14 +3252,20 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 5: PDF Tools — Edit, Sign & Security */}
+            {/* Column 4: PDF Tools — Export, Edit & Security */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                PDF Tools: Edit &amp; Sign
+                PDF: Edit &amp; Security
               </h2>
-              <ul className="space-y-2">
+              <ul className="space-y-1.5">
                 {(
                   [
+                    '/pdf-to-jpg',
+                    '/pdf-to-word',
+                    '/pdf-to-powerpoint',
+                    '/pdf-to-excel',
+                    '/pdf-to-pdfa',
+                    '/pdf-to-markdown',
                     '/rotate-pdf',
                     '/add-page-numbers-pdf',
                     '/watermark-pdf',
@@ -3318,6 +3296,80 @@ export default function App() {
                 ))}
               </ul>
             </div>
+
+            {/* Column 5: Client-Side Image Tools */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Image Tools
+              </h2>
+              <ul className="space-y-1.5">
+                <li>
+                  <a
+                    href="/image-resizer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateToPath('/image-resizer');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                  >
+                    Image Resizer
+                  </a>
+                </li>
+                {IMAGE_TOOLS_DEFINITIONS.map((tool) => (
+                  <li key={tool.route}>
+                    <a
+                      href={tool.route}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(tool.route);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                    >
+                      {tool.navLabel}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 6: Guides & Privacy Comparisons */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Guides &amp; Comparisons
+              </h2>
+              <ul className="space-y-1.5">
+                {[
+                  { label: 'All Practice Guides', route: '/guides' },
+                  { label: 'How to Add Bates Numbers', route: '/guides/how-to-add-bates-numbers-to-pdf' },
+                  { label: 'Bates Without Adobe Acrobat', route: '/guides/bates-numbering-without-adobe-acrobat' },
+                  { label: 'Why Black Boxes Fail', route: '/guides/why-black-boxes-fail-pdf-redaction' },
+                  { label: 'Client-Side vs. Cloud eDiscovery', route: '/guides/client-side-bates-stamping-vs-cloud-ediscovery' },
+                  { label: 'Bates Stamp Court Exhibits Guide', route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits' },
+                  { label: 'Redact SSNs & PHI Guide', route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf' },
+                  { label: 'Metadata Removal Before Discovery', route: '/guides/pdf-metadata-removal-before-discovery-production' },
+                  { label: 'How Client-Side Redaction Works', route: '/guides/how-client-side-redaction-works' },
+                  { label: 'LegalBates vs. Smallpdf & Sejda', route: '/compare/legalbates-vs-smallpdf-sejda' },
+                  { label: 'Adobe Acrobat Alternative', route: '/compare/adobe-acrobat-bates-stamping-alternative' },
+                  { label: 'LegalBates vs. Xodo PDF', route: '/compare/legalbates-vs-xodo-pdf-redaction' },
+                ].map((item) => (
+                  <li key={item.route}>
+                    <a
+                      href={item.route}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(item.route);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Bottom Brand & Company Bar */}
@@ -3325,9 +3377,20 @@ export default function App() {
             <div className="text-slate-500">
               <span className="font-semibold text-slate-900">LegalBates</span>
               <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
-              <span>Zero-Upload Browser Bates Numbering &amp; Permanent Redaction Suite</span>
+              <span>Client-Side Browser Bates Numbering &amp; Permanent Redaction Suite</span>
             </div>
             <div className="flex flex-wrap items-center gap-5">
+              <a
+                href="/sitemap"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToPath('/sitemap');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="text-[#2563EB] font-semibold hover:underline transition-colors"
+              >
+                HTML Sitemap
+              </a>
               <a
                 href="/about"
                 onClick={(e) => {

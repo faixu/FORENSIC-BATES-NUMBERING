@@ -126,7 +126,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     slug: 'how-to-add-bates-numbers-to-pdf',
     categoryBadge: 'Litigation Basics • Bates Numbering Guide',
     title: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules)',
-    seoTitle: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules) | LegalBates',
+    seoTitle: 'How to Add Bates Numbers to a PDF (Rules) | LegalBates',
     metaDescription:
       'Learn what Bates numbering is, standard legal prefix and zero-padding rules, and how to add sequential Bates numbers to a PDF in 4 steps directly in your browser.',
     primaryKeyword: 'how to add bates numbers to pdf',
@@ -250,7 +250,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     slug: 'bates-numbering-without-adobe-acrobat',
     categoryBadge: 'Adobe Alternative • Zero-Upload Batch Workflow',
     title: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper',
-    seoTitle: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper | LegalBates',
+    seoTitle: 'Adobe Bates Numbering Alternative (Free) | LegalBates',
     metaDescription:
       'Looking for an Adobe Bates numbering alternative? Compare Adobe Acrobat Pro vs. LegalBates and learn how to Bates stamp multiple PDFs free in your browser without Adobe.',
     primaryKeyword: 'adobe bates numbering',
@@ -376,7 +376,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     slug: 'why-black-boxes-fail-pdf-redaction',
     categoryBadge: 'Forensic Privacy • FRCP 5.2 & 300-DPI Guide',
     title: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide)',
-    seoTitle: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide) | LegalBates',
+    seoTitle: 'Why Black Boxes Fail PDF Redaction (FRCP 5.2) | LegalBates',
     metaDescription:
       'Learn why drawing black boxes fails in PDF redaction, FRCP Rule 5.2 and HIPAA Safe Harbor 18 identifier rules, and how to permanently redact a PDF at 300 DPI so text cannot be copied.',
     primaryKeyword: 'why black box redaction fails in pdf',
@@ -500,7 +500,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     categoryBadge: 'Small Law Firm Strategy • E-Discovery Software Comparison',
     title: 'Client-Side Bates Stamping vs. Cloud E-Discovery Software for Small Law Firms',
     seoTitle:
-      'Client-Side Bates Stamping vs. Cloud E-Discovery Software for Small Law Firms | LegalBates',
+      'Client-Side Bates vs. Cloud E-Discovery | LegalBates',
     metaDescription:
       'Compare zero-upload client-side PDF Bates stamping and redaction against cloud e-discovery platforms like Logikcull and Everlaw. Cut litigation support costs while maintaining ABA Rule 1.6 confidentiality.',
     primaryKeyword: 'bates stamping software for law firms',
@@ -866,7 +866,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     categoryBadge: 'Technical Privacy Architecture · Forensic Verification',
     title: 'How Client-Side PDF Redaction Works (Why Black Boxes Leak Text)',
     seoTitle:
-      'How Client-Side PDF Redaction Works — Why Black Boxes Leak Text | LegalBates',
+      'How Client-Side PDF Redaction Works (300 DPI) | LegalBates',
     metaDescription:
       'Technical guide explaining why black-box PDF annotations leak selectable text and how LegalBates raster-flattens pages on HTML5 Canvas before rebuilding clean PDFs with pdf-lib.',
     primaryKeyword: 'how client side pdf redaction works',
@@ -1014,13 +1014,13 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
 const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
   '/': {
     route: '/',
-    title: 'Bates Number & Bate Stamp PDFs Online Free — Zero-Upload Tool | LegalBates',
+    title: 'Bates Stamp & Number PDFs Free — Zero-Upload | LegalBates',
     description:
-      'Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and zero server uploads.',
+      'Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and client-side privacy.',
     h1: 'Bates Stamp & Permanently Redact PDFs',
-    heroBadge: '100% Client-Side Legal PDF Suite • Zero Server Uploads',
+    heroBadge: 'Client-Side Browser PDF Engine • Air-Gapped Local Execution',
     subtitle:
-      'Add sequential Bates numbers, apply bate stamps, and permanently redact sensitive legal PDFs directly in your browser. Zero server uploads. No signup. Free forever.',
+      'Apply FRCP-compliant sequential numbering, privilege-safe 300-DPI redaction, and metadata scrubbing directly inside your browser. Local processing. No signup. Free forever.',
     primaryKeyword: 'bates number',
     secondaryKeywords: [
       'bates numbering pdf',
@@ -1031,8 +1031,8 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'bates numbering without uploading',
     ],
     introParagraphs: [
-      'LegalBates (LegalPDFTools) gives litigation attorneys, paralegals, and eDiscovery teams a free, zero-upload browser workspace to add sequential Bates numbers, apply bate stamps with custom prefixes and 3–8 digit zero-padding, permanently redact SSNs, financial PII, and HIPAA Safe Harbor identifiers at 300 DPI, and purge hidden PDF Document Info and XMP metadata.',
-      'Whether you need a fast Bates numbering PDF tool for court exhibits or a free Adobe Bates numbering alternative for multi-volume discovery productions, every operation runs 100% locally in your browser memory via WebAssembly and HTML5 Canvas so confidential client records never leave your machine.',
+      'LegalBates (LegalPDFTools) gives litigation attorneys, paralegals, and eDiscovery specialists an air-gapped, client-side browser workspace to apply FRCP-compliant sequential identifiers with custom prefixes and 3–8 digit padding, perform privilege-safe 300-DPI redaction for SSNs, financial PII, and HIPAA Safe Harbor records, and strip hidden Document Info and XMP streams.',
+      'Whether preparing trial exhibit binders or replacing expensive desktop licenses for multi-volume Rule 34 productions, our in-browser PDF engine processes every document strictly in local workstation memory via WebAssembly and HTML5 Canvas so confidential client files remain under your direct control.',
     ],
     primaryActionLabel: 'Stamp & Download PDF',
     primaryActionRoute: '/bates-stamp-pdf',
@@ -1169,7 +1169,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/redact-pdf': {
     route: '/redact-pdf',
-    title: 'Permanent PDF Redaction (300 DPI) — Redact PII & HIPAA Offline | LegalBates',
+    title: 'Permanent PDF Redaction (300 DPI) Offline | LegalBates',
     description:
       'Permanently redact PDFs offline at 300 DPI with zero server uploads. Flatten redacted PDFs to remove SSNs, PII, and HIPAA PHI text layers locally in your browser.',
     h1: 'Permanently Redact Sensitive Text & PII from PDFs Locally',
@@ -1398,7 +1398,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/sanitize-pdf-metadata': {
     route: '/sanitize-pdf-metadata',
-    title: 'Remove PDF Metadata & Hidden XMP Data Online Free | LegalBates',
+    title: 'Remove PDF Metadata & XMP Data Free Online | LegalBates',
     description:
       'Remove PDF metadata online free without uploading. Strip hidden XMP metadata, author fields, revision history, and comments to sanitize PDFs for legal discovery.',
     h1: 'Strip Hidden Metadata, XMP & Revision History from PDFs',
@@ -1468,7 +1468,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/redact-ssn-pii': {
     route: '/redact-ssn-pii',
-    title: 'Redact SSN and PII from PDF Online | Automated 300-DPI Redaction',
+    title: 'Redact SSN & PII from PDF Online (300 DPI) | LegalBates',
     description:
       'Automatically detect and permanently redact US Social Security Numbers (SSNs), Aadhaar numbers, emails, and phone numbers from PDFs at 300 DPI in your browser.',
     h1: 'Redact SSN and PII from PDF Online — Automated Pattern Redaction',
@@ -1532,7 +1532,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/confidential-stamps': {
     route: '/confidential-stamps',
-    title: 'Confidential PDF Stamps & Protective Order Banners | LegalBates',
+    title: 'Confidential PDF Stamps & Protective Banners | LegalBates',
     description:
       'Stamp CONFIDENTIAL, ATTORNEYS EYES ONLY, and protective order headers and footers across PDF pages in your browser with zero server uploads.',
     h1: 'Confidential PDF Stamps — Protective Order & Privilege Legends',
@@ -1591,7 +1591,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/financial-redaction': {
     route: '/financial-redaction',
-    title: 'Financial PDF Redaction Online | Redact Bank Accounts, ABA & IBAN',
+    title: 'Financial PDF Redaction — Bank, ABA & IBAN | LegalBates',
     description:
       'Automatically detect and permanently redact bank account numbers, ABA routing numbers, SWIFT codes, IBAN strings, and credit cards from PDFs at 300 DPI.',
     h1: 'Financial PDF Redaction — Bank Accounts, ABA Routing & Wire Ledgers',
@@ -1650,7 +1650,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/hipaa-medical-records': {
     route: '/hipaa-medical-records',
-    title: 'HIPAA Medical Records PDF Redaction | Safe Harbor 18 PHI Identifiers',
+    title: 'HIPAA Medical PDF Redaction (18 PHI Rules) | LegalBates',
     description:
       'Permanently redact HIPAA Safe Harbor 18 PHI identifiers (MRNs, patient names, dates, SSNs, beneficiary IDs) from medical record PDFs at 300 DPI in your browser.',
     h1: 'HIPAA Medical Records PDF Redaction — Safe Harbor 18 PHI Identifiers',
@@ -1714,7 +1714,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/merge-court-exhibits': {
     route: '/merge-court-exhibits',
-    title: 'Court-Ready PDF Merger & Exhibit Slip-Sheet Inserter | LegalBates',
+    title: 'Court PDF Merger & Exhibit Slip-Sheets Free | LegalBates',
     description:
       'Insert exhibit slip sheets into PDFs and merge court exhibits with separator pages, an automated Exhibit Index cover page, and clickable bookmarks locally.',
     h1: 'Merge Court Exhibits & Insert PDF Slip-Sheets Locally',
@@ -1774,7 +1774,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/evidence-photo-prep': {
     route: '/evidence-photo-prep',
-    title: 'Evidence Photo Prep & EXIF / GPS Metadata Stripper | LegalBates',
+    title: 'Evidence Photo Prep & EXIF/GPS Stripper | LegalBates',
     description:
       'Strip EXIF metadata and GPS location from evidence photos locally, resize photos for court e-filing, and convert evidence photos into captioned US Letter exhibit PDFs.',
     h1: 'Strip EXIF Metadata & Format Evidence Photos into Court PDFs',
@@ -1832,7 +1832,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/privilege-watermark-pdf': {
     route: '/privilege-watermark-pdf',
-    title: 'Batch Add Attorney-Client Privilege & Confidentiality Stamps to PDF | LegalBates',
+    title: 'Privilege & Confidentiality PDF Stamps Free | LegalBates',
     description:
       'Batch-apply Attorney-Client Privilege stamps, Attorneys’ Eyes Only watermarks, and protective order confidentiality banners across PDFs locally in your browser.',
     h1: 'Stamp Privilege & Confidentiality Banners Across PDFs Locally',
@@ -1890,7 +1890,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/split-discovery-pdf': {
     route: '/split-discovery-pdf',
-    title: 'Split Discovery PDF by Bates Number or Bookmarks Locally | LegalBates',
+    title: 'Split Discovery PDF by Bates Range Locally | LegalBates',
     description:
       'Split large discovery PDFs by Bates number, Bates range, or bookmarks locally in your browser. Extract pages from discovery productions into Bates-named exhibits.',
     h1: 'Split Large Discovery Productions by Bates Range or Bookmarks',
@@ -1948,7 +1948,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/normalize-pdf-margins': {
     route: '/normalize-pdf-margins',
-    title: 'Resize PDF to US Letter & Add Safe Margins for Bates Stamping | LegalBates',
+    title: 'Resize PDF to US Letter & Add Bates Margins | LegalBates',
     description:
       'Add safe margins to PDFs for Bates stamping and resize mixed page sizes to standard US Letter (8.5×11 in) for court filing locally without overlapping body text.',
     h1: 'Standardize Mixed PDF Page Sizes & Add Safe Bates Margins',
@@ -2006,7 +2006,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/guides': {
     route: '/guides',
-    title: 'Legal PDF Guides: Bates Stamping, Redaction & Metadata Removal',
+    title: 'Legal PDF Guides: Bates, Redaction & Metadata | LegalBates',
     description:
       'Practical litigation & eDiscovery guides: How to Add Bates Numbers to a PDF, Adobe Bates Numbering Alternatives, Why Black Boxes Fail in PDF Redaction, and Metadata Removal.',
     h1: 'Legal PDF Guides: Bates Stamping, Permanent Redaction & Discovery Workflows',
@@ -2075,7 +2075,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/about': {
     route: '/about',
-    title: 'About LegalBates (LegalPDFTools) | Zero-Upload Legal PDF Architecture',
+    title: 'About LegalBates — Client-Side Legal PDF Architecture',
     description:
       'Learn how LegalBates (LegalPDFTools) delivers 100% client-side browser Bates stamping, 300-DPI permanent PDF redaction, and forensic metadata removal with zero server retention.',
     h1: 'About LegalBates — Zero-Upload Legal PDF Architecture',
@@ -2123,7 +2123,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/privacy': {
     route: '/privacy',
-    title: 'Privacy Policy | Zero-Upload Client-Side Guarantee | LegalBates',
+    title: 'Privacy Policy — Client-Side PDF Guarantee | LegalBates',
     description:
       'Read the LegalBates Privacy Policy. 100% of PDF Bates stamping, 300-DPI permanent redaction, and metadata stripping executes locally in your browser with zero file retention.',
     h1: 'Privacy Policy & Zero-Upload Security Guarantee',
@@ -2262,6 +2262,58 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       },
     ],
     schemaCategory: 'ContactPage',
+  },
+
+  '/sitemap': {
+    route: '/sitemap',
+    title: 'HTML Sitemap — All Legal, PDF & Image Tools | LegalBates',
+    description:
+      'Complete categorized HTML directory of all 85 LegalBates client-side Bates numbering, permanent PDF redaction, metadata sanitization, PDF conversion, and image tools.',
+    h1: 'All Legal, PDF & Image Tools — HTML Sitemap',
+    heroBadge: 'Complete Categorized Directory • 85 Local Browser Routes',
+    subtitle:
+      'Browse every Bates stamping workflow, 300-DPI redaction tool, metadata sanitizer, PDF utility, image editor, comparison page, and practice guide on LegalBates.',
+    primaryKeyword: 'legalbates html sitemap all pdf tools',
+    secondaryKeywords: [
+      'all legal pdf tools directory',
+      'client side pdf utilities index',
+      'bates stamping and redaction tools list',
+    ],
+    introParagraphs: [
+      'Use this categorized HTML directory to jump directly to any LegalBates legal workflow, PDF utility, image tool, vendor comparison, or litigation practice guide.',
+      'Every utility executes locally inside your browser via pdf-lib, pdfjs-dist, and HTML5 Canvas so confidential exhibits, filings, and medical charts stay on your workstation.',
+    ],
+    primaryActionLabel: 'Open Bates & Redaction Workspace',
+    primaryActionRoute: '/',
+    examples: [],
+    contextualLinks: [
+      {
+        roleLabel: 'Core Workspace',
+        anchorText: 'Bates Stamp PDF Locally',
+        route: '/bates-stamp-pdf',
+        description: 'Sequential FRCP-compliant Bates numbering with custom prefixes and 3–8 digit padding.',
+      },
+      {
+        roleLabel: 'Core Redaction',
+        anchorText: 'Permanent 300-DPI PDF Redaction',
+        route: '/redact-pdf',
+        description: 'Privilege-safe rasterized redaction removing underlying text layers for SSNs and PHI.',
+      },
+      {
+        roleLabel: 'Practice Guides',
+        anchorText: 'Legal PDF Practice Guides Hub',
+        route: '/guides',
+        description: 'Step-by-step articles on Bates rules, FRCP 5.2 redaction, and metadata hygiene.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Are all tools listed in the LegalBates HTML sitemap free and client-side?',
+        answer:
+          'Yes. Every Bates numbering, permanent redaction, metadata sanitization, PDF conversion, and image editing tool runs locally in browser memory with no signup and no daily limits.',
+      },
+    ],
+    schemaCategory: 'CollectionPage',
   },
 };
 
@@ -2508,15 +2560,15 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
   if (matchedGuide) {
     const guideTitleMap: Record<string, string> = {
       'how-to-add-bates-numbers-to-pdf':
-        'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules) | LegalBates',
+        'How to Add Bates Numbers to a PDF (Rules) | LegalBates',
       'bates-numbering-without-adobe-acrobat':
-        'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper | LegalBates',
+        'Adobe Bates Numbering Alternative (Free) | LegalBates',
       'how-to-bates-stamp-a-pdf-for-court-exhibits':
-        'How to Bates Stamp a PDF for Court Exhibits | LegalBates Guide',
+        'How to Bates Stamp Court Exhibit PDFs | LegalBates',
       'how-to-permanently-redact-ssns-and-phi-in-a-pdf':
-        'How to Permanently Redact SSNs and PHI in a PDF | LegalBates Guide',
+        'How to Permanently Redact SSNs & PHI PDF | LegalBates',
       'pdf-metadata-removal-before-discovery-production':
-        'PDF Metadata Removal Before Discovery Production | LegalBates Guide',
+        'PDF Metadata Removal Before Discovery | LegalBates',
     };
 
     const guideFaqMap: Record<string, RouteFaqItem[]> = {
@@ -2735,6 +2787,7 @@ export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/privacy',
   '/terms',
   '/contact',
+  '/sitemap',
 ];
 
 function escapeHtml(str: string): string {
@@ -3032,7 +3085,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
               ${proof.checklistItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
             </ul>
             <figure class="mt-6">
-              <img src="${escapeHtml(proof.comparisonImage.src)}" alt="${escapeHtml(proof.comparisonImage.alt)}" width="${proof.comparisonImage.width}" height="${proof.comparisonImage.height}" loading="lazy" class="w-full h-auto rounded-xl border border-slate-200" />
+              <img src="${escapeHtml(proof.comparisonImage.src)}" alt="${escapeHtml(proof.comparisonImage.alt)}" width="${proof.comparisonImage.width}" height="${proof.comparisonImage.height}" loading="eager" fetchpriority="high" class="w-full h-auto rounded-xl border border-slate-200" />
               <figcaption class="text-xs text-slate-600 mt-2">${escapeHtml(proof.comparisonImage.caption)}</figcaption>
             </figure>
           </div>
@@ -3225,26 +3278,101 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
         ${contextualLinksHtml}
         ${faqsHtml}
       </main>
-      <footer class="border-t border-slate-200 bg-white py-6 px-6 text-xs text-slate-500">
-        <div class="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-4">
-          <span>LegalBates · Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
-          <nav aria-label="Footer Legal and Company Links" class="flex flex-wrap items-center gap-4">
-            <a href="/bates-stamp-court-exhibits">Bates Stamp Court Exhibits</a>
-            <a href="/redact-ssn-pii-pdf">Permanent SSN Redaction</a>
-            <a href="/hipaa-compliant-pdf-redaction">HIPAA PDF Redaction</a>
-            <a href="/remove-pdf-metadata-before-filing">Remove PDF Metadata</a>
-            <a href="/compare/legalbates-vs-smallpdf-sejda">vs. Smallpdf &amp; Sejda</a>
-            <a href="/compare/adobe-acrobat-bates-stamping-alternative">Adobe Acrobat Alternative</a>
-            <a href="/compare/legalbates-vs-xodo-pdf-redaction">vs. Xodo PDF</a>
-            <a href="/guides/how-client-side-redaction-works">How Client-Side Redaction Works</a>
-            <a href="/guides">Guides</a>
-            <a href="/llms.txt">llms.txt</a>
-            <a href="/llms-full.txt">llms-full.txt</a>
-            <a href="/about">About</a>
-            <a href="/privacy">Privacy Policy</a>
-            <a href="/terms">Terms of Use</a>
-            <a href="/contact">Contact</a>
-          </nav>
+      <footer class="border-t border-slate-200 bg-white py-8 px-6 text-xs text-slate-500">
+        <div class="max-w-[1380px] mx-auto space-y-6">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+            <div>
+              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">Legal Tools</h2>
+              <ul class="space-y-1.5">
+                <li><a href="/bates-stamp-pdf">Bates Stamp PDF</a></li>
+                <li><a href="/redact-pdf">Permanent PDF Redaction</a></li>
+                <li><a href="/sanitize-pdf-metadata">Metadata Sanitizer</a></li>
+                <li><a href="/privilege-watermark-pdf">Privilege Stamps</a></li>
+                <li><a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a></li>
+                <li><a href="/split-discovery-pdf">Split Discovery PDF</a></li>
+                <li><a href="/normalize-pdf-margins">Normalize PDF Margins</a></li>
+                <li><a href="/evidence-photo-prep">Evidence Photo Prep</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">Presets &amp; Workflows</h2>
+              <ul class="space-y-1.5">
+                <li><a href="/bates-stamp-court-exhibits">Bates Stamp Court Exhibits</a></li>
+                <li><a href="/redact-ssn-pii-pdf">Permanent SSN Redaction</a></li>
+                <li><a href="/hipaa-compliant-pdf-redaction">HIPAA PDF Redaction</a></li>
+                <li><a href="/remove-pdf-metadata-before-filing">Remove PDF Metadata</a></li>
+                <li><a href="/court-exhibits">Court Exhibits Workflow</a></li>
+                <li><a href="/discovery-productions">Discovery Productions</a></li>
+                <li><a href="/redact-ssn-pii">Redact SSN &amp; PII</a></li>
+                <li><a href="/confidential-stamps">Confidential Stamps</a></li>
+                <li><a href="/financial-redaction">Financial Redaction</a></li>
+                <li><a href="/hipaa-medical-records">HIPAA Medical Records</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">PDF: Organize &amp; Convert</h2>
+              <ul class="space-y-1.5">
+                ${PDF_IMAGE_TOOL_ROUTES.slice(0, 18)
+                  .map(
+                    (r) =>
+                      `<li><a href="${escapeHtml(r)}">${escapeHtml(
+                        PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle
+                      )}</a></li>`
+                  )
+                  .join('\n                ')}
+              </ul>
+            </div>
+            <div>
+              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">PDF: Edit &amp; Security</h2>
+              <ul class="space-y-1.5">
+                ${PDF_IMAGE_TOOL_ROUTES.slice(18)
+                  .map(
+                    (r) =>
+                      `<li><a href="${escapeHtml(r)}">${escapeHtml(
+                        PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle
+                      )}</a></li>`
+                  )
+                  .join('\n                ')}
+              </ul>
+            </div>
+            <div>
+              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">Image Tools</h2>
+              <ul class="space-y-1.5">
+                <li><a href="/image-resizer">Image Resizer</a></li>
+                ${IMAGE_TOOLS_DEFINITIONS.map(
+                  (tool) =>
+                    `<li><a href="${escapeHtml(tool.route)}">${escapeHtml(
+                      tool.navLabel
+                    )}</a></li>`
+                ).join('\n                ')}
+              </ul>
+            </div>
+            <div>
+              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">Guides &amp; Compare</h2>
+              <ul class="space-y-1.5">
+                <li><a href="/guides">All Practice Guides</a></li>
+                ${GUIDE_HUB_ARTICLES.map(
+                  (g) =>
+                    `<li><a href="/guides/${escapeHtml(g.slug)}">${escapeHtml(g.title)}</a></li>`
+                ).join('\n                ')}
+                <li><a href="/compare/legalbates-vs-smallpdf-sejda">vs. Smallpdf &amp; Sejda</a></li>
+                <li><a href="/compare/adobe-acrobat-bates-stamping-alternative">Adobe Acrobat Alternative</a></li>
+                <li><a href="/compare/legalbates-vs-xodo-pdf-redaction">vs. Xodo PDF</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <span>LegalBates · Client-Side Browser Bates Numbering &amp; Permanent Redaction Suite</span>
+            <nav aria-label="Footer Legal and Company Links" class="flex flex-wrap items-center gap-4">
+              <a href="/sitemap">HTML Sitemap (All Tools)</a>
+              <a href="/llms.txt">llms.txt</a>
+              <a href="/llms-full.txt">llms-full.txt</a>
+              <a href="/about">About</a>
+              <a href="/privacy">Privacy Policy</a>
+              <a href="/terms">Terms of Use</a>
+              <a href="/contact">Contact</a>
+            </nav>
+          </div>
         </div>
       </footer>
     </div>`;

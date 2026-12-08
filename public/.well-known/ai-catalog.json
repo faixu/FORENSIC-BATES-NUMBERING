@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "name": "LegalBates",
+  "alternate_name": "LegalPDFTools",
+  "canonical_url": "https://www.legalbates.com/",
+  "description": "Free, client-side browser PDF engine for FRCP-compliant Bates numbering, privilege-safe 300-DPI permanent redaction, and forensic metadata sanitization up to 50MB.",
+  "execution_model": "client-side-browser",
+  "server_file_uploads": false,
+  "pricing": "free",
+  "max_file_size_mb": 50,
+  "resources": {
+    "llms_txt": "https://www.legalbates.com/llms.txt",
+    "llms_full_txt": "https://www.legalbates.com/llms-full.txt",
+    "sitemap_xml": "https://www.legalbates.com/sitemap.xml",
+    "html_sitemap": "https://www.legalbates.com/sitemap",
+    "mcp_server_card": "https://www.legalbates.com/.well-known/mcp/server-card.json"
+  },
+  "core_tools": [
+    {
+      "name": "Bates Stamp PDF",
+      "url": "https://www.legalbates.com/bates-stamp-pdf",
+      "category": "Legal Document Numbering",
+      "summary": "Sequential FRCP-compliant Bates numbering with custom prefixes, 3-8 digit padding, 6 safe margin placements, and Chain-of-Custody certificates."
+    },
+    {
+      "name": "Permanent PDF Redaction (300 DPI)",
+      "url": "https://www.legalbates.com/redact-pdf",
+      "category": "PII & HIPAA Redaction",
+      "summary": "Destructive HTML5 Canvas raster-flattened redaction removing underlying text layers for SSNs, financial accounts, and HIPAA Safe Harbor 18 PHI identifiers."
+    },
+    {
+      "name": "PDF Metadata & XMP Sanitizer",
+      "url": "https://www.legalbates.com/sanitize-pdf-metadata",
+      "category": "Metadata Privacy",
+      "summary": "Strips Document Info keys (/Author, /Creator, /Producer, timestamps), XMP /Metadata XML streams, and /PieceInfo locally."
+    },
+    {
+      "name": "Court Exhibit Merger & Slip-Sheets",
+      "url": "https://www.legalbates.com/merge-court-exhibits",
+      "category": "Court Exhibits",
+      "summary": "Combines multiple court exhibits with automated separator slip-sheets, bookmarks, and continuous Bates numbering."
+    },
+    {
+      "name": "Bates Stamp Court Exhibits Preset",
+      "url": "https://www.legalbates.com/bates-stamp-court-exhibits",
+      "category": "Workflow Preset",
+      "summary": "Pre-configured EXH- prefix, 4-digit padding, and bottom-right placement for trial exhibits."
+    },
+    {
+      "name": "HIPAA-Compliant PDF Redaction Preset",
+      "url": "https://www.legalbates.com/hipaa-compliant-pdf-redaction",
+      "category": "Healthcare Compliance",
+      "summary": "Air-gapped local Safe Harbor PHI de-identification with zero server uploads and no BAA requirement."
+    }
+  ]
+}

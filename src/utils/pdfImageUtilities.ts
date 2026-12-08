@@ -122,7 +122,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'merge pdf online free no upload',
       secondaryKeywords: ['combine pdf files in browser', 'join multiple pdfs locally'],
-      metaTitle: 'Merge PDF Online Free No Upload — Combine PDF Files Locally | LegalBates',
+      metaTitle: 'Merge PDF Free Offline — Combine PDFs Locally | LegalBates',
       metaDescription:
         'Merge PDF online free with no upload required. Combine PDF files in your browser and join multiple PDFs locally in exact drag-and-drop order up to 50MB.',
     }
@@ -141,7 +141,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'split pdf online free no upload',
       secondaryKeywords: ['separate pdf pages', 'split pdf by page range'],
-      metaTitle: 'Split PDF Online Free No Upload — Separate PDF Pages by Range | LegalBates',
+      metaTitle: 'Split PDF Free Offline — Extract Page Ranges | LegalBates',
       metaDescription:
         'Split PDF online free with no upload. Separate PDF pages or split PDF by page range and fixed intervals directly in your browser and export as PDF or ZIP.',
     }
@@ -160,7 +160,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'remove pages from pdf online',
       secondaryKeywords: ['delete pdf pages free', 'cut pages out of pdf'],
-      metaTitle: 'Remove Pages from PDF Online — Delete PDF Pages Free Locally | LegalBates',
+      metaTitle: 'Remove PDF Pages Free — Delete Pages Locally | LegalBates',
       metaDescription:
         'Remove pages from a PDF online for free without uploading. Click visual page thumbnails to delete PDF pages or cut blank pages out of your document locally.',
     }
@@ -179,7 +179,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'extract pages from pdf',
       secondaryKeywords: ['save specific pages of pdf', 'export selected pdf pages'],
-      metaTitle: 'Extract Pages from PDF — Save Specific PDF Pages Free Locally | LegalBates',
+      metaTitle: 'Extract PDF Pages Free — Save Selected Pages | LegalBates',
       metaDescription:
         'Extract pages from a PDF in seconds with zero server uploads. Save specific pages of a PDF or export selected PDF pages into a clean new file locally.',
     }
@@ -198,7 +198,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'organize pdf pages online',
       secondaryKeywords: ['rearrange pdf pages drag and drop', 'reorder pdf pages free'],
-      metaTitle: 'Organize PDF Pages Online — Rearrange & Reorder PDF Pages Free | LegalBates',
+      metaTitle: 'Organize PDF Pages Free — Reorder Locally | LegalBates',
       metaDescription:
         'Organize PDF pages online with zero uploads. Rearrange PDF pages by drag and drop, reorder PDF pages free, and rotate or remove pages directly in your browser.',
     }
@@ -217,7 +217,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'scan to pdf from browser',
       secondaryKeywords: ['camera scan document to pdf', 'convert document photos to clean pdf'],
-      metaTitle: 'Scan to PDF from Browser — Camera Scan Document to Clean PDF | LegalBates',
+      metaTitle: 'Scan to PDF Free — Browser Camera to PDF | LegalBates',
       metaDescription:
         'Scan to PDF directly from your browser with zero uploads. Camera scan documents to PDF or convert document photos to clean high-contrast US Letter/A4 PDFs.',
     }
@@ -236,7 +236,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'compress pdf without uploading',
       secondaryKeywords: ['reduce pdf file size for court efiling', 'shrink scanned pdf size'],
-      metaTitle: 'Compress PDF Without Uploading — Reduce PDF Size for e-Filing | LegalBates',
+      metaTitle: 'Compress PDF Offline — Shrink PDF for eFiling | LegalBates',
       metaDescription:
         'Compress PDF without uploading confidential files. Reduce PDF file size for court e-filing and shrink scanned PDF size at 120, 180, or 250 DPI locally.',
     }
@@ -255,7 +255,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'repair corrupted pdf online',
       secondaryKeywords: ['fix damaged pdf file in browser', 'rebuild pdf cross reference table'],
-      metaTitle: 'Repair Corrupted PDF Online — Fix Damaged PDF Files in Browser | LegalBates',
+      metaTitle: 'Repair Corrupted PDF Free — Fix PDFs Locally | LegalBates',
       metaDescription:
         'Repair corrupted PDF files online with zero uploads. Fix damaged PDF files in your browser and rebuild broken PDF cross-reference tables locally.',
     }
@@ -274,7 +274,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'ocr pdf online free no upload',
       secondaryKeywords: ['make scanned pdf searchable in browser', 'extract text from scanned pdf'],
-      metaTitle: 'OCR PDF Online Free No Upload — Make Scanned PDFs Searchable | LegalBates',
+      metaTitle: 'OCR PDF Free Offline — Searchable Scanned PDF | LegalBates',
       metaDescription:
         'OCR PDF online free with no upload. Make scanned PDFs searchable in your browser and extract editable text from scanned PDFs locally with zero server retention.',
     }
@@ -293,7 +293,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'jpg to pdf converter no upload',
       secondaryKeywords: ['png to pdf online free', 'images to single pdf'],
-      metaTitle: 'JPG to PDF Converter No Upload — PNG & Images to Single PDF | LegalBates',
+      metaTitle: 'JPG to PDF Converter Offline — Images to PDF | LegalBates',
       metaDescription:
         'JPG to PDF converter with no upload required. Convert PNG to PDF online free and combine JPG, PNG, and WebP images into a single formatted PDF locally.',
     }
@@ -312,7 +312,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'word to pdf converter offline',
       secondaryKeywords: ['docx to pdf in browser', 'convert word document to pdf locally'],
-      metaTitle: 'Word to PDF Converter Offline — Convert DOCX to PDF in Browser | LegalBates',
+      metaTitle: 'Word to PDF Converter Offline — DOCX to PDF | LegalBates',
       metaDescription:
         'Offline Word to PDF converter in your browser. Convert DOCX to PDF locally with zero uploads, clean US Letter or A4 pagination, and automatic metadata stripping.',
     }
@@ -331,7 +331,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'powerpoint to pdf converter',
       secondaryKeywords: ['pptx to pdf online free', 'convert slides to pdf locally'],
-      metaTitle: 'PowerPoint to PDF Converter — Convert PPTX Slides to PDF Free | LegalBates',
+      metaTitle: 'PowerPoint to PDF Free — PPTX Slides to PDF | LegalBates',
       metaDescription:
         'Free PowerPoint to PDF converter with zero uploads. Convert PPTX to PDF online free and export slide decks as landscape PDFs or handouts locally in your browser.',
     }
@@ -350,7 +350,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'excel to pdf converter',
       secondaryKeywords: ['xlsx to pdf online free', 'convert spreadsheet to pdf locally'],
-      metaTitle: 'Excel to PDF Converter — Convert XLSX Spreadsheets to PDF Free | LegalBates',
+      metaTitle: 'Excel to PDF Converter Free — XLSX to PDF | LegalBates',
       metaDescription:
         'Free Excel to PDF converter in your browser. Convert XLSX to PDF online free and export tabular spreadsheets to clean landscape or portrait PDFs locally.',
     }
@@ -369,7 +369,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'html to pdf converter',
       secondaryKeywords: ['convert html code to pdf', 'render webpage markup to pdf'],
-      metaTitle: 'HTML to PDF Converter — Convert HTML Code & Markup to PDF Free | LegalBates',
+      metaTitle: 'HTML to PDF Converter Free — Markup to PDF | LegalBates',
       metaDescription:
         'Zero-upload HTML to PDF converter. Convert HTML code to PDF and render webpage markup into clean US Letter or A4 PDF pages safely in your browser.',
     }
@@ -388,7 +388,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'pdf to jpg high resolution',
       secondaryKeywords: ['convert pdf pages to png images', 'export pdf to zip of images'],
-      metaTitle: 'PDF to JPG High Resolution — Convert PDF Pages to PNG & ZIP | LegalBates',
+      metaTitle: 'PDF to JPG High-Res — Export Pages Locally | LegalBates',
       metaDescription:
         'Convert PDF to JPG high resolution (150 or 300 DPI) locally. Convert PDF pages to PNG images or export multi-page PDFs to a ZIP of images with zero uploads.',
     }
@@ -407,7 +407,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'pdf to word converter no upload',
       secondaryKeywords: ['convert pdf to editable docx', 'pdf to word locally'],
-      metaTitle: 'PDF to Word Converter No Upload — Convert PDF to Editable DOCX | LegalBates',
+      metaTitle: 'PDF to Word Converter Offline — PDF to DOCX | LegalBates',
       metaDescription:
         'PDF to Word converter with no upload. Convert PDF to editable DOCX locally in your browser with structured paragraphs and zero server retention.',
     }
@@ -426,7 +426,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'pdf to powerpoint converter',
       secondaryKeywords: ['convert pdf to pptx slides', 'pdf to presentation locally'],
-      metaTitle: 'PDF to PowerPoint Converter — Convert PDF to PPTX Slides Locally | LegalBates',
+      metaTitle: 'PDF to PowerPoint Free — PDF to PPTX Locally | LegalBates',
       metaDescription:
         'Zero-upload PDF to PowerPoint converter. Convert PDF to PPTX slides and build structured presentations locally in your browser with zero server storage.',
     }
@@ -445,7 +445,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'pdf to excel converter',
       secondaryKeywords: ['extract pdf tables to xlsx', 'convert pdf to spreadsheet locally'],
-      metaTitle: 'PDF to Excel Converter — Extract PDF Tables to Spreadsheet Free | LegalBates',
+      metaTitle: 'PDF to Excel Free — Extract PDF Tables Local | LegalBates',
       metaDescription:
         'Free browser PDF to Excel converter. Extract PDF tables to spreadsheet format and convert PDFs to Excel-compatible rows locally without uploading files.',
     }
@@ -464,7 +464,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'convert pdf to pdf/a for court filing',
       secondaryKeywords: ['flatten pdf to archival pdfa', 'cm ecf compliant pdf converter'],
-      metaTitle: 'Convert PDF to PDF/A for Court Filing — CM/ECF Archival Tool | LegalBates',
+      metaTitle: 'Convert PDF to PDF/A — Court Archival Tool | LegalBates',
       metaDescription:
         'Convert PDF to PDF/A for court filing locally in your browser. Flatten PDF to archival PDF/A-1b with our zero-upload CM/ECF compliant PDF converter.',
     }
@@ -483,7 +483,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'pdf to markdown converter',
       secondaryKeywords: ['convert pdf to md for llm', 'extract clean markdown from pdf'],
-      metaTitle: 'PDF to Markdown Converter — Convert PDF to Clean .MD for LLMs | LegalBates',
+      metaTitle: 'PDF to Markdown Converter — Clean .MD Local | LegalBates',
       metaDescription:
         'Private PDF to Markdown converter in your browser. Convert PDF to .MD for LLMs and extract clean, structured Markdown from PDFs with zero server uploads.',
     }
@@ -502,7 +502,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'rotate pdf pages permanently',
       secondaryKeywords: ['rotate single page in pdf', 'fix upside down pdf pages'],
-      metaTitle: 'Rotate PDF Pages Permanently — Fix Upside-Down Pages Locally | LegalBates',
+      metaTitle: 'Rotate PDF Pages Free — Fix Orientation Local | LegalBates',
       metaDescription:
         'Rotate PDF pages permanently online with zero uploads. Rotate a single page in a PDF or fix upside-down PDF pages 90°, 180°, or 270° locally in your browser.',
     }
@@ -521,7 +521,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'add page numbers to pdf online',
       secondaryKeywords: ['insert page 1 of n footer pdf', 'number pdf pages free'],
-      metaTitle: 'Add Page Numbers to PDF Online — Insert Page 1 of N Footers | LegalBates',
+      metaTitle: 'Add Page Numbers to PDF — Footer Stamping | LegalBates',
       metaDescription:
         'Add page numbers to a PDF online for free with no uploads. Insert Page 1 of N headers or footers, skip cover pages, and number PDF pages locally.',
     }
@@ -540,7 +540,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'add watermark to pdf free',
       secondaryKeywords: ['custom text watermark pdf batch', 'stamp draft watermark on pdf'],
-      metaTitle: 'Add Watermark to PDF Free — Custom Text & Draft Watermarks | LegalBates',
+      metaTitle: 'Watermark PDF Free — Custom Draft Stamps | LegalBates',
       metaDescription:
         'Add a watermark to a PDF free without uploading files. Stamp custom text or DRAFT watermarks diagonally or in margins with custom opacity locally.',
     }
@@ -559,7 +559,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'crop pdf pages online',
       secondaryKeywords: ['trim white margins from pdf', 'adjust pdf crop box'],
-      metaTitle: 'Crop PDF Pages Online — Trim White Margins & PDF CropBox Free | LegalBates',
+      metaTitle: 'Crop PDF Pages Free — Trim Margins Locally | LegalBates',
       metaDescription:
         'Crop PDF pages online with zero uploads. Trim white margins from PDF scans and adjust exact PDF CropBox dimensions directly in your browser.',
     }
@@ -578,7 +578,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'edit pdf text and annotations free',
       secondaryKeywords: ['annotate pdf in browser', 'add text boxes to pdf locally'],
-      metaTitle: 'Edit PDF Text & Annotations Free — Annotate PDF in Browser | LegalBates',
+      metaTitle: 'Edit PDF Free — Annotate Text in Browser | LegalBates',
       metaDescription:
         'Edit PDF text and annotations free with zero uploads. Annotate PDFs in your browser and add text boxes, callouts, and highlights locally.',
     }
@@ -597,7 +597,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'fill and flatten pdf forms',
       secondaryKeywords: ['create fillable pdf form fields', 'flatten interactive pdf form'],
-      metaTitle: 'Fill and Flatten PDF Forms — Interactive AcroForm Flattener | LegalBates',
+      metaTitle: 'Fill & Flatten PDF Forms — Local AcroForm | LegalBates',
       metaDescription:
         'Fill and flatten PDF forms locally in your browser with zero uploads. Edit fillable PDF form fields and flatten interactive AcroForms for court filing.',
     }
@@ -616,7 +616,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'sign pdf online free no upload',
       secondaryKeywords: ['draw signature on pdf', 'electronic signature pdf locally'],
-      metaTitle: 'Sign PDF Online Free No Upload — Draw Electronic Signature Locally | LegalBates',
+      metaTitle: 'Sign PDF Free Offline — Electronic Signature | LegalBates',
       metaDescription:
         'Sign PDF online free with no upload. Draw your signature on a PDF or add a typed electronic signature locally in your browser with zero server storage.',
     }
@@ -635,7 +635,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'unlock pdf permissions online',
       secondaryKeywords: ['remove print and copy restrictions from pdf', 'decrypt owner locked pdf'],
-      metaTitle: 'Unlock PDF Permissions Online — Remove Print & Copy Locks Locally | LegalBates',
+      metaTitle: 'Unlock PDF Permissions — Remove Copy Locks | LegalBates',
       metaDescription:
         'Unlock PDF permissions online with zero uploads. Remove print and copy restrictions from PDFs and decrypt owner-locked files directly in your browser.',
     }
@@ -654,7 +654,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'password protect pdf locally',
       secondaryKeywords: ['encrypt pdf with password in browser', 'restrict pdf printing and copying'],
-      metaTitle: 'Password Protect PDF Locally — Encrypt & Restrict PDF in Browser | LegalBates',
+      metaTitle: 'Password Protect PDF — Encrypt PDFs Locally | LegalBates',
       metaDescription:
         'Password protect PDF files locally in your browser with zero uploads. Apply access control policies, restrict printing and copying, and scrub hidden metadata.',
     }
@@ -673,7 +673,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'compare two pdfs visually',
       secondaryKeywords: ['pdf visual diff checker', 'highlight differences between two pdfs'],
-      metaTitle: 'Compare Two PDFs Visually — Private PDF Diff & Redline Checker | LegalBates',
+      metaTitle: 'Compare Two PDFs — Private Visual Diff Tool | LegalBates',
       metaDescription:
         'Compare two PDFs visually and by text locally with zero uploads. Run a private PDF diff checker, highlight differences between PDFs, and export a redline report.',
     }
@@ -692,7 +692,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'ai pdf summarizer private',
       secondaryKeywords: ['summarize long legal pdf locally', 'extract key points from pdf'],
-      metaTitle: 'AI PDF Summarizer Private — Summarize Long Legal PDFs Locally | LegalBates',
+      metaTitle: 'Private AI PDF Summarizer — Local Summaries | LegalBates',
       metaDescription:
         'Private AI PDF summarizer running 100% locally in your browser. Summarize long legal PDFs and extract key points and headings without uploading confidential files.',
     }
@@ -711,7 +711,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'translate pdf document online',
       secondaryKeywords: ['translate legal pdf preserving text', 'multilingual pdf translator'],
-      metaTitle: 'Translate PDF Document Online — Private Multilingual Translator | LegalBates',
+      metaTitle: 'Translate PDF Locally — Private Translator | LegalBates',
       metaDescription:
         'Translate PDF documents online locally in your browser. Translate legal PDFs while preserving text structure into Spanish, French, German, Hindi, or Portuguese.',
     }
@@ -735,7 +735,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
         'bulk image resizer no upload',
         'resize photo without losing quality',
       ],
-      metaTitle: 'Free Image Resizer & Compressor — Resize JPG, PNG & WebP Locally | LegalBates',
+      metaTitle: 'Free Image Resizer & Compressor — Local Tool | LegalBates',
       metaDescription:
         'Free image resizer and compressor in your browser. Resize JPG, PNG, and WebP online free, compress images to exact KB size, and bulk resize photos with zero uploads.',
     }
@@ -755,7 +755,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'resize pdf page dimensions online',
       secondaryKeywords: ['convert pdf to a4 or legal size', 'scale pdf pages by percentage'],
-      metaTitle: 'Resize PDF Page Dimensions — Scale PDF to A4, Legal or Custom % | LegalBates',
+      metaTitle: 'Resize PDF Page Size — US Letter, A4 & Scale | LegalBates',
       metaDescription:
         'Resize PDF page dimensions online with zero uploads. Convert PDFs to A4, US Legal, or custom percentage scales with proportional fitting locally.',
     }
@@ -774,7 +774,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'png to jpg webp converter offline',
       secondaryKeywords: ['batch convert png to jpg locally', 'transparent png to jpg background fill'],
-      metaTitle: 'PNG to JPG & WebP Converter Offline — Batch Image Format Tool | LegalBates',
+      metaTitle: 'PNG to JPG & WebP Converter Offline — Batch | LegalBates',
       metaDescription:
         'Convert PNG to JPG and WebP offline in your browser with zero uploads. Batch convert transparent PNGs with custom background fill and quality controls.',
     }
@@ -793,7 +793,7 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
     {
       primaryKeyword: 'batch images to pdf builder',
       secondaryKeywords: ['webp to pdf converter locally', 'combine multiple photos into pdf pages'],
-      metaTitle: 'Batch Images to PDF Builder — WebP, PNG & JPG Multi-Page PDF | LegalBates',
+      metaTitle: 'Batch Images to PDF — JPG, PNG & WebP Local | LegalBates',
       metaDescription:
         'Combine multiple photos and WebP, PNG, or JPG images into a formatted multi-page PDF locally in your browser with custom margins and zero uploads.',
     }

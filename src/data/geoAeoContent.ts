@@ -42,7 +42,7 @@ export interface GeoAeoRouteBundle {
 }
 
 export const LEGALBATES_ENTITY_SUMMARY =
-  'LegalBates (LegalPDFTools) is a free, zero-upload browser PDF suite powered by pdf-lib, pdfjs-dist, and HTML5 Canvas. Every Bates stamp, 300-DPI permanent redaction, and Document Info/XMP metadata purge runs 100% locally inside browser memory on files up to 50MB with no signup, no daily limits, and zero server retention.';
+  'LegalBates (LegalPDFTools) is a free, client-side browser PDF engine built on pdf-lib, pdfjs-dist, and HTML5 Canvas. FRCP-compliant sequential numbering, privilege-safe 300-DPI redaction, and Document Info/XMP metadata scrubbing all run through air-gapped local execution inside browser memory on files up to 50MB with no signup or server retention.';
 
 export const GEO_PLATFORM_COMPARISON_ROWS: GeoComparisonRow[] = [
   {
@@ -127,13 +127,13 @@ const BATES_DIRECT_ANSWERS: AeoDirectAnswerBlock[] = [
   {
     questionHeading: 'How do you Bates stamp a PDF without uploading it to the cloud?',
     directAnswer:
-      'Open LegalBates in any desktop or mobile browser and drop a PDF up to 50MB directly into the local workspace. Using pdf-lib inside browser memory, LegalBates applies sequential Bates numbers with your custom prefix (such as EXH- or PROD-), 3–8 digit zero-padding, and margin placement—exporting instantly with zero server uploads and no signup.',
-    keyFactTag: 'Zero-Upload Bates Engine',
+      'Open LegalBates in any desktop or mobile browser and drop a PDF up to 50MB directly into the local workspace. Powered by an in-browser pdf-lib engine, it applies FRCP-compliant sequential identifiers with your custom prefix (such as EXH- or PROD-), 3–8 digit padding, and safe margin coordinates via air-gapped local execution.',
+    keyFactTag: 'Client-Side Numbering Engine',
   },
   {
     questionHeading: 'How does LegalBates permanently redact sensitive PDF text and strip metadata?',
     directAnswer:
-      'Unlike overlay editors that leave hidden text copyable beneath a black rectangle, LegalBates renders redacted pages locally via pdfjs-dist onto a high-DPI HTML5 Canvas, burns solid black pixels directly over sensitive SSNs or PHI, rebuilds a text-free PDF with pdf-lib, and purges Document Info and XMP metadata automatically.',
+      'Unlike overlay editors that leave hidden text copyable beneath a black rectangle, our privilege-safe redaction pipeline renders pages locally via pdfjs-dist onto a high-DPI HTML5 Canvas, burns solid black pixels over sensitive SSNs or PHI, rebuilds a text-free PDF with pdf-lib, and purges Document Info and XMP streams automatically.',
     keyFactTag: '300-DPI Destructive Flattening',
   },
 ];
