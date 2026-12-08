@@ -10,6 +10,7 @@ import {
 } from '../utils/pdfImageUtilities';
 import {
   buildBreadcrumbJsonLdForRoute,
+  getBreadcrumbsForRoute,
   getContextualRelatedToolsForRoute,
 } from './toolsRegistry';
 import {
@@ -17,6 +18,15 @@ import {
   IMAGE_TOOL_ROUTES,
   IMAGE_TOOLS_DEFINITIONS,
 } from './imageToolsRegistry';
+import {
+  COMPARISON_PAGES,
+  COMPARISON_ROUTES,
+  HIGH_INTENT_PRESETS,
+  HIGH_INTENT_PRESET_ROUTES,
+  isComparisonRoute,
+  isHighIntentPresetRoute,
+} from './asymmetricSeoData';
+import { buildAsymmetricJsonLdGraph } from '../utils/seoJsonLd';
 
 export interface ContextualServiceInternalLink {
   roleLabel: string;
@@ -842,6 +852,155 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     ],
     keyTakeaway:
       'Purge both the Document Info dictionary and the XMP XML catalog stream before serving discovery productions or filing court briefs so zero internal author or software telemetry leaks.',
+  },
+  {
+    id: 'how-client-side-redaction-works',
+    slug: 'how-client-side-redaction-works',
+    categoryBadge: 'Technical Privacy Architecture · Forensic Verification',
+    title: 'How Client-Side PDF Redaction Works (Why Black Boxes Leak Text)',
+    seoTitle:
+      'How Client-Side PDF Redaction Works — Why Black Boxes Leak Text | LegalBates',
+    metaDescription:
+      'Technical guide explaining why black-box PDF annotations leak selectable text and how LegalBates raster-flattens pages on HTML5 Canvas before rebuilding clean PDFs with pdf-lib.',
+    primaryKeyword: 'how client side pdf redaction works',
+    secondaryKeywords: [
+      'html5 canvas pdf raster redaction',
+      'pdf-lib flattened redaction architecture',
+      'why pdf black box annotations leak text',
+      'verify zero upload pdf redaction',
+      'permanent browser pdf redaction technical guide',
+    ],
+    summary:
+      'A forensic engineering breakdown of why standard PDF black-box overlay annotations leave copyable text streams intact, and how LegalBates uses pdfjs-dist, HTML5 Canvas pixel flattening, and pdf-lib reconstruction completely offline inside your browser.',
+    readingTime: '8 min read',
+    topCallout: {
+      ctaLabel: 'Open Permanent 300-DPI PDF Redactor',
+      ctaRoute: '/redact-ssn-pii-pdf',
+      description:
+        'Test client-side raster-flattened PDF redaction locally in your browser. Disconnect Wi-Fi after page load to verify 0 bytes are transmitted to any server.',
+      trustLine:
+        'HTML5 Canvas Pixel Flattening · pdf-lib Reconstruction · Zero Cloud Uploads · Verifiable in Chrome DevTools',
+    },
+    primaryToolLink: {
+      anchorText: 'Permanently Redact SSN & PII Offline',
+      route: '/redact-ssn-pii-pdf',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'HIPAA-Compliant PDF Redaction Tool',
+        route: '/hipaa-compliant-pdf-redaction',
+      },
+      {
+        anchorText: 'Remove PDF Metadata Before Filing',
+        route: '/remove-pdf-metadata-before-filing',
+      },
+      {
+        anchorText: 'LegalBates vs. Smallpdf & Sejda Privacy Comparison',
+        route: '/compare/legalbates-vs-smallpdf-sejda',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. Why Black-Box Overlay Annotations Leak Selectable Text',
+        paragraphs: [
+          'A PDF file is not a flat picture—it is an object tree containing independent vector content streams (/Contents), embedded font tables, and floating annotation dictionaries (/Annots). When an attorney or paralegal draws a black rectangle over a Social Security Number using a standard PDF viewer, macOS Preview, or a free web annotator, the software simply appends a rectangle object on top of the page.',
+          'The original text operators (Tj and TJ glyph positioning arrays) remain completely untouched beneath that black rectangle. Anyone receiving the filing can press Ctrl+A and paste the hidden Social Security Number, bank account number, or confidential settlement figure directly into Notepad, search for it with Ctrl+F, or delete the black box object in any vector editor.',
+          'High-profile federal court redaction leaks have repeatedly resulted in sanctions, mandatory breach notifications, and unintentional waiver of attorney-client privilege—solely because visual masking was confused with structural text destruction.',
+        ],
+        checklist: [
+          'Overlay Rectangles (/Annots): Leave original text streams 100% intact and copyable.',
+          'Black-Highlighted Text: Changes foreground/background colors without removing underlying character codes.',
+          'Unpurged Metadata & Incremental Saves: Even if text is hidden, prior PDF revisions and XMP XML packets can retain deleted content.',
+        ],
+      },
+      {
+        heading: '2. Inside LegalBates: 3-Stage Client-Side Canvas Flattening & pdf-lib Reconstruction',
+        paragraphs: [
+          'LegalBates eliminates both text-layer leakage and cloud upload exposure by performing true destructive raster-flattening inside your browser’s local JavaScript/WebAssembly memory sandbox. Not a single page or byte ever leaves your device.',
+          'Stage 1 — Local Rasterization via pdfjs-dist: When you export a redacted PDF, LegalBates decodes each redacted page locally using pdfjs-dist and paints it onto an offscreen HTML5 <canvas> element at high print resolution (200–300 DPI). This converts vector fonts, vector graphics, and embedded tables into a pure bitmap pixel grid.',
+          'Stage 2 — Destructive Pixel-Buffer Masking: Each redaction rectangle (whether triggered by automated FRCP Rule 5.2 / HIPAA regex detection or manually drawn on the canvas) is filled with solid opaque #000000 pixels directly into the HTML5 Canvas 2D framebuffer, permanently overwriting the RGB values where sensitive characters used to exist.',
+          'Stage 3 — Clean PDF Reconstruction via pdf-lib & Metadata Purge: LegalBates encodes the flattened canvas image and builds a brand-new PDF page using pdf-lib. Because the new page contains zero vector text streams beneath the redacted zones, there is literally no hidden text object left in the binary file to copy, search, or extract. Finally, LegalBates clears the legacy /Info dictionary (/Author, /Creator, /Producer, /Title) and removes embedded /Metadata XMP XML streams.',
+        ],
+        inlineLinks: [
+          {
+            label: 'Permanent SSN & PII Redaction Preset',
+            route: '/redact-ssn-pii-pdf',
+            context: 'Pre-configured for 200+ DPI raster flattening of Social Security Numbers and FRCP Rule 5.2 identifiers.',
+          },
+          {
+            label: 'HIPAA-Compliant PDF Redaction Tool',
+            route: '/hipaa-compliant-pdf-redaction',
+            context: 'Built for Safe Harbor 18 PHI identifier removal without needing a third-party cloud BAA.',
+          },
+          {
+            label: 'Metadata Sanitizer Before Court Filing',
+            route: '/remove-pdf-metadata-before-filing',
+            context: 'Inspect and scrub Document Info and XMP XML streams prior to CM/ECF upload.',
+          },
+        ],
+      },
+      {
+        heading: '3. Architecture Comparison: Overlay Masking vs. Cloud Servers vs. Client-Side Canvas Flattening',
+        paragraphs: [
+          'Understanding the difference between visual masking, cloud-based server redaction, and browser-local raster flattening helps litigation support teams defend their redaction methodology under ABA Model Rule 1.6(c), FRCP Rule 5.2, and HIPAA Safe Harbor.',
+        ],
+        table: {
+          caption: 'Comparison of PDF redaction architectures for legal and healthcare compliance',
+          headers: ['Redaction Architecture', 'Destroys Underlying Text?', 'Server Upload Risk', 'Offline Verifiable?'],
+          rows: [
+            [
+              'Black-Box Overlay Annotation (Preview / Basic Editors)',
+              'No — text stays 100% selectable, searchable & extractable',
+              'None (local) or High (web)',
+              'N/A — unsafe for legal/HIPAA filings',
+            ],
+            [
+              'Cloud Web PDF Redactors (Smallpdf, Sejda, Online SaaS)',
+              'Varies by tool (some only mask unless Pro tier is used)',
+              'High — raw unredacted PDF transmitted to remote servers',
+              'No — fails if internet is disconnected',
+            ],
+            [
+              'LegalBates Client-Side HTML5 Canvas + pdf-lib Flattening',
+              'Yes — pixel-level raster burn removes text layer permanently',
+              'Zero — 0 bytes transmitted; runs 100% in browser memory',
+              'Yes — works in Airplane Mode & verifiable in DevTools Network tab',
+            ],
+          ],
+        },
+      },
+      {
+        heading: '4. How to Independently Audit Zero-Upload Privacy & Redaction Integrity',
+        paragraphs: [
+          'Never take a vendor’s privacy badge on faith when handling client-privileged discovery or Protected Health Information. You can independently audit LegalBates in under 60 seconds using built-in browser developer tools.',
+        ],
+        checklist: [
+          'Step 1 — Open Chrome DevTools (F12 or Cmd+Option+I) and select the Network tab before dropping your PDF.',
+          'Step 2 — Clear the network log, drop a sample PDF, run SSN/HIPAA redaction, and export the flattened output: observe 0 outbound POST/PUT payloads containing file data.',
+          'Step 3 — Optional Airplane Mode Audit: Load any LegalBates preset page, disconnect Wi-Fi completely, then redact and export your PDF locally.',
+          'Step 4 — Text-Layer Destruction Audit: Open the exported PDF, press Ctrl+A / Cmd+A, copy and paste into a plain text editor, and run Ctrl+F for redacted strings to confirm 0 matches.',
+        ],
+      },
+    ],
+    keyTakeaway:
+      'True PDF redaction requires destroying the underlying text stream—not hiding it under a rectangle. By raster-flattening pages on HTML5 Canvas and rebuilding clean PDFs via pdf-lib locally in the browser, LegalBates delivers permanent redaction with verifiable zero-upload privacy.',
+    faqs: [
+      {
+        question: 'Does HTML5 Canvas raster flattening completely remove selectable text underneath redaction boxes?',
+        answer:
+          'Yes. When a redacted page is rasterized onto an HTML5 Canvas and rebuilt into a fresh PDF page via pdf-lib, the underlying vector text stream is not carried over. Redacted SSNs, names, and account numbers become solid black pixels with zero recoverable text bytes.',
+      },
+      {
+        question: 'Why does LegalBates run pdfjs-dist and pdf-lib in the browser instead of on a cloud server?',
+        answer:
+          'Running the entire rendering and reconstruction pipeline locally in browser memory eliminates server upload exposure, third-party retention risk, and the need for cloud HIPAA Business Associate Agreements (BAAs) during document prep.',
+      },
+      {
+        question: 'Can I verify for myself that LegalBates works offline with zero uploads?',
+        answer:
+          'Yes. After loading any LegalBates page, open your browser’s DevTools Network tab or turn off Wi-Fi / enable Airplane Mode. You can still load, Bates-stamp, permanently redact, sanitize metadata, and export your PDF locally.',
+      },
+    ],
   },
 ];
 
@@ -2256,6 +2415,88 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
     return SPECIFIC_ROUTE_SEO_DEFINITIONS[cleanRoute];
   }
 
+  if (isHighIntentPresetRoute(cleanRoute)) {
+    const preset = HIGH_INTENT_PRESETS[cleanRoute];
+    const siblingPresets = HIGH_INTENT_PRESET_ROUTES.filter((r) => r !== cleanRoute).slice(0, 2);
+    return {
+      route: cleanRoute,
+      title: preset.title,
+      description: preset.description,
+      h1: preset.h1,
+      heroBadge: preset.heroBadge,
+      subtitle: preset.subtitle,
+      primaryKeyword: preset.primaryKeyword,
+      secondaryKeywords: preset.secondaryKeywords,
+      introParagraphs: [
+        preset.description,
+        preset.workflowSections[0]?.paragraphs[0] || preset.subtitle,
+      ],
+      primaryActionLabel: `Launch ${preset.heroBadge.split('·')[0].trim()} Workspace`,
+      primaryActionRoute: cleanRoute,
+      examples: preset.presetSummaryChips.slice(0, 3).map((chip, idx) => ({
+        label: `Preset Config 0${idx + 1}`,
+        codeSample: chip,
+        useCase: preset.workflowSections[idx]?.heading || preset.presetBanner,
+      })),
+      contextualLinks: [
+        ...siblingPresets.map((r, idx) => ({
+          roleLabel: idx === 0 ? 'Related Preset' : 'Companion Workflow',
+          anchorText: HIGH_INTENT_PRESETS[r].h1,
+          route: r,
+          description: HIGH_INTENT_PRESETS[r].description,
+        })),
+        {
+          roleLabel: 'Technical Architecture',
+          anchorText: 'How Client-Side PDF Redaction Works',
+          route: '/guides/how-client-side-redaction-works',
+          description:
+            'Technical proof of why black-box overlays leak text and how LegalBates raster-flattens PDFs locally.',
+        },
+      ],
+      faqs: preset.faqs,
+      schemaCategory: 'Legal Document Processing & Pre-Configured PDF Workflow',
+    };
+  }
+
+  if (isComparisonRoute(cleanRoute)) {
+    const comp = COMPARISON_PAGES[cleanRoute];
+    const siblingComparisons = COMPARISON_ROUTES.filter((r) => r !== cleanRoute);
+    return {
+      route: cleanRoute,
+      title: comp.title,
+      description: comp.description,
+      h1: comp.h1,
+      heroBadge: comp.heroBadge,
+      subtitle: comp.subtitle,
+      primaryKeyword: comp.primaryKeyword,
+      secondaryKeywords: comp.secondaryKeywords,
+      introParagraphs: [comp.executiveSummary, comp.description],
+      primaryActionLabel: comp.ctaLabel,
+      primaryActionRoute: comp.ctaRoute,
+      examples: comp.comparisonRows.slice(0, 3).map((row) => ({
+        label: row.criterion,
+        codeSample: `LegalBates: ${row.legalBates}`,
+        useCase: `${comp.competitorName}: ${row.competitor}`,
+      })),
+      contextualLinks: [
+        {
+          roleLabel: 'Recommended Local Tool',
+          anchorText: comp.ctaLabel,
+          route: comp.ctaRoute,
+          description: 'Process confidential PDFs 100% locally in your browser with zero server uploads.',
+        },
+        ...siblingComparisons.map((r) => ({
+          roleLabel: 'Privacy Comparison',
+          anchorText: COMPARISON_PAGES[r].h1,
+          route: r,
+          description: COMPARISON_PAGES[r].description,
+        })),
+      ],
+      faqs: comp.faqs,
+      schemaCategory: 'Legal Software & Privacy Architecture Comparison',
+    };
+  }
+
   const matchedGuide = getGuideArticleByRoute(cleanRoute);
   if (matchedGuide) {
     const guideTitleMap: Record<string, string> = {
@@ -2471,6 +2712,8 @@ export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/evidence-photo-prep',
   '/split-discovery-pdf',
   '/normalize-pdf-margins',
+  ...HIGH_INTENT_PRESET_ROUTES,
+  ...COMPARISON_ROUTES,
   ...PDF_IMAGE_TOOL_ROUTES,
   ...IMAGE_TOOL_ROUTES,
   '/court-exhibits',
@@ -2496,7 +2739,7 @@ function escapeHtml(str: string): string {
 }
 
 /**
- * Builds route-specific Schema.org JSON-LD (@graph with BreadcrumbList, WebApplication/TechArticle, and FAQPage).
+ * Builds route-specific Schema.org JSON-LD (@graph with BreadcrumbList, SoftwareApplication/Article, HowTo, and FAQPage).
  */
 export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown> {
   const def = getRouteSeoPageDefinition(rawRoute);
@@ -2506,98 +2749,75 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
     def.route === '/'
       ? 'https://www.legalbates.com/'
       : `https://www.legalbates.com${def.route}`;
-  const breadcrumbSchema = buildBreadcrumbJsonLdForRoute(def.route);
 
-  const routeKeywordsString = [def.primaryKeyword, ...def.secondaryKeywords].join(', ');
-
-  const primaryEntity: Record<string, unknown> = matchedGuide
-    ? {
-        '@type': 'Article',
-        '@id': `${canonicalUrl}#article`,
-        headline: matchedGuide.title,
-        name: def.title,
-        description: def.description,
-        keywords: routeKeywordsString,
-        url: canonicalUrl,
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': canonicalUrl,
-        },
-        image: `https://www.legalbates.com${proofProfile.comparisonImage.src}`,
-        datePublished: '2026-12-06',
-        dateModified: '2026-12-06',
-        author: {
-          '@type': 'Organization',
-          name: proofProfile.authorName,
-          url: 'https://www.legalbates.com/about',
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'LegalBates (LegalPDFTools)',
-          url: 'https://www.legalbates.com/',
-        },
-      }
-    : {
-        '@type': def.route === '/guides' ? 'CollectionPage' : 'WebApplication',
-        '@id': `${canonicalUrl}#webapp`,
+  if (def.route === '/guides') {
+    const breadcrumbSchema = buildBreadcrumbJsonLdForRoute(def.route);
+    const routeKeywordsString = [def.primaryKeyword, ...def.secondaryKeywords].join(', ');
+    const graph: Array<Record<string, unknown>> = [
+      breadcrumbSchema,
+      {
+        '@type': 'CollectionPage',
+        '@id': `${canonicalUrl}#collection`,
         name: def.title,
         headline: def.h1,
         url: canonicalUrl,
         keywords: routeKeywordsString,
-        applicationCategory: 'BusinessApplication',
-        applicationSubCategory: def.schemaCategory,
-        operatingSystem: 'All',
-        browserRequirements: 'Requires HTML5 and WebAssembly-capable browser',
-        isAccessibleForFree: true,
         description: def.description,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-          availability: 'https://schema.org/InStock',
-        },
-      };
-
-  const graph: Array<Record<string, unknown>> = [breadcrumbSchema, primaryEntity];
-
-  if (def.route === '/guides') {
-    for (const article of GUIDE_HUB_ARTICLES) {
-      graph.push({
+      },
+      ...GUIDE_HUB_ARTICLES.map((article) => ({
         '@type': 'Article',
         '@id': `https://www.legalbates.com/guides/${article.slug}`,
         headline: article.title,
         description: article.metaDescription || article.summary,
         url: `https://www.legalbates.com/guides/${article.slug}`,
-        datePublished: '2026-12-06',
-        dateModified: '2026-12-06',
+        datePublished: '2026-12-07',
+        dateModified: '2026-12-07',
         author: {
           '@type': 'Organization',
           name: proofProfile.authorName,
           url: 'https://www.legalbates.com/about',
         },
+      })),
+    ];
+    if (def.faqs.length > 0) {
+      graph.push({
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: def.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
       });
     }
+    return {
+      '@context': 'https://schema.org',
+      '@graph': graph,
+    };
   }
 
-  if (def.faqs.length > 0) {
-    graph.push({
-      '@type': 'FAQPage',
-      '@id': `${canonicalUrl}#faq`,
-      mainEntity: def.faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: f.answer,
-        },
-      })),
-    });
-  }
+  const crumbs = getBreadcrumbsForRoute(def.route).map((c) => ({
+    name: c.label,
+    item: c.route === '/' ? 'https://www.legalbates.com/' : `https://www.legalbates.com${c.route}`,
+  }));
 
-  return {
-    '@context': 'https://schema.org',
-    '@graph': graph,
-  };
+  return buildAsymmetricJsonLdGraph({
+    route: def.route,
+    title: def.title,
+    description: def.description,
+    h1: def.h1,
+    keywords: [def.primaryKeyword, ...def.secondaryKeywords],
+    faqs: def.faqs,
+    isGuideArticle: Boolean(matchedGuide),
+    articleHeadline: matchedGuide?.title,
+    articleImageSrc: proofProfile.comparisonImage.src,
+    authorName: proofProfile.authorName,
+    schemaSubCategory: def.schemaCategory,
+    breadcrumbItems: crumbs,
+  });
 }
 
 /**
@@ -2696,6 +2916,85 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
         ${isStandalone ? '<a href="/guides">All Legal PDF Practice Guides</a>' : `<a href="/guides/${escapeHtml(art.slug)}">Open Dedicated Guide Page</a>`}
       </div>
     </article>`;
+
+  const matchedPreset = isHighIntentPresetRoute(def.route)
+    ? HIGH_INTENT_PRESETS[def.route]
+    : null;
+  const matchedComparison = isComparisonRoute(def.route)
+    ? COMPARISON_PAGES[def.route]
+    : null;
+
+  const presetWorkflowHtml = matchedPreset
+    ? `<section aria-label="${escapeHtml(matchedPreset.h1)} Workflow Guide" class="mt-10 space-y-6">
+        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200">
+          <h2 class="text-xl font-bold text-slate-900">Pre-Configured Workflow Settings</h2>
+          <p class="text-sm text-slate-700 mt-1.5">${escapeHtml(matchedPreset.presetBanner)}</p>
+          <ul class="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
+            ${matchedPreset.presetSummaryChips
+              .map((chip) => `<li class="px-3 py-1 rounded-lg bg-white border border-slate-200">${escapeHtml(chip)}</li>`)
+              .join('')}
+          </ul>
+        </div>
+        ${matchedPreset.workflowSections
+          .map(
+            (sec) => `<article class="p-6 bg-white rounded-2xl border border-slate-200">
+              <h2 class="text-xl font-bold text-slate-900">${escapeHtml(sec.heading)}</h2>
+              ${sec.paragraphs.map((p) => `<p class="text-sm text-slate-700 mt-2.5 leading-relaxed">${escapeHtml(p)}</p>`).join('')}
+              ${
+                sec.bullets && sec.bullets.length > 0
+                  ? `<ul class="mt-3 list-disc pl-5 space-y-1.5 text-sm text-slate-700">${sec.bullets
+                      .map((b) => `<li>${escapeHtml(b)}</li>`)
+                      .join('')}</ul>`
+                  : ''
+              }
+            </article>`
+          )
+          .join('\n')}
+      </section>`
+    : '';
+
+  const comparisonTableHtml = matchedComparison
+    ? `<section aria-label="LegalBates vs ${escapeHtml(matchedComparison.competitorName)} Comparison Table" class="mt-10 space-y-6">
+        <div class="p-6 bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <h2 class="text-2xl font-bold text-slate-900">Side-by-Side Comparison: LegalBates vs. ${escapeHtml(matchedComparison.competitorName)}</h2>
+          <table class="w-full mt-4 text-left border-collapse border border-slate-200 text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200">
+                <th class="px-4 py-3 font-semibold text-slate-900">Evaluation Criterion</th>
+                <th class="px-4 py-3 font-semibold text-blue-700">LegalBates (Zero-Upload)</th>
+                <th class="px-4 py-3 font-semibold text-slate-700">${escapeHtml(matchedComparison.competitorName)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${matchedComparison.comparisonRows
+                .map(
+                  (row) => `<tr class="border-b border-slate-100">
+                    <th scope="row" class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(row.criterion)}</th>
+                    <td class="px-4 py-3 text-slate-800">${escapeHtml(row.legalBates)}</td>
+                    <td class="px-4 py-3 text-slate-600">${escapeHtml(row.competitor)}</td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+        ${matchedComparison.analysisSections
+          .map(
+            (sec) => `<article class="p-6 bg-white rounded-2xl border border-slate-200">
+              <h2 class="text-xl font-bold text-slate-900">${escapeHtml(sec.heading)}</h2>
+              ${sec.paragraphs.map((p) => `<p class="text-sm text-slate-700 mt-2.5 leading-relaxed">${escapeHtml(p)}</p>`).join('')}
+              ${
+                sec.bullets && sec.bullets.length > 0
+                  ? `<ul class="mt-3 list-disc pl-5 space-y-1.5 text-sm text-slate-700">${sec.bullets
+                      .map((b) => `<li>${escapeHtml(b)}</li>`)
+                      .join('')}</ul>`
+                  : ''
+              }
+            </article>`
+          )
+          .join('\n')}
+      </section>`
+    : '';
 
   const guidesArticlesHtml =
     def.route === '/guides'
@@ -2825,6 +3124,8 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             <a href="${escapeHtml(def.primaryActionRoute)}" class="inline-block px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg">${escapeHtml(def.primaryActionLabel)}</a>
           </div>
         </section>
+        ${presetWorkflowHtml}
+        ${comparisonTableHtml}
         ${guidesArticlesHtml}
         ${proofAndTrustHtml}
         ${examplesHtml}
@@ -2835,14 +3136,14 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
         <div class="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <span>LegalBates · Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
           <nav aria-label="Footer Legal and Company Links" class="flex flex-wrap items-center gap-4">
-            <a href="/bates-stamp-pdf">Bates Stamp PDF</a>
-            <a href="/redact-pdf">Permanent PDF Redaction</a>
-            <a href="/court-exhibits">Court Exhibits</a>
-            <a href="/discovery-productions">Discovery Productions</a>
-            <a href="/redact-ssn-pii">Redact SSN and PII</a>
-            <a href="/hipaa-medical-records">HIPAA Medical Records</a>
-            <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
-            <a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a>
+            <a href="/bates-stamp-court-exhibits">Bates Stamp Court Exhibits</a>
+            <a href="/redact-ssn-pii-pdf">Permanent SSN Redaction</a>
+            <a href="/hipaa-compliant-pdf-redaction">HIPAA PDF Redaction</a>
+            <a href="/remove-pdf-metadata-before-filing">Remove PDF Metadata</a>
+            <a href="/compare/legalbates-vs-smallpdf-sejda">vs. Smallpdf &amp; Sejda</a>
+            <a href="/compare/adobe-acrobat-bates-stamping-alternative">Adobe Acrobat Alternative</a>
+            <a href="/compare/legalbates-vs-xodo-pdf-redaction">vs. Xodo PDF</a>
+            <a href="/guides/how-client-side-redaction-works">How Client-Side Redaction Works</a>
             <a href="/guides">Guides</a>
             <a href="/about">About</a>
             <a href="/privacy">Privacy Policy</a>

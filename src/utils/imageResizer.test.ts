@@ -249,9 +249,9 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
     assert.equal(cluster.h1, check.h1);
   }
 
-  // Guides Hub + 7 standalone guide article routes
-  assert.equal(GUIDE_HUB_ARTICLES.length, 7);
-  assert.equal(GUIDE_ARTICLE_ROUTES.length, 7);
+  // Guides Hub + 8 standalone guide article routes
+  assert.equal(GUIDE_HUB_ARTICLES.length, 8);
+  assert.equal(GUIDE_ARTICLE_ROUTES.length, 8);
   const cloudCompareDef = getRouteSeoPageDefinition('/guides/client-side-bates-stamping-vs-cloud-ediscovery');
   assert.equal(
     cloudCompareDef.title,
@@ -352,6 +352,78 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       sitemapContent.includes(`<loc>https://www.legalbates.com${imgRoute}</loc>`),
       `Expected https://www.legalbates.com${imgRoute} in public/sitemap.xml`
     );
+  }
+
+  // Verify asymmetric SEO architecture: 4 high-intent presets, 3 comparison pages, and 1 technical privacy guide
+  const {
+    HIGH_INTENT_PRESET_ROUTES,
+    HIGH_INTENT_PRESETS,
+    COMPARISON_ROUTES,
+  } = await import('../data/asymmetricSeoData');
+  const vercelJsonContent = fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8');
+  const serverTsContent = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf-8');
+
+  assert.equal(HIGH_INTENT_PRESET_ROUTES.length, 4);
+  assert.equal(COMPARISON_ROUTES.length, 3);
+
+  // Confirm court exhibits preset config matches specification
+  const courtPreset = HIGH_INTENT_PRESETS['/bates-stamp-court-exhibits'];
+  assert.equal(courtPreset.batesOverrides.prefix, 'EXH-');
+  assert.equal(courtPreset.batesOverrides.padding, 4);
+  assert.equal(courtPreset.batesOverrides.alignment, 'bottom-right');
+
+  const asymmetricRoutes = [
+    ...HIGH_INTENT_PRESET_ROUTES,
+    ...COMPARISON_ROUTES,
+    '/guides/how-client-side-redaction-works',
+  ];
+
+  for (const route of asymmetricRoutes) {
+    assert.ok(
+      ALL_PUBLISHED_SITEMAP_ROUTES.includes(route),
+      `Expected ${route} in ALL_PUBLISHED_SITEMAP_ROUTES`
+    );
+    assert.ok(
+      sitemapContent.includes(`<loc>https://www.legalbates.com${route}</loc>`),
+      `Expected ${route} in public/sitemap.xml`
+    );
+    assert.ok(
+      vercelJsonContent.includes(`"${route}"`),
+      `Expected ${route} rewrite in vercel.json`
+    );
+    assert.ok(
+      serverTsContent.includes(`'${route}'`),
+      `Expected ${route} allowlisted in server.ts`
+    );
+
+    const graph = buildRouteJsonLdGraph(route)['@graph'] as Array<Record<string, unknown>>;
+    assert.ok(
+      graph.some((node) => node['@type'] === 'HowTo'),
+      `Expected HowTo JSON-LD on ${route}`
+    );
+    assert.ok(
+      graph.some((node) => node['@type'] === 'FAQPage'),
+      `Expected FAQPage JSON-LD on ${route}`
+    );
+    if (!route.startsWith('/guides/')) {
+      assert.ok(
+        graph.some(
+          (node) =>
+            node['@type'] === 'SoftwareApplication' &&
+            node['applicationCategory'] === 'BusinessApplication' &&
+            node['operatingSystem'] === 'Any'
+        ),
+        `Expected SoftwareApplication JSON-LD with BusinessApplication & operatingSystem Any on ${route}`
+      );
+    }
+
+    if (route.startsWith('/compare/')) {
+      const rendered = renderStaticRouteHtml(route, mockTemplate);
+      assert.ok(
+        rendered.includes('<table'),
+        `Expected static HTML comparison table on ${route}`
+      );
+    }
   }
 });
 

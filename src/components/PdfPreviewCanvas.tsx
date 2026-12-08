@@ -35,6 +35,7 @@ interface PdfPreviewCanvasProps {
   onRemoveRedactionBox: (id: string) => void;
   onResetFile: () => void;
   onTriggerFileUpload: () => void;
+  onLoadSamplePdf?: () => void;
 }
 
 function getCssFontFamily(fontFamily: BatesConfig['fontFamily']): string {
@@ -81,6 +82,7 @@ export const PdfPreviewCanvas: React.FC<PdfPreviewCanvasProps> = ({
   onRemoveRedactionBox,
   onResetFile,
   onTriggerFileUpload,
+  onLoadSamplePdf,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -234,15 +236,21 @@ export const PdfPreviewCanvas: React.FC<PdfPreviewCanvasProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 bg-[#FBFBF9]">
         <div className="flex items-center gap-3 min-w-0">
           <div className="truncate">
-            <p className="text-sm font-semibold text-slate-900 truncate" title={fileName}>
-              {fileName || 'No PDF Loaded'}
+            <p className="text-sm font-semibold text-slate-900 truncate" title={fileName || 'Interactive Bates Preview Sheet'}>
+              {fileName || 'Interactive Live Stamp Preview (No PDF Uploaded Yet)'}
             </p>
             <p className="text-xs text-slate-500 tabular-nums">
-              <span>{(fileSizeBytes / 1024).toFixed(1)} KB</span>
-              <span className="mx-1.5" aria-hidden="true">·</span>
-              <span>{totalPages} {totalPages === 1 ? 'page' : 'pages'}</span>
-              <span className="mx-1.5" aria-hidden="true">·</span>
-              <span>Local Worker Ready</span>
+              {pdfProxy ? (
+                <>
+                  <span>{(fileSizeBytes / 1024).toFixed(1)} KB</span>
+                  <span className="mx-1.5" aria-hidden="true">·</span>
+                  <span>{totalPages} {totalPages === 1 ? 'page' : 'pages'}</span>
+                  <span className="mx-1.5" aria-hidden="true">·</span>
+                  <span>Local Worker Ready</span>
+                </>
+              ) : (
+                <span>US Letter (8.5 × 11 in) · On-Demand Browser PDF Engine</span>
+              )}
             </p>
           </div>
         </div>
@@ -364,21 +372,76 @@ export const PdfPreviewCanvas: React.FC<PdfPreviewCanvasProps> = ({
       {/* Canvas Container */}
       <div className="relative flex justify-center items-start p-6 bg-slate-100/80 min-h-[640px] max-h-[820px] overflow-auto">
         {!pdfProxy ? (
-          <div className="flex flex-col items-center justify-center text-center max-w-md my-auto py-16 px-6 bg-white border border-slate-200 rounded-lg">
-            <FileUp className="w-8 h-8 text-slate-400 mb-3" />
-            <h3 className="text-base font-semibold text-slate-900 mb-1">
-              No PDF Document Loaded
-            </h3>
-            <p className="text-sm text-slate-600 mb-5">
-              Select a local PDF file up to 50 MB or load our multi-page sample legal exhibit to test live Bates stamping and permanent redaction.
-            </p>
-            <button
-              type="button"
-              onClick={onTriggerFileUpload}
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800 transition-colors whitespace-nowrap"
+          <div className="relative w-full max-w-[540px] aspect-[612/792] bg-white shadow-sm border border-slate-300 rounded-sm p-8 sm:p-10 flex flex-col justify-between select-none">
+            {/* Live Bates Stamp Preview Overlay (Zero-Worker CSS Preview) */}
+            <div
+              data-testid="live-bates-stamp-overlay"
+              className={`absolute px-1.5 py-0.5 rounded border border-amber-500/70 bg-amber-50/90 text-slate-900 shadow-xs transition-all duration-150 ${getOverlayPositionClasses(
+                batesConfig.alignment
+              )}`}
+              style={{
+                fontFamily: getCssFontFamily(batesConfig.fontFamily),
+                fontSize: `${Math.max(10, Math.round(batesConfig.fontSize))}px`,
+                lineHeight: 1.2,
+              }}
             >
-              Upload PDF Document
-            </button>
+              {liveBatesStamp}
+            </div>
+
+            <div className="space-y-4 pt-6 opacity-75">
+              <div className="border-b border-slate-200 pb-3">
+                <p className="text-[11px] font-bold tracking-wider uppercase text-slate-800">
+                  United States District Court — Sample Exhibit Sheet
+                </p>
+                <p className="text-[10px] text-slate-500 mt-0.5">
+                  Live Margin &amp; Bates Format Preview · Changes Update Instantly
+                </p>
+              </div>
+              <div className="space-y-2.5">
+                <div className="h-2.5 bg-slate-200/80 rounded w-3/4" />
+                <div className="h-2 bg-slate-100 rounded w-full" />
+                <div className="h-2 bg-slate-100 rounded w-11/12" />
+                <div className="h-2 bg-slate-100 rounded w-5/6" />
+              </div>
+              <div className="space-y-2.5 pt-2">
+                <div className="h-2.5 bg-slate-200/80 rounded w-2/3" />
+                <div className="h-2 bg-slate-100 rounded w-full" />
+                <div className="h-2 bg-slate-100 rounded w-4/5" />
+              </div>
+            </div>
+
+            <div className="relative z-10 flex flex-col items-center justify-center text-center bg-slate-50/95 border border-slate-200 rounded-xl p-5 my-4">
+              <FileUp className="w-7 h-7 text-[#2563EB] mb-2" />
+              <h3 className="text-sm font-semibold text-slate-900 mb-1">
+                Ready for Your PDF Document
+              </h3>
+              <p className="text-xs text-slate-600 mb-4 max-w-xs">
+                Upload a local PDF up to 50 MB or load our 3-page sample discovery exhibit to test full canvas preview &amp; 300-DPI redaction.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onTriggerFileUpload}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#2563EB] rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
+                >
+                  Upload PDF Document
+                </button>
+                {onLoadSamplePdf && (
+                  <button
+                    type="button"
+                    onClick={onLoadSamplePdf}
+                    className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap"
+                  >
+                    Load 3-Page Sample PDF
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-2 pb-6 opacity-60">
+              <div className="h-2 bg-slate-100 rounded w-full" />
+              <div className="h-2 bg-slate-100 rounded w-9/12" />
+            </div>
           </div>
         ) : (
           <div

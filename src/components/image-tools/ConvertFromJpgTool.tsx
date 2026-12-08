@@ -4,7 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { jsPDF } from 'jspdf';
+import type { jsPDF as JsPdfType } from 'jspdf';
 import {
   BatchImageStrip,
   ImageUploadZone,
@@ -47,10 +47,11 @@ async function buildMultiPagePdfFromImages(
   marginMm: number,
   qualityPct: number
 ): Promise<Blob> {
+  const { jsPDF } = await import('jspdf');
   const first = items[0];
   const initialOrientation = first.width > first.height ? 'l' : 'p';
 
-  let doc: jsPDF;
+  let doc: JsPdfType;
   if (pagePreset === 'fit') {
     const pxToMm = 0.264583;
     const wMm = Math.max(40, first.width * pxToMm + marginMm * 2);

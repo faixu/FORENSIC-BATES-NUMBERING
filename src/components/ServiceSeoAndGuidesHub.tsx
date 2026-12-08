@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import {
   GUIDE_HUB_ARTICLES,
+  getGuideArticleByRoute,
   getProofAndTrustForRoute,
   getRouteSeoPageDefinition,
   type GuideArticleDefinition,
@@ -822,3 +823,20 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
     </section>
   );
 };
+
+interface GuideArticleRouteViewProps {
+  route: string;
+  onNavigateToRoute: (route: string) => void;
+}
+
+export const GuideArticleRouteView: React.FC<GuideArticleRouteViewProps> = ({
+  route,
+  onNavigateToRoute,
+}) => {
+  const article = getGuideArticleByRoute(route);
+  if (!article) {
+    return <GuidesTopicalHubView onNavigateToRoute={onNavigateToRoute} />;
+  }
+  return <GuideArticlePageView article={article} onNavigateToRoute={onNavigateToRoute} />;
+};
+

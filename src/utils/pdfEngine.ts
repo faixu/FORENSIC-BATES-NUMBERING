@@ -1,12 +1,5 @@
-import {
-  PDFDocument,
-  PDFName,
-  StandardFonts,
-  rgb,
-  type PDFFont,
-} from 'pdf-lib';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfjsWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import type { PDFDocument, PDFFont } from 'pdf-lib';
+import type * as PdfJsNamespace from 'pdfjs-dist';
 import {
   calculateBatesPosition,
   formatBatesLabel,
@@ -17,12 +10,38 @@ import {
   type StampFontFamily,
 } from './legalWorkflows';
 
-// Configure local bundled worker so PDF previews never fail with 404 or CORS errors
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
+// Memoized singleton dynamic loaders so heavy pdfjs-dist, pdf.worker.min.mjs,
+// and pdf-lib bundles are NEVER downloaded during initial page load and are
+// fetched at most once on demand when a user uploads or previews a PDF.
+let pdfJsLoaderPromise: Promise<typeof PdfJsNamespace> | null = null;
+let pdfLibLoaderPromise: Promise<typeof import('pdf-lib')> | null = null;
 
-export { pdfjsLib };
+export async function getPdfJs(): Promise<typeof PdfJsNamespace> {
+  if (!pdfJsLoaderPromise) {
+    pdfJsLoaderPromise = Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]).then(([pdfjs, workerMod]) => {
+      if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+        pdfjs.GlobalWorkerOptions.workerSrc = workerMod.default;
+      }
+      return pdfjs;
+    });
+  }
+  return pdfJsLoaderPromise;
+}
 
-export async function loadPdfJsDocument(data: Uint8Array): Promise<pdfjsLib.PDFDocumentProxy> {
+async function getPdfLib(): Promise<typeof import('pdf-lib')> {
+  if (!pdfLibLoaderPromise) {
+    pdfLibLoaderPromise = import('pdf-lib');
+  }
+  return pdfLibLoaderPromise;
+}
+
+export async function loadPdfJsDocument(
+  data: Uint8Array
+): Promise<PdfJsNamespace.PDFDocumentProxy> {
+  const pdfjsLib = await getPdfJs();
   // Pass a copy of Uint8Array so pdfjs worker transfer doesn't detach the caller's buffer
   const cloned = new Uint8Array(data);
   const loadingTask = pdfjsLib.getDocument({
@@ -32,7 +51,8 @@ export async function loadPdfJsDocument(data: Uint8Array): Promise<pdfjsLib.PDFD
 }
 
 export async function extractPdfMetadata(data: Uint8Array): Promise<PdfMetadataSnapshot> {
-  const pdfDoc = await PDFDocument.load(data, { updateMetadata: false });
+  const { PDFDocument: PDFDoc, PDFName } = await getPdfLib();
+  const pdfDoc = await PDFDoc.load(data, { updateMetadata: false });
   const catalog = pdfDoc.catalog;
   const hasXmpStream = catalog.has(PDFName.of('Metadata'));
 
@@ -46,13 +66,18 @@ export async function extractPdfMetadata(data: Uint8Array): Promise<PdfMetadataS
     keywords: pdfDoc.getKeywords() || '(Not set)',
     creator: pdfDoc.getCreator() || '(Not set)',
     producer: pdfDoc.getProducer() || '(Not set)',
-    creationDate: createDate ? createDate.toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : '(Not set)',
-    modificationDate: modDate ? modDate.toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : '(Not set)',
+    creationDate: createDate
+      ? createDate.toISOString().slice(0, 19).replace('T', ' ') + ' UTC'
+      : '(Not set)',
+    modificationDate: modDate
+      ? modDate.toISOString().slice(0, 19).replace('T', ' ') + ' UTC'
+      : '(Not set)',
     hasXmpStream,
   };
 }
 
-export function sanitizePdfLibDocumentMetadata(pdfDoc: PDFDocument): void {
+export async function sanitizePdfLibDocumentMetadata(pdfDoc: PDFDocument): Promise<void> {
+  const { PDFName } = await getPdfLib();
   pdfDoc.setTitle('');
   pdfDoc.setAuthor('');
   pdfDoc.setSubject('');
@@ -71,7 +96,7 @@ export function sanitizePdfLibDocumentMetadata(pdfDoc: PDFDocument): void {
 }
 
 export async function extractPdfTextItems(
-  pdfProxy: pdfjsLib.PDFDocumentProxy
+  pdfProxy: PdfJsNamespace.PDFDocumentProxy
 ): Promise<ExtractedTextItem[]> {
   const extracted: ExtractedTextItem[] = [];
 
@@ -101,7 +126,8 @@ export async function extractPdfTextItems(
       const prevGroup = lineGroups[lineGroups.length - 1];
       if (prevGroup && Math.abs(prevGroup.ty - ty) < 2.5 && tx >= prevGroup.tx) {
         const gap = tx - prevGroup.endX;
-        const separator = gap > 2 && !prevGroup.text.endsWith(' ') && !rawItem.str.startsWith(' ') ? ' ' : '';
+        const separator =
+          gap > 2 && !prevGroup.text.endsWith(' ') && !rawItem.str.startsWith(' ') ? ' ' : '';
         prevGroup.text += separator + rawItem.str;
         prevGroup.endX = Math.max(prevGroup.endX, tx + itemWidth);
         prevGroup.height = Math.max(prevGroup.height, itemHeight);
@@ -138,7 +164,11 @@ export async function extractPdfTextItems(
   return extracted;
 }
 
-async function resolveStandardFont(pdfDoc: PDFDocument, family: StampFontFamily): Promise<PDFFont> {
+async function resolveStandardFont(
+  pdfDoc: PDFDocument,
+  family: StampFontFamily
+): Promise<PDFFont> {
+  const { StandardFonts } = await getPdfLib();
   switch (family) {
     case 'Times-Roman':
       return await pdfDoc.embedFont(StandardFonts.TimesRoman);
@@ -155,7 +185,8 @@ export async function exportBatesStampedPdf(
   config: BatesConfig,
   startingOffset = 0
 ): Promise<{ bytes: Uint8Array; firstStamp: string; lastStamp: string; pageCount: number }> {
-  const pdfDoc = await PDFDocument.load(sourceBytes);
+  const { PDFDocument: PDFDoc, rgb } = await getPdfLib();
+  const pdfDoc = await PDFDoc.load(sourceBytes);
   const font = await resolveStandardFont(pdfDoc, config.fontFamily);
   const pages = pdfDoc.getPages();
 
@@ -188,7 +219,7 @@ export async function exportBatesStampedPdf(
   });
 
   if (config.sanitizeMetadataOnExport) {
-    sanitizePdfLibDocumentMetadata(pdfDoc);
+    await sanitizePdfLibDocumentMetadata(pdfDoc);
   }
 
   const bytes = await pdfDoc.save({ useObjectStreams: true });
@@ -203,8 +234,9 @@ export async function exportBatesStampedPdf(
 export async function exportSanitizedMetadataOnlyPdf(
   sourceBytes: Uint8Array
 ): Promise<Uint8Array> {
-  const pdfDoc = await PDFDocument.load(sourceBytes);
-  sanitizePdfLibDocumentMetadata(pdfDoc);
+  const { PDFDocument: PDFDoc } = await getPdfLib();
+  const pdfDoc = await PDFDoc.load(sourceBytes);
+  await sanitizePdfLibDocumentMetadata(pdfDoc);
   return await pdfDoc.save({ useObjectStreams: true });
 }
 
@@ -213,12 +245,15 @@ export async function exportPermanentlyRedactedPdf(
   redactions: RedactionBox[],
   onProgress?: (currentPage: number, totalPages: number) => void
 ): Promise<{ bytes: Uint8Array; appliedCount: number; pageCount: number }> {
-  const pdfProxy = await loadPdfJsDocument(sourceBytes);
-  const outDoc = await PDFDocument.create();
+  const [pdfProxy, { PDFDocument: PDFDoc }] = await Promise.all([
+    loadPdfJsDocument(sourceBytes),
+    getPdfLib(),
+  ]);
+  const outDoc = await PDFDoc.create();
   const activeBoxes = redactions.filter((r) => r.enabled);
   let appliedCount = 0;
 
-  // High-DPI rasterization scale (2.5x ~ 180-240 DPI in browser canvas)
+  // High-DPI rasterization scale (2.25x ~ 180-240 DPI in browser canvas)
   // completely destroys underlying text streams so redacted content cannot be recovered.
   const renderScale = 2.25;
 
@@ -268,7 +303,7 @@ export async function exportPermanentlyRedactedPdf(
     });
   }
 
-  sanitizePdfLibDocumentMetadata(outDoc);
+  await sanitizePdfLibDocumentMetadata(outDoc);
   const bytes = await outDoc.save({ useObjectStreams: true });
   return {
     bytes,
@@ -278,7 +313,8 @@ export async function exportPermanentlyRedactedPdf(
 }
 
 export async function generateSampleLegalPdf(): Promise<Uint8Array> {
-  const pdfDoc = await PDFDocument.create();
+  const { PDFDocument: PDFDoc, StandardFonts, rgb } = await getPdfLib();
+  const pdfDoc = await PDFDoc.create();
   pdfDoc.setTitle('In re Apex Holdings Litigation — Discovery & Clinical Exhibit Bundle');
   pdfDoc.setAuthor('Vance, Mercer & Lindqvist LLP');
   pdfDoc.setSubject('Confidential Civil Discovery Production & HIPAA Medical Exhibit');
@@ -465,7 +501,8 @@ export async function generateSampleLegalPdf(): Promise<Uint8Array> {
 }
 
 export async function generateSecondaryDiscoveryPdf(): Promise<Uint8Array> {
-  const pdfDoc = await PDFDocument.create();
+  const { PDFDocument: PDFDoc, StandardFonts, rgb } = await getPdfLib();
+  const pdfDoc = await PDFDoc.create();
   pdfDoc.setTitle('Supplemental Custodial Production — Exhibit B Emails & Wire Confirmations');
   pdfDoc.setAuthor('Forensic Discovery Archive');
   pdfDoc.setCreator('Relativity Export Utility');
@@ -531,7 +568,8 @@ export async function generateBatchProductionCertificatePdf(
   }>,
   config: BatesConfig
 ): Promise<Uint8Array> {
-  const pdfDoc = await PDFDocument.create();
+  const { PDFDocument: PDFDoc, StandardFonts, rgb } = await getPdfLib();
+  const pdfDoc = await PDFDoc.create();
   const serifFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
   const serifBold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
   const monoFont = await pdfDoc.embedFont(StandardFonts.Courier);
@@ -582,7 +620,7 @@ export async function generateBatchProductionCertificatePdf(
     y -= 24;
   });
 
-  sanitizePdfLibDocumentMetadata(pdfDoc);
+  await sanitizePdfLibDocumentMetadata(pdfDoc);
   return await pdfDoc.save({ useObjectStreams: true });
 }
 
@@ -595,4 +633,3 @@ export function uint8ArrayToBase64(bytes: Uint8Array): string {
   }
   return btoa(binary);
 }
-

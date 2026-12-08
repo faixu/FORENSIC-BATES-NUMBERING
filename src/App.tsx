@@ -92,7 +92,6 @@ import {
   type PdfImageToolRoute,
 } from './utils/pdfImageUtilities';
 import {
-  buildRouteJsonLdGraph,
   getGuideArticleByRoute,
   getRouteSeoPageDefinition,
 } from './data/seoRoutesRegistry';
@@ -111,6 +110,20 @@ import {
   MobileImageToolsAccordion,
 } from './components/image-tools/ImageToolsMegaMenu';
 import { ImageToolsWorkspaceRouter } from './components/image-tools/ImageToolsWorkspaceRouter';
+import { SEOHead } from './components/SEOHead';
+import { ZeroUploadProofBadge } from './components/ZeroUploadProofBadge';
+import { ComparisonLandingPage } from './components/ComparisonLandingPage';
+import {
+  HighIntentPresetWorkflowSection,
+  RelatedLegalWorkflowsHub,
+} from './components/RelatedLegalWorkflowsHub';
+import {
+  HIGH_INTENT_PRESETS,
+  isComparisonRoute,
+  isHighIntentPresetRoute,
+  type ComparisonRoute,
+  type HighIntentPresetRoute,
+} from './data/asymmetricSeoData';
 
 interface LoadedDocumentItem {
   id: string;
@@ -190,6 +203,14 @@ export default function App() {
     : null;
   const imageToolRoute: ImageToolRoute | null = isImageToolRoute(currentRoutePath)
     ? (currentRoutePath as ImageToolRoute)
+    : null;
+  const comparisonRoute: ComparisonRoute | null = isComparisonRoute(currentRoutePath)
+    ? currentRoutePath
+    : null;
+  const highIntentPresetRoute: HighIntentPresetRoute | null = isHighIntentPresetRoute(
+    currentRoutePath
+  )
+    ? currentRoutePath
     : null;
 
   // Loaded PDF documents
@@ -339,72 +360,10 @@ export default function App() {
   const applyRouteSeoMetadata = useCallback((rawPathname: string) => {
     const cleanPath = rawPathname.replace(/\/+$/, '').toLowerCase() || '/';
     setCurrentRoutePath(cleanPath);
-    const seoDef = getRouteSeoPageDefinition(cleanPath);
-
-    const canonicalHref =
-      cleanPath === '/'
-        ? 'https://www.legalbates.com/'
-        : `https://www.legalbates.com${cleanPath}`;
-
-    document.title = seoDef.title;
-
-    const metaDescEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (metaDescEl) {
-      metaDescEl.content = seoDef.description;
-    }
-    const metaKeywordsEl = document.querySelector<HTMLMetaElement>('meta[name="keywords"]');
-    if (metaKeywordsEl) {
-      metaKeywordsEl.content = [seoDef.primaryKeyword, ...seoDef.secondaryKeywords].join(', ');
-    }
-    const ogTitleEl = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
-    if (ogTitleEl) {
-      ogTitleEl.content = seoDef.title;
-    }
-    const ogDescEl = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
-    if (ogDescEl) {
-      ogDescEl.content = seoDef.description;
-    }
-    const twitterTitleEl = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
-    if (twitterTitleEl) {
-      twitterTitleEl.content = seoDef.title;
-    }
-    const twitterDescEl = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
-    if (twitterDescEl) {
-      twitterDescEl.content = seoDef.description;
-    }
-    const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (canonicalEl) {
-      canonicalEl.href = canonicalHref;
-    }
-    const ogUrlEl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (ogUrlEl) {
-      ogUrlEl.content = canonicalHref;
-    }
-
-    const existingScript = document.getElementById('dynamic-route-jsonld');
-    if (cleanPath !== '/') {
-      const jsonLdPayload = buildRouteJsonLdGraph(cleanPath);
-      const scriptEl =
-        (existingScript as HTMLScriptElement | null) || document.createElement('script');
-      scriptEl.id = 'dynamic-route-jsonld';
-      scriptEl.type = 'application/ld+json';
-      scriptEl.textContent = JSON.stringify(jsonLdPayload);
-      if (!existingScript) {
-        document.head.appendChild(scriptEl);
-      }
-    } else if (existingScript) {
-      existingScript.remove();
-    }
   }, []);
 
-  const navigateToPath = useCallback(
-    (targetPath: string) => {
-      const cleanPath = (targetPath.split('#')[0] || '/').replace(/\/+$/, '').toLowerCase() || '/';
-      if (window.location.pathname !== cleanPath) {
-        window.history.pushState({}, '', cleanPath);
-      }
-      applyRouteSeoMetadata(cleanPath);
-
+  const applyRouteWorkspaceConfig = useCallback(
+    (cleanPath: string, currentBates: BatesConfig) => {
       const presetMap: Record<string, WorkflowPresetId> = {
         '/court-exhibits': 'court-exhibits',
         '/discovery-productions': 'discovery-productions',
@@ -414,7 +373,19 @@ export default function App() {
         '/hipaa-medical-records': 'hipaa-medical',
       };
 
-      if (cleanPath === '/redact-pdf') {
+      if (isHighIntentPresetRoute(cleanPath)) {
+        const preset = HIGH_INTENT_PRESETS[cleanPath];
+        setActivePresetId(null);
+        setToolMode(preset.toolMode);
+        setEnableBatesNumbering(preset.enableBatesNumbering);
+        setEnableRedactionMode(preset.enableRedactionMode);
+        setRedactionCategory(preset.redactionCategory);
+        setBatesConfig({
+          ...INITIAL_SCREENSHOT_BATES_CONFIG,
+          ...preset.batesOverrides,
+        });
+        setStatusMessage(preset.presetBanner);
+      } else if (cleanPath === '/redact-pdf') {
         setActivePresetId(null);
         setToolMode('redact');
         setEnableRedactionMode(true);
@@ -426,7 +397,7 @@ export default function App() {
         setToolMode('bates');
         setEnableBatesNumbering(true);
       } else if (presetMap[cleanPath]) {
-        const activation = applyWorkflowPreset(presetMap[cleanPath], batesConfig);
+        const activation = applyWorkflowPreset(presetMap[cleanPath], currentBates);
         setToolMode(activation.mode);
         setEnableBatesNumbering(activation.mode === 'bates');
         setEnableRedactionMode(activation.mode === 'redact');
@@ -436,7 +407,19 @@ export default function App() {
         setStatusMessage(activation.statusBanner);
       }
     },
-    [applyRouteSeoMetadata, batesConfig]
+    []
+  );
+
+  const navigateToPath = useCallback(
+    (targetPath: string) => {
+      const cleanPath = (targetPath.split('#')[0] || '/').replace(/\/+$/, '').toLowerCase() || '/';
+      if (window.location.pathname !== cleanPath) {
+        window.history.pushState({}, '', cleanPath);
+      }
+      applyRouteSeoMetadata(cleanPath);
+      applyRouteWorkspaceConfig(cleanPath, batesConfig);
+    },
+    [applyRouteSeoMetadata, applyRouteWorkspaceConfig, batesConfig]
   );
 
   const handleReceivePdfFromEvidencePhotoPrep = useCallback(
@@ -523,15 +506,7 @@ export default function App() {
       '/hipaa-medical-records': 'hipaa-medical',
     };
 
-    if (path === '/redact-pdf') {
-      setToolMode('redact');
-      setEnableRedactionMode(true);
-    } else if (path === '/sanitize-pdf-metadata') {
-      setToolMode('metadata');
-    } else if (path === '/bates-stamp-pdf') {
-      setToolMode('bates');
-      setEnableBatesNumbering(true);
-    } else if (path === '/privacy') {
+    if (path === '/privacy') {
       setInfoModal('privacy');
     } else if (path === '/terms') {
       setInfoModal('terms');
@@ -539,23 +514,22 @@ export default function App() {
       setInfoModal('about');
     } else if (path === '/contact') {
       setInfoModal('contact');
-    } else if (presetMap[path]) {
-      const activation = applyWorkflowPreset(presetMap[path], batesConfig);
-      setToolMode(activation.mode);
-      setEnableBatesNumbering(activation.mode === 'bates');
-      setEnableRedactionMode(activation.mode === 'redact');
-      setBatesConfig(activation.batesConfig);
-      setRedactionCategory(activation.redactionCategory);
-      setActivePresetId(activation.activePresetId);
-      setStatusMessage(activation.statusBanner);
+    } else {
+      applyRouteWorkspaceConfig(path, batesConfig);
     }
 
-    handleLoadSamplePdf(
-      presetMap[path] ? applyWorkflowPreset(presetMap[path], batesConfig).redactionCategory : 'ssn_pii'
-    );
+    const initialRedactionCategory: RedactionCategory = isHighIntentPresetRoute(path)
+      ? HIGH_INTENT_PRESETS[path].redactionCategory
+      : presetMap[path]
+      ? applyWorkflowPreset(presetMap[path], batesConfig).redactionCategory
+      : 'ssn_pii';
+
+    handleLoadSamplePdf(initialRedactionCategory);
 
     const handlePopState = () => {
-      applyRouteSeoMetadata(window.location.pathname);
+      const nextPath = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+      applyRouteSeoMetadata(nextPath);
+      applyRouteWorkspaceConfig(nextPath, INITIAL_SCREENSHOT_BATES_CONFIG);
     };
     window.addEventListener('popstate', handlePopState);
 
@@ -977,6 +951,9 @@ export default function App() {
         handleFilesSelected(e.dataTransfer.files);
       }}
     >
+      {/* Dynamic Route SEO Metadata, Canonical & Schema.org JSON-LD */}
+      <SEOHead route={currentRoutePath} />
+
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}
@@ -2126,20 +2103,44 @@ export default function App() {
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
         {activeGuideArticle ? (
-          <GuideArticlePageView
-            article={activeGuideArticle}
+          <>
+            <GuideArticlePageView
+              article={activeGuideArticle}
+              onNavigateToRoute={navigateToPath}
+            />
+            <RelatedLegalWorkflowsHub
+              currentRoute={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+          </>
+        ) : currentRoutePath === '/guides' ? (
+          <>
+            <GuidesTopicalHubView onNavigateToRoute={navigateToPath} />
+            <RelatedLegalWorkflowsHub
+              currentRoute={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+          </>
+        ) : comparisonRoute ? (
+          <ComparisonLandingPage
+            route={comparisonRoute}
             onNavigateToRoute={navigateToPath}
           />
-        ) : currentRoutePath === '/guides' ? (
-          <GuidesTopicalHubView onNavigateToRoute={navigateToPath} />
         ) : isExhibitMergerRoute ? (
           <>
             <ExhibitMergerWorkspace
               onAppendAuditLog={appendAuditLog}
               onNavigateToRoute={navigateToPath}
             />
+            <div className="mt-6">
+              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
+            </div>
             <ServiceRouteSeoSection
               route={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+            <RelatedLegalWorkflowsHub
+              currentRoute={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
           </>
@@ -2150,8 +2151,15 @@ export default function App() {
               onSendPdfToBatesStamper={handleReceivePdfFromEvidencePhotoPrep}
               onNavigateToRoute={navigateToPath}
             />
+            <div className="mt-6">
+              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
+            </div>
             <ServiceRouteSeoSection
               route={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+            <RelatedLegalWorkflowsHub
+              currentRoute={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
           </>
@@ -2162,8 +2170,15 @@ export default function App() {
               onAppendAuditLog={appendAuditLog}
               onNavigateToRoute={navigateToPath}
             />
+            <div className="mt-6">
+              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
+            </div>
             <ServiceRouteSeoSection
               route={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+            <RelatedLegalWorkflowsHub
+              currentRoute={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
           </>
@@ -2173,8 +2188,15 @@ export default function App() {
               route={imageToolRoute}
               onNavigateToRoute={navigateToPath}
             />
+            <div className="mt-6">
+              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
+            </div>
             <ServiceRouteSeoSection
               route={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+            <RelatedLegalWorkflowsHub
+              currentRoute={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
           </>
@@ -2185,8 +2207,15 @@ export default function App() {
               onAppendAuditLog={appendAuditLog}
               onNavigateToRoute={navigateToPath}
             />
+            <div className="mt-6">
+              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
+            </div>
             <ServiceRouteSeoSection
               route={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+            <RelatedLegalWorkflowsHub
+              currentRoute={currentRoutePath}
               onNavigateToRoute={navigateToPath}
             />
           </>
@@ -2313,6 +2342,9 @@ export default function App() {
                   Up to 50MB • No server upload • Processed locally
                 </p>
               </div>
+
+              {/* Zero-Upload Privacy Verification Trust Badge with Expandable Drawer */}
+              <ZeroUploadProofBadge onNavigateToRoute={navigateToPath} />
 
               {/* Live Bates Stamp Preview Card (Bottom-Left in Screenshot) */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-4">
@@ -3039,6 +3071,11 @@ export default function App() {
           </div>
         </section>
 
+        {/* High-Intent Workflow Preset Editorial Guide & FAQs (below the fold) */}
+        {highIntentPresetRoute && (
+          <HighIntentPresetWorkflowSection route={highIntentPresetRoute} />
+        )}
+
         {/* Route-Specific Service Overview, Examples, Contextual Internal Links & FAQs */}
         <ServiceRouteSeoSection
           route={currentRoutePath}
@@ -3049,6 +3086,12 @@ export default function App() {
         <CommonWorkflowsSection
           activePresetId={activePresetId}
           onActivatePreset={handleActivateWorkflowPreset}
+        />
+
+        {/* Hub-and-Spoke Related Legal Workflows & Privacy Comparisons */}
+        <RelatedLegalWorkflowsHub
+          currentRoute={currentRoutePath}
+          onNavigateToRoute={navigateToPath}
         />
 
         {/* Section 3: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage + Internal Links) */}
@@ -3168,21 +3211,23 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 2: Legal Workflows & Guides */}
+            {/* Column 2: Workflow Presets, Comparisons & Guides */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Workflows &amp; Guides
+                Presets, Comparisons &amp; Guides
               </h2>
               <ul className="space-y-2">
                 {[
-                  { label: 'Court Exhibits', route: '/court-exhibits' },
-                  { label: 'Discovery Productions', route: '/discovery-productions' },
-                  { label: 'Redact SSN & PII', route: '/redact-ssn-pii' },
-                  { label: 'HIPAA Medical Records', route: '/hipaa-medical-records' },
-                  { label: 'All Practice Guides', route: '/guides' },
+                  { label: 'Bates Stamp Court Exhibits (EXH-)', route: '/bates-stamp-court-exhibits' },
+                  { label: 'Permanent SSN & PII Redaction', route: '/redact-ssn-pii-pdf' },
+                  { label: 'HIPAA-Compliant PDF Redaction', route: '/hipaa-compliant-pdf-redaction' },
+                  { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
+                  { label: 'LegalBates vs. Smallpdf & Sejda', route: '/compare/legalbates-vs-smallpdf-sejda' },
+                  { label: 'Adobe Acrobat Bates Alternative', route: '/compare/adobe-acrobat-bates-stamping-alternative' },
+                  { label: 'LegalBates vs. Xodo PDF Redaction', route: '/compare/legalbates-vs-xodo-pdf-redaction' },
+                  { label: 'How Client-Side Redaction Works', route: '/guides/how-client-side-redaction-works' },
                   { label: 'How to Add Bates Numbers', route: '/guides/how-to-add-bates-numbers-to-pdf' },
-                  { label: 'Adobe Bates Alternative', route: '/guides/bates-numbering-without-adobe-acrobat' },
-                  { label: 'Metadata Removal Guide', route: '/guides/pdf-metadata-removal-before-discovery-production' },
+                  { label: 'All Practice Guides', route: '/guides' },
                 ].map((item) => (
                   <li key={item.route}>
                     <a

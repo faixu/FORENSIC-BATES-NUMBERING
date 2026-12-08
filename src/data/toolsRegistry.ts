@@ -472,6 +472,10 @@ const CURATED_RELATED_ROUTES_BY_PATH: Record<string, string[]> = {
   '/compare-pdf': ['/ai-pdf-summarizer', '/pdf-to-word', '/redact-pdf', '/merge-court-exhibits'],
   '/ai-pdf-summarizer': ['/compare-pdf', '/translate-pdf', '/pdf-to-markdown', '/ocr-pdf'],
   '/translate-pdf': ['/ai-pdf-summarizer', '/pdf-to-word', '/ocr-pdf', '/word-to-pdf'],
+  '/bates-stamp-court-exhibits': ['/merge-court-exhibits', '/redact-pdf', '/sanitize-pdf-metadata', '/normalize-pdf-margins'],
+  '/redact-ssn-pii-pdf': ['/sanitize-pdf-metadata', '/bates-stamp-pdf', '/privilege-watermark-pdf', '/merge-court-exhibits'],
+  '/hipaa-compliant-pdf-redaction': ['/sanitize-pdf-metadata', '/redact-pdf', '/bates-stamp-pdf', '/privilege-watermark-pdf'],
+  '/remove-pdf-metadata-before-filing': ['/redact-pdf', '/bates-stamp-pdf', '/evidence-photo-prep', '/merge-court-exhibits'],
 };
 
 /**
@@ -667,6 +671,38 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
     '/guides/pdf-metadata-removal-before-discovery-production': {
       category: { label: 'Legal PDF Practice Guides', route: '/guides' },
       label: 'PDF Metadata Removal Before Discovery Production',
+    },
+    '/guides/how-client-side-redaction-works': {
+      category: { label: 'Legal PDF Practice Guides', route: '/guides' },
+      label: 'How Client-Side PDF Redaction Works',
+    },
+    '/bates-stamp-court-exhibits': {
+      category: { label: 'Discovery & Redaction', route: '/bates-stamp-pdf' },
+      label: 'Bates Stamp Court Exhibits (EXH-0001)',
+    },
+    '/redact-ssn-pii-pdf': {
+      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      label: 'Permanent SSN & PII Redaction (Offline)',
+    },
+    '/hipaa-compliant-pdf-redaction': {
+      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      label: 'HIPAA-Compliant PDF Redaction',
+    },
+    '/remove-pdf-metadata-before-filing': {
+      category: { label: 'Discovery & Redaction', route: '/sanitize-pdf-metadata' },
+      label: 'Remove PDF Metadata Before Filing',
+    },
+    '/compare/legalbates-vs-smallpdf-sejda': {
+      category: { label: 'Privacy Comparisons', route: '/guides' },
+      label: 'LegalBates vs. Smallpdf & Sejda',
+    },
+    '/compare/adobe-acrobat-bates-stamping-alternative': {
+      category: { label: 'Privacy Comparisons', route: '/guides' },
+      label: 'Adobe Acrobat Bates Stamping Alternative',
+    },
+    '/compare/legalbates-vs-xodo-pdf-redaction': {
+      category: { label: 'Privacy Comparisons', route: '/guides' },
+      label: 'LegalBates vs. Xodo PDF Redaction',
     },
     '/court-exhibits': {
       category: { label: 'Court Filing & Exhibits', route: '/merge-court-exhibits' },

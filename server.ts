@@ -94,6 +94,15 @@ const VALID_SPA_PATHS = new Set([
   '/html-to-image',
   '/watermark-image',
   '/blur-face',
+  // High-intent workflow preset routes
+  '/bates-stamp-court-exhibits',
+  '/redact-ssn-pii-pdf',
+  '/hipaa-compliant-pdf-redaction',
+  '/remove-pdf-metadata-before-filing',
+  // Competitor & privacy comparison landing pages
+  '/compare/legalbates-vs-smallpdf-sejda',
+  '/compare/adobe-acrobat-bates-stamping-alternative',
+  '/compare/legalbates-vs-xodo-pdf-redaction',
   // Legal practice presets & info routes
   '/court-exhibits',
   '/discovery-productions',
@@ -109,6 +118,7 @@ const VALID_SPA_PATHS = new Set([
   '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
   '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
   '/guides/pdf-metadata-removal-before-discovery-production',
+  '/guides/how-client-side-redaction-works',
   '/about',
   '/privacy',
   '/terms',

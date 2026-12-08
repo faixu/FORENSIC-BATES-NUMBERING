@@ -3,30 +3,63 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import {
   IMAGE_TOOLS_BY_ROUTE,
   type ImageToolRoute,
 } from '../../data/imageToolsRegistry';
 import { ImageToolShell } from './ImageToolShell';
-import { CompressImageTool } from './CompressImageTool';
-import { UpscaleImageTool } from './UpscaleImageTool';
-import { RemoveBackgroundTool } from './RemoveBackgroundTool';
-import { MemeGeneratorTool } from './MemeGeneratorTool';
-import { PhotoEditorTool } from './PhotoEditorTool';
-import { ResizeImageTool } from './ResizeImageTool';
-import { CropImageTool } from './CropImageTool';
-import { RotateImageTool } from './RotateImageTool';
-import { ConvertToJpgTool } from './ConvertToJpgTool';
-import { ConvertFromJpgTool } from './ConvertFromJpgTool';
-import { HtmlToImageTool } from './HtmlToImageTool';
-import { WatermarkImageTool } from './WatermarkImageTool';
-import { BlurFaceTool } from './BlurFaceTool';
+
+const CompressImageTool = lazy(() =>
+  import('./CompressImageTool').then((m) => ({ default: m.CompressImageTool }))
+);
+const UpscaleImageTool = lazy(() =>
+  import('./UpscaleImageTool').then((m) => ({ default: m.UpscaleImageTool }))
+);
+const RemoveBackgroundTool = lazy(() =>
+  import('./RemoveBackgroundTool').then((m) => ({ default: m.RemoveBackgroundTool }))
+);
+const MemeGeneratorTool = lazy(() =>
+  import('./MemeGeneratorTool').then((m) => ({ default: m.MemeGeneratorTool }))
+);
+const PhotoEditorTool = lazy(() =>
+  import('./PhotoEditorTool').then((m) => ({ default: m.PhotoEditorTool }))
+);
+const ResizeImageTool = lazy(() =>
+  import('./ResizeImageTool').then((m) => ({ default: m.ResizeImageTool }))
+);
+const CropImageTool = lazy(() =>
+  import('./CropImageTool').then((m) => ({ default: m.CropImageTool }))
+);
+const RotateImageTool = lazy(() =>
+  import('./RotateImageTool').then((m) => ({ default: m.RotateImageTool }))
+);
+const ConvertToJpgTool = lazy(() =>
+  import('./ConvertToJpgTool').then((m) => ({ default: m.ConvertToJpgTool }))
+);
+const ConvertFromJpgTool = lazy(() =>
+  import('./ConvertFromJpgTool').then((m) => ({ default: m.ConvertFromJpgTool }))
+);
+const HtmlToImageTool = lazy(() =>
+  import('./HtmlToImageTool').then((m) => ({ default: m.HtmlToImageTool }))
+);
+const WatermarkImageTool = lazy(() =>
+  import('./WatermarkImageTool').then((m) => ({ default: m.WatermarkImageTool }))
+);
+const BlurFaceTool = lazy(() =>
+  import('./BlurFaceTool').then((m) => ({ default: m.BlurFaceTool }))
+);
 
 interface ImageToolsWorkspaceRouterProps {
   route: ImageToolRoute;
   onNavigateToRoute: (route: string) => void;
 }
+
+const ToolLoadingFallback = () => (
+  <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-500">
+    Loading client-side image engine...
+  </div>
+);
 
 export const ImageToolsWorkspaceRouter: React.FC<ImageToolsWorkspaceRouterProps> = ({
   route,
@@ -69,7 +102,7 @@ export const ImageToolsWorkspaceRouter: React.FC<ImageToolsWorkspaceRouterProps>
 
   return (
     <ImageToolShell tool={toolDef} onNavigateToRoute={onNavigateToRoute}>
-      {renderToolWorkspace()}
+      <Suspense fallback={<ToolLoadingFallback />}>{renderToolWorkspace()}</Suspense>
     </ImageToolShell>
   );
 };
