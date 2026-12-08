@@ -990,10 +990,10 @@ export default function App() {
             </span>
           </a>
 
-          {/* Center Navigation: Tools ▾, PDF & Image Tools ▾, Image Tools ▾, Image Resizer, and Guides */}
+          {/* Center Navigation: Tools ▾, PDF & Image Tools ▾, Image Tools ▾, and Guides */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-4 lg:gap-5 text-sm font-medium text-[#0F172A]"
+            className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-[#0F172A]"
           >
             <div ref={toolsDropdownRef} className="relative">
               <button
@@ -1559,29 +1559,7 @@ export default function App() {
               }}
             />
 
-            {/* 4. Direct Top-Level Header Link: Image Resizer (/image-resizer) */}
-            <a
-              href="/image-resizer"
-              onClick={(e) => {
-                e.preventDefault();
-                setToolsMenuOpen(false);
-                setPdfImageMenuOpen(false);
-                setImageToolsMenuOpen(false);
-                navigateToPath('/image-resizer');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              data-testid="header-nav-image-resizer"
-              aria-current={currentRoutePath === '/image-resizer' ? 'page' : undefined}
-              className={`transition-colors whitespace-nowrap shrink-0 py-1 ${
-                currentRoutePath === '/image-resizer'
-                  ? 'text-[#2563EB] font-semibold underline decoration-[#2563EB] decoration-2 underline-offset-8'
-                  : 'text-[#0F172A] hover:text-blue-600'
-              }`}
-            >
-              Image Resizer
-            </a>
-
-            {/* 5. Guides Topical Hub (/guides) */}
+            {/* 4. Guides Topical Hub (/guides) */}
             <a
               href="/guides"
               onClick={(e) => {
