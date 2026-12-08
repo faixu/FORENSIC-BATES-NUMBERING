@@ -231,7 +231,7 @@ async function startServer() {
     );
   });
 
-  // robots.txt with Content-Signal directive
+  // RFC 9309 compliant robots.txt
   app.get('/robots.txt', (_req: Request, res: Response) => {
     const robotsPath = path.join(__dirname, 'public', 'robots.txt');
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
