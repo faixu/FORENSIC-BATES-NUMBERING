@@ -2019,28 +2019,6 @@ export default function App() {
               }}
             />
 
-            {/* Mobile Top-Level Link: Image Resizer (/image-resizer) right below Image Tools and above Guides */}
-            <div className="pt-2 border-t border-slate-100">
-              <a
-                href="/image-resizer"
-                data-testid="mobile-nav-image-resizer"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(false);
-                  navigateToPath('/image-resizer');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className={`w-full flex items-center justify-between px-2 py-2 text-sm font-bold rounded-lg transition-colors ${
-                  currentRoutePath === '/image-resizer'
-                    ? 'bg-blue-50/80 text-[#2563EB]'
-                    : 'text-[#0F172A] hover:bg-[#F8FAFC] hover:text-blue-600'
-                }`}
-              >
-                <span>Image Resizer</span>
-                <span className="text-[11px] font-semibold text-[#2563EB]">/image-resizer</span>
-              </a>
-            </div>
-
             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-700 px-2">
               <a
                 href="/guides"
