@@ -239,24 +239,10 @@ export default defineConfig(() => {
             return '0.8';
           };
           const lastmodForRoute = (route: string): string => {
-            if (
-              route === '/' ||
-              route === '/guides' ||
-              route === '/bates-stamp-court-exhibits' ||
-              route === '/redact-ssn-pii-pdf' ||
-              route === '/hipaa-compliant-pdf-redaction' ||
-              route === '/remove-pdf-metadata-before-filing' ||
-              route.startsWith('/compare/') ||
-              route === '/guides/how-client-side-redaction-works' ||
-              route === '/guides/client-side-bates-stamping-vs-cloud-ediscovery' ||
-              imageToolsRouteSet.has(route)
-            ) {
-              return '2026-12-07';
-            }
             if (route === '/privacy' || route === '/terms' || route === '/contact') {
               return '2026-12-03';
             }
-            return '2026-12-06';
+            return '2026-12-07';
           };
           const changefreqForRoute = (route: string): string => {
             if (
