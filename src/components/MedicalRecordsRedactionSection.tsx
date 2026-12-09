@@ -65,15 +65,18 @@ export const MedicalRecordsRedactionHero: React.FC<MedicalRecordsRedactionHeroPr
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-        <button
-          type="button"
-          onClick={onScrollToWorkspace}
+        <a
+          href="#workspace"
+          onClick={(e) => {
+            e.preventDefault();
+            onScrollToWorkspace();
+          }}
           className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#1D4ED8] hover:bg-blue-800 text-white text-sm font-semibold transition-colors whitespace-nowrap"
         >
           <EyeOff className="w-4 h-4" aria-hidden="true" />
           <span>Start Redacting Medical PDF Locally</span>
           <ArrowDown className="w-4 h-4" aria-hidden="true" />
-        </button>
+        </a>
         <a
           href="/guides/bates-numbering-best-practices"
           onClick={(e) => handleNav(e, '/guides/bates-numbering-best-practices')}
@@ -411,14 +414,17 @@ export const MedicalRecordsRedactionLandingSection: React.FC<
               guide or stamp sequential exhibit numbers locally.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onScrollToWorkspace}
+          <a
+            href="#workspace"
+            onClick={(e) => {
+              e.preventDefault();
+              onScrollToWorkspace();
+            }}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
           >
-            <span>Jump Back to Redaction Tool</span>
+            <span>Jump to Medical Redaction Workspace</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </a>
         </div>
       </section>
 

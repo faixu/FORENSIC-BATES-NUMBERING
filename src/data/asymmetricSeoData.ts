@@ -72,6 +72,9 @@ export interface ComparisonPageDefinition {
   secondaryCtaLabel: string;
   secondaryCtaRoute: string;
   executiveSummary: string;
+  reviewUpdatedDate: string;
+  whenToChooseLegalBates: string[];
+  whenToChooseCompetitor: string[];
   comparisonRows: ComparisonTableRow[];
   analysisSections: PresetEditorialSection[];
   faqs: Array<{ question: string; answer: string }>;
@@ -478,6 +481,17 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     secondaryCtaRoute: '/redact-ssn-pii-pdf',
     executiveSummary:
       'Consumer web PDF editors such as Smallpdf and Sejda are convenient for non-sensitive flyers or public brochures, but their core processing architecture uploads your raw PDF files to remote cloud servers. For law firms bound by ABA Model Rule 1.6(c), HIPAA, or court protective orders, transmitting unredacted client files to third-party servers introduces avoidable confidentiality, retention, and privilege-waiver exposure. LegalBates eliminates the upload entirely by executing Bates numbering, permanent raster redaction, and XMP metadata scrubbing 100% inside your browser.',
+    reviewUpdatedDate: '2026-12-09',
+    whenToChooseLegalBates: [
+      'You handle privileged legal discovery, FRCP Rule 5.2 court exhibits, or HIPAA medical records that must never be uploaded to third-party servers.',
+      'You need unlimited daily Bates stamping, 300-DPI destructive redaction, and XMP metadata removal at $0 cost without hitting hourly task caps.',
+      'You want verifiable offline execution (confirmable in Airplane Mode or Chrome DevTools Network tab).',
+    ],
+    whenToChooseCompetitor: [
+      'You are working on non-confidential business or personal PDFs and need cloud-synced team collaboration across Google Drive or Dropbox.',
+      'You need heavy server-side OCR across 100 MB+ scanned books or multi-language Office conversion workflows beyond a 50 MB browser RAM budget.',
+      'Your organization already pays for an approved Smallpdf or Sejda team license with an executed Data Processing Agreement (DPA).',
+    ],
     comparisonRows: [
       {
         criterion: 'File Upload Risk',
@@ -575,6 +589,17 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     secondaryCtaRoute: '/redact-pdf',
     executiveSummary:
       'Adobe Acrobat Pro has long been the default desktop tool for legal Bates numbering and redaction, but its mandatory recurring subscription (~$19.99–$29.99/month per seat), Adobe Creative Cloud background services, and cloud-sync prompts create unnecessary overhead for solo attorneys, small firms, and paralegals who only need fast, reliable discovery preparation. LegalBates delivers the core litigation workflow—sequential Bates numbering, continuous batch ranges, high-DPI permanent redaction, and forensic XMP metadata removal—directly in any browser with zero installation and zero recurring fees.',
+    reviewUpdatedDate: '2026-12-09',
+    whenToChooseLegalBates: [
+      'You want fast, $0 Bates stamping, exhibit slip-sheets, 300-DPI redaction, and XMP scrubbing on Windows, Mac, Linux, or Chromebook without a $240–$360/year seat license.',
+      'You process everyday motion exhibits, declarations, and medical records up to 50 MB per PDF and want zero software installation or Adobe ID sign-in.',
+      'You prefer automated FRCP Rule 5.2 SSN and HIPAA Safe Harbor 18-identifier presets built specifically for legal workflows.',
+    ],
+    whenToChooseCompetitor: [
+      'You regularly process single monolithic 200 MB–2 GB scanned productions or 5,000+ page binders that exceed standard browser memory ceilings.',
+      'You require full vector text editing, complex fillable AcroForm/JavaScript authoring, certified digital PKI signatures, or built-in desktop OCR across scanned archives.',
+      'Your firm already standardizes on enterprise Adobe Acrobat Pro Action Wizard scripts managed by internal IT.',
+    ],
     comparisonRows: [
       {
         criterion: 'File Upload Risk',
@@ -672,6 +697,17 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     secondaryCtaRoute: '/guides/how-client-side-redaction-works',
     executiveSummary:
       'Xodo offers a capable browser PDF toolkit, but its free tier restricts users to limited daily actions and gates batch processing, automated pattern redaction, and unrestricted workflows behind a paid Pro subscription. LegalBates is built specifically for legal and healthcare privacy workflows: unlimited daily files, automated US SSN, financial account, and HIPAA Safe Harbor 18-identifier detection, plus guaranteed high-DPI rasterized page flattening—all running 100% locally with zero signup.',
+    reviewUpdatedDate: '2026-12-09',
+    whenToChooseLegalBates: [
+      'You need unlimited daily redactions, automated FRCP Rule 5.2 / HIPAA Safe Harbor regex detection, and 300-DPI text-layer destruction without paying for a Pro plan.',
+      'You also need sequential Bates numbering, court exhibit slip-sheets, and forensic XMP metadata scrubbing in the same local browser session.',
+      'You prefer zero account creation and verifiable offline execution with zero cloud storage connectors.',
+    ],
+    whenToChooseCompetitor: [
+      'You need a dedicated native iOS, Android, or Windows tablet PDF reader and stylus annotation app synced with Google Drive, OneDrive, or Dropbox.',
+      'You rely on Xodo’s paid enterprise PDF-to-Office conversion or server-side OCR features for general non-litigation office documents.',
+      'You want persistent cloud-hosted document review threads shared across distributed non-legal teams.',
+    ],
     comparisonRows: [
       {
         criterion: 'File Upload Risk',

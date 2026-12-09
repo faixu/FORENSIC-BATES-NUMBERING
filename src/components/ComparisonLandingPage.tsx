@@ -11,11 +11,11 @@
 import React from 'react';
 import {
   ArrowRight,
+  Calendar,
   CheckCircle2,
   HelpCircle,
   Scale,
   ShieldCheck,
-  XCircle,
 } from 'lucide-react';
 import {
   COMPARISON_PAGES,
@@ -62,6 +62,15 @@ export const ComparisonLandingPage: React.FC<ComparisonLandingPageProps> = ({
         <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
           {page.subtitle}
         </p>
+        <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+          <Calendar className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+          <span>
+            Hands-on comparison verified{' '}
+            <time dateTime={page.reviewUpdatedDate} className="font-semibold text-slate-700">
+              December 9, 2026
+            </time>
+          </span>
+        </div>
 
         {/* Direct Local Tool Launch CTAs */}
         <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
@@ -153,19 +162,52 @@ export const ComparisonLandingPage: React.FC<ComparisonLandingPageProps> = ({
                       <span className="leading-relaxed">{row.legalBates}</span>
                     </div>
                   </td>
-                  <td className="py-4 px-5 text-slate-600">
-                    <div className="flex items-start gap-2">
-                      <XCircle
-                        className="w-4 h-4 text-slate-400 shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span className="leading-relaxed">{row.competitor}</span>
-                    </div>
+                  <td className="py-4 px-5 text-slate-700 leading-relaxed">
+                    {row.competitor}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* Balanced Trade-Off Verdict (Google Reviews System Alignment) */}
+      <section
+        aria-labelledby="balanced-verdict-heading"
+        className="grid grid-cols-1 md:grid-cols-2 gap-5"
+      >
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+            Best Fit · LegalBates
+          </p>
+          <h2 id="balanced-verdict-heading" className="text-lg font-bold text-[#0F172A]">
+            When to Choose LegalBates
+          </h2>
+          <ul className="space-y-2.5 text-sm text-slate-700">
+            {page.whenToChooseLegalBates.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 leading-relaxed">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Honest Trade-Offs · {page.competitorName}
+          </p>
+          <h2 className="text-lg font-bold text-[#0F172A]">
+            When {page.competitorName} Is the Better Fit
+          </h2>
+          <ul className="space-y-2.5 text-sm text-slate-700">
+            {page.whenToChooseCompetitor.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 leading-relaxed">
+                <span className="mt-2 w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

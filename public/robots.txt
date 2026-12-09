@@ -1,25 +1,15 @@
-# LegalBates (https://www.legalbates.com) — Search & AI Crawler Policy (RFC 9309 Compliant)
+# LegalBates (https://www.legalbates.com) - Search, AdsBot & AI Crawler Policy (RFC 9309 Compliant)
 
 User-agent: Googlebot
-Allow: /
-Disallow: /api/
-
 User-agent: Google-Extended
+User-agent: AdsBot-Google
+User-agent: AdsBot-Google-Mobile
 Allow: /
 Disallow: /api/
 
 User-agent: GPTBot
-Allow: /
-Disallow: /api/
-
 User-agent: OAI-SearchBot
-Allow: /
-Disallow: /api/
-
 User-agent: ClaudeBot
-Allow: /
-Disallow: /api/
-
 User-agent: PerplexityBot
 Allow: /
 Disallow: /api/

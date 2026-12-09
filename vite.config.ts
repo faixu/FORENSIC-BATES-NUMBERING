@@ -166,8 +166,9 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const rootDir = process.cwd();
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -192,101 +193,107 @@ export default defineConfig(() => {
             }
           }
 
-          // Regenerate sitemap.xml for all published routes on build
+          // Regenerate Google-compliant UTF-8 XML sitemap (public/sitemap.xml & dist/sitemap.xml)
+          // Follows Google Search Central Sitemaps docs:
+          // - Canonical absolute URLs only (https://www.legalbates.com/...)
+          // - Entity-escaped XML values
+          // - Accurate W3C <lastmod> dates reflecting last significant page updates
+          // - Omits <priority> and <changefreq> (explicitly ignored by Google)
+          // - Includes Google Image Sitemap extension (xmlns:image) for key visual diagrams
+          const escapeXml = (str: string): string =>
+            str
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&apos;');
+
           const uniqueRoutes = Array.from(new Set(ALL_PUBLISHED_SITEMAP_ROUTES));
-          const imageToolsRouteSet = new Set([
-            '/compress-image',
-            '/upscale-image',
-            '/remove-background',
-            '/meme-generator',
-            '/photo-editor',
-            '/resize-image',
-            '/crop-image',
-            '/rotate-image',
-            '/convert-to-jpg',
-            '/convert-from-jpg',
-            '/html-to-image',
-            '/watermark-image',
-            '/blur-face',
+          const updatedTodayRoutes = new Set([
+            '/',
+            '/bates-stamp-pdf',
+            '/redact-pdf',
+            '/sanitize-pdf-metadata',
+            '/privilege-watermark-pdf',
+            '/merge-court-exhibits',
+            '/evidence-photo-prep',
+            '/split-discovery-pdf',
+            '/normalize-pdf-margins',
+            '/bates-stamp-court-exhibits',
+            '/redact-ssn-pii-pdf',
+            '/hipaa-compliant-pdf-redaction',
+            '/remove-pdf-metadata-before-filing',
+            '/tools/redact-medical-records-pdf',
+            '/court-exhibits',
+            '/discovery-productions',
+            '/redact-ssn-pii',
+            '/confidential-stamps',
+            '/financial-redaction',
+            '/hipaa-medical-records',
+            '/guides',
+            '/about',
+            '/privacy',
+            '/terms',
+            '/contact',
+            '/sitemap',
           ]);
-          const priorityForRoute = (route: string): string => {
-            if (route === '/') return '1.0';
+
+          const lastmodForRoute = (route: string): string => {
             if (
-              route === '/bates-stamp-pdf' ||
-              route === '/redact-pdf' ||
-              route === '/sanitize-pdf-metadata' ||
-              route === '/merge-court-exhibits' ||
-              route === '/split-discovery-pdf' ||
-              route === '/privilege-watermark-pdf' ||
-              route === '/normalize-pdf-margins' ||
-              route === '/evidence-photo-prep'
-            ) {
-              return '0.95';
-            }
-            if (
-              route === '/bates-stamp-court-exhibits' ||
-              route === '/redact-ssn-pii-pdf' ||
-              route === '/hipaa-compliant-pdf-redaction' ||
-              route === '/remove-pdf-metadata-before-filing'
-            ) {
-              return '0.95';
-            }
-            if (
-              route === '/guides/bates-numbering-best-practices' ||
-              route === '/tools/redact-medical-records-pdf'
-            ) {
-              return '0.8';
-            }
-            if (
-              route === '/guides' ||
+              updatedTodayRoutes.has(route) ||
               route.startsWith('/guides/') ||
               route.startsWith('/compare/')
             ) {
-              return '0.9';
-            }
-            if (route === '/image-resizer' || imageToolsRouteSet.has(route)) return '0.85';
-            if (route === '/sitemap') return '0.7';
-            if (route === '/about' || route === '/privacy' || route === '/terms' || route === '/contact') {
-              return '0.6';
-            }
-            return '0.8';
-          };
-          const lastmodForRoute = (route: string): string => {
-            if (route === '/privacy' || route === '/terms' || route === '/contact') {
-              return '2026-12-03';
+              return '2026-12-09';
             }
             return '2026-12-07';
           };
-          const changefreqForRoute = (route: string): string => {
+
+          const imageForRoute = (route: string): string | null => {
+            if (route === '/') return 'https://www.legalbates.com/assets/seo/bates-before-after.svg';
             if (
-              route.startsWith('/guides/') ||
-              route === '/about' ||
-              route === '/privacy' ||
-              route === '/terms' ||
-              route === '/contact'
+              route.includes('redact') ||
+              route.includes('hipaa') ||
+              route.includes('financial') ||
+              route.includes('black-boxes')
             ) {
-              return 'monthly';
+              return 'https://www.legalbates.com/assets/seo/redaction-before-after.svg';
             }
-            return 'weekly';
+            if (route.includes('metadata') || route.includes('sanitize')) {
+              return 'https://www.legalbates.com/assets/seo/metadata-before-after.svg';
+            }
+            if (route.includes('bates') || route.includes('exhibit') || route.includes('discovery')) {
+              return 'https://www.legalbates.com/assets/seo/bates-before-after.svg';
+            }
+            return null;
           };
+
           const sitemapEntries = uniqueRoutes
             .map((route) => {
               const loc =
                 route === '/'
                   ? 'https://www.legalbates.com/'
                   : `https://www.legalbates.com${route}`;
-              return [
+              const imageLoc = imageForRoute(route);
+              const lines = [
                 '  <url>',
-                `    <loc>${loc}</loc>`,
+                `    <loc>${escapeXml(loc)}</loc>`,
                 `    <lastmod>${lastmodForRoute(route)}</lastmod>`,
-                `    <changefreq>${changefreqForRoute(route)}</changefreq>`,
-                `    <priority>${priorityForRoute(route)}</priority>`,
-                '  </url>',
-              ].join('\n');
+              ];
+              if (imageLoc) {
+                lines.push(
+                  '    <image:image>',
+                  `      <image:loc>${escapeXml(imageLoc)}</image:loc>`,
+                  '    </image:image>'
+                );
+              }
+              lines.push('  </url>');
+              return lines.join('\n');
             })
             .join('\n');
-          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`;
-          fs.writeFileSync(path.resolve(__dirname, 'public/sitemap.xml'), sitemapXml, 'utf-8');
+
+          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemapEntries}\n</urlset>\n`;
+          fs.writeFileSync(path.resolve(rootDir, 'public/sitemap.xml'), sitemapXml, 'utf-8');
           if (fs.existsSync(distDir)) {
             fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
           }

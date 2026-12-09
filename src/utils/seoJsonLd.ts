@@ -125,6 +125,14 @@ export function buildAsymmetricJsonLdGraph(
     });
   }
 
+  const cleanRoute = (options.route || '/').replace(/\/+$/, '').toLowerCase() || '/';
+  const isInformationalRoute =
+    cleanRoute === '/about' ||
+    cleanRoute === '/privacy' ||
+    cleanRoute === '/terms' ||
+    cleanRoute === '/contact' ||
+    cleanRoute === '/sitemap';
+
   if (options.isGuideArticle) {
     graph.push({
       '@type': 'Article',
@@ -133,6 +141,7 @@ export function buildAsymmetricJsonLdGraph(
       name: options.title,
       description: options.description,
       keywords: keywordsStr,
+      inLanguage: 'en-US',
       url: canonicalUrl,
       mainEntityOfPage: {
         '@type': 'WebPage',
@@ -142,11 +151,34 @@ export function buildAsymmetricJsonLdGraph(
         ? `https://www.legalbates.com${options.articleImageSrc}`
         : 'https://www.legalbates.com/assets/seo/redaction-before-after.svg',
       datePublished: '2026-12-07',
-      dateModified: '2026-12-08',
+      dateModified: '2026-12-09',
       author: {
         '@type': 'Organization',
         name: options.authorName || 'LegalBates Legal Engineering Team',
         url: 'https://www.legalbates.com/about',
+      },
+      publisher: {
+        '@id': 'https://www.legalbates.com/#organization',
+      },
+    });
+  } else if (isInformationalRoute) {
+    const pageType =
+      cleanRoute === '/about'
+        ? 'AboutPage'
+        : cleanRoute === '/contact'
+        ? 'ContactPage'
+        : 'WebPage';
+    graph.push({
+      '@type': pageType,
+      '@id': `${canonicalUrl}#webpage`,
+      name: options.title,
+      headline: options.h1,
+      description: options.description,
+      inLanguage: 'en-US',
+      url: canonicalUrl,
+      dateModified: '2026-12-09',
+      isPartOf: {
+        '@id': 'https://www.legalbates.com/#organization',
       },
       publisher: {
         '@id': 'https://www.legalbates.com/#organization',
@@ -160,6 +192,8 @@ export function buildAsymmetricJsonLdGraph(
       alternateName: 'LegalBates (LegalPDFTools)',
       headline: options.h1,
       url: canonicalUrl,
+      inLanguage: 'en-US',
+      dateModified: '2026-12-09',
       keywords: keywordsStr,
       applicationCategory: 'BusinessApplication',
       applicationSubCategory:
@@ -185,25 +219,27 @@ export function buildAsymmetricJsonLdGraph(
     });
   }
 
-  // 4-Step Client-Side HowTo Schema
-  const steps =
-    options.howToSteps && options.howToSteps.length > 0
-      ? options.howToSteps
-      : DEFAULT_CLIENT_SIDE_HOWTO_STEPS;
+  // 4-Step Client-Side HowTo Schema (only for actionable tools, presets, comparisons, and practice guides)
+  if (!isInformationalRoute) {
+    const steps =
+      options.howToSteps && options.howToSteps.length > 0
+        ? options.howToSteps
+        : DEFAULT_CLIENT_SIDE_HOWTO_STEPS;
 
-  graph.push({
-    '@type': 'HowTo',
-    '@id': `${canonicalUrl}#howto`,
-    name: options.howToName || `How to Use ${options.h1}`,
-    description: options.description,
-    totalTime: 'PT1M',
-    step: steps.map((step, index) => ({
-      '@type': 'HowToStep',
-      position: index + 1,
-      name: step.name,
-      text: step.text,
-    })),
-  });
+    graph.push({
+      '@type': 'HowTo',
+      '@id': `${canonicalUrl}#howto`,
+      name: options.howToName || `How to Use ${options.h1}`,
+      description: options.description,
+      totalTime: 'PT1M',
+      step: steps.map((step, index) => ({
+        '@type': 'HowToStep',
+        position: index + 1,
+        name: step.name,
+        text: step.text,
+      })),
+    });
+  }
 
   // FAQPage Schema synchronized 1:1 with visible Q&A section
   if (options.faqs.length > 0) {

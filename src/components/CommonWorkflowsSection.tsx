@@ -101,14 +101,13 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
                     e.preventDefault();
                     onActivatePreset(preset.id);
                   }}
-                  aria-label={`Open Tool for ${preset.title}`}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'bg-[#1D4ED8] text-white hover:bg-blue-800'
                       : 'bg-slate-900 text-white hover:bg-slate-800'
                   }`}
                 >
-                  <span>Open Tool</span>
+                  <span>Open {preset.title}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               </div>

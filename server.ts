@@ -242,6 +242,13 @@ async function startServer() {
     res.sendFile(robotsPath);
   });
 
+  // Google-compliant UTF-8 XML sitemap
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    const sitemapPath = path.join(__dirname, 'public', 'sitemap.xml');
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.sendFile(sitemapPath);
+  });
+
   // Google AdSense ads.txt publisher verification file
   app.get('/ads.txt', (_req: Request, res: Response) => {
     const adsTxtPath = path.join(__dirname, 'public', 'ads.txt');

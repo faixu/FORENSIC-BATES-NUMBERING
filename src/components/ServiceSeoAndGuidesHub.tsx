@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,12 +11,17 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
+  ExternalLink,
   FileBadge,
   FileCheck2,
   HelpCircle,
+  Info,
+  MessageSquare,
   SearchCheck,
   ShieldCheck,
   Sparkles,
+  ThumbsDown,
+  ThumbsUp,
 } from 'lucide-react';
 import {
   GUIDE_HUB_ARTICLES,
@@ -73,6 +78,7 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
   onNavigateToRoute,
 }) => {
   const proof = getProofAndTrustForRoute(route);
+  const [feedbackVote, setFeedbackVote] = useState<'yes' | 'no' | null>(null);
 
   return (
     <div
@@ -180,33 +186,148 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
         </div>
       </div>
 
-      {/* Author & Legal Engineering Attribution Box */}
-      <div className="bg-[#F8FAFC] rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-            <Award className="w-5 h-5 text-[#2563EB]" aria-hidden="true" />
+      {/* Testing Methodology, Honest Limitations & Primary Regulatory Sources */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+            <Info className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Verification &amp; Scope Boundaries</span>
           </div>
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-              Authored &amp; Maintained By · {proof.authorReviewedDate}
+          <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
+            How We Test &amp; Honest Limitations
+          </h2>
+          <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+            {proof.testingMethodology}
+          </p>
+          <ul className="space-y-2 pt-1">
+            {proof.honestLimitations.map((limitation) => (
+              <li
+                key={limitation}
+                className="flex items-start gap-2 text-xs text-[#475569] leading-relaxed"
+              >
+                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" aria-hidden="true" />
+                <span>{limitation}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Authoritative Primary References</span>
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
+            Official Legal &amp; Regulatory Standards
+          </h2>
+          <p className="text-xs text-[#475569] leading-relaxed">
+            Verify our formatting and privacy guidelines directly against the primary federal rules
+            and professional ethics texts below:
+          </p>
+          <ul className="space-y-2.5 pt-1">
+            {proof.primarySources.map((src) => (
+              <li
+                key={src.url}
+                className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-1"
+              >
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] hover:underline"
+                >
+                  <span>{src.label}</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                </a>
+                <div className="text-[11px] font-medium text-slate-500">{src.publisher}</div>
+                <p className="text-xs text-[#475569] leading-relaxed">{src.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Author Attribution & People-First Utility Feedback */}
+      <div className="bg-[#F8FAFC] rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5 text-[#2563EB]" aria-hidden="true" />
             </div>
-            <h3 className="text-sm sm:text-base font-bold text-[#0F172A] mt-0.5">
-              {proof.authorName}
-            </h3>
-            <p className="text-xs text-[#64748B] font-medium">{proof.authorRole}</p>
-            <p className="text-xs text-[#475569] mt-1.5 leading-relaxed max-w-3xl">
-              {proof.authorBio}
-            </p>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+                Authored &amp; Maintained By · {proof.authorReviewedDate}
+              </div>
+              <h3 className="text-sm sm:text-base font-bold text-[#0F172A] mt-0.5">
+                {proof.authorName}
+              </h3>
+              <p className="text-xs text-[#64748B] font-medium">{proof.authorRole}</p>
+              <p className="text-xs text-[#475569] mt-1.5 leading-relaxed max-w-3xl">
+                {proof.authorBio}
+              </p>
+            </div>
+          </div>
+          <a
+            href="/about"
+            onClick={(e) => navigateInternalLink(e, '/about', onNavigateToRoute)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shrink-0 self-start sm:self-center whitespace-nowrap"
+          >
+            <span>About Our Engineering Standards</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-[#475569]">
+            <MessageSquare className="w-3.5 h-3.5 text-[#2563EB] shrink-0" aria-hidden="true" />
+            {feedbackVote === null ? (
+              <span>Was this tool and compliance guidance helpful for your workflow?</span>
+            ) : feedbackVote === 'yes' ? (
+              <span className="font-medium text-emerald-700">
+                Thank you for your feedback — we review user input to keep every guide accurate and practical.
+              </span>
+            ) : (
+              <span>
+                Thanks for letting us know.{' '}
+                <a
+                  href={`mailto:contact@legalbates.com?subject=${encodeURIComponent(`Page Feedback: ${route}`)}`}
+                  className="font-semibold text-[#1D4ED8] underline"
+                >
+                  Send us specific improvement notes
+                </a>{' '}
+                so we can fix missing details.
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setFeedbackVote('yes')}
+              aria-pressed={feedbackVote === 'yes'}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                feedbackVote === 'yes'
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                  : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
+              }`}
+            >
+              <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Yes, helpful</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFeedbackVote('no')}
+              aria-pressed={feedbackVote === 'no'}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
+                feedbackVote === 'no'
+                  ? 'bg-slate-900 border-slate-900 text-white'
+                  : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
+              }`}
+            >
+              <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Needs improvement</span>
+            </button>
           </div>
         </div>
-        <a
-          href="/about"
-          onClick={(e) => navigateInternalLink(e, '/about', onNavigateToRoute)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shrink-0 self-start sm:self-center"
-        >
-          <span>About Our Engineering Standards</span>
-          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-        </a>
       </div>
     </div>
   );
@@ -462,6 +583,10 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
           <span>{article.categoryBadge}</span>
           <span className="text-slate-300">•</span>
           <span className="text-slate-500">{article.readingTime}</span>
+          <span className="text-slate-300">•</span>
+          <time dateTime="2026-12-09" className="text-slate-500 normal-case font-medium">
+            Updated December 9, 2026
+          </time>
         </div>
 
         <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#0F172A] tracking-tight leading-tight mt-2">
@@ -853,9 +978,6 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
                     {item.description}
                   </p>
                 </div>
-                <span className="mt-3 text-[11px] font-mono text-slate-400 group-hover:text-[#2563EB]">
-                  {item.route}
-                </span>
               </a>
             ))}
           </div>
@@ -965,7 +1087,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
             <span>Page-Specific Questions &amp; Standards</span>
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1">
-            Frequently Asked Questions — {def.h1}
+            Frequently Asked Questions
           </h2>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             {synchronizedFaqs.map((faq) => (
