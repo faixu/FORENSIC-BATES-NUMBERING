@@ -129,8 +129,11 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: ({request, sameOrigin}) =>
+              urlPattern: ({request, sameOrigin, url}) =>
                 sameOrigin &&
+                !url.pathname.startsWith('/node_modules/') &&
+                !url.pathname.startsWith('/src/') &&
+                !url.pathname.startsWith('/@') &&
                 (request.destination === 'script' ||
                   request.destination === 'style' ||
                   request.destination === 'worker' ||
@@ -150,8 +153,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ and generates unique static prerendered HTML files
@@ -295,6 +297,17 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+      dedupe: ['react', 'react-dom'],
+    },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'lucide-react',
+      ],
     },
     build: {
       rollupOptions: {

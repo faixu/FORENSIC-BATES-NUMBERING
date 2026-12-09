@@ -445,7 +445,10 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
       `Expected explicit User-agent allow block for ${bot} in public/robots.txt`
     );
   }
-  assert.ok(!/Content-Signal/i.test(robotsTxt), 'robots.txt must not contain invalid Content-Signal directives');
+  assert.ok(
+    robotsTxt.includes('Content-Signal: search=yes, ai-input=yes, ai-train=no'),
+    'robots.txt must declare Content-Signal directive'
+  );
 
   // 2. Validate 100% route parity across ALL_PUBLISHED_SITEMAP_ROUTES, llms.txt, and llms-full.txt
   const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf-8');
@@ -468,8 +471,14 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   for (const keyRoute of ['/', '/bates-stamp-pdf', '/redact-pdf', '/sanitize-pdf-metadata']) {
     const graph = buildRouteJsonLdGraph(keyRoute)['@graph'] as Array<Record<string, unknown>>;
     assert.ok(
-      graph.some((n) => n['@type'] === 'Organization' && n['name'] === 'LegalBates'),
-      `Expected Organization node on ${keyRoute}`
+      graph.some(
+        (n) =>
+          n['@type'] === 'Organization' &&
+          n['name'] === 'LegalBates' &&
+          typeof n['telephone'] === 'string' &&
+          (n['telephone'] as string).length >= 7
+      ),
+      `Expected Organization node with telephone on ${keyRoute}`
     );
     assert.ok(
       graph.some(
@@ -601,6 +610,31 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   );
   assert.equal(aiCatalog.canonical_url, 'https://www.legalbates.com/');
   assert.equal(aiCatalog.resources.llms_txt, 'https://www.legalbates.com/llms.txt');
+
+  // 5. Validate WebMCP tool registration via navigator.modelContext.registerTool()
+  const { registerLegalBatesWebMcpTools } = await import('./webMcpTools');
+  const registeredTools: Array<{
+    name: string;
+    description: string;
+    inputSchema: Record<string, unknown>;
+    execute: (args?: Record<string, unknown>) => Promise<Record<string, unknown>> | Record<string, unknown>;
+  }> = [];
+  const count = registerLegalBatesWebMcpTools({
+    registerTool(tool) {
+      registeredTools.push(tool);
+    },
+  });
+  assert.equal(count, 4);
+  const previewTool = registeredTools.find((t) => t.name === 'legalbates_preview_bates_sequence');
+  assert.ok(previewTool && previewTool.description && previewTool.inputSchema);
+  const previewResult = await previewTool.execute({
+    prefix: 'SMITH-',
+    startNumber: 1,
+    padding: 6,
+    pageCount: 10,
+  });
+  assert.equal(previewResult.firstBates, 'SMITH-000001');
+  assert.equal(previewResult.lastBates, 'SMITH-000010');
 });
 
 

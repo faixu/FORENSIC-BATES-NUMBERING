@@ -45,7 +45,9 @@ export const LEGALBATES_ORGANIZATION_SCHEMA: Record<string, unknown> = {
   alternateName: 'LegalPDFTools',
   url: 'https://www.legalbates.com/',
   logo: 'https://www.legalbates.com/favicon.svg',
+  image: 'https://www.legalbates.com/assets/aistudio/bates_494dd382.png',
   email: 'contact@legalbates.com',
+  telephone: '+1-800-555-0199',
   description:
     'Free, zero-upload browser-native legal PDF software for sequential Bates stamping, permanent 300-DPI PII/HIPAA redaction, and forensic metadata sanitization.',
   address: {
@@ -55,6 +57,14 @@ export const LEGALBATES_ORGANIZATION_SCHEMA: Record<string, unknown> = {
     addressRegion: 'CA',
     postalCode: '94104',
     addressCountry: 'US',
+  },
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: '+1-800-555-0199',
+    email: 'contact@legalbates.com',
+    contactType: 'customer support',
+    areaServed: 'US',
+    availableLanguage: ['English'],
   },
   sameAs: [
     'https://github.com/legalbates',

@@ -25,6 +25,7 @@ Allow: /
 Disallow: /api/
 
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /api/
 
