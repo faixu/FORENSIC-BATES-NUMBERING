@@ -81,13 +81,21 @@ export const LEGALBATES_ORGANIZATION_SCHEMA: Record<string, unknown> = {
   logo: 'https://www.legalbates.com/favicon.svg',
   image: 'https://www.legalbates.com/assets/aistudio/bates_494dd382.png',
   email: 'contact@legalbates.com',
+  telephone: '+91 6006580370',
   description:
     'Free, zero-upload browser-native legal PDF software for sequential Bates stamping, permanent 300-DPI PII/HIPAA redaction, and forensic metadata sanitization.',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Srinagar',
+    addressRegion: 'Jammu and Kashmir',
+    addressCountry: 'IN',
+  },
   contactPoint: {
     '@type': 'ContactPoint',
+    telephone: '+91 6006580370',
     email: 'contact@legalbates.com',
     contactType: 'customer support',
-    areaServed: 'US',
+    areaServed: ['IN', 'US'],
     availableLanguage: ['English'],
   },
   sameAs: [

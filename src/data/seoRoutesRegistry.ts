@@ -2251,9 +2251,9 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     description:
       'Reach the LegalBates engineering team via contact@legalbates.com for custom court presets, bug reports, security disclosures, and litigation workflow inquiries.',
     h1: 'Contact LegalBates Support & Engineering',
-    heroBadge: 'Direct Email Support • Open-Source Transparency',
+    heroBadge: 'Direct Support • Srinagar, Jammu and Kashmir, India',
     subtitle:
-      'Connect directly with the LegalBates engineering team at contact@legalbates.com for court formatting presets, technical bug reports, or responsible security disclosures.',
+      'Connect directly with the LegalBates engineering team at contact@legalbates.com or +91 6006580370 for court formatting presets, technical bug reports, or responsible security disclosures.',
     primaryKeyword: 'contact legalbates support',
     secondaryKeywords: [
       'legalpdftools technical support email',
@@ -2261,7 +2261,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'legalbates security disclosure contact',
     ],
     introParagraphs: [
-      '1. Direct Support Channels & Response Hours: For technical assistance, feature requests, or litigation workflow questions, email our engineering team directly at contact@legalbates.com. We monitor support messages Monday through Friday, 9:00 AM to 5:00 PM Pacific Time (excluding US federal holidays), and aim to respond to general support requests within 1 to 2 business days. You can also inspect open-source code updates and file public technical issues on our verified GitHub repository at https://github.com/faixu/legal-pdf-tools.',
+      '1. Direct Support Channels & Office Location: For technical assistance, feature requests, or litigation workflow questions, email our engineering team directly at contact@legalbates.com or call +91 6006580370 (office: Srinagar, Jammu and Kashmir, India). We monitor support inquiries Monday through Friday and aim to respond to general support requests within 1 to 2 business days. You can also inspect open-source code updates and file public technical issues on our verified GitHub repository at https://github.com/faixu/legal-pdf-tools.',
       '2. Important Confidentiality Notice — Do Not Email Sensitive Case Files: Because LegalBates is architected so that confidential exhibits, client records, and Protected Health Information stay strictly inside your local browser, please NEVER attach privileged court filings, unredacted SSNs, or HIPAA patient charts to support emails. If you encounter a PDF rendering edge case, reproduce the issue with a sanitized dummy PDF containing placeholder text (or share the PDF producer name and page dimensions) so your client confidentiality remains fully protected.',
       '3. Requesting a Custom Court or Jurisdiction Preset: Paralegals, trial technicians, and court clerks frequently request reusable presets tailored to federal district standing orders or state court formatting conventions. When emailing contact@legalbates.com to propose a new preset, include: (a) target court or practice workflow (e.g., Delaware Chancery exhibits, Social Security administrative records, or multi-party MDL productions); (b) preferred prefix, suffix, and zero-padding width (3 to 8 digits); (c) required font family, point size, and safe margin coordinates; and (d) any recurring regex patterns or privilege banner wording needed by your team.',
       '4. Bug Reports, Browser Compatibility & Broken-Link Reporting: If a specific browser version, malformed PDF xref table, or link on LegalBates behaves unexpectedly, include the page URL, your browser name and version (e.g., Chrome 131, Safari 18, Edge, or Firefox), approximate file size and page count, and any console error messages. Detailed diagnostics allow our engineers to patch parsing or rendering edge cases quickly without needing access to your underlying document.',

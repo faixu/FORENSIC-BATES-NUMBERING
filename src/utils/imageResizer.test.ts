@@ -519,7 +519,16 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
     const graph = buildRouteJsonLdGraph(keyRoute)['@graph'] as Array<Record<string, unknown>>;
     const orgNode = graph.find((n) => n['@type'] === 'Organization');
     assert.ok(orgNode && orgNode['name'] === 'LegalBates' && orgNode['email'] === 'contact@legalbates.com');
-    assert.equal(orgNode['telephone'], undefined, 'Placeholder 555 telephone must be omitted from Organization');
+    assert.equal(orgNode['telephone'], '+91 6006580370', 'Organization schema must include real telephone');
+    const orgAddress = orgNode['address'] as Record<string, unknown> | undefined;
+    assert.ok(
+      orgAddress &&
+        orgAddress['@type'] === 'PostalAddress' &&
+        orgAddress['addressLocality'] === 'Srinagar' &&
+        orgAddress['addressRegion'] === 'Jammu and Kashmir' &&
+        orgAddress['addressCountry'] === 'IN',
+      'Organization schema must include Srinagar, Jammu and Kashmir, IN PostalAddress'
+    );
     assert.deepEqual(orgNode['sameAs'], [
       'https://github.com/faixu/legal-pdf-tools',
       'https://indiehackers.com/product/legalpdf-tools',

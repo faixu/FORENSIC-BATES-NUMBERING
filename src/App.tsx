@@ -3232,7 +3232,14 @@ export default function App() {
                     >
                       contact@legalbates.com
                     </a>{' '}
-                    (Monday–Friday, 9:00 AM–5:00 PM PT, typical reply within 1–2 business days) for custom court presets, bug reports, or security disclosures.
+                    or call{' '}
+                    <a
+                      href="tel:+916006580370"
+                      className="font-semibold text-[#1D4ED8] underline"
+                    >
+                      +91 6006580370
+                    </a>{' '}
+                    (Office: Srinagar, Jammu and Kashmir, India). We respond to general inquiries Monday–Friday within 1–2 business days.
                   </p>
                   <p>
                     <strong className="text-slate-900">Confidentiality Reminder:</strong> Never email privileged case filings, unredacted SSNs, or patient medical records. Reproduce rendering edge cases with a blank or placeholder dummy PDF and include your browser version and page dimensions.
