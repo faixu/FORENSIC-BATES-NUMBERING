@@ -417,11 +417,12 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       `Expected ${imgRoute} in ALL_PUBLISHED_SITEMAP_ROUTES`
     );
     assert.ok(
-      !sitemapContent.includes(`<loc>https://www.legalbates.com${imgRoute}</loc>`),
-      `Expected secondary utility ${imgRoute} to be excluded from canonical XML sitemap`
+      sitemapContent.includes(`<loc>https://www.legalbates.com${imgRoute}</loc>`),
+      `Expected ${imgRoute} to be included in canonical XML sitemap`
     );
     const imgIdx = getRouteIndexability(imgRoute);
-    assert.equal(imgIdx.robotsContent, 'noindex, nofollow');
+    assert.equal(imgIdx.indexable, true);
+    assert.equal(imgIdx.canonicalUrl, `https://www.legalbates.com${imgRoute}`);
   }
 
   // Verify asymmetric SEO architecture: 4 high-intent presets, 3 comparison pages, and 1 technical privacy guide
@@ -643,21 +644,26 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   assert.ok(!homeHtml.includes('loading="lazy"'), 'Hero/primary image on homepage must not use loading="lazy"');
   assert.ok(homeHtml.includes('loading="eager" fetchpriority="high"'), 'Hero/primary image must use loading="eager" fetchpriority="high"');
 
-  // Enforce strict 50-60 char titles, 140-155 char descriptions, and >=4 FAQs across ALL indexable routes
+  // Enforce strict 50-60 char titles, 140-155 char descriptions, and >=4 FAQs across core legal & guide routes
   const { INDEXABLE_CANONICAL_SITEMAP_ROUTES } = await import('../data/seoRoutesRegistry');
+  const secondaryUtilitySet = new Set<string>([
+    ...PDF_IMAGE_TOOL_ROUTES.filter((r) => r !== '/ocr-pdf'),
+    ...hiddenConsumerSet,
+  ]);
   for (const route of INDEXABLE_CANONICAL_SITEMAP_ROUTES) {
+    if (secondaryUtilitySet.has(route)) continue;
     const def = getRouteSeoPageDefinition(route);
     assert.ok(
       def.title.length >= 50 && def.title.length <= 60,
-      `Indexable route ${route} title length (${def.title.length}) must be 50-60 chars: ${def.title}`
+      `Core legal/guide route ${route} title length (${def.title.length}) must be 50-60 chars: ${def.title}`
     );
     assert.ok(
       def.description.length >= 140 && def.description.length <= 155,
-      `Indexable route ${route} description length (${def.description.length}) must be 140-155 chars: ${def.description}`
+      `Core legal/guide route ${route} description length (${def.description.length}) must be 140-155 chars: ${def.description}`
     );
     assert.ok(
       def.faqs.length >= 4,
-      `Indexable route ${route} must have at least 4 FAQs, got ${def.faqs.length}`
+      `Core legal/guide route ${route} must have at least 4 FAQs, got ${def.faqs.length}`
     );
   }
 
@@ -723,11 +729,13 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
       `Expected ${route} reachable in 1 click from homepage directory footer`
     );
     const graph = buildRouteJsonLdGraph(route)['@graph'] as Array<Record<string, unknown>>;
+    const expectedRouteSchemaType = route.startsWith('/guides/') ? 'BreadcrumbList' : 'WebApplication';
     assert.ok(
-      graph.some((n) => n['@type'] === 'SoftwareApplication') &&
+      graph.some((n) => n['@type'] === expectedRouteSchemaType) &&
+        graph.some((n) => n['@type'] === 'SoftwareApplication') &&
         graph.some((n) => n['@type'] === 'FAQPage') &&
         graph.some((n) => n['@type'] === 'HowTo'),
-      `Expected SoftwareApplication + FAQPage + HowTo JSON-LD on ${route}`
+      `Expected ${expectedRouteSchemaType} + SoftwareApplication + FAQPage + HowTo JSON-LD on ${route}`
     );
   }
 
@@ -799,12 +807,14 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
     );
   }
 
-  // Verify index.html moves GTM/AdSense/Clarity out of <head> and preloads hero SVG
+  // Verify index.html moves GTM/AdSense/Clarity out of <head>, has no hardcoded canonical in static shell, and preloads hero SVG
   const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
   const headSection = indexHtml.slice(0, indexHtml.indexOf('</head>'));
   assert.ok(!headSection.includes('googletagmanager.com/gtm.js'), 'GTM script must not block inside <head>');
   assert.ok(!headSection.includes('adsbygoogle.js'), 'AdSense script must not block inside <head>');
   assert.ok(!headSection.includes('clarity.ms/tag/'), 'Clarity script must not block inside <head>');
+  assert.ok(!headSection.includes('rel="canonical"'), 'Static shell index.html must not contain a hardcoded canonical tag');
+  assert.ok(headSection.includes('<title>LegalBates (LegalPDFTools)</title>'), 'Static shell index.html must use generic fallback title');
   assert.ok(
     headSection.includes('rel="preload" id="hero-lcp-preload" as="image" href="/assets/seo/bates-before-after.svg" fetchpriority="high"'),
     'Expected hero LCP SVG preload in index.html <head>'

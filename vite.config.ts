@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 import {
   ALL_PUBLISHED_SITEMAP_ROUTES,
+  getRouteSeoPageDefinition,
   INDEXABLE_CANONICAL_SITEMAP_ROUTES,
   renderStaticRouteHtml,
 } from './src/data/seoRoutesRegistry';
@@ -299,6 +300,35 @@ export default defineConfig(() => {
           fs.writeFileSync(path.resolve(rootDir, 'public/sitemap.xml'), sitemapXml, 'utf-8');
           if (fs.existsSync(distDir)) {
             fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+          }
+
+          // Generate route-specific _redirects so static hosts serve each prerendered route's HTML file rather than falling back to root /index.html
+          const redirectsLines = uniqueRoutes
+            .filter((r) => r !== '/')
+            .map((r) => `${r} ${r}/index.html 200`)
+            .join('\n') + '\n';
+          fs.writeFileSync(path.resolve(rootDir, 'public/_redirects'), redirectsLines, 'utf-8');
+          if (fs.existsSync(distDir)) {
+            fs.writeFileSync(path.resolve(distDir, '_redirects'), redirectsLines, 'utf-8');
+          }
+
+          // Generate legalbates-seo-meta.csv matching all published routes
+          const csvEsc = (str: string): string => `"${str.replace(/"/g, '""')}"`;
+          const csvRows = ['path,title,description,canonical'];
+          for (const route of uniqueRoutes) {
+            const def = getRouteSeoPageDefinition(route);
+            const canonical =
+              route === '/'
+                ? 'https://www.legalbates.com/'
+                : `https://www.legalbates.com${route}`;
+            csvRows.push(
+              [csvEsc(route), csvEsc(def.title), csvEsc(def.description), csvEsc(canonical)].join(',')
+            );
+          }
+          const csvContent = csvRows.join('\n') + '\n';
+          fs.writeFileSync(path.resolve(rootDir, 'public/legalbates-seo-meta.csv'), csvContent, 'utf-8');
+          if (fs.existsSync(distDir)) {
+            fs.writeFileSync(path.resolve(distDir, 'legalbates-seo-meta.csv'), csvContent, 'utf-8');
           }
         },
       },

@@ -295,6 +295,24 @@ export function buildAsymmetricJsonLdGraph(
     });
     graph.push(softwareApplicationNode);
   } else {
+    if (!cleanRoute.startsWith('/compare/')) {
+      graph.push({
+        '@type': 'WebApplication',
+        '@id': `${canonicalUrl}#webapplication`,
+        name: options.title,
+        headline: options.h1,
+        url: canonicalUrl,
+        description: options.description,
+        inLanguage: 'en-US',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Any',
+        browserRequirements: 'Requires JavaScript, HTML5 Canvas, and WebAssembly-capable browser',
+        isAccessibleForFree: true,
+        publisher: {
+          '@id': 'https://www.legalbates.com/#organization',
+        },
+      });
+    }
     graph.push(softwareApplicationNode);
     graph.push({
       '@type': 'Product',

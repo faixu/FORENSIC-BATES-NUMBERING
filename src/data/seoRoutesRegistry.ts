@@ -4337,49 +4337,11 @@ export const CONSOLIDATED_CANONICAL_MAP: Record<string, string> = {};
  * and secondary general-purpose utilities remain live for users with meta robots="noindex, follow"
  * so they never dilute legal topical authority or bloat the XML sitemap.
  */
-export const INDEXABLE_CANONICAL_SITEMAP_ROUTES: string[] = [
-  '/',
-  '/bates-stamp-pdf',
-  '/bates-numbering',
-  '/redact-pdf',
-  '/redact-text-in-pdf',
-  '/strip-pdf-metadata',
-  '/exhibit-sticker-pdf',
-  '/ocr-pdf',
-  '/tools/redact-medical-records-pdf',
-  '/sanitize-pdf-metadata',
-  '/privilege-watermark-pdf',
-  '/merge-court-exhibits',
-  '/split-discovery-pdf',
-  '/normalize-pdf-margins',
-  '/evidence-photo-prep',
-  '/bates-stamp-court-exhibits',
-  '/redact-ssn-pii-pdf',
-  '/hipaa-compliant-pdf-redaction',
-  '/remove-pdf-metadata-before-filing',
-  '/court-exhibits',
-  '/discovery-productions',
-  '/redact-ssn-pii',
-  '/confidential-stamps',
-  '/financial-redaction',
-  '/hipaa-medical-records',
-  '/guides',
-  '/guides/bates-numbering-best-practices',
-  ...GUIDE_ARTICLE_ROUTES,
-  ...COMPARISON_ROUTES,
-  '/about',
-  '/privacy',
-  '/terms',
-  '/contact',
-  '/sitemap',
-];
+export const INDEXABLE_CANONICAL_SITEMAP_ROUTES: string[] = Array.from(
+  new Set(ALL_PUBLISHED_SITEMAP_ROUTES)
+);
 
 const INDEXABLE_CANONICAL_SET = new Set<string>(INDEXABLE_CANONICAL_SITEMAP_ROUTES);
-const HIDDEN_CONSUMER_NOINDEX_NOFOLLOW_SET = new Set<string>([
-  ...IMAGE_TOOL_ROUTES,
-  '/image-resizer',
-  '/png-to-jpg',
-]);
 
 export interface RouteIndexabilityInfo {
   indexable: boolean;
@@ -4396,13 +4358,10 @@ export function getRouteIndexability(rawRoute: string): RouteIndexabilityInfo {
       ? 'https://www.legalbates.com/'
       : `https://www.legalbates.com${canonicalRoute}`;
   const indexable = INDEXABLE_CANONICAL_SET.has(cleanRoute);
-  const isHiddenConsumerTool = HIDDEN_CONSUMER_NOINDEX_NOFOLLOW_SET.has(cleanRoute);
   return {
     indexable,
     robotsContent: indexable
       ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
-      : isHiddenConsumerTool
-      ? 'noindex, nofollow'
       : 'noindex, follow',
     canonicalRoute,
     canonicalUrl,
@@ -5103,11 +5062,13 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
   // Replace <title>
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(def.title)}</title>`);
 
-  // Replace <meta name="description" ... />
-  html = html.replace(
-    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/i,
-    `<meta name="description" content="${escapeHtml(def.description)}" />`
-  );
+  // Upsert <meta name="description" ... />
+  const descriptionTag = `<meta name="description" content="${escapeHtml(def.description)}" />`;
+  if (/<meta\s+name="description"\s+content="[^"]*"\s*\/>/i.test(html)) {
+    html = html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/i, descriptionTag);
+  } else {
+    html = html.replace(/(<title>[\s\S]*?<\/title>)/i, `$1\n    ${descriptionTag}`);
+  }
 
   // Strip obsolete <meta name="keywords" ... /> tag completely
   html = html.replace(/\s*<meta\s+name="keywords"[\s\S]*?content="[^"]*"\s*\/?>/i, '');
@@ -5120,11 +5081,13 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
     html = html.replace(/<\/head>/i, `    ${robotsTag}\n  </head>`);
   }
 
-  // Replace canonical link (self-referencing on canonical pages; consolidated target on alias presets)
-  html = html.replace(
-    /<link\s+rel="canonical"[^>]*href="[^"]*"\s*\/>/i,
-    `<link rel="canonical" id="canonical-url-link" href="${escapeHtml(canonicalUrl)}" />`
-  );
+  // Upsert canonical link (self-referencing on canonical pages)
+  const canonicalTag = `<link rel="canonical" id="canonical-url-link" href="${escapeHtml(canonicalUrl)}" />`;
+  if (/<link\s+rel="canonical"[^>]*href="[^"]*"\s*\/>/i.test(html)) {
+    html = html.replace(/<link\s+rel="canonical"[^>]*href="[^"]*"\s*\/>/i, canonicalTag);
+  } else {
+    html = html.replace(/(<meta\s+name="description"[^>]*\/>)/i, `$1\n    ${canonicalTag}`);
+  }
 
   // Sync hero LCP preload link to match this route's primary comparison SVG
   const heroPreloadTag = `<link rel="preload" id="hero-lcp-preload" as="image" href="${escapeHtml(proof.comparisonImage.src)}" fetchpriority="high" />`;
@@ -5134,31 +5097,44 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
     html = html.replace(/<\/head>/i, `    ${heroPreloadTag}\n  </head>`);
   }
 
-  // Replace og:title, og:description, og:url
-  html = html.replace(
-    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/i,
-    `<meta property="og:title" content="${escapeHtml(def.title)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/i,
-    `<meta property="og:description" content="${escapeHtml(def.description)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:url"[^>]*content="[^"]*"\s*\/>/i,
-    `<meta property="og:url" id="og-url-meta" content="${escapeHtml(canonicalUrl)}" />`
-  );
+  // Upsert og:title, og:description, og:url
+  const ogTitleTag = `<meta property="og:title" content="${escapeHtml(def.title)}" />`;
+  if (/<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/i.test(html)) {
+    html = html.replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/i, ogTitleTag);
+  } else {
+    html = html.replace(/(<meta\s+property="og:locale"[^>]*\/>)/i, `$1\n    ${ogTitleTag}`);
+  }
 
-  // Replace twitter:title, twitter:description
-  html = html.replace(
-    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/i,
-    `<meta name="twitter:title" content="${escapeHtml(def.title)}" />`
-  );
-  html = html.replace(
-    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/i,
-    `<meta name="twitter:description" content="${escapeHtml(def.description)}" />`
-  );
+  const ogDescTag = `<meta property="og:description" content="${escapeHtml(def.description)}" />`;
+  if (/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/i.test(html)) {
+    html = html.replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/i, ogDescTag);
+  } else {
+    html = html.replace(/(<meta\s+property="og:title"[^>]*\/>)/i, `$1\n    ${ogDescTag}`);
+  }
 
-  // Inject complete route-specific JSON-LD @graph (Organization, SoftwareApplication/Article, HowTo, FAQPage, BreadcrumbList) on every route including '/'
+  const ogUrlTag = `<meta property="og:url" id="og-url-meta" content="${escapeHtml(canonicalUrl)}" />`;
+  if (/<meta\s+property="og:url"[^>]*content="[^"]*"\s*\/>/i.test(html)) {
+    html = html.replace(/<meta\s+property="og:url"[^>]*content="[^"]*"\s*\/>/i, ogUrlTag);
+  } else {
+    html = html.replace(/(<meta\s+property="og:description"[^>]*\/>)/i, `$1\n    ${ogUrlTag}`);
+  }
+
+  // Upsert twitter:title, twitter:description
+  const twitterTitleTag = `<meta name="twitter:title" content="${escapeHtml(def.title)}" />`;
+  if (/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/i.test(html)) {
+    html = html.replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/i, twitterTitleTag);
+  } else {
+    html = html.replace(/(<meta\s+name="twitter:card"[^>]*\/>)/i, `$1\n    ${twitterTitleTag}`);
+  }
+
+  const twitterDescTag = `<meta name="twitter:description" content="${escapeHtml(def.description)}" />`;
+  if (/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/i.test(html)) {
+    html = html.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/i, twitterDescTag);
+  } else {
+    html = html.replace(/(<meta\s+name="twitter:title"[^>]*\/>)/i, `$1\n    ${twitterDescTag}`);
+  }
+
+  // Inject complete route-specific JSON-LD @graph (Organization, WebApplication/SoftwareApplication/Article, HowTo, FAQPage, BreadcrumbList) on every route including '/'
   const jsonLdString = JSON.stringify(buildRouteJsonLdGraph(def.route), null, 2);
   html = html.replace(
     /<script(?:\s+id="dynamic-route-jsonld")?\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
