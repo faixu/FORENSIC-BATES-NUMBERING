@@ -22,6 +22,7 @@ For complete architecture specifications, comparison tables, FAQs, and technical
 - [Bates Stamp Court Exhibits Preset](https://www.legalbates.com/bates-stamp-court-exhibits): Pre-configured court exhibit workflow using `EXH-` prefix, 4-digit zero-padding (`EXH-0001`), and bottom-right placement.
 - [Redact SSN & PII PDF Preset](https://www.legalbates.com/redact-ssn-pii-pdf): Pre-configured permanent SSN, Aadhaar, phone, and email redaction workflow with high-DPI page flattening for FRCP 5.2 compliance.
 - [HIPAA Compliant PDF Redaction Preset](https://www.legalbates.com/hipaa-compliant-pdf-redaction): Zero-upload medical record redaction pre-configured for HIPAA Safe Harbor 18 PHI identifiers (45 CFR 164.514(b)(2)).
+- [Redact medical records in PDF](https://www.legalbates.com/tools/redact-medical-records-pdf): Permanently burn-in redactions and strip metadata from medical PDFs 100% offline inside your browser so patient PHI never leaves your device.
 - [Remove PDF Metadata Before Filing Preset](https://www.legalbates.com/remove-pdf-metadata-before-filing): Pre-filing forensic sanitizer stripping author history, XMP XML metadata, and revision artifacts before PACER/CM-ECF upload.
 - [Court Exhibits Workflow](https://www.legalbates.com/court-exhibits): Practice preset applying `EXHIBIT-A-` numbering in top-right Times-Roman 11pt for trial exhibit binders.
 - [Discovery Productions Workflow](https://www.legalbates.com/discovery-productions): High-volume Rule 34 production preset with `PROD-` prefix, 7-digit zero-padding, and continuous multi-file sequencing.
@@ -88,6 +89,7 @@ For complete architecture specifications, comparison tables, FAQs, and technical
 ## Guides & Comparisons
 
 - [Legal PDF Practice Guides Hub](https://www.legalbates.com/guides): Complete editorial library covering Bates numbering rules, FRCP 5.2 redaction, metadata hygiene, and zero-upload legal workflows.
+- [Bates numbering best practices](https://www.legalbates.com/guides/bates-numbering-best-practices): Legal industry standards for Bates stamping discovery PDFs—including prefix conventions (SMITH-000001), 6–8 digit zero-padding, safe bottom-right margins, and Confidential/AEO designations.
 - [How to Add Bates Numbers to a PDF](https://www.legalbates.com/guides/how-to-add-bates-numbers-to-pdf): Step-by-step guide to Bates prefix standards, zero-padding rules, and margin coordinates.
 - [Adobe Bates Numbering Alternative](https://www.legalbates.com/guides/bates-numbering-without-adobe-acrobat): How to Bates stamp litigation PDFs in the browser without an Adobe Acrobat Pro license.
 - [Why Black Boxes Fail in PDF Redaction](https://www.legalbates.com/guides/why-black-boxes-fail-pdf-redaction): Technical forensic explanation of overlay redaction leaks versus 300-DPI raster flattening.

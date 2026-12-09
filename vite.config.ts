@@ -82,7 +82,8 @@ export default defineConfig(() => {
             /^\/$/,
             /^\/(bates-stamp-pdf|redact-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|bates-stamp-court-exhibits|redact-ssn-pii-pdf|hipaa-compliant-pdf-redaction|remove-pdf-metadata-before-filing|merge-pdf|split-pdf|remove-pdf-pages|extract-pdf-pages|organize-pdf|scan-to-pdf|compress-pdf|repair-pdf|ocr-pdf|jpg-to-pdf|word-to-pdf|powerpoint-to-pdf|excel-to-pdf|html-to-pdf|pdf-to-jpg|pdf-to-word|pdf-to-powerpoint|pdf-to-excel|pdf-to-pdfa|pdf-to-markdown|rotate-pdf|add-page-numbers-pdf|watermark-pdf|crop-pdf|edit-pdf|pdf-forms|sign-pdf|unlock-pdf|protect-pdf|compare-pdf|ai-pdf-summarizer|translate-pdf|resize-pdf|image-resizer|png-to-jpg|images-to-pdf|compress-image|upscale-image|remove-background|meme-generator|photo-editor|resize-image|crop-image|rotate-image|convert-to-jpg|convert-from-jpg|html-to-image|watermark-image|blur-face|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact|sitemap)\/?$/i,
             /^\/compare\/(legalbates-vs-smallpdf-sejda|adobe-acrobat-bates-stamping-alternative|legalbates-vs-xodo-pdf-redaction)\/?$/i,
-            /^\/guides\/(how-to-add-bates-numbers-to-pdf|bates-numbering-without-adobe-acrobat|why-black-boxes-fail-pdf-redaction|client-side-bates-stamping-vs-cloud-ediscovery|how-to-bates-stamp-a-pdf-for-court-exhibits|how-to-permanently-redact-ssns-and-phi-in-a-pdf|pdf-metadata-removal-before-discovery-production|how-client-side-redaction-works)\/?$/i,
+            /^\/guides\/(bates-numbering-best-practices|how-to-add-bates-numbers-to-pdf|bates-numbering-without-adobe-acrobat|why-black-boxes-fail-pdf-redaction|client-side-bates-stamping-vs-cloud-ediscovery|how-to-bates-stamp-a-pdf-for-court-exhibits|how-to-permanently-redact-ssns-and-phi-in-a-pdf|pdf-metadata-removal-before-discovery-production|how-client-side-redaction-works)\/?$/i,
+            /^\/tools\/redact-medical-records-pdf\/?$/i,
           ],
           navigateFallbackDenylist: [
             /^\/api\//,
@@ -227,6 +228,12 @@ export default defineConfig(() => {
               route === '/remove-pdf-metadata-before-filing'
             ) {
               return '0.95';
+            }
+            if (
+              route === '/guides/bates-numbering-best-practices' ||
+              route === '/tools/redact-medical-records-pdf'
+            ) {
+              return '0.8';
             }
             if (
               route === '/guides' ||

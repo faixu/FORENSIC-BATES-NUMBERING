@@ -42,6 +42,11 @@ const CORE_LEGAL_HUB_LINKS = [
     summary: 'Burn opaque redactions into flattened raster pages with text destroyed.',
   },
   {
+    route: '/tools/redact-medical-records-pdf',
+    label: 'Redact medical records in PDF',
+    summary: '100% offline HIPAA PHI burn-in redaction & metadata scrubbing in browser.',
+  },
+  {
     route: '/sanitize-pdf-metadata',
     label: 'PDF Metadata & XMP Sanitizer',
     summary: 'Inspect and strip Author, Creator, Producer, dates & XMP streams.',
@@ -55,6 +60,11 @@ const CORE_LEGAL_HUB_LINKS = [
 
 const TECHNICAL_GUIDE_LINKS = [
   {
+    route: '/guides/bates-numbering-best-practices',
+    label: 'Bates numbering best practices',
+    summary: 'Prefixes (SMITH-000001), 6–8 digit zero-padding, safe margins & AEO legends.',
+  },
+  {
     route: '/guides/how-client-side-redaction-works',
     label: 'How Client-Side Redaction Works (Technical Deep Dive)',
     summary:
@@ -66,14 +76,9 @@ const TECHNICAL_GUIDE_LINKS = [
     summary: 'Prefix conventions, zero-padding standards, and CM/ECF margin placement.',
   },
   {
-    route: '/guides/client-side-bates-stamping-vs-cloud-ediscovery',
-    label: 'Client-Side Bates Stamping vs. Cloud E-Discovery Platforms',
-    summary: 'Cost, confidentiality, and ABA Rule 1.6 comparison for solo and small law firms.',
-  },
-  {
     route: '/guides',
     label: 'All Legal PDF Practice Guides',
-    summary: 'Browse all 8 practitioner guides on Bates stamping, redaction, and metadata.',
+    summary: 'Browse all practitioner guides on Bates stamping, redaction, and metadata.',
   },
 ];
 

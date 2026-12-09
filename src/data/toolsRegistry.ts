@@ -676,6 +676,14 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
       category: { label: 'Legal PDF Practice Guides', route: '/guides' },
       label: 'How Client-Side PDF Redaction Works',
     },
+    '/guides/bates-numbering-best-practices': {
+      category: { label: 'Guides', route: '/guides' },
+      label: 'Bates numbering best practices',
+    },
+    '/tools/redact-medical-records-pdf': {
+      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      label: 'Redact medical records in PDF',
+    },
     '/bates-stamp-court-exhibits': {
       category: { label: 'Discovery & Redaction', route: '/bates-stamp-pdf' },
       label: 'Bates Stamp Court Exhibits (EXH-0001)',

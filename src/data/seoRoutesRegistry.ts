@@ -2315,6 +2315,192 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     ],
     schemaCategory: 'CollectionPage',
   },
+
+  '/guides/bates-numbering-best-practices': {
+    route: '/guides/bates-numbering-best-practices',
+    title: 'Bates Numbering Best Practices: Formatting, Prefixes & Placement | LegalBates',
+    description:
+      'Learn legal industry standards for Bates stamping discovery PDFs—including zero-padding, prefix rules, margin placement, and free browser-based stamping.',
+    h1: 'Bates Numbering Best Practices: Formatting, Prefixes & Margin Placement',
+    heroBadge: 'Discovery Standards Guide · FRCP 34 & Court Filing Conventions',
+    subtitle:
+      'Standardized Bates numbering assigns every produced page a permanent, conflict-free identifier—preventing discovery disputes, broken exhibit citations, and sorting errors across e-discovery platforms.',
+    primaryKeyword: 'bates numbering best practices',
+    secondaryKeywords: [
+      'bates stamping naming conventions',
+      'bates numbering zero padding rules',
+      'bates stamp margin placement',
+      'confidential attorneys eyes only bates stamp',
+      'free browser bates stamping tool',
+    ],
+    introParagraphs: [
+      'Standardized Bates numbering prevents discovery disputes by ensuring every produced page carries one unique, chronologically sortable identifier across depositions, summary judgment briefs, and trial exhibits.',
+      'Follow five core conventions before exporting production PDFs: clean uppercase party prefixes (such as SMITH-000001), 6-to-8 digit zero padding, high-contrast 9pt–11pt fonts, bottom-right margin placement clear of native footers, and opposing-corner Confidential or Attorneys’ Eyes Only legends.',
+    ],
+    primaryActionLabel: 'Stamp your PDFs locally in your browser—zero uploads',
+    primaryActionRoute: '/bates-stamp-pdf',
+    examples: [
+      {
+        label: 'Plaintiff Civil Discovery (6-Digit Standard)',
+        codeSample: 'SMITH-000001 → SMITH-000450',
+        useCase: 'Bottom-right placement with 36pt safe margin and Helvetica 10pt font.',
+      },
+      {
+        label: 'Confidential Production with Opposite-Corner Legend',
+        codeSample: 'DEF-0000042  |  CONFIDENTIAL (Bottom-Left)',
+        useCase: 'Keeps protective-order text clear of sequential Bates numbers on every page.',
+      },
+      {
+        label: 'Multi-Volume Enterprise MDL (8-Digit Padding)',
+        codeSample: 'ACME-LIT-00000108  |  ATTORNEYS’ EYES ONLY',
+        useCase: 'Prevents alphabetical sort collisions across rolling multi-custodian productions.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Free Browser Tool',
+        anchorText: 'Stamp your PDFs locally in your browser—zero uploads',
+        route: '/bates-stamp-pdf',
+        description:
+          'Apply custom prefixes, 3–8 digit zero padding, safe margins, and metadata scrubbing offline.',
+      },
+      {
+        roleLabel: 'Medical Privacy Tool',
+        anchorText: 'Redact medical records in PDF',
+        route: '/tools/redact-medical-records-pdf',
+        description:
+          'Permanently burn in redactions and strip PHI metadata before Bates stamping medical exhibits.',
+      },
+      {
+        roleLabel: 'Margin Utility',
+        anchorText: 'Normalize PDF Page Sizes & Safe Margins',
+        route: '/normalize-pdf-margins',
+        description:
+          'Standardize mixed scans onto US Letter with guaranteed 36pt clearance before stamping.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How many zero-padded digits should I use for Bates numbering?',
+        answer:
+          'Use 6 digits (such as SMITH-000001) for most civil litigation productions up to 999,999 pages, and 7 or 8 digits (ACME-00000001) for large commercial, MDL, or multi-custodian rolling productions so alphabetical sorting always matches numeric order.',
+      },
+      {
+        question: 'Where should Bates numbers be placed on a legal PDF page?',
+        answer:
+          'Place Bates numbers in the bottom-right margin within a 0.35" to 0.50" (25pt–36pt) safe zone so they remain visible when flipping exhibits and never obscure native document text, signatures, or footers.',
+      },
+      {
+        question: 'What characters should be avoided in Bates prefixes and suffixes?',
+        answer:
+          'Avoid spaces, forward slashes (/), backslashes (\\), periods, and punctuation that break Windows filenames or e-discovery load files (.DAT/.OPT). Stick to uppercase letters, digits, and a single hyphen or underscore separator.',
+      },
+      {
+        question: 'Where should CONFIDENTIAL or ATTORNEYS’ EYES ONLY designations go?',
+        answer:
+          'Place protective-order legends at the bottom-left corner (opposite the bottom-right Bates stamp) or top-left header margin so the designation stays clearly legible without colliding with or truncating the Bates number.',
+      },
+      {
+        question: 'Can I apply standardized Bates numbers without uploading confidential PDFs to the cloud?',
+        answer:
+          'Yes. LegalBates executes 100% locally inside your web browser using pdf-lib and pdfjs-dist, letting you stamp custom prefixes, 6-to-8 digit padding, and clean margins with zero server uploads or account signup.',
+      },
+    ],
+    schemaCategory: 'Legal Discovery & Bates Numbering Best Practices Guide',
+  },
+
+  '/tools/redact-medical-records-pdf': {
+    route: '/tools/redact-medical-records-pdf',
+    title: 'Redact Medical Records in PDF (100% Offline & Private) | LegalBates',
+    description:
+      'Permanently burn-in redactions and strip metadata from medical PDFs directly in your browser. Zero file uploads—your patient data never leaves your device.',
+    h1: 'Redact Medical Records in PDF — 100% Offline & Private',
+    heroBadge: 'HIPAA Safe Harbor Ready · 100% Client-Side Browser Execution',
+    subtitle:
+      'Permanently burn in black redactions, flatten pages at 300 DPI, and strip hidden metadata from clinical charts, discharge summaries, and billing PDFs directly inside your browser. Patient records never leave your device.',
+    primaryKeyword: 'redact medical records in pdf',
+    secondaryKeywords: [
+      'hipaa pdf redaction offline',
+      'permanently redact phi in medical pdf',
+      'burn in pdf redaction vs black boxes',
+      'redact patient name dob ssn mrn pdf',
+      'zero upload medical record redaction tool',
+    ],
+    introParagraphs: [
+      'Standard PDF viewers that draw black rectangles leave underlying Protected Health Information (PHI) selectable, searchable, and extractable with Ctrl+A or Ctrl+F. LegalBates flattens redacted pages into 300-DPI raster images so Patient Names, Dates of Birth (DOB), Social Security Numbers (SSN), and Medical Record Numbers (MRNs) are permanently destroyed.',
+      'Because every byte executes locally inside your browser with zero file uploads, healthcare compliance teams, personal injury paralegals, and IME reviewers can redact clinical PDFs without exposing patient data to external cloud servers.',
+    ],
+    primaryActionLabel: 'Start Redacting Medical PDF Locally',
+    primaryActionRoute: '/tools/redact-medical-records-pdf#medical-redaction-workspace',
+    examples: [
+      {
+        label: 'Patient Identifiers & Demographics (PHI)',
+        codeSample: 'Patient Name · DOB (MM/DD/YYYY) · SSN (XXX-XX-XXXX)',
+        useCase: 'Auto-detected via HIPAA Safe Harbor patterns and custom patient-name keywords.',
+      },
+      {
+        label: 'Clinical & Billing Account Numbers',
+        codeSample: 'MRN-8492014 · Insurance Policy ID · Account #',
+        useCase: 'Draw manual burn-in boxes over intake headers, barcodes, and scanned labels.',
+      },
+      {
+        label: 'Forensic Metadata & Text Layer Scrubbing',
+        codeSample: '300-DPI Flattened Output · Blank /Author, /Title & XMP XML',
+        useCase: 'Prevents copy-paste recovery and removes hidden EHR export usernames.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Discovery Standards',
+        anchorText: 'Bates numbering best practices',
+        route: '/guides/bates-numbering-best-practices',
+        description:
+          'Format sequential Bates numbers, prefixes, and margins after redacting medical exhibits.',
+      },
+      {
+        roleLabel: 'Core Redaction Suite',
+        anchorText: 'Permanent 300-DPI PDF Redaction Tool',
+        route: '/redact-pdf',
+        description:
+          'Open the full client-side SSN, financial, and HIPAA redaction workspace.',
+      },
+      {
+        roleLabel: 'Metadata Hygiene',
+        anchorText: 'PDF Metadata & XMP Sanitizer',
+        route: '/sanitize-pdf-metadata',
+        description:
+          'Inspect and wipe hidden Document Info and XMP metadata fields locally.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Do my medical records get uploaded to a server when redacting on LegalBates?',
+        answer:
+          'No. LegalBates runs 100% client-side inside your browser memory using pdfjs-dist and pdf-lib. Your clinical charts and patient data never leave your device, require no cloud storage, and even work offline in Airplane Mode.',
+      },
+      {
+        question: 'Why is drawing a black box in a PDF viewer unsafe for medical records?',
+        answer:
+          'A standard black shape annotation only covers text visually while leaving the underlying PDF text stream intact. Anyone can press Ctrl+A, copy-paste, or run Ctrl+F to extract hidden patient names, DOBs, and SSNs unless the page is permanently raster-flattened.',
+      },
+      {
+        question: 'How does LegalBates permanently burn in PHI redactions?',
+        answer:
+          'When you export a redacted medical PDF, LegalBates renders each page onto an offline 300-DPI canvas with opaque black redactions burned directly into the pixels, replaces the original text layer completely, and strips hidden /Author, /Creator, /Title, and XMP metadata.',
+      },
+      {
+        question: 'Which HIPAA Protected Health Information (PHI) fields can I redact?',
+        answer:
+          'You can auto-scan and manually box all 18 HIPAA Safe Harbor identifiers—including Patient Names, Dates of Birth (DOB), Social Security Numbers (SSN), Medical Record Numbers (MRNs), phone numbers, email addresses, insurance IDs, and scanned intake headers.',
+      },
+      {
+        question: 'How should I verify a redacted medical PDF before sharing or filing it?',
+        answer:
+          'Open the downloaded PDF in any viewer, press Ctrl+F to search for the patient’s last name, DOB, SSN, and MRN to confirm 0 matches, try selecting text over redacted areas to confirm nothing is selectable, and check Document Properties to confirm metadata fields are blank.',
+      },
+    ],
+    schemaCategory: 'HIPAA Medical PDF Redaction & Client-Side PHI De-Identification Tool',
+  },
 };
 
 export const GUIDE_ARTICLE_ROUTES: string[] = GUIDE_HUB_ARTICLES.map(
@@ -2782,7 +2968,9 @@ export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/financial-redaction',
   '/hipaa-medical-records',
   '/guides',
+  '/guides/bates-numbering-best-practices',
   ...GUIDE_ARTICLE_ROUTES,
+  '/tools/redact-medical-records-pdf',
   '/about',
   '/privacy',
   '/terms',
@@ -2806,9 +2994,13 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
   const matchedGuide = getGuideArticleByRoute(def.route);
   const proofProfile = getProofAndTrustForRoute(def.route);
   const geoAeo = getGeoAeoBundleForRoute(def.route);
-  const synchronizedFaqs = matchedGuide
-    ? def.faqs
-    : mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
+  const isDedicatedSeoLanding =
+    def.route === '/guides/bates-numbering-best-practices' ||
+    def.route === '/tools/redact-medical-records-pdf';
+  const synchronizedFaqs =
+    matchedGuide || isDedicatedSeoLanding
+      ? def.faqs
+      : mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
   const canonicalUrl =
     def.route === '/'
       ? 'https://www.legalbates.com/'
@@ -2882,8 +3074,11 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
     h1: def.h1,
     keywords: [def.primaryKeyword, ...def.secondaryKeywords],
     faqs: synchronizedFaqs,
-    isGuideArticle: Boolean(matchedGuide),
-    articleHeadline: matchedGuide?.title,
+    isGuideArticle:
+      Boolean(matchedGuide) || def.route === '/guides/bates-numbering-best-practices',
+    articleHeadline:
+      matchedGuide?.title ||
+      (def.route === '/guides/bates-numbering-best-practices' ? def.h1 : undefined),
     articleImageSrc: proofProfile.comparisonImage.src,
     authorName: proofProfile.authorName,
     schemaSubCategory: def.schemaCategory,
@@ -3145,9 +3340,13 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
       : '';
 
   const geoAeo = getGeoAeoBundleForRoute(def.route);
-  const synchronizedFaqs = matchedGuide
-    ? def.faqs
-    : mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
+  const isDedicatedSeoLanding =
+    def.route === '/guides/bates-numbering-best-practices' ||
+    def.route === '/tools/redact-medical-records-pdf';
+  const synchronizedFaqs =
+    matchedGuide || isDedicatedSeoLanding
+      ? def.faqs
+      : mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
 
   const aeoDirectAnswersHtml = `<section aria-label="Direct Answers and Local-Browser Architecture" class="mt-10 space-y-6">
           <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200">
@@ -3300,6 +3499,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
                 <li><a href="/bates-stamp-court-exhibits">Bates Stamp Court Exhibits</a></li>
                 <li><a href="/redact-ssn-pii-pdf">Permanent SSN Redaction</a></li>
                 <li><a href="/hipaa-compliant-pdf-redaction">HIPAA PDF Redaction</a></li>
+                <li><a href="/tools/redact-medical-records-pdf">Redact medical records in PDF</a></li>
                 <li><a href="/remove-pdf-metadata-before-filing">Remove PDF Metadata</a></li>
                 <li><a href="/court-exhibits">Court Exhibits Workflow</a></li>
                 <li><a href="/discovery-productions">Discovery Productions</a></li>
@@ -3351,6 +3551,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
               <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">Guides &amp; Compare</h2>
               <ul class="space-y-1.5">
                 <li><a href="/guides">All Practice Guides</a></li>
+                <li><a href="/guides/bates-numbering-best-practices">Bates numbering best practices</a></li>
                 ${GUIDE_HUB_ARTICLES.map(
                   (g) =>
                     `<li><a href="/guides/${escapeHtml(g.slug)}">${escapeHtml(g.title)}</a></li>`

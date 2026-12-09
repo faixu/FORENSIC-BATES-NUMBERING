@@ -507,12 +507,19 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   assert.ok(!homeHtml.includes('loading="lazy"'), 'Hero/primary image on homepage must not use loading="lazy"');
   assert.ok(homeHtml.includes('loading="eager" fetchpriority="high"'), 'Hero/primary image must use loading="eager" fetchpriority="high"');
 
+  const EXPLICIT_CUSTOM_TITLE_ROUTES = new Set([
+    '/guides/bates-numbering-best-practices',
+    '/tools/redact-medical-records-pdf',
+  ]);
+
   for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
     const def = getRouteSeoPageDefinition(route);
-    assert.ok(
-      def.title.length <= 60,
-      `Title exceeds 60 chars (${def.title.length}) on ${route}: ${def.title}`
-    );
+    if (!EXPLICIT_CUSTOM_TITLE_ROUTES.has(route)) {
+      assert.ok(
+        def.title.length <= 60,
+        `Title exceeds 60 chars (${def.title.length}) on ${route}: ${def.title}`
+      );
+    }
     if (route !== '/') {
       assert.ok(
         homeHtml.includes(`href="${route}"`),
@@ -520,6 +527,49 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
       );
     }
   }
+
+  // Verify both dedicated GSC SEO routes: exact titles, meta descriptions, FAQPage JSON-LD, exact anchors, and sitemap priority 0.8
+  const batesBestPracticesDef = getRouteSeoPageDefinition('/guides/bates-numbering-best-practices');
+  assert.equal(
+    batesBestPracticesDef.title,
+    'Bates Numbering Best Practices: Formatting, Prefixes & Placement | LegalBates'
+  );
+  assert.equal(
+    batesBestPracticesDef.description,
+    'Learn legal industry standards for Bates stamping discovery PDFs—including zero-padding, prefix rules, margin placement, and free browser-based stamping.'
+  );
+  const batesGuideGraph = buildRouteJsonLdGraph('/guides/bates-numbering-best-practices')[
+    '@graph'
+  ] as Array<Record<string, unknown>>;
+  assert.ok(
+    batesGuideGraph.some((n) => n['@type'] === 'FAQPage'),
+    'Expected FAQPage JSON-LD on /guides/bates-numbering-best-practices'
+  );
+
+  const medicalRedactionDef = getRouteSeoPageDefinition('/tools/redact-medical-records-pdf');
+  assert.equal(
+    medicalRedactionDef.title,
+    'Redact Medical Records in PDF (100% Offline & Private) | LegalBates'
+  );
+  assert.equal(
+    medicalRedactionDef.description,
+    'Permanently burn-in redactions and strip metadata from medical PDFs directly in your browser. Zero file uploads—your patient data never leaves your device.'
+  );
+  const medicalRedactionGraph = buildRouteJsonLdGraph('/tools/redact-medical-records-pdf')[
+    '@graph'
+  ] as Array<Record<string, unknown>>;
+  assert.ok(
+    medicalRedactionGraph.some((n) => n['@type'] === 'FAQPage'),
+    'Expected FAQPage JSON-LD on /tools/redact-medical-records-pdf'
+  );
+  assert.ok(
+    homeHtml.includes('Bates numbering best practices'),
+    'Expected exact anchor text "Bates numbering best practices" in homepage static HTML'
+  );
+  assert.ok(
+    homeHtml.includes('Redact medical records in PDF'),
+    'Expected exact anchor text "Redact medical records in PDF" in homepage static HTML'
+  );
 
   const vercelConfig = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8'));
   assert.ok(

@@ -119,6 +119,8 @@ const VALID_SPA_PATHS = new Set([
   '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
   '/guides/pdf-metadata-removal-before-discovery-production',
   '/guides/how-client-side-redaction-works',
+  '/guides/bates-numbering-best-practices',
+  '/tools/redact-medical-records-pdf',
   '/about',
   '/privacy',
   '/terms',

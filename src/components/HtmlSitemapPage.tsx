@@ -99,6 +99,7 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
       { label: 'Bates Stamp Court Exhibits (EXH-0001)', route: '/bates-stamp-court-exhibits' },
       { label: 'Permanent SSN & PII Redaction (Offline)', route: '/redact-ssn-pii-pdf' },
       { label: 'HIPAA-Compliant PDF Redaction (Safe Harbor)', route: '/hipaa-compliant-pdf-redaction' },
+      { label: 'Redact medical records in PDF', route: '/tools/redact-medical-records-pdf' },
       { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
       { label: 'Court Exhibits Practice Workflow', route: '/court-exhibits' },
       { label: 'Discovery Productions Batch Workflow', route: '/discovery-productions' },
@@ -148,6 +149,7 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
     icon: 'book',
     links: [
       { label: 'All Legal PDF Practice Guides', route: '/guides' },
+      { label: 'Bates numbering best practices', route: '/guides/bates-numbering-best-practices' },
       ...GUIDE_HUB_ARTICLES.map((art) => ({
         label: art.title,
         route: `/guides/${art.slug}`,

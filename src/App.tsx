@@ -116,6 +116,11 @@ import { SEOHead } from './components/SEOHead';
 import { HtmlSitemapPage } from './components/HtmlSitemapPage';
 import { ZeroUploadProofBadge } from './components/ZeroUploadProofBadge';
 import { ComparisonLandingPage } from './components/ComparisonLandingPage';
+import { BatesBestPracticesGuidePage } from './components/BatesBestPracticesGuidePage';
+import {
+  MedicalRecordsRedactionHero,
+  MedicalRecordsRedactionLandingSection,
+} from './components/MedicalRecordsRedactionSection';
 import {
   HighIntentPresetWorkflowSection,
   RelatedLegalWorkflowsHub,
@@ -190,7 +195,12 @@ export default function App() {
     return window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
   });
   const activeGuideArticle = getGuideArticleByRoute(currentRoutePath);
-  const isGuidesNavActive = currentRoutePath === '/guides' || Boolean(activeGuideArticle);
+  const isBatesBestPracticesRoute =
+    currentRoutePath === '/guides/bates-numbering-best-practices';
+  const isMedicalRedactionToolRoute =
+    currentRoutePath === '/tools/redact-medical-records-pdf';
+  const isGuidesNavActive =
+    currentRoutePath === '/guides' || Boolean(activeGuideArticle) || isBatesBestPracticesRoute;
   const isExhibitMergerRoute = currentRoutePath === '/merge-court-exhibits';
   const isEvidencePhotoPrepRoute = currentRoutePath === '/evidence-photo-prep';
   const specializedToolRoute: SpecializedToolRoute | null =
@@ -388,6 +398,15 @@ export default function App() {
           ...preset.batesOverrides,
         });
         setStatusMessage(preset.presetBanner);
+      } else if (cleanPath === '/tools/redact-medical-records-pdf') {
+        setActivePresetId(null);
+        setToolMode('redact');
+        setEnableBatesNumbering(false);
+        setEnableRedactionMode(true);
+        setRedactionCategory('hipaa');
+        setStatusMessage(
+          'HIPAA Safe Harbor Medical Redaction mode active — 300-DPI burn-in flattening & metadata stripping run 100% locally in your browser.'
+        );
       } else if (cleanPath === '/redact-pdf') {
         setActivePresetId(null);
         setToolMode('redact');
@@ -2061,7 +2080,15 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
-        {activeGuideArticle ? (
+        {isBatesBestPracticesRoute ? (
+          <>
+            <BatesBestPracticesGuidePage onNavigateToRoute={navigateToPath} />
+            <RelatedLegalWorkflowsHub
+              currentRoute={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+          </>
+        ) : activeGuideArticle ? (
           <>
             <GuideArticlePageView
               article={activeGuideArticle}
@@ -2187,6 +2214,16 @@ export default function App() {
             )}
 
             {/* Route-Specific Hero Section — Every Route Has Its Own Unique H1 & Subtitle */}
+            {isMedicalRedactionToolRoute ? (
+              <MedicalRecordsRedactionHero
+                onScrollToWorkspace={() => {
+                  document
+                    .getElementById('workspace')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                onNavigateToRoute={navigateToPath}
+              />
+            ) : (
             <section className="text-center max-w-5xl mx-auto mb-11">
               {(() => {
                 const activeRouteSeo = getRouteSeoPageDefinition(currentRoutePath);
@@ -2211,6 +2248,37 @@ export default function App() {
                         activeRouteSeo.subtitle
                       )}
                     </p>
+                    {(currentRoutePath === '/' ||
+                      currentRoutePath === '/bates-stamp-pdf' ||
+                      currentRoutePath === '/redact-pdf' ||
+                      currentRoutePath === '/hipaa-compliant-pdf-redaction' ||
+                      currentRoutePath === '/hipaa-medical-records') && (
+                      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
+                        <a
+                          href="/guides/bates-numbering-best-practices"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToPath('/guides/bates-numbering-best-practices');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="font-medium text-[#1D4ED8] hover:underline underline-offset-2"
+                        >
+                          Bates numbering best practices
+                        </a>
+                        <span aria-hidden="true">·</span>
+                        <a
+                          href="/tools/redact-medical-records-pdf"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToPath('/tools/redact-medical-records-pdf');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="font-medium text-[#1D4ED8] hover:underline underline-offset-2"
+                        >
+                          Redact medical records in PDF
+                        </a>
+                      </div>
+                    )}
                   </>
                 );
               })()}
@@ -2271,6 +2339,7 @@ export default function App() {
             </div>
           )}
         </section>
+            )}
 
         {/* Two-Column Front-Page Workspace Grid — Matches Screenshot */}
         <section id="workspace" aria-label="PDF Processing Workspace" className="pb-12 scroll-mt-20">
@@ -3032,22 +3101,38 @@ export default function App() {
           </div>
         </section>
 
+        {/* Dedicated Medical Records Redaction Comparison, PHI Workflow & FAQs */}
+        {isMedicalRedactionToolRoute && (
+          <MedicalRecordsRedactionLandingSection
+            onScrollToWorkspace={() => {
+              document
+                .getElementById('workspace')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            onNavigateToRoute={navigateToPath}
+          />
+        )}
+
         {/* High-Intent Workflow Preset Editorial Guide & FAQs (below the fold) */}
         {highIntentPresetRoute && (
           <HighIntentPresetWorkflowSection route={highIntentPresetRoute} />
         )}
 
         {/* Route-Specific Service Overview, Examples, Contextual Internal Links & FAQs */}
-        <ServiceRouteSeoSection
-          route={currentRoutePath}
-          onNavigateToRoute={navigateToPath}
-        />
+        {!isMedicalRedactionToolRoute && (
+          <ServiceRouteSeoSection
+            route={currentRoutePath}
+            onNavigateToRoute={navigateToPath}
+          />
+        )}
 
         {/* Section 2: Common Legal Workflows (All 6 Working Presets) */}
-        <CommonWorkflowsSection
-          activePresetId={activePresetId}
-          onActivatePreset={handleActivateWorkflowPreset}
-        />
+        {!isMedicalRedactionToolRoute && (
+          <CommonWorkflowsSection
+            activePresetId={activePresetId}
+            onActivatePreset={handleActivateWorkflowPreset}
+          />
+        )}
 
         {/* Hub-and-Spoke Related Legal Workflows & Privacy Comparisons */}
         <RelatedLegalWorkflowsHub
@@ -3056,10 +3141,12 @@ export default function App() {
         />
 
         {/* Section 3: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage + Internal Links) */}
-        <LegalGuidesAndFaqSection
-          currentRoute={currentRoutePath}
-          onNavigateToRoute={navigateToPath}
-        />
+        {!isMedicalRedactionToolRoute && (
+          <LegalGuidesAndFaqSection
+            currentRoute={currentRoutePath}
+            onNavigateToRoute={navigateToPath}
+          />
+        )}
           </>
         )}
       </main>
@@ -3182,6 +3269,7 @@ export default function App() {
                   { label: 'Bates Stamp Court Exhibits (EXH-)', route: '/bates-stamp-court-exhibits' },
                   { label: 'Permanent SSN & PII Redaction', route: '/redact-ssn-pii-pdf' },
                   { label: 'HIPAA-Compliant PDF Redaction', route: '/hipaa-compliant-pdf-redaction' },
+                  { label: 'Redact medical records in PDF', route: '/tools/redact-medical-records-pdf' },
                   { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
                   { label: 'Court Exhibits Workflow', route: '/court-exhibits' },
                   { label: 'Discovery Productions Batch', route: '/discovery-productions' },
@@ -3342,6 +3430,7 @@ export default function App() {
               <ul className="space-y-1.5">
                 {[
                   { label: 'All Practice Guides', route: '/guides' },
+                  { label: 'Bates numbering best practices', route: '/guides/bates-numbering-best-practices' },
                   { label: 'How to Add Bates Numbers', route: '/guides/how-to-add-bates-numbers-to-pdf' },
                   { label: 'Bates Without Adobe Acrobat', route: '/guides/bates-numbering-without-adobe-acrobat' },
                   { label: 'Why Black Boxes Fail', route: '/guides/why-black-boxes-fail-pdf-redaction' },

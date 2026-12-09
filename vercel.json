@@ -205,6 +205,8 @@
     { "source": "/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf", "destination": "/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf/index.html" },
     { "source": "/guides/pdf-metadata-removal-before-discovery-production", "destination": "/guides/pdf-metadata-removal-before-discovery-production/index.html" },
     { "source": "/guides/how-client-side-redaction-works", "destination": "/guides/how-client-side-redaction-works/index.html" },
+    { "source": "/guides/bates-numbering-best-practices", "destination": "/guides/bates-numbering-best-practices/index.html" },
+    { "source": "/tools/redact-medical-records-pdf", "destination": "/tools/redact-medical-records-pdf/index.html" },
     { "source": "/about", "destination": "/about/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
     { "source": "/terms", "destination": "/terms/index.html" },

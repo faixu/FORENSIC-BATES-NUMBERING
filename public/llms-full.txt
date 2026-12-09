@@ -164,8 +164,9 @@ Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile brow
 - https://www.legalbates.com/watermark-image
 - https://www.legalbates.com/blur-face
 
-### Legal Practice Guides (9 Routes)
+### Legal Practice Guides & Dedicated Tools (11 Routes)
 - https://www.legalbates.com/guides
+- https://www.legalbates.com/guides/bates-numbering-best-practices
 - https://www.legalbates.com/guides/how-to-add-bates-numbers-to-pdf
 - https://www.legalbates.com/guides/bates-numbering-without-adobe-acrobat
 - https://www.legalbates.com/guides/why-black-boxes-fail-pdf-redaction
@@ -174,6 +175,7 @@ Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile brow
 - https://www.legalbates.com/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf
 - https://www.legalbates.com/guides/pdf-metadata-removal-before-discovery-production
 - https://www.legalbates.com/guides/how-client-side-redaction-works
+- https://www.legalbates.com/tools/redact-medical-records-pdf
 
 ### Company & Legal Pages (5 Routes)
 - https://www.legalbates.com/about

@@ -240,6 +240,30 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
 
         {/* Prominent Editorial Cards Linking to All Standalone Guide Pages */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
+          <a
+            href="/guides/bates-numbering-best-practices"
+            onClick={(e) =>
+              navigateInternalLink(e, '/guides/bates-numbering-best-practices', onNavigateToRoute)
+            }
+            className="group p-5 bg-white rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-[#F8FAFC] transition-all shadow-2xs flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
+                <span className="truncate">Discovery Standards · FRCP 34</span>
+                <span className="text-slate-400 shrink-0">8 min read</span>
+              </div>
+              <h2 className="text-sm sm:text-base font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-2 transition-colors leading-snug">
+                Bates numbering best practices
+              </h2>
+              <p className="text-xs text-[#64748B] mt-2 line-clamp-3 leading-relaxed">
+                Formatting prefixes (SMITH-000001), 6-to-8 digit zero-padding rules, bottom-right safe margin placement, and Confidential / AEO legends with an interactive layout preview.
+              </p>
+            </div>
+            <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#2563EB]">
+              <span>Read full guide</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+            </div>
+          </a>
           {GUIDE_HUB_ARTICLES.map((article) => {
             const articleRoute = `/guides/${article.slug}`;
             return (
