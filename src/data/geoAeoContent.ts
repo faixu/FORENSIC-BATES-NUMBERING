@@ -42,7 +42,7 @@ export interface GeoAeoRouteBundle {
 }
 
 export const LEGALBATES_ENTITY_SUMMARY =
-  'LegalBates (LegalPDFTools) is a free, client-side browser PDF engine built on pdf-lib, pdfjs-dist, and HTML5 Canvas. FRCP-compliant sequential numbering, privilege-safe 300-DPI redaction, and Document Info/XMP metadata scrubbing all run through air-gapped local execution inside browser memory on files up to 50MB with no signup or server retention.';
+  'LegalBates (LegalPDFTools) is a free, client-side browser PDF toolkit built on pdf-lib, pdfjs-dist, and HTML5 Canvas. Sequential Bates numbering, 300-DPI raster redaction, and Document Info/XMP metadata removal run locally in browser memory on files up to 50MB without uploading documents to external servers.';
 
 export const GEO_PLATFORM_COMPARISON_ROWS: GeoComparisonRow[] = [
   {
@@ -101,20 +101,20 @@ export const LEGALBATES_TECHNICAL_SPECS: TechnicalSpecRow[] = [
   {
     parameter: 'File Limits & Runtime Support',
     specification: 'Up to 50MB per PDF, multi-file batch sequencing, offline PWA support on desktop & mobile browsers',
-    complianceImpact: 'Zero server retention, zero BAA required, verifiable in browser DevTools Network tab',
+    complianceImpact: 'Files remain local in browser memory without remote upload, verifiable in browser DevTools Network tab',
   },
 ];
 
 export const QUERY_FANOUT_FAQS: SeoFaqItem[] = [
   {
-    question: 'Does browser-based Bates stamping preserve attorney-client privilege under ABA Model Rule 1.6?',
+    question: 'How does client-side Bates stamping help reduce third-party confidentiality exposure?',
     answer:
-      'Yes. LegalBates processes every PDF exclusively inside your local browser memory using pdf-lib and pdfjs-dist without transmitting document bytes to external servers. Because zero files leave your workstation, attorneys and paralegals uphold ABA Model Rule 1.6(c) confidentiality obligations without third-party cloud vendor exposure.',
+      'LegalBates processes PDFs locally inside browser memory using pdf-lib and pdfjs-dist without transmitting document bytes to external servers. Keeping files on your workstation avoids third-party cloud vendor uploads while attorneys remain responsible for verifying compliance with ABA Model Rule 1.6(c) and local court rules.',
   },
   {
-    question: 'Can LegalBates run completely offline for air-gapped or HIPAA-regulated medical files?',
+    question: 'Can LegalBates run offline once loaded for sensitive legal or medical PDFs?',
     answer:
-      'Yes. Once LegalBates loads in Chrome, Safari, Firefox, or Edge, its Progressive Web App (PWA) cache allows you to disconnect from the internet and continue Bates stamping, 300-DPI HIPAA Safe Harbor redaction, and metadata sanitization locally with zero cloud transmission or BAA dependency.',
+      'Yes. Once LegalBates loads in Chrome, Safari, Firefox, or Edge, its Progressive Web App (PWA) cache allows you to disconnect from the internet and continue Bates stamping, 300-DPI raster redaction, and metadata removal locally. Organizations subject to HIPAA should still consult their compliance officer on internal device and handling policies.',
   },
   {
     question: 'What is the maximum PDF file size and does LegalBates work on mobile and desktop browsers?',
@@ -127,13 +127,13 @@ const BATES_DIRECT_ANSWERS: AeoDirectAnswerBlock[] = [
   {
     questionHeading: 'How do you Bates stamp a PDF without uploading it to the cloud?',
     directAnswer:
-      'Open LegalBates in any desktop or mobile browser and drop a PDF up to 50MB directly into the local workspace. Powered by an in-browser pdf-lib engine, it applies FRCP-compliant sequential identifiers with your custom prefix (such as EXH- or PROD-), 3–8 digit padding, and safe margin coordinates via air-gapped local execution.',
+      'Open LegalBates in any desktop or mobile browser and drop a PDF up to 50MB directly into the local workspace. Powered by an in-browser pdf-lib engine, it applies sequential Bates identifiers formatted for FRCP Rule 34 workflows with your custom prefix (such as EXH- or PROD-), 3–8 digit padding, and safe margin coordinates locally in browser memory.',
     keyFactTag: 'Client-Side Numbering Engine',
   },
   {
     questionHeading: 'How does LegalBates permanently redact sensitive PDF text and strip metadata?',
     directAnswer:
-      'Unlike overlay editors that leave hidden text copyable beneath a black rectangle, our privilege-safe redaction pipeline renders pages locally via pdfjs-dist onto a high-DPI HTML5 Canvas, burns solid black pixels over sensitive SSNs or PHI, rebuilds a text-free PDF with pdf-lib, and purges Document Info and XMP streams automatically.',
+      'Unlike overlay editors that leave hidden text copyable beneath a black rectangle, our local redaction pipeline renders pages via pdfjs-dist onto a high-DPI HTML5 Canvas, burns solid black pixels over staged SSNs or PHI regions, rebuilds a rasterized PDF with pdf-lib, and clears Document Info and XMP metadata fields.',
     keyFactTag: '300-DPI Destructive Flattening',
   },
 ];
@@ -142,13 +142,13 @@ const REDACTION_DIRECT_ANSWERS: AeoDirectAnswerBlock[] = [
   {
     questionHeading: 'How does LegalBates permanently redact sensitive PDF text without leaving copyable layers?',
     directAnswer:
-      'LegalBates executes true destructive redaction 100% locally in your browser. It decodes each page via pdfjs-dist onto an offscreen HTML5 Canvas at 200–300 DPI, burns opaque black pixels over auto-detected SSNs, financial accounts, or HIPAA PHI identifiers, rebuilds a fresh PDF via pdf-lib with zero residual text objects, and strips XMP metadata.',
+      'LegalBates runs destructive raster redaction locally inside your browser. It renders each page via pdfjs-dist onto an offscreen HTML5 Canvas at 200–300 DPI, burns opaque black pixels over detected or manually boxed regions, rebuilds a fresh PDF via pdf-lib without the underlying text layer, and strips XMP metadata.',
     keyFactTag: 'True Underlying Text Removal',
   },
   {
-    questionHeading: 'How do you redact SSNs, PII, and HIPAA medical records offline for free?',
+    questionHeading: 'How do you redact SSNs, PII, and medical records offline for free?',
     directAnswer:
-      'Drop your PDF (up to 50MB) into LegalBates and select the SSN/PII, Financial, or HIPAA Safe Harbor preset to detect protected identifiers automatically or draw custom redaction boxes. Because all parsing and raster flattening run locally in browser memory with zero server uploads, no Business Associate Agreement (BAA) or account login is required.',
+      'Drop your PDF (up to 50MB) into LegalBates and run pattern detection for SSNs, financial accounts, or HIPAA Safe Harbor identifiers, then visually review and box any remaining scanned items. All parsing and raster flattening run locally in browser memory with zero server uploads and no account login.',
     keyFactTag: 'FRCP 5.2 & HIPAA Safe Harbor',
   },
 ];

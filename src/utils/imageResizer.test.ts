@@ -314,30 +314,48 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
         `<h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${def.h1.replace(/&/g, '&amp;')}</h1>`
       )
     );
-    assert.ok(rendered.includes('/assets/seo/'), `Expected before-and-after comparison diagram on ${route}`);
+    if (route === '/' || route === '/bates-stamp-pdf' || route === '/redact-pdf') {
+      assert.ok(rendered.includes('/assets/seo/'), `Expected before-and-after comparison diagram on ${route}`);
+    }
 
     const jsonLd = buildRouteJsonLdGraph(route);
     assert.ok(Array.isArray(jsonLd['@graph']));
   }
 
-  // Verify every one of the 44 mapped routes is included in ALL_PUBLISHED_SITEMAP_ROUTES and public/sitemap.xml
+  // Verify curated canonical XML sitemap contains ONLY the 28 indexable canonical routes (zero noindex URLs)
+  const {
+    INDEXABLE_CANONICAL_SITEMAP_ROUTES,
+    CONSOLIDATED_CANONICAL_MAP,
+    getRouteIndexability,
+  } = await import('../data/seoRoutesRegistry');
   const sitemapContent = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
-  for (const route of mappedRoutes) {
-    assert.ok(
-      ALL_PUBLISHED_SITEMAP_ROUTES.includes(route),
-      `Expected ${route} in ALL_PUBLISHED_SITEMAP_ROUTES`
-    );
+  const sitemapLocs = Array.from(sitemapContent.matchAll(/<loc>(.*?)<\/loc>/g)).map((m) => m[1]);
+  assert.equal(
+    sitemapLocs.length,
+    INDEXABLE_CANONICAL_SITEMAP_ROUTES.length,
+    `Expected public/sitemap.xml to contain exactly ${INDEXABLE_CANONICAL_SITEMAP_ROUTES.length} canonical indexable URLs`
+  );
+  for (const route of INDEXABLE_CANONICAL_SITEMAP_ROUTES) {
     const expectedLoc =
       route === '/'
         ? 'https://www.legalbates.com/'
         : `https://www.legalbates.com${route}`;
     assert.ok(
       sitemapContent.includes(`<loc>${expectedLoc}</loc>`),
-      `Expected ${expectedLoc} in public/sitemap.xml`
+      `Expected canonical route ${expectedLoc} in public/sitemap.xml`
     );
+    const idx = getRouteIndexability(route);
+    assert.equal(idx.indexable, true, `Expected ${route} to be indexable`);
+    assert.equal(idx.canonicalUrl, expectedLoc, `Expected self-referencing canonical on ${route}`);
   }
 
-  // Verify all 13 Image Tools mega-menu routes and 5 categories are registered & published in sitemap.xml
+  // Verify every mapped route & all 13 Image Tools mega-menu routes stay live/published in ALL_PUBLISHED_SITEMAP_ROUTES
+  for (const route of mappedRoutes) {
+    assert.ok(
+      ALL_PUBLISHED_SITEMAP_ROUTES.includes(route),
+      `Expected ${route} in ALL_PUBLISHED_SITEMAP_ROUTES`
+    );
+  }
   const { IMAGE_TOOL_ROUTES, IMAGE_TOOLS_MEGA_MENU_COLUMNS } = await import(
     '../data/imageToolsRegistry'
   );
@@ -349,8 +367,31 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       `Expected ${imgRoute} in ALL_PUBLISHED_SITEMAP_ROUTES`
     );
     assert.ok(
-      sitemapContent.includes(`<loc>https://www.legalbates.com${imgRoute}</loc>`),
-      `Expected https://www.legalbates.com${imgRoute} in public/sitemap.xml`
+      !sitemapContent.includes(`<loc>https://www.legalbates.com${imgRoute}</loc>`),
+      `Expected secondary utility ${imgRoute} to be excluded from canonical XML sitemap`
+    );
+    const renderedImg = renderStaticRouteHtml(imgRoute, mockTemplate);
+    assert.ok(
+      renderedImg.includes('<meta name="robots" content="noindex, follow" />'),
+      `Expected noindex, follow on secondary image utility ${imgRoute}`
+    );
+  }
+
+  // Verify overlapping preset aliases emit noindex, follow and consolidate canonical to their primary route
+  for (const [aliasRoute, targetRoute] of Object.entries(CONSOLIDATED_CANONICAL_MAP)) {
+    const renderedAlias = renderStaticRouteHtml(aliasRoute, mockTemplate);
+    const expectedCanonical = `https://www.legalbates.com${targetRoute}`;
+    assert.ok(
+      renderedAlias.includes('<meta name="robots" content="noindex, follow" />'),
+      `Expected noindex, follow on overlapping alias ${aliasRoute}`
+    );
+    assert.ok(
+      renderedAlias.includes(`<link rel="canonical" id="canonical-url-link" href="${expectedCanonical}" />`),
+      `Expected ${aliasRoute} canonical to consolidate to ${expectedCanonical}`
+    );
+    assert.ok(
+      !sitemapContent.includes(`<loc>https://www.legalbates.com${aliasRoute}</loc>`),
+      `Expected overlapping alias ${aliasRoute} to be omitted from public/sitemap.xml`
     );
   }
 
@@ -383,10 +424,12 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       ALL_PUBLISHED_SITEMAP_ROUTES.includes(route),
       `Expected ${route} in ALL_PUBLISHED_SITEMAP_ROUTES`
     );
-    assert.ok(
-      sitemapContent.includes(`<loc>https://www.legalbates.com${route}</loc>`),
-      `Expected ${route} in public/sitemap.xml`
-    );
+    if (INDEXABLE_CANONICAL_SITEMAP_ROUTES.includes(route)) {
+      assert.ok(
+        sitemapContent.includes(`<loc>https://www.legalbates.com${route}</loc>`),
+        `Expected canonical ${route} in public/sitemap.xml`
+      );
+    }
     assert.ok(
       vercelJsonContent.includes(`"${route}"`),
       `Expected ${route} rewrite in vercel.json`
@@ -483,6 +526,14 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
     assert.ok(
       graph.some(
         (n) =>
+          n['@type'] === 'WebSite' &&
+          n['name'] === 'LegalBates'
+      ),
+      `Expected WebSite node alongside Organization on ${keyRoute}`
+    );
+    assert.ok(
+      graph.some(
+        (n) =>
           n['@type'] === 'SoftwareApplication' &&
           Array.isArray(n['featureList']) &&
           (n['featureList'] as unknown[]).length >= 3 &&
@@ -495,20 +546,47 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
     assert.ok(graph.some((n) => n['@type'] === 'FAQPage'), `Expected FAQPage on ${keyRoute}`);
 
     const renderedHtml = renderStaticRouteHtml(keyRoute, mockTemplate);
-    assert.ok(
-      renderedHtml.includes('Logikcull / Everlaw'),
-      `Expected GEO platform comparison table in static HTML on ${keyRoute}`
-    );
-    assert.ok(
-      renderedHtml.includes('/Author, /Creator, /Producer'),
-      `Expected technical metadata specification table in static HTML on ${keyRoute}`
-    );
+    if (keyRoute === '/') {
+      assert.ok(
+        renderedHtml.includes('Logikcull / Everlaw'),
+        `Expected GEO platform comparison table in static HTML on homepage`
+      );
+      assert.ok(
+        renderedHtml.includes('/Author, /Creator, /Producer'),
+        `Expected technical metadata specification table in static HTML on homepage`
+      );
+    } else {
+      assert.ok(
+        !renderedHtml.includes('Logikcull / Everlaw'),
+        `Expected no duplicated global platform comparison table on ${keyRoute}`
+      );
+    }
     const jsonLdMatch = renderedHtml.match(
       /<script id="dynamic-route-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/
     );
     assert.ok(jsonLdMatch, `Expected rendered JSON-LD script block on ${keyRoute}`);
     const parsed = JSON.parse(jsonLdMatch[1]);
     assert.equal(parsed['@context'], 'https://schema.org');
+  }
+
+  // Verify standalone guide editorial differentiation (no duplicated intro summary, no global comparison tables, includes <time>)
+  const sampleGuideHtml = renderStaticRouteHtml('/guides/how-to-add-bates-numbers-to-pdf', mockTemplate);
+  assert.ok(
+    !sampleGuideHtml.includes('Logikcull / Everlaw'),
+    'Standalone guide must not repeat homepage platform comparison boilerplate'
+  );
+  assert.ok(
+    sampleGuideHtml.includes('<time datetime="2026-12-09">'),
+    'Standalone guide must include semantic <time> publication/review date'
+  );
+  // Verify zero overstated compliance claims in core static HTML pages
+  const forbiddenClaims = /air-gapped|FRCP-compliant|HIPAA Safe Harbor Ready|No BAA needed|zero BAA required|privilege-safe/i;
+  for (const checkRoute of ['/', '/bates-stamp-pdf', '/redact-pdf', '/tools/redact-medical-records-pdf', '/guides/how-client-side-redaction-works']) {
+    const html = renderStaticRouteHtml(checkRoute, mockTemplate);
+    assert.ok(
+      !forbiddenClaims.test(html),
+      `Overstated compliance claim detected in rendered HTML on ${checkRoute}`
+    );
   }
 
   // 4. Verify <= 60-char titles, hero eager LCP image, zero orphan routes, vercel.json security headers & 308 redirect, and ai-catalog.json

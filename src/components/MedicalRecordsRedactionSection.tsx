@@ -47,9 +47,9 @@ export const MedicalRecordsRedactionHero: React.FC<MedicalRecordsRedactionHeroPr
       className="max-w-5xl mx-auto text-center space-y-5 mb-10 border-b border-slate-200 pb-9"
     >
       <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-slate-500">
-        <span className="text-[#1D4ED8] font-semibold">HIPAA Safe Harbor Ready</span>
+        <span className="text-[#1D4ED8] font-semibold">HIPAA Safe Harbor Workflow</span>
         <span aria-hidden="true">·</span>
-        <span>100% Client-Side Browser Execution</span>
+        <span>Client-Side Browser Execution</span>
         <span aria-hidden="true">·</span>
         <span>Zero Server Uploads</span>
       </div>
@@ -90,13 +90,13 @@ export const MedicalRecordsRedactionHero: React.FC<MedicalRecordsRedactionHeroPr
       <div className="pt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500">
         <span className="inline-flex items-center gap-1.5">
           <Lock className="w-3.5 h-3.5 text-[#1D4ED8]" aria-hidden="true" />
-          <span>No BAA needed — 0 bytes transmitted</span>
+          <span>Files stay on your device — 0 bytes transmitted</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-[#1D4ED8]" aria-hidden="true" />
-          <span>Destroys underlying text layer &amp; XMP metadata</span>
+          <span>Flattens underlying text layer &amp; clears XMP metadata</span>
         </span>
-        <span>Works offline in Airplane Mode</span>
+        <span>Works offline after initial page load</span>
       </div>
     </section>
   );
