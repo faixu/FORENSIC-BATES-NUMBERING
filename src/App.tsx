@@ -434,8 +434,9 @@ export default function App() {
 
   const navigateToPath = useCallback(
     (targetPath: string) => {
-      const cleanPath = (targetPath.split('#')[0] || '/').replace(/\/+$/, '').toLowerCase() || '/';
-      if (window.location.pathname !== cleanPath) {
+      const rawPath = (targetPath.split(/[?#]/)[0] || '/').replace(/\/+$/, '').toLowerCase();
+      const cleanPath = rawPath === '/index.html' || !rawPath ? '/' : rawPath;
+      if (window.location.pathname !== cleanPath || window.location.search) {
         window.history.pushState({}, '', cleanPath);
       }
       applyRouteSeoMetadata(cleanPath);
@@ -516,7 +517,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+    const rawInitialPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    const path = rawInitialPath === '/index.html' || !rawInitialPath ? '/' : rawInitialPath;
+    if (window.location.pathname !== path && window.history?.replaceState) {
+      window.history.replaceState({}, '', path + window.location.hash);
+    }
     applyRouteSeoMetadata(path);
 
     const presetMap: Record<string, WorkflowPresetId> = {

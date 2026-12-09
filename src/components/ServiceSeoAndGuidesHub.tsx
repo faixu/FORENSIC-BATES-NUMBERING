@@ -73,12 +73,27 @@ interface ProofAndTrustSectionProps {
  * 4. 3-step redaction text-removal verification guide
  * 5. About / Author expertise attribution linking to /about
  */
+const CORE_LEGAL_TOOL_ROUTES = new Set<string>([
+  '/',
+  '/bates-stamp-pdf',
+  '/redact-pdf',
+  '/tools/redact-medical-records-pdf',
+  '/sanitize-pdf-metadata',
+  '/privilege-watermark-pdf',
+  '/merge-court-exhibits',
+  '/split-discovery-pdf',
+  '/normalize-pdf-margins',
+  '/evidence-photo-prep',
+]);
+
 export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
   route,
   onNavigateToRoute,
 }) => {
   const proof = getProofAndTrustForRoute(route);
   const [feedbackVote, setFeedbackVote] = useState<'yes' | 'no' | null>(null);
+  const isRedactionRoute =
+    route.includes('redact') || route.includes('hipaa') || route.includes('financial');
 
   return (
     <div
@@ -128,8 +143,8 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
         </figure>
       </div>
 
-      {/* Supported Formats / 50 MB Limits + 3-Step Redaction Verification Guide */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Supported Formats / 50 MB Limits (+ 3-Step Redaction Verification Guide on redaction routes only) */}
+      <div className={`grid grid-cols-1 ${isRedactionRoute ? 'lg:grid-cols-2' : ''} gap-6`}>
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
@@ -164,26 +179,28 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-            <SearchCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Independent Forensic Check</span>
+        {isRedactionRoute && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              <SearchCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Independent Forensic Check</span>
+            </div>
+            <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mt-1">
+              {proof.redactionVerificationTitle}
+            </h2>
+            <ol className="mt-4 space-y-3">
+              {proof.redactionVerificationSteps.map((item) => (
+                <li
+                  key={item.step}
+                  className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/80"
+                >
+                  <div className="text-xs font-bold text-[#0F172A]">{item.step}</div>
+                  <p className="text-xs text-[#475569] mt-1 leading-relaxed">{item.detail}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-          <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mt-1">
-            {proof.redactionVerificationTitle}
-          </h2>
-          <ol className="mt-4 space-y-3">
-            {proof.redactionVerificationSteps.map((item) => (
-              <li
-                key={item.step}
-                className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/80"
-              >
-                <div className="text-xs font-bold text-[#0F172A]">{item.step}</div>
-                <p className="text-xs text-[#475569] mt-1 leading-relaxed">{item.detail}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+        )}
       </div>
 
       {/* Testing Methodology, Honest Limitations & Primary Regulatory Sources */}
@@ -562,6 +579,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
 }) => {
   const articleRoute = `/guides/${article.slug}`;
   const seoDef = getRouteSeoPageDefinition(articleRoute);
+  const proof = getProofAndTrustForRoute(articleRoute);
   const otherGuides = GUIDE_HUB_ARTICLES.filter((g) => g.slug !== article.slug);
 
   return (
@@ -750,10 +768,61 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
         </div>
       </article>
 
-      {/* Proof & Trust Verification Block */}
-      <div className="max-w-4xl mx-auto">
-        <ProofAndTrustSection route={articleRoute} onNavigateToRoute={onNavigateToRoute} />
-      </div>
+      {/* Compact Editorial Credentials & Primary Regulatory References (differentiates guides from product pages) */}
+      <section
+        aria-label="Editorial Credentials and Primary Regulatory Sources"
+        className="max-w-4xl mx-auto bg-[#F8FAFC] rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5"
+      >
+        <div>
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Primary Regulatory &amp; Practice References</span>
+          </div>
+          <ul className="mt-3 space-y-2.5">
+            {proof.primarySources.map((src) => (
+              <li
+                key={src.url}
+                className="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1"
+              >
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] hover:underline"
+                >
+                  <span>{src.label}</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                </a>
+                <div className="text-[11px] font-medium text-slate-500">{src.publisher}</div>
+                <p className="text-xs text-[#475569] leading-relaxed">{src.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
+              <Award className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-[#0F172A]">
+                {proof.authorName} — <span className="font-medium text-[#64748B]">{proof.authorRole}</span>
+              </div>
+              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
+                {proof.authorBio} ({proof.authorReviewedDate}). This guide provides technical workflow documentation and is not legal advice.
+              </p>
+            </div>
+          </div>
+          <a
+            href="/about"
+            onClick={(e) => navigateInternalLink(e, '/about', onNavigateToRoute)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shrink-0 self-start sm:self-center whitespace-nowrap"
+          >
+            <span>Editorial Standards</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </section>
 
       {/* Article-Specific FAQs */}
       {seoDef.faqs.length > 0 && (
@@ -834,47 +903,53 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
 }) => {
   const def = getRouteSeoPageDefinition(route);
   const geoAeo = getGeoAeoBundleForRoute(route);
-  const synchronizedFaqs = mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
+  const isHomeRoute = route === '/';
+  const isCoreLegalToolRoute = CORE_LEGAL_TOOL_ROUTES.has(route);
+  const synchronizedFaqs = isHomeRoute
+    ? mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs)
+    : def.faqs;
 
   return (
     <section
-      aria-label={`${def.h1} Specifications, Direct Answers, Comparisons, and Contextual Links`}
+      aria-label={`${def.h1} Specifications, Workflow Overview, and Contextual Links`}
       data-testid="service-route-seo-section"
       className="mt-14 pt-10 border-t border-slate-200 space-y-10"
     >
-      {/* 0. AEO Direct Answer Blocks & Entity Summary (Optimized for AI Overviews, Perplexity, ChatGPT & Claude) */}
-      <div
-        data-testid="aeo-direct-answers"
-        className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6"
-      >
-        <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
-            Verified Local-Browser Architecture
+      {/* 0. AEO Direct Answer Blocks & Entity Summary (Homepage only — avoids cross-page boilerplate repetition) */}
+      {isHomeRoute && (
+        <div
+          data-testid="aeo-direct-answers"
+          className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6"
+        >
+          <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
+              Verified Local-Browser Architecture
+            </div>
+            <p className="text-sm text-[#0F172A] font-medium mt-1 leading-relaxed">
+              {geoAeo.entitySummary}
+            </p>
           </div>
-          <p className="text-sm text-[#0F172A] font-medium mt-1 leading-relaxed">
-            {geoAeo.entitySummary}
-          </p>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {geoAeo.directAnswers.map((block) => (
-            <article
-              key={block.questionHeading}
-              className="p-5 rounded-xl bg-[#F8FAFC] border border-slate-200/90"
-            >
-              <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
-                {block.keyFactTag}
-              </span>
-              <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mt-2 leading-snug">
-                {block.questionHeading}
-              </h2>
-              <p className="text-sm text-[#334155] mt-2 leading-relaxed">
-                {block.directAnswer}
-              </p>
-            </article>
-          ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {geoAeo.directAnswers.map((block) => (
+              <article
+                key={block.questionHeading}
+                className="p-5 rounded-xl bg-[#F8FAFC] border border-slate-200/90"
+              >
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                  {block.keyFactTag}
+                </span>
+                <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mt-2 leading-snug">
+                  {block.questionHeading}
+                </h2>
+                <p className="text-sm text-[#334155] mt-2 leading-relaxed">
+                  {block.directAnswer}
+                </p>
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 1. Service Overview & Unique Copy */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
@@ -939,8 +1014,10 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
         )}
       </div>
 
-      {/* 3. Proof & Trust: Pre-Filing Checklist, Before-and-After Diagram, Limits, Redaction Check & Author */}
-      <ProofAndTrustSection route={route} onNavigateToRoute={onNavigateToRoute} />
+      {/* 3. Proof & Trust: Pre-Filing Checklist, Before-and-After Diagram, Limits & Author (Core legal tools only) */}
+      {isCoreLegalToolRoute && (
+        <ProofAndTrustSection route={route} onNavigateToRoute={onNavigateToRoute} />
+      )}
 
       {/* 4. Clear Internal-Link Structure: Related Workflow + Relevant Guide + Main Tool */}
       {def.contextualLinks.length > 0 && (
@@ -984,89 +1061,91 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
         </div>
       )}
 
-      {/* 4b. GEO Platform Comparison Table & Technical Specifications */}
-      <div
-        data-testid="geo-comparison-and-specs"
-        className="space-y-8"
-      >
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs overflow-x-auto">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-            Side-by-Side Architecture Comparison
-          </div>
-          <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1">
-            {geoAeo.comparisonTitle}
-          </h2>
-          <table className="w-full mt-4 text-left border-collapse border border-slate-200 text-xs sm:text-sm">
-            <thead>
-              <tr className="bg-[#F8FAFC] border-b border-slate-200">
-                <th scope="col" className="px-4 py-3 font-semibold text-[#0F172A]">
-                  Evaluation Criterion
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold text-[#2563EB]">
-                  LegalBates (Client-Side Browser)
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold text-[#334155]">
-                  Cloud E-Discovery (Logikcull / Everlaw)
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold text-[#334155]">
-                  Desktop Adobe Acrobat Pro
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {geoAeo.comparisonRows.map((row) => (
-                <tr key={row.criterion} className="border-b border-slate-100 align-top">
-                  <th scope="row" className="px-4 py-3 font-semibold text-[#0F172A]">
-                    {row.criterion}
+      {/* 4b. GEO Platform Comparison Table & Technical Specifications (Homepage only) */}
+      {isHomeRoute && (
+        <div
+          data-testid="geo-comparison-and-specs"
+          className="space-y-8"
+        >
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs overflow-x-auto">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              Side-by-Side Architecture Comparison
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1">
+              {geoAeo.comparisonTitle}
+            </h2>
+            <table className="w-full mt-4 text-left border-collapse border border-slate-200 text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-[#F8FAFC] border-b border-slate-200">
+                  <th scope="col" className="px-4 py-3 font-semibold text-[#0F172A]">
+                    Evaluation Criterion
                   </th>
-                  <td className="px-4 py-3 text-[#0F172A] bg-blue-50/30 font-medium">
-                    {row.legalBates}
-                  </td>
-                  <td className="px-4 py-3 text-[#475569]">{row.cloudEDiscovery}</td>
-                  <td className="px-4 py-3 text-[#475569]">{row.adobeAcrobat}</td>
+                  <th scope="col" className="px-4 py-3 font-semibold text-[#2563EB]">
+                    LegalBates (Client-Side Browser)
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-[#334155]">
+                    Cloud E-Discovery (Logikcull / Everlaw)
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-[#334155]">
+                    Desktop Adobe Acrobat Pro
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {geoAeo.comparisonRows.map((row) => (
+                  <tr key={row.criterion} className="border-b border-slate-100 align-top">
+                    <th scope="row" className="px-4 py-3 font-semibold text-[#0F172A]">
+                      {row.criterion}
+                    </th>
+                    <td className="px-4 py-3 text-[#0F172A] bg-blue-50/30 font-medium">
+                      {row.legalBates}
+                    </td>
+                    <td className="px-4 py-3 text-[#475569]">{row.cloudEDiscovery}</td>
+                    <td className="px-4 py-3 text-[#475569]">{row.adobeAcrobat}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs overflow-x-auto">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-            Concrete Formatting &amp; Security Parameters
-          </div>
-          <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1">
-            {geoAeo.techSpecsTitle}
-          </h2>
-          <table className="w-full mt-4 text-left border-collapse border border-slate-200 text-xs sm:text-sm">
-            <thead>
-              <tr className="bg-[#F8FAFC] border-b border-slate-200">
-                <th scope="col" className="px-4 py-3 font-semibold text-[#0F172A]">
-                  Parameter
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold text-[#0F172A]">
-                  Supported Specification
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold text-[#334155]">
-                  Legal &amp; Compliance Impact
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {geoAeo.techSpecs.map((spec) => (
-                <tr key={spec.parameter} className="border-b border-slate-100 align-top">
-                  <th scope="row" className="px-4 py-3 font-semibold text-[#0F172A] whitespace-nowrap">
-                    {spec.parameter}
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs overflow-x-auto">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              Concrete Formatting &amp; Security Parameters
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1">
+              {geoAeo.techSpecsTitle}
+            </h2>
+            <table className="w-full mt-4 text-left border-collapse border border-slate-200 text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-[#F8FAFC] border-b border-slate-200">
+                  <th scope="col" className="px-4 py-3 font-semibold text-[#0F172A]">
+                    Parameter
                   </th>
-                  <td className="px-4 py-3 font-mono text-xs text-[#0F172A]">
-                    {spec.specification}
-                  </td>
-                  <td className="px-4 py-3 text-[#475569]">{spec.complianceImpact}</td>
+                  <th scope="col" className="px-4 py-3 font-semibold text-[#0F172A]">
+                    Supported Specification
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-[#334155]">
+                    Legal &amp; Compliance Impact
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {geoAeo.techSpecs.map((spec) => (
+                  <tr key={spec.parameter} className="border-b border-slate-100 align-top">
+                    <th scope="row" className="px-4 py-3 font-semibold text-[#0F172A] whitespace-nowrap">
+                      {spec.parameter}
+                    </th>
+                    <td className="px-4 py-3 font-mono text-xs text-[#0F172A]">
+                      {spec.specification}
+                    </td>
+                    <td className="px-4 py-3 text-[#475569]">{spec.complianceImpact}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 4c. Contextual Related Sibling Tools (4-6 links per tool page for <=2-click crawl depth) */}
       {route !== '/' && (

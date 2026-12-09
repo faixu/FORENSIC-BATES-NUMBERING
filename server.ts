@@ -1,4 +1,5 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -518,6 +519,47 @@ async function startServer() {
     res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8').sendFile(notFoundPath);
   });
 
+  // Helper supporting Googlebot/AdsBot conditional crawl requests (If-None-Match / If-Modified-Since -> 304 Not Modified)
+  const sendHtmlWithConditionalCache = (
+    req: Request,
+    res: Response,
+    html: string,
+    lastModifiedDate: Date
+  ): void => {
+    const etag = `"${crypto.createHash('sha256').update(html).digest('hex').slice(0, 24)}"`;
+    const lastModifiedMs = Math.floor(lastModifiedDate.getTime() / 1000) * 1000;
+    const lastModifiedHttp = new Date(lastModifiedMs).toUTCString();
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('ETag', etag);
+    res.setHeader('Last-Modified', lastModifiedHttp);
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+
+    const ifNoneMatch = req.headers['if-none-match'];
+    if (typeof ifNoneMatch === 'string') {
+      const clientTags = ifNoneMatch.split(',').map((t) => t.trim().replace(/^W\//, ''));
+      if (clientTags.includes('*') || clientTags.includes(etag)) {
+        res.status(304).end();
+        return;
+      }
+    }
+
+    const ifModifiedSince = req.headers['if-modified-since'];
+    if (typeof ifModifiedSince === 'string') {
+      const parsedSince = Date.parse(ifModifiedSince);
+      if (!Number.isNaN(parsedSince) && lastModifiedMs <= parsedSince) {
+        res.status(304).end();
+        return;
+      }
+    }
+
+    if (req.method === 'HEAD') {
+      res.status(200).end();
+      return;
+    }
+    res.status(200).send(html);
+  };
+
   if (process.env.NODE_ENV !== 'production') {
     process.env.DISABLE_HMR = 'true';
 
@@ -604,7 +646,29 @@ export function injectQuery(url, queryToInject) {
           ? reqPath.replace(/\/+$/, '').toLowerCase()
           : '/';
       if (!VALID_SPA_PATHS.has(normalizedPath)) {
+        // Return true HTTP 404 with custom 404.html for nonexistent page paths (never soft-404)
+        const isAssetOrInternal =
+          reqPath.startsWith('/@') ||
+          reqPath.startsWith('/src/') ||
+          reqPath.startsWith('/node_modules/') ||
+          reqPath.startsWith('/api/') ||
+          /\.[a-z0-9]{1,8}$/i.test(reqPath);
+        if (!isAssetOrInternal) {
+          const public404 = path.join(__dirname, 'public', '404.html');
+          res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8');
+          if (fs.existsSync(public404)) {
+            res.sendFile(public404);
+          } else {
+            res.send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>404 Not Found — LegalBates</title></head><body><h1>404 Page Not Found</h1><p><a href="/">Return to LegalBates</a></p></body></html>');
+          }
+          return;
+        }
         next();
+        return;
+      }
+      // Enforce case-sensitive & non-trailing-slash canonical URLs via 301 redirect (IETF STD 66)
+      if (reqPath !== normalizedPath) {
+        res.redirect(301, normalizedPath);
         return;
       }
       try {
@@ -612,14 +676,28 @@ export function injectQuery(url, queryToInject) {
         const rawTemplate = fs.readFileSync(indexPath, 'utf-8');
         const routeSpecificHtml = renderStaticRouteHtml(normalizedPath, rawTemplate);
         const transformed = await vite.transformIndexHtml(req.originalUrl, routeSpecificHtml);
-        res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(transformed);
+        const mtime = fs.statSync(indexPath).mtime;
+        sendHtmlWithConditionalCache(req, res, transformed, mtime);
       } catch (err) {
         next(err);
       }
     });
   } else {
     const distPath = path.join(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        index: false,
+        etag: true,
+        lastModified: true,
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (filePath.endsWith('.xml') || filePath.endsWith('.txt')) {
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+          }
+        },
+      })
+    );
     app.get('*', (req: Request, res: Response) => {
       const reqPath = req.path;
       const normalizedPath =
@@ -628,17 +706,46 @@ export function injectQuery(url, queryToInject) {
           : reqPath.length > 1
           ? reqPath.replace(/\/+$/, '').toLowerCase()
           : '/';
+
+      // Return true HTTP 404 for nonexistent URLs to prevent soft-404s and infinite crawl spaces
+      if (!VALID_SPA_PATHS.has(normalizedPath)) {
+        const notFoundPath = path.join(distPath, '404.html');
+        res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        if (fs.existsSync(notFoundPath)) {
+          res.sendFile(notFoundPath);
+        } else {
+          res.send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>404 Not Found — LegalBates</title></head><body><h1>404 Page Not Found</h1><p><a href="/">Return to LegalBates</a></p></body></html>');
+        }
+        return;
+      }
+
+      // 301 redirect uppercase, trailing-slash, or /index.html variants to canonical lowercase path
+      if (reqPath !== normalizedPath) {
+        res.redirect(301, normalizedPath);
+        return;
+      }
+
+      const routeStaticFile =
+        normalizedPath === '/'
+          ? path.join(distPath, 'index.html')
+          : path.join(distPath, normalizedPath.slice(1), 'index.html');
+      if (fs.existsSync(routeStaticFile)) {
+        const html = fs.readFileSync(routeStaticFile, 'utf-8');
+        const mtime = fs.statSync(routeStaticFile).mtime;
+        sendHtmlWithConditionalCache(req, res, html, mtime);
+        return;
+      }
+
       const baseIndexPath = path.join(distPath, 'index.html');
       if (fs.existsSync(baseIndexPath)) {
         const rawTemplate = fs.readFileSync(baseIndexPath, 'utf-8');
         const routeSpecificHtml = renderStaticRouteHtml(normalizedPath, rawTemplate);
-        res
-          .status(200)
-          .setHeader('Content-Type', 'text/html; charset=utf-8')
-          .send(routeSpecificHtml);
+        const mtime = fs.statSync(baseIndexPath).mtime;
+        sendHtmlWithConditionalCache(req, res, routeSpecificHtml, mtime);
         return;
       }
-      res.sendFile(baseIndexPath);
+      res.status(404).send('Not Found');
     });
   }
 

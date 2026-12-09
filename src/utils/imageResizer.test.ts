@@ -314,30 +314,44 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
         `<h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${def.h1.replace(/&/g, '&amp;')}</h1>`
       )
     );
-    assert.ok(rendered.includes('/assets/seo/'), `Expected before-and-after comparison diagram on ${route}`);
+    if (route === '/' || route === '/bates-stamp-pdf' || route === '/redact-pdf') {
+      assert.ok(rendered.includes('/assets/seo/'), `Expected before-and-after comparison diagram on ${route}`);
+    }
 
     const jsonLd = buildRouteJsonLdGraph(route);
     assert.ok(Array.isArray(jsonLd['@graph']));
   }
 
-  // Verify every one of the 44 mapped routes is included in ALL_PUBLISHED_SITEMAP_ROUTES and public/sitemap.xml
+  // Verify curated canonical XML sitemap contains ONLY the 28 indexable canonical routes
+  const {
+    INDEXABLE_CANONICAL_SITEMAP_ROUTES,
+    CONSOLIDATED_CANONICAL_MAP,
+    getRouteIndexability,
+  } = await import('../data/seoRoutesRegistry');
   const sitemapContent = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
-  for (const route of mappedRoutes) {
-    assert.ok(
-      ALL_PUBLISHED_SITEMAP_ROUTES.includes(route),
-      `Expected ${route} in ALL_PUBLISHED_SITEMAP_ROUTES`
-    );
+  const sitemapLocs = Array.from(sitemapContent.matchAll(/<loc>(.*?)<\/loc>/g)).map((m) => m[1]);
+  assert.equal(sitemapLocs.length, INDEXABLE_CANONICAL_SITEMAP_ROUTES.length);
+  for (const route of INDEXABLE_CANONICAL_SITEMAP_ROUTES) {
     const expectedLoc =
       route === '/'
         ? 'https://www.legalbates.com/'
         : `https://www.legalbates.com${route}`;
     assert.ok(
       sitemapContent.includes(`<loc>${expectedLoc}</loc>`),
-      `Expected ${expectedLoc} in public/sitemap.xml`
+      `Expected canonical route ${expectedLoc} in public/sitemap.xml`
     );
+    const idx = getRouteIndexability(route);
+    assert.equal(idx.indexable, true);
+    assert.equal(idx.canonicalUrl, expectedLoc);
   }
 
-  // Verify all 13 Image Tools mega-menu routes and 5 categories are registered & published in sitemap.xml
+  // Verify every mapped route & all 13 Image Tools remain published in ALL_PUBLISHED_SITEMAP_ROUTES
+  for (const route of mappedRoutes) {
+    assert.ok(
+      ALL_PUBLISHED_SITEMAP_ROUTES.includes(route),
+      `Expected ${route} in ALL_PUBLISHED_SITEMAP_ROUTES`
+    );
+  }
   const { IMAGE_TOOL_ROUTES, IMAGE_TOOLS_MEGA_MENU_COLUMNS } = await import(
     '../data/imageToolsRegistry'
   );
@@ -349,8 +363,19 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       `Expected ${imgRoute} in ALL_PUBLISHED_SITEMAP_ROUTES`
     );
     assert.ok(
-      sitemapContent.includes(`<loc>https://www.legalbates.com${imgRoute}</loc>`),
-      `Expected https://www.legalbates.com${imgRoute} in public/sitemap.xml`
+      !sitemapContent.includes(`<loc>https://www.legalbates.com${imgRoute}</loc>`),
+      `Expected secondary utility ${imgRoute} to be excluded from canonical XML sitemap`
+    );
+  }
+  for (const [aliasRoute, targetRoute] of Object.entries(CONSOLIDATED_CANONICAL_MAP)) {
+    const renderedAlias = renderStaticRouteHtml(aliasRoute, mockTemplate);
+    assert.ok(
+      renderedAlias.includes(`href="https://www.legalbates.com${targetRoute}"`),
+      `Expected ${aliasRoute} canonical to consolidate to https://www.legalbates.com${targetRoute}`
+    );
+    assert.ok(
+      !sitemapContent.includes(`<loc>https://www.legalbates.com${aliasRoute}</loc>`),
+      `Expected overlapping alias ${aliasRoute} to be omitted from public/sitemap.xml`
     );
   }
 
@@ -383,10 +408,12 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       ALL_PUBLISHED_SITEMAP_ROUTES.includes(route),
       `Expected ${route} in ALL_PUBLISHED_SITEMAP_ROUTES`
     );
-    assert.ok(
-      sitemapContent.includes(`<loc>https://www.legalbates.com${route}</loc>`),
-      `Expected ${route} in public/sitemap.xml`
-    );
+    if (INDEXABLE_CANONICAL_SITEMAP_ROUTES.includes(route)) {
+      assert.ok(
+        sitemapContent.includes(`<loc>https://www.legalbates.com${route}</loc>`),
+        `Expected canonical ${route} in public/sitemap.xml`
+      );
+    }
     assert.ok(
       vercelJsonContent.includes(`"${route}"`),
       `Expected ${route} rewrite in vercel.json`
@@ -495,14 +522,21 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
     assert.ok(graph.some((n) => n['@type'] === 'FAQPage'), `Expected FAQPage on ${keyRoute}`);
 
     const renderedHtml = renderStaticRouteHtml(keyRoute, mockTemplate);
-    assert.ok(
-      renderedHtml.includes('Logikcull / Everlaw'),
-      `Expected GEO platform comparison table in static HTML on ${keyRoute}`
-    );
-    assert.ok(
-      renderedHtml.includes('/Author, /Creator, /Producer'),
-      `Expected technical metadata specification table in static HTML on ${keyRoute}`
-    );
+    if (keyRoute === '/') {
+      assert.ok(
+        renderedHtml.includes('Logikcull / Everlaw'),
+        `Expected GEO platform comparison table in static HTML on homepage`
+      );
+      assert.ok(
+        renderedHtml.includes('/Author, /Creator, /Producer'),
+        `Expected technical metadata specification table in static HTML on homepage`
+      );
+    } else {
+      assert.ok(
+        !renderedHtml.includes('Logikcull / Everlaw'),
+        `Expected no duplicated global platform comparison table on ${keyRoute}`
+      );
+    }
     const jsonLdMatch = renderedHtml.match(
       /<script id="dynamic-route-jsonld" type="application\/ld\+json">([\s\S]*?)<\/script>/
     );
@@ -635,6 +669,82 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   });
   assert.equal(previewResult.firstBates, 'SMITH-000001');
   assert.equal(previewResult.lastBates, 'SMITH-000010');
+});
+
+test('URL structure best practices: IETF STD 66 lowercase hyphenated paths, zero fragments/underscores/parent-relative links, 301/308 canonicalization, true HTTP 404, and query-param robots rules', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { ALL_PUBLISHED_SITEMAP_ROUTES, renderStaticRouteHtml } = await import(
+    '../data/seoRoutesRegistry'
+  );
+
+  // 1. Every published route must be lowercase ASCII, hyphen-separated, no underscores, no trailing slash, no fragments or query params
+  const validPathPattern = /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/;
+  for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
+    assert.ok(
+      validPathPattern.test(route),
+      `Route "${route}" violates lowercase hyphenated IETF STD 66 URL structure`
+    );
+    assert.ok(!route.includes('_'), `Route "${route}" must use hyphens instead of underscores`);
+    assert.equal(route, route.toLowerCase(), `Route "${route}" must be lowercase`);
+  }
+
+  // 2. Verify rendered static HTML never emits parent-relative (../) or hash-routed (#/) links
+  const mockTemplate = `<!doctype html><html><head><title>Default</title><meta name="description" content="Default" /><meta name="keywords" content="Default" /><link rel="canonical" id="canonical-url-link" href="https://www.legalbates.com/" /><meta property="og:title" content="Default" /><meta property="og:description" content="Default" /><meta property="og:url" id="og-url-meta" content="https://www.legalbates.com/" /><meta name="twitter:title" content="Default" /><meta name="twitter:description" content="Default" /><script type="application/ld+json">{}</script></head><body><div id="root"><header></header><main></main><footer></footer></div></body></html>`;
+  for (const sampleRoute of ['/', '/bates-stamp-pdf', '/guides', '/guides/bates-numbering-best-practices', '/sitemap']) {
+    const html = renderStaticRouteHtml(sampleRoute, mockTemplate);
+    const hrefMatches = Array.from(html.matchAll(/href="([^"]+)"/g)).map((m) => m[1]);
+    for (const href of hrefMatches) {
+      assert.ok(!href.startsWith('../'), `Parent-relative link "${href}" found on ${sampleRoute}`);
+      assert.ok(!href.includes('#/'), `Fragment-routed link "${href}" found on ${sampleRoute}`);
+    }
+  }
+
+  // 3. Verify vercel.json trailingSlash: false and /index.html -> / redirect
+  const vercelConfig = JSON.parse(
+    fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8')
+  );
+  assert.equal(vercelConfig.trailingSlash, false, 'Expected trailingSlash: false in vercel.json');
+  assert.ok(
+    vercelConfig.redirects.some(
+      (r: { source?: string; destination?: string; statusCode?: number }) =>
+        r.source === '/index.html' && r.destination === '/' && r.statusCode === 308
+    ),
+    'Expected 308 /index.html -> / redirect in vercel.json'
+  );
+
+  // 4. Verify server.ts enforces 301 canonical redirects and true HTTP 404 for unknown routes
+  const serverTs = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf-8');
+  assert.ok(
+    serverTs.includes('res.redirect(301, normalizedPath)'),
+    'Expected 301 canonical redirect for case/trailing-slash variants in server.ts'
+  );
+  assert.ok(
+    serverTs.includes('res.status(404)'),
+    'Expected true HTTP 404 response for nonexistent routes in server.ts'
+  );
+
+  // 5. Verify robots.txt blocks common irrelevant tracking/session/sorting parameters without blocking 404 or critical assets
+  const robotsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/robots.txt'), 'utf-8');
+  for (const paramRule of ['Disallow: /*?*sessionid=', 'Disallow: /*?*sort=', 'Disallow: /*?*utm_']) {
+    assert.ok(
+      robotsTxt.includes(paramRule),
+      `Expected "${paramRule}" in public/robots.txt`
+    );
+  }
+  assert.ok(!robotsTxt.includes('Disallow: /404'), 'robots.txt must not block 404 URLs');
+  assert.ok(!robotsTxt.includes('Disallow: /assets'), 'robots.txt must not block critical /assets/ resources');
+
+  // 6. Verify crawl efficiency: conditional HTTP 304 Not Modified (ETag + If-Modified-Since) and helpful custom 404.html
+  assert.ok(
+    serverTs.includes('if-none-match') && serverTs.includes('if-modified-since') && serverTs.includes('res.status(304).end()'),
+    'Expected ETag / If-Modified-Since 304 Not Modified support in server.ts'
+  );
+  const custom404 = fs.readFileSync(path.resolve(process.cwd(), 'public/404.html'), 'utf-8');
+  assert.ok(custom404.includes('<meta name="robots" content="noindex, nofollow" />'), '404.html must declare noindex, nofollow');
+  assert.ok(custom404.includes('href="/bates-stamp-pdf"'), '404.html should link to popular tools');
+  assert.ok(custom404.includes('href="/guides/bates-numbering-best-practices"'), '404.html should link to popular guides');
+  assert.ok(custom404.includes('mailto:contact@legalbates.com'), '404.html should provide a broken-link report option');
 });
 
 

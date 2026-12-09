@@ -6,6 +6,13 @@ User-agent: AdsBot-Google
 User-agent: AdsBot-Google-Mobile
 Allow: /
 Disallow: /api/
+Disallow: /*?*sessionid=
+Disallow: /*?*sid=
+Disallow: /*?*referrerid=
+Disallow: /*?*click=
+Disallow: /*?*ref=
+Disallow: /*?*sort=
+Disallow: /*?*utm_
 
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -18,5 +25,12 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /api/
+Disallow: /*?*sessionid=
+Disallow: /*?*sid=
+Disallow: /*?*referrerid=
+Disallow: /*?*click=
+Disallow: /*?*ref=
+Disallow: /*?*sort=
+Disallow: /*?*utm_
 
 Sitemap: https://www.legalbates.com/sitemap.xml
