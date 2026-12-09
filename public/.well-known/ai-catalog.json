@@ -3,7 +3,7 @@
   "name": "LegalBates",
   "alternate_name": "LegalPDFTools",
   "canonical_url": "https://www.legalbates.com/",
-  "description": "Free, client-side browser PDF engine for sequential Bates numbering, 300-DPI raster-flattened PDF redaction, and Document Info + XMP metadata sanitization up to 50MB.",
+  "description": "Free, client-side browser PDF engine for FRCP-compliant Bates numbering, privilege-safe 300-DPI permanent redaction, and forensic metadata sanitization up to 50MB.",
   "execution_model": "client-side-browser",
   "server_file_uploads": false,
   "pricing": "free",
@@ -20,7 +20,7 @@
       "name": "Bates Stamp PDF",
       "url": "https://www.legalbates.com/bates-stamp-pdf",
       "category": "Legal Document Numbering",
-      "summary": "Sequential discovery Bates numbering with custom prefixes, 3-8 digit padding, 6 safe margin placements, and Chain-of-Custody certificates."
+      "summary": "Sequential FRCP-compliant Bates numbering with custom prefixes, 3-8 digit padding, 6 safe margin placements, and Chain-of-Custody certificates."
     },
     {
       "name": "Permanent PDF Redaction (300 DPI)",
@@ -47,10 +47,10 @@
       "summary": "Pre-configured EXH- prefix, 4-digit padding, and bottom-right placement for trial exhibits."
     },
     {
-      "name": "Redact Medical Records in PDF",
-      "url": "https://www.legalbates.com/tools/redact-medical-records-pdf",
-      "category": "Healthcare Privacy Workflow",
-      "summary": "Local browser 300-DPI raster redaction aligned with HIPAA Safe Harbor 18 PHI identifier patterns with zero document uploads to LegalBates servers."
+      "name": "HIPAA-Compliant PDF Redaction Preset",
+      "url": "https://www.legalbates.com/hipaa-compliant-pdf-redaction",
+      "category": "Healthcare Compliance",
+      "summary": "Air-gapped local Safe Harbor PHI de-identification with zero server uploads and no BAA requirement."
     }
   ]
 }

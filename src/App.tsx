@@ -3268,7 +3268,7 @@ export default function App() {
                 {[
                   { label: 'Bates Stamp Court Exhibits (EXH-)', route: '/bates-stamp-court-exhibits' },
                   { label: 'Permanent SSN & PII Redaction', route: '/redact-ssn-pii-pdf' },
-                  { label: 'HIPAA Safe Harbor PDF Redaction', route: '/hipaa-compliant-pdf-redaction' },
+                  { label: 'HIPAA-Compliant PDF Redaction', route: '/hipaa-compliant-pdf-redaction' },
                   { label: 'Redact medical records in PDF', route: '/tools/redact-medical-records-pdf' },
                   { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
                   { label: 'Court Exhibits Workflow', route: '/court-exhibits' },

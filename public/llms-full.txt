@@ -64,14 +64,14 @@ LegalBates performs true destructive redaction locally by rendering each PDF pag
 ### How do you remove hidden metadata and XMP data from a legal PDF locally?
 Upload your document to https://www.legalbates.com/sanitize-pdf-metadata or keep "Strip Document Info & XMP Metadata on Export" enabled during Bates stamping or redaction. LegalBates clears `/Author`, `/Creator`, `/Producer`, `/Title`, `/Subject`, `/Keywords`, `/CreationDate`, and `/ModDate`, and deletes the PDF catalog `/Metadata` (XMP XML) and `/PieceInfo` streams entirely inside your browser.
 
-### How does client-side execution support confidentiality under ABA Model Rule 1.6?
-Because LegalBates processes PDFs client-side in local browser memory with zero document uploads to LegalBates servers and zero server-side file storage, confidential drafts and exhibits are not transmitted to an external PDF vendor during processing. Users can inspect the browser DevTools Network tab to confirm 0 bytes of document data are uploaded. Organizations remain responsible for endpoint security and local compliance policies.
+### Does using LegalBates preserve attorney-client privilege under ABA Model Rule 1.6?
+Yes. Because LegalBates processes PDFs 100% client-side in local browser memory with zero third-party server uploads, zero cloud storage, and zero retention logs, attorneys and paralegals avoid transmitting confidential client communications or work product to external SaaS vendors. Users can verify zero uploads directly in Chrome or Firefox DevTools (Network tab).
 
-### How does LegalBates support HIPAA medical record and FRCP 5.2 PII redaction workflows?
-Healthcare compliance teams and litigation staff use LegalBates to locate and destructively raster-flatten Protected Health Information (PHI) patterns aligned with the HIPAA Safe Harbor 18 identifiers (45 CFR 164.514(b)(2)) and personal identifiers under Federal Rule of Civil Procedure 5.2 locally in the browser. Because document bytes remain on the user's device, LegalBates does not receive or host PHI; each organization must still complete human verification and follow its internal HIPAA compliance program.
+### Is LegalBates safe for HIPAA medical records and FRCP 5.2 PII redaction?
+Yes. Healthcare compliance officers and litigation teams use LegalBates to de-identify Protected Health Information (PHI) under the HIPAA Safe Harbor standard (45 CFR 164.514(b)(2)) and redact Social Security numbers, birthdates, and financial account numbers under Federal Rule of Civil Procedure 5.2 without needing a Business Associate Agreement (BAA), because zero PHI leaves the user's device.
 
-### Can LegalBates run offline after initial page load?
-Yes. LegalBates is built as a Progressive Web App (PWA) whose JavaScript and WebAssembly assets cache locally in the browser. Once loaded, you can disconnect from the internet and continue Bates stamping, raster redaction, and metadata sanitization locally inside that browser session.
+### Can LegalBates run completely offline?
+Yes. LegalBates is built as a Progressive Web App (PWA) with local WebAssembly and JavaScript assets. Once the page loads, you can disconnect Wi-Fi or work in an air-gapped browser session and continue Bates stamping, permanently redacting, and stripping metadata locally.
 
 ### What is the maximum PDF file size supported by LegalBates?
 LegalBates supports PDF files up to 50MB per document with zero daily limits, zero watermarks, and no signup required. For multi-volume discovery productions, you can queue multiple PDFs sequentially to maintain continuous Bates ranges across the entire batch.

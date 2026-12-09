@@ -11,9 +11,9 @@ import React, { useEffect } from 'react';
 import {
   buildRouteJsonLdGraph,
   getGuideArticleByRoute,
-  getRouteIndexability,
   getRouteSeoPageDefinition,
 } from '../data/seoRoutesRegistry';
+import { buildCanonicalUrl } from '../utils/seoJsonLd';
 
 interface SEOHeadProps {
   route: string;
@@ -36,11 +36,8 @@ function upsertMetaTag(
 export const SEOHead: React.FC<SEOHeadProps> = ({ route }) => {
   const cleanRoute = route.replace(/\/+$/, '').toLowerCase() || '/';
   const seoDef = getRouteSeoPageDefinition(cleanRoute);
-  const indexability = getRouteIndexability(cleanRoute);
-  const canonicalHref = indexability.canonicalUrl;
-  const isArticle =
-    Boolean(getGuideArticleByRoute(cleanRoute)) ||
-    cleanRoute === '/guides/bates-numbering-best-practices';
+  const canonicalHref = buildCanonicalUrl(cleanRoute);
+  const isArticle = Boolean(getGuideArticleByRoute(cleanRoute));
   const keywordsContent = [seoDef.primaryKeyword, ...seoDef.secondaryKeywords].join(', ');
   const jsonLdString = JSON.stringify(buildRouteJsonLdGraph(cleanRoute));
 
@@ -49,7 +46,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({ route }) => {
 
     upsertMetaTag('name', 'description', seoDef.description);
     upsertMetaTag('name', 'keywords', keywordsContent);
-    upsertMetaTag('name', 'robots', indexability.robotsContent);
     upsertMetaTag('property', 'og:type', isArticle ? 'article' : 'website');
     upsertMetaTag('property', 'og:title', seoDef.title);
     upsertMetaTag('property', 'og:description', seoDef.description);
@@ -68,7 +64,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({ route }) => {
     }
     canonicalEl.href = canonicalHref;
 
-    // Synchronize route-specific JSON-LD structured data
+    // Synchronize route-specific JSON-LD structured data (SoftwareApplication, FAQPage, HowTo, BreadcrumbList)
     const existingScript = document.getElementById('dynamic-route-jsonld');
     const scriptEl =
       (existingScript as HTMLScriptElement | null) || document.createElement('script');
@@ -80,7 +76,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({ route }) => {
     }
   }, [
     canonicalHref,
-    indexability.robotsContent,
     isArticle,
     jsonLdString,
     keywordsContent,

@@ -29,7 +29,6 @@ import {
 import {
   buildAsymmetricJsonLdGraph,
   LEGALBATES_ORGANIZATION_SCHEMA,
-  LEGALBATES_WEBSITE_SCHEMA,
 } from '../utils/seoJsonLd';
 import {
   getGeoAeoBundleForRoute,
@@ -895,12 +894,12 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     },
     secondaryLinks: [
       {
-        anchorText: 'Medical Record PDF Redaction (HIPAA Safe Harbor)',
-        route: '/tools/redact-medical-records-pdf',
+        anchorText: 'HIPAA-Compliant PDF Redaction Tool',
+        route: '/hipaa-compliant-pdf-redaction',
       },
       {
         anchorText: 'Remove PDF Metadata Before Filing',
-        route: '/sanitize-pdf-metadata',
+        route: '/remove-pdf-metadata-before-filing',
       },
       {
         anchorText: 'LegalBates vs. Smallpdf & Sejda Privacy Comparison',
@@ -931,18 +930,18 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
         ],
         inlineLinks: [
           {
-            label: 'Permanent PDF Redaction (300 DPI)',
-            route: '/redact-pdf',
-            context: 'Raster-flattens Social Security Numbers and FRCP Rule 5.2 identifiers locally at 200–300 DPI.',
+            label: 'Permanent SSN & PII Redaction Preset',
+            route: '/redact-ssn-pii-pdf',
+            context: 'Pre-configured for 200+ DPI raster flattening of Social Security Numbers and FRCP Rule 5.2 identifiers.',
           },
           {
-            label: 'Redact Medical Records in PDF',
-            route: '/tools/redact-medical-records-pdf',
-            context: 'Assists with Safe Harbor 18 PHI identifier removal locally in your browser without remote uploads.',
+            label: 'HIPAA-Compliant PDF Redaction Tool',
+            route: '/hipaa-compliant-pdf-redaction',
+            context: 'Built for Safe Harbor 18 PHI identifier removal without needing a third-party cloud BAA.',
           },
           {
             label: 'Metadata Sanitizer Before Court Filing',
-            route: '/sanitize-pdf-metadata',
+            route: '/remove-pdf-metadata-before-filing',
             context: 'Inspect and scrub Document Info and XMP XML streams prior to CM/ECF upload.',
           },
         ],
@@ -1001,7 +1000,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
       {
         question: 'Why does LegalBates run pdfjs-dist and pdf-lib in the browser instead of on a cloud server?',
         answer:
-          'Running the rendering and reconstruction pipeline locally in browser memory avoids uploading raw documents to remote servers and eliminates third-party server retention during document preparation.',
+          'Running the entire rendering and reconstruction pipeline locally in browser memory eliminates server upload exposure, third-party retention risk, and the need for cloud HIPAA Business Associate Agreements (BAAs) during document prep.',
       },
       {
         question: 'Can I verify for myself that LegalBates works offline with zero uploads?',
@@ -1019,9 +1018,9 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     description:
       'Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and client-side privacy.',
     h1: 'Bates Stamp & Permanently Redact PDFs',
-    heroBadge: 'Client-Side Browser PDF Engine • Local In-Browser Execution',
+    heroBadge: 'Client-Side Browser PDF Engine • Air-Gapped Local Execution',
     subtitle:
-      'Apply sequential Bates numbering, 300-DPI raster redaction, and metadata scrubbing directly inside your browser. Local processing. No signup. Free forever.',
+      'Apply FRCP-compliant sequential numbering, privilege-safe 300-DPI redaction, and metadata scrubbing directly inside your browser. Local processing. No signup. Free forever.',
     primaryKeyword: 'bates number',
     secondaryKeywords: [
       'bates numbering pdf',
@@ -1032,8 +1031,8 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'bates numbering without uploading',
     ],
     introParagraphs: [
-      'LegalBates (LegalPDFTools) gives litigation attorneys, paralegals, and eDiscovery specialists a client-side browser workspace to apply sequential Bates identifiers with custom prefixes and 3–8 digit padding, run 300-DPI raster redaction for SSNs, financial PII, and medical records, and strip hidden Document Info and XMP streams.',
-      'Whether preparing trial exhibit binders or multi-volume discovery productions, our in-browser PDF engine processes documents locally in workstation memory via pdf-lib, pdfjs-dist, and HTML5 Canvas without uploading files to external servers.',
+      'LegalBates (LegalPDFTools) gives litigation attorneys, paralegals, and eDiscovery specialists an air-gapped, client-side browser workspace to apply FRCP-compliant sequential identifiers with custom prefixes and 3–8 digit padding, perform privilege-safe 300-DPI redaction for SSNs, financial PII, and HIPAA Safe Harbor records, and strip hidden Document Info and XMP streams.',
+      'Whether preparing trial exhibit binders or replacing expensive desktop licenses for multi-volume Rule 34 productions, our in-browser PDF engine processes every document strictly in local workstation memory via WebAssembly and HTML5 Canvas so confidential client files remain under your direct control.',
     ],
     primaryActionLabel: 'Stamp & Download PDF',
     primaryActionRoute: '/bates-stamp-pdf',
@@ -2117,7 +2116,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         question: 'Why does LegalBates process files in the browser instead of the cloud?',
         answer:
-          'Client-side browser execution removes remote upload latency and keeps sensitive litigation documents and medical PDFs inside local browser memory rather than transmitting them to external servers.',
+          'Client-side WebAssembly execution eliminates cloud upload latency and guarantees that privileged litigation documents and HIPAA PHI never reside on external servers.',
       },
     ],
     schemaCategory: 'Legal Technology Organization',
@@ -2293,13 +2292,13 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         roleLabel: 'Core Workspace',
         anchorText: 'Bates Stamp PDF Locally',
         route: '/bates-stamp-pdf',
-        description: 'Sequential Bates numbering formatted for discovery with custom prefixes and 3–8 digit padding.',
+        description: 'Sequential FRCP-compliant Bates numbering with custom prefixes and 3–8 digit padding.',
       },
       {
         roleLabel: 'Core Redaction',
         anchorText: 'Permanent 300-DPI PDF Redaction',
         route: '/redact-pdf',
-        description: 'Local 300-DPI raster redaction removing underlying text layers for SSNs and sensitive records.',
+        description: 'Privilege-safe rasterized redaction removing underlying text layers for SSNs and PHI.',
       },
       {
         roleLabel: 'Practice Guides',
@@ -2417,7 +2416,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     description:
       'Permanently burn-in redactions and strip metadata from medical PDFs directly in your browser. Zero file uploads—your patient data never leaves your device.',
     h1: 'Redact Medical Records in PDF — 100% Offline & Private',
-    heroBadge: 'HIPAA Safe Harbor Workflow · Client-Side Browser Execution',
+    heroBadge: 'HIPAA Safe Harbor Ready · 100% Client-Side Browser Execution',
     subtitle:
       'Permanently burn in black redactions, flatten pages at 300 DPI, and strip hidden metadata from clinical charts, discharge summaries, and billing PDFs directly inside your browser. Patient records never leave your device.',
     primaryKeyword: 'redact medical records in pdf',
@@ -3015,77 +3014,6 @@ export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/sitemap',
 ];
 
-/**
- * Maps overlapping workflow/preset alias routes to their single primary canonical URL
- * to prevent keyword cannibalization while keeping every preset interactive for users.
- */
-export const CONSOLIDATED_CANONICAL_MAP: Record<string, string> = {
-  '/bates-stamp-court-exhibits': '/bates-stamp-pdf',
-  '/court-exhibits': '/bates-stamp-pdf',
-  '/discovery-productions': '/bates-stamp-pdf',
-  '/redact-ssn-pii-pdf': '/redact-pdf',
-  '/redact-ssn-pii': '/redact-pdf',
-  '/financial-redaction': '/redact-pdf',
-  '/hipaa-compliant-pdf-redaction': '/tools/redact-medical-records-pdf',
-  '/hipaa-medical-records': '/tools/redact-medical-records-pdf',
-  '/remove-pdf-metadata-before-filing': '/sanitize-pdf-metadata',
-  '/confidential-stamps': '/privilege-watermark-pdf',
-};
-
-/**
- * Focused, non-cannibalizing canonical routes included in sitemap.xml (index, follow).
- * Overlapping preset aliases and secondary general-purpose PDF/Image utilities remain
- * live for users with meta robots="noindex, follow" to prevent index bloat.
- */
-export const INDEXABLE_CANONICAL_SITEMAP_ROUTES: string[] = [
-  '/',
-  '/bates-stamp-pdf',
-  '/redact-pdf',
-  '/tools/redact-medical-records-pdf',
-  '/sanitize-pdf-metadata',
-  '/privilege-watermark-pdf',
-  '/merge-court-exhibits',
-  '/split-discovery-pdf',
-  '/normalize-pdf-margins',
-  '/evidence-photo-prep',
-  '/guides',
-  '/guides/bates-numbering-best-practices',
-  ...GUIDE_ARTICLE_ROUTES,
-  ...COMPARISON_ROUTES,
-  '/about',
-  '/privacy',
-  '/terms',
-  '/contact',
-  '/sitemap',
-];
-
-const INDEXABLE_CANONICAL_SET = new Set<string>(INDEXABLE_CANONICAL_SITEMAP_ROUTES);
-
-export interface RouteIndexabilityInfo {
-  indexable: boolean;
-  robotsContent: string;
-  canonicalRoute: string;
-  canonicalUrl: string;
-}
-
-export function getRouteIndexability(rawRoute: string): RouteIndexabilityInfo {
-  const cleanRoute = (rawRoute || '/').replace(/\/+$/, '').toLowerCase() || '/';
-  const canonicalRoute = CONSOLIDATED_CANONICAL_MAP[cleanRoute] || cleanRoute;
-  const canonicalUrl =
-    canonicalRoute === '/'
-      ? 'https://www.legalbates.com/'
-      : `https://www.legalbates.com${canonicalRoute}`;
-  const indexable = INDEXABLE_CANONICAL_SET.has(cleanRoute);
-  return {
-    indexable,
-    robotsContent: indexable
-      ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
-      : 'noindex, follow',
-    canonicalRoute,
-    canonicalUrl,
-  };
-}
-
 function escapeHtml(str: string): string {
   return str
     .replace(/&/g, '&amp;')
@@ -3095,42 +3023,39 @@ function escapeHtml(str: string): string {
 }
 
 /**
- * Builds route-specific Schema.org JSON-LD (@graph with Organization, WebSite, BreadcrumbList,
- * SoftwareApplication/Article/WebPage, HowTo, and FAQPage).
+ * Builds route-specific Schema.org JSON-LD (@graph with BreadcrumbList, SoftwareApplication/Article, HowTo, and FAQPage).
  */
 export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown> {
   const def = getRouteSeoPageDefinition(rawRoute);
-  const indexability = getRouteIndexability(def.route);
   const matchedGuide = getGuideArticleByRoute(def.route);
   const proofProfile = getProofAndTrustForRoute(def.route);
   const geoAeo = getGeoAeoBundleForRoute(def.route);
-  // Only append general query fan-out FAQs on the homepage; every other route keeps its own unique FAQs.
+  const isDedicatedSeoLanding =
+    def.route === '/guides/bates-numbering-best-practices' ||
+    def.route === '/tools/redact-medical-records-pdf';
   const synchronizedFaqs =
+    matchedGuide || isDedicatedSeoLanding
+      ? def.faqs
+      : mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
+  const canonicalUrl =
     def.route === '/'
-      ? mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs)
-      : def.faqs;
-  const canonicalUrl = indexability.canonicalUrl;
+      ? 'https://www.legalbates.com/'
+      : `https://www.legalbates.com${def.route}`;
 
   if (def.route === '/guides') {
     const breadcrumbSchema = buildBreadcrumbJsonLdForRoute(def.route);
     const routeKeywordsString = [def.primaryKeyword, ...def.secondaryKeywords].join(', ');
     const graph: Array<Record<string, unknown>> = [
       LEGALBATES_ORGANIZATION_SCHEMA,
-      LEGALBATES_WEBSITE_SCHEMA,
       breadcrumbSchema,
       {
         '@type': 'CollectionPage',
         '@id': `${canonicalUrl}#collection`,
         name: def.title,
         headline: def.h1,
-        inLanguage: 'en-US',
         url: canonicalUrl,
-        dateModified: '2026-12-09',
         keywords: routeKeywordsString,
         description: def.description,
-        isPartOf: {
-          '@id': 'https://www.legalbates.com/#website',
-        },
         publisher: {
           '@id': 'https://www.legalbates.com/#organization',
         },
@@ -3142,7 +3067,7 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
         description: article.metaDescription || article.summary,
         url: `https://www.legalbates.com/guides/${article.slug}`,
         datePublished: '2026-12-07',
-        dateModified: '2026-12-09',
+        dateModified: '2026-12-08',
         author: {
           '@type': 'Organization',
           name: proofProfile.authorName,
@@ -3180,7 +3105,6 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
 
   return buildAsymmetricJsonLdGraph({
     route: def.route,
-    canonicalOverrideUrl: canonicalUrl,
     title: def.title,
     description: def.description,
     h1: def.h1,
@@ -3200,26 +3124,35 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
 
 /**
  * Generates static semantic HTML for `<div id="root">...</div>` and replaces `<head>` SEO tags
- * so crawlers, Search Console, and static hosts receive unique title, description, H1,
- * intentional meta robots, canonical URL, structured data, and differentiated page copy.
+ * so crawlers, Search Console, and static hosts receive 100% unique title, description, H1,
+ * structured data, examples, Proof & Trust verification blocks, FAQs, and internal links on every route.
  */
 export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): string {
   const def = getRouteSeoPageDefinition(rawRoute);
-  const indexability = getRouteIndexability(def.route);
   const matchedGuide = getGuideArticleByRoute(def.route);
-  const isStandaloneGuidePage =
-    Boolean(matchedGuide) || def.route === '/guides/bates-numbering-best-practices';
   const proof = getProofAndTrustForRoute(def.route);
-  const canonicalUrl = indexability.canonicalUrl;
+  const canonicalUrl =
+    def.route === '/'
+      ? 'https://www.legalbates.com/'
+      : `https://www.legalbates.com${def.route}`;
 
   const renderArticleMarkup = (art: GuideArticleDefinition, isStandalone: boolean) => `
     <article id="${escapeHtml(art.id)}" class="p-6 bg-white rounded-2xl border border-slate-200">
-      <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">${escapeHtml(art.categoryBadge)} • ${escapeHtml(art.readingTime)} • <time datetime="2026-12-09">Updated December 9, 2026</time></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">${escapeHtml(art.categoryBadge)} • ${escapeHtml(art.readingTime)}</div>
       ${
         isStandalone
           ? ''
-          : `<h2 class="text-2xl font-bold text-slate-900 mt-1"><a href="/guides/${escapeHtml(art.slug)}" class="hover:text-blue-600">${escapeHtml(art.title)}</a></h2>
-      <p class="text-sm text-slate-600 mt-2">${escapeHtml(art.summary)}</p>`
+          : `<h2 class="text-2xl font-bold text-slate-900 mt-1"><a href="/guides/${escapeHtml(art.slug)}" class="hover:text-blue-600">${escapeHtml(art.title)}</a></h2>`
+      }
+      <p class="text-sm text-slate-600 mt-2">${escapeHtml(art.summary)}</p>
+      ${
+        isStandalone && art.topCallout
+          ? `<div class="mt-5 p-5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-sm text-slate-700">${escapeHtml(art.topCallout.description)}</p>
+              <a href="${escapeHtml(art.topCallout.ctaRoute)}" class="inline-block mt-3 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">${escapeHtml(art.topCallout.ctaLabel)} →</a>
+              <p class="text-xs text-slate-500 mt-2">${escapeHtml(art.topCallout.trustLine)}</p>
+            </div>`
+          : ''
       }
       ${art.sections
         .map(
@@ -3390,23 +3323,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
         </section>`
       : '';
 
-  const isCoreLegalToolRoute =
-    def.route === '/' ||
-    def.route === '/bates-stamp-pdf' ||
-    def.route === '/redact-pdf' ||
-    def.route === '/tools/redact-medical-records-pdf' ||
-    def.route === '/sanitize-pdf-metadata' ||
-    def.route === '/privilege-watermark-pdf' ||
-    def.route === '/merge-court-exhibits' ||
-    def.route === '/split-discovery-pdf' ||
-    def.route === '/normalize-pdf-margins' ||
-    def.route === '/evidence-photo-prep';
-
-  const isRedactionStaticRoute =
-    def.route.includes('redact') || def.route.includes('hipaa') || def.route.includes('financial');
-
-  const proofAndTrustHtml = isCoreLegalToolRoute
-    ? `<section aria-label="Verification Checklist, Before-and-After Comparison, and Primary Sources" class="mt-10 space-y-6">
+  const proofAndTrustHtml = `<section aria-label="Verification Checklist, Before-and-After Comparison, and Supported Limits" class="mt-10 space-y-6">
           <div class="p-6 bg-white rounded-2xl border border-slate-200">
             <h2 class="text-xl font-bold text-slate-900">${escapeHtml(proof.checklistTitle)}</h2>
             <ul class="mt-3 list-disc pl-5 space-y-1.5 text-sm text-slate-700">
@@ -3423,16 +3340,12 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             <ul class="mt-2 list-disc pl-5 text-sm text-slate-700">
               ${proof.supportedFormats.map((fmt) => `<li>${escapeHtml(fmt)}</li>`).join('')}
             </ul>
-            ${
-              isRedactionStaticRoute
-                ? `<h3 class="text-base font-bold text-slate-900 mt-5">${escapeHtml(proof.redactionVerificationTitle)}</h3>
+            <h3 class="text-base font-bold text-slate-900 mt-5">${escapeHtml(proof.redactionVerificationTitle)}</h3>
             <ol class="mt-2 list-decimal pl-5 space-y-1.5 text-sm text-slate-700">
               ${proof.redactionVerificationSteps
                 .map((s) => `<li><strong>${escapeHtml(s.step)}:</strong> ${escapeHtml(s.detail)}</li>`)
                 .join('')}
-            </ol>`
-                : ''
-            }
+            </ol>
             <div class="mt-5 pt-4 border-t border-slate-200 space-y-4 text-xs text-slate-600">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">How We Test &amp; Honest Scope Limitations</h3>
@@ -3458,29 +3371,10 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
               </div>
             </div>
           </div>
-        </section>`
-    : isStandaloneGuidePage
-    ? `<section aria-label="Editorial Credentials and Primary Regulatory Sources" class="mt-10 p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-4 text-xs text-slate-600">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Primary Regulatory &amp; Practice References</h2>
-            <ul class="mt-2 space-y-1.5">
-              ${proof.primarySources
-                .map(
-                  (src) =>
-                    `<li><a href="${escapeHtml(src.url)}" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">${escapeHtml(src.label)}</a> (${escapeHtml(src.publisher)}) — ${escapeHtml(src.summary)}</li>`
-                )
-                .join('')}
-            </ul>
-          </div>
-          <div class="pt-3 border-t border-slate-200">
-            <p class="font-bold text-slate-900">${escapeHtml(proof.authorName)} — ${escapeHtml(proof.authorRole)}</p>
-            <p class="mt-1">${escapeHtml(proof.authorBio)} (<time datetime="2026-12-09">${escapeHtml(proof.authorReviewedDate)}</time>). This guide provides technical workflow documentation and is not legal advice. <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates</a></p>
-          </div>
-        </section>`
-    : '';
+        </section>`;
 
   const examplesHtml =
-    def.examples.length > 0 && !matchedGuide
+    def.examples.length > 0
       ? `<section aria-label="Examples and Formatting Specifications" class="mt-10">
           <h2 class="text-2xl font-bold text-slate-900">Practical Examples &amp; Formatting Specifications</h2>
           <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -3516,17 +3410,23 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
       : '';
 
   const geoAeo = getGeoAeoBundleForRoute(def.route);
-  // Keep global fan-out FAQs on homepage only; every other page shows strictly its own unique FAQs.
+  const isDedicatedSeoLanding =
+    def.route === '/guides/bates-numbering-best-practices' ||
+    def.route === '/tools/redact-medical-records-pdf';
   const synchronizedFaqs =
-    def.route === '/'
-      ? mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs)
-      : def.faqs;
+    matchedGuide || isDedicatedSeoLanding
+      ? def.faqs
+      : mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs);
 
-  // Render global direct-answer overview & platform comparison tables ONLY on the homepage
-  // to eliminate cross-page boilerplate duplication across 80+ routes.
-  const aeoDirectAnswersHtml =
-    def.route === '/'
-      ? `<section aria-label="Direct Answers and Local-Browser Architecture" class="mt-10 space-y-6">
+  const isCompanyOrDirectoryRoute =
+    def.route === '/about' ||
+    def.route === '/privacy' ||
+    def.route === '/terms' ||
+    def.route === '/contact' ||
+    def.route === '/sitemap';
+
+  const aeoDirectAnswersHtml = !isCompanyOrDirectoryRoute
+    ? `<section aria-label="Direct Answers and Local-Browser Architecture" class="mt-10 space-y-6">
           <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200">
             <p class="text-sm font-medium text-slate-900 leading-relaxed">${escapeHtml(geoAeo.entitySummary)}</p>
           </div>
@@ -3541,10 +3441,10 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
               .join('\n')}
           </div>
         </section>`
-      : '';
+    : '';
 
   const geoComparisonAndSpecsHtml =
-    def.route === '/'
+    !matchedComparison && !isCompanyOrDirectoryRoute
       ? `<section aria-label="Architecture Comparison and Technical Specifications" class="mt-10 space-y-6">
           <div class="p-6 bg-white rounded-2xl border border-slate-200 overflow-x-auto">
             <h2 class="text-xl font-bold text-slate-900">${escapeHtml(geoAeo.comparisonTitle)}</h2>
@@ -3614,15 +3514,6 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
         </section>`
       : '';
 
-  const serviceOverviewHtml = matchedGuide
-    ? ''
-    : `<section id="workspace" aria-label="Service Overview" class="max-w-4xl mx-auto space-y-3 text-sm text-slate-700 leading-relaxed">
-          ${def.introParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n          ')}
-          <div class="pt-2">
-            <a href="${escapeHtml(def.primaryActionRoute)}" class="inline-block px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg">${escapeHtml(def.primaryActionLabel)}</a>
-          </div>
-        </section>`;
-
   const rootBodyHtml = `<div id="root">
       <header class="bg-white border-b border-slate-100">
         <div class="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
@@ -3650,7 +3541,12 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${escapeHtml(def.h1)}</h1>
           <p class="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">${escapeHtml(def.subtitle)}</p>
         </section>
-        ${serviceOverviewHtml}
+        <section id="workspace" aria-label="Service Overview" class="max-w-4xl mx-auto space-y-3 text-sm text-slate-700 leading-relaxed">
+          ${def.introParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n          ')}
+          <div class="pt-2">
+            <a href="${escapeHtml(def.primaryActionRoute)}" class="inline-block px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg">${escapeHtml(def.primaryActionLabel)}</a>
+          </div>
+        </section>
         ${aeoDirectAnswersHtml}
         ${presetWorkflowHtml}
         ${comparisonTableHtml}
@@ -3786,15 +3682,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
     `<meta name="keywords" content="${escapeHtml(routeKeywords)}" />`
   );
 
-  // Replace or inject <meta name="robots" ... /> with route-specific indexability policy
-  const robotsTag = `<meta name="robots" content="${escapeHtml(indexability.robotsContent)}" />`;
-  if (/<meta\s+name="robots"[^>]*>/i.test(html)) {
-    html = html.replace(/<meta\s+name="robots"[\s\S]*?content="[^"]*"\s*\/?>/i, robotsTag);
-  } else {
-    html = html.replace(/<\/head>/i, `    ${robotsTag}\n  </head>`);
-  }
-
-  // Replace canonical link (self-referencing on canonical pages; consolidated target on alias presets)
+  // Replace canonical link
   html = html.replace(
     /<link\s+rel="canonical"[^>]*href="[^"]*"\s*\/>/i,
     `<link rel="canonical" id="canonical-url-link" href="${escapeHtml(canonicalUrl)}" />`

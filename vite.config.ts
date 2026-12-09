@@ -6,7 +6,6 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 import {
   ALL_PUBLISHED_SITEMAP_ROUTES,
-  INDEXABLE_CANONICAL_SITEMAP_ROUTES,
   renderStaticRouteHtml,
 } from './src/data/seoRoutesRegistry';
 
@@ -195,8 +194,12 @@ export default defineConfig(() => {
           }
 
           // Regenerate Google-compliant UTF-8 XML sitemap (public/sitemap.xml & dist/sitemap.xml)
-          // Includes ONLY canonical, indexable routes (INDEXABLE_CANONICAL_SITEMAP_ROUTES)
-          // so overlapping noindex presets and secondary utility pages do not bloat the index.
+          // Follows Google Search Central Sitemaps docs:
+          // - Canonical absolute URLs only (https://www.legalbates.com/...)
+          // - Entity-escaped XML values
+          // - Accurate W3C <lastmod> dates reflecting last significant page updates
+          // - Omits <priority> and <changefreq> (explicitly ignored by Google)
+          // - Includes Google Image Sitemap extension (xmlns:image) for key visual diagrams
           const escapeXml = (str: string): string =>
             str
               .replace(/&/g, '&amp;')
@@ -205,7 +208,7 @@ export default defineConfig(() => {
               .replace(/"/g, '&quot;')
               .replace(/'/g, '&apos;');
 
-          const uniqueRoutes = Array.from(new Set(INDEXABLE_CANONICAL_SITEMAP_ROUTES));
+          const uniqueRoutes = Array.from(new Set(ALL_PUBLISHED_SITEMAP_ROUTES));
           const updatedTodayRoutes = new Set([
             '/',
             '/bates-stamp-pdf',

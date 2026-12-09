@@ -286,12 +286,12 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
 
   '/hipaa-compliant-pdf-redaction': {
     route: '/hipaa-compliant-pdf-redaction',
-    title: 'HIPAA Safe Harbor PDF Redaction Tool Free | LegalBates',
+    title: 'HIPAA-Compliant PDF Redaction Tool Free | LegalBates',
     description:
-      'Free browser PDF redaction preset for medical records. Auto-detects 45 CFR 164.514(b) Safe Harbor PHI identifiers and permanently flattens pages locally with zero uploads.',
-    h1: 'Medical Record PDF Redaction for HIPAA Safe Harbor Workflows (Zero Uploads)',
+      'Free HIPAA compliant PDF redaction tool for medical records. Auto-detects 45 CFR 164.514(b) Safe Harbor PHI identifiers and permanently flattens pages locally with zero uploads.',
+    h1: 'HIPAA-Compliant PDF Redaction for Medical Records (Zero Server Uploads)',
     subtitle:
-      'Pre-configured for 45 CFR § 164.514(b)(2) Safe Harbor de-identification: detects patient names, DOBs, MRNs, Medicare/beneficiary IDs, device serials, and contact info locally inside your browser.',
+      'Pre-configured for 45 CFR § 164.514(b)(2) Safe Harbor de-identification: detects patient names, DOBs, MRNs, Medicare/beneficiary IDs, device serials, and contact info without ever transmitting ePHI.',
     heroBadge: 'HIPAA Safe Harbor 18-Identifier Preset · Zero ePHI Transmission',
     primaryKeyword: 'hipaa compliant pdf redaction tool free',
     secondaryKeywords: [

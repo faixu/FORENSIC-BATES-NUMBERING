@@ -36,22 +36,7 @@ export interface BuildAsymmetricJsonLdOptions {
   howToName?: string;
   howToSteps?: SeoHowToStep[];
   featureList?: string[];
-  canonicalOverrideUrl?: string;
 }
-
-export const LEGALBATES_WEBSITE_SCHEMA: Record<string, unknown> = {
-  '@type': 'WebSite',
-  '@id': 'https://www.legalbates.com/#website',
-  url: 'https://www.legalbates.com/',
-  name: 'LegalBates',
-  alternateName: 'LegalPDFTools',
-  inLanguage: 'en-US',
-  description:
-    'Client-side browser PDF tools for sequential Bates numbering, 300-DPI raster redaction, and metadata sanitization without remote server uploads.',
-  publisher: {
-    '@id': 'https://www.legalbates.com/#organization',
-  },
-};
 
 export const LEGALBATES_ORGANIZATION_SCHEMA: Record<string, unknown> = {
   '@type': 'Organization',
@@ -123,12 +108,9 @@ export function buildCanonicalUrl(rawRoute: string): string {
 export function buildAsymmetricJsonLdGraph(
   options: BuildAsymmetricJsonLdOptions
 ): Record<string, unknown> {
-  const canonicalUrl = options.canonicalOverrideUrl || buildCanonicalUrl(options.route);
+  const canonicalUrl = buildCanonicalUrl(options.route);
   const keywordsStr = options.keywords.filter(Boolean).join(', ');
-  const graph: Array<Record<string, unknown>> = [
-    LEGALBATES_ORGANIZATION_SCHEMA,
-    LEGALBATES_WEBSITE_SCHEMA,
-  ];
+  const graph: Array<Record<string, unknown>> = [LEGALBATES_ORGANIZATION_SCHEMA];
 
   if (options.breadcrumbItems && options.breadcrumbItems.length > 0) {
     graph.push({
@@ -196,7 +178,7 @@ export function buildAsymmetricJsonLdGraph(
       url: canonicalUrl,
       dateModified: '2026-12-09',
       isPartOf: {
-        '@id': 'https://www.legalbates.com/#website',
+        '@id': 'https://www.legalbates.com/#organization',
       },
       publisher: {
         '@id': 'https://www.legalbates.com/#organization',

@@ -76,7 +76,7 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
   {
     id: 'bates-and-core-legal',
     title: 'Bates Numbering & Core Legal Tools',
-    description: 'Discovery-ready sequential numbering, exhibit assembly, and courtroom formatting executed locally in your browser.',
+    description: 'FRCP-compliant numbering, exhibit assembly, and courtroom formatting executed locally in your browser.',
     icon: 'scale',
     links: [
       { label: 'LegalBates Home Workspace', route: '/' },
@@ -98,7 +98,7 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
     links: [
       { label: 'Bates Stamp Court Exhibits (EXH-0001)', route: '/bates-stamp-court-exhibits' },
       { label: 'Permanent SSN & PII Redaction (Offline)', route: '/redact-ssn-pii-pdf' },
-      { label: 'HIPAA Safe Harbor PDF Redaction Preset', route: '/hipaa-compliant-pdf-redaction' },
+      { label: 'HIPAA-Compliant PDF Redaction (Safe Harbor)', route: '/hipaa-compliant-pdf-redaction' },
       { label: 'Redact medical records in PDF', route: '/tools/redact-medical-records-pdf' },
       { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
       { label: 'Court Exhibits Practice Workflow', route: '/court-exhibits' },

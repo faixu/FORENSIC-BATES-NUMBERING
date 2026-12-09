@@ -694,7 +694,7 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
     },
     '/hipaa-compliant-pdf-redaction': {
       category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
-      label: 'HIPAA Safe Harbor PDF Redaction',
+      label: 'HIPAA-Compliant PDF Redaction',
     },
     '/remove-pdf-metadata-before-filing': {
       category: { label: 'Discovery & Redaction', route: '/sanitize-pdf-metadata' },
