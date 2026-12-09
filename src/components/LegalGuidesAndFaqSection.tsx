@@ -168,13 +168,13 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Run automated regex scans for SSNs, Aadhaar numbers, bank routing/IBAN codes, and
-                HIPAA Safe Harbor 18 identifiers, or resize photographic exhibits in the{' '}
+                HIPAA Safe Harbor 18 identifiers, or format photographic exhibits in the{' '}
                 <a
-                  href="/image-resizer"
-                  onClick={(e) => handleInternalLinkClick(e, '/image-resizer')}
+                  href="/evidence-photo-prep"
+                  onClick={(e) => handleInternalLinkClick(e, '/evidence-photo-prep')}
                   className="font-semibold text-[#2563EB] hover:underline"
                 >
-                  Image Resizer &amp; Compressor
+                  Evidence Photo EXIF Stripper &amp; Sheet Builder
                 </a>
                 .
               </p>
@@ -309,7 +309,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             >
               <div>
                 <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
-                  <span>Forensic Privacy • FRCP 5.2</span>
+                  <span>Document Privacy • FRCP 5.2</span>
                   <span className="text-slate-400">6 min read</span>
                 </div>
                 <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1 transition-colors">
@@ -317,7 +317,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
                 </div>
                 <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
                   See why cosmetic black boxes leave SSNs and HIPAA 18 identifiers copy-pasteable
-                  and how 300-DPI raster flattening removes hidden text permanently.
+                  and how 300-DPI raster flattening removes hidden text permanently (producing non-searchable PDFs—re-run OCR via our OCR PDF tool if selectable text is needed).
                 </p>
               </div>
               <span className="text-xs font-semibold text-[#2563EB] group-hover:underline">
@@ -412,12 +412,68 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
         </div>
       </div>
 
+      {/* Authoritative Statutory & Regulatory Primary Sources */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-3">
+        <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+          Authoritative Statutory &amp; Regulatory Primary Sources
+        </div>
+        <p className="text-xs text-slate-600 leading-relaxed">
+          LegalBates provides client-side PDF processing utilities and does not offer legal advice. Consult primary statutory texts and regulatory guidance for discovery and redaction obligations:
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <a
+            href="https://www.law.cornell.edu/rules/frcp/rule_34"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-3 rounded-xl bg-[#F9F9F8] border border-slate-200 hover:border-[#2563EB] transition-colors block"
+          >
+            <span className="font-bold text-[#0F172A] block">FRCP Rule 34 (Cornell LII) ↗</span>
+            <span className="text-[11px] text-slate-600 mt-0.5 block">
+              Producing Documents, Electronically Stored Information, and Tangible Things
+            </span>
+          </a>
+          <a
+            href="https://www.law.cornell.edu/rules/frcp/rule_5.2"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-3 rounded-xl bg-[#F9F9F8] border border-slate-200 hover:border-[#2563EB] transition-colors block"
+          >
+            <span className="font-bold text-[#0F172A] block">FRCP Rule 5.2 (Cornell LII) ↗</span>
+            <span className="text-[11px] text-slate-600 mt-0.5 block">
+              Privacy Protection For Filings Made with the Court (SSNs, Tin, Birthdates)
+            </span>
+          </a>
+          <a
+            href="https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-3 rounded-xl bg-[#F9F9F8] border border-slate-200 hover:border-[#2563EB] transition-colors block"
+          >
+            <span className="font-bold text-[#0F172A] block">45 CFR § 164.514(b) (HHS.gov) ↗</span>
+            <span className="text-[11px] text-slate-600 mt-0.5 block">
+              HIPAA Privacy Rule Safe Harbor De-Identification (18 PHI Identifiers)
+            </span>
+          </a>
+          <a
+            href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_6_confidentiality_of_information/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-3 rounded-xl bg-[#F9F9F8] border border-slate-200 hover:border-[#2563EB] transition-colors block"
+          >
+            <span className="font-bold text-[#0F172A] block">ABA Model Rule 1.6(c) (ABA) ↗</span>
+            <span className="text-[11px] text-slate-600 mt-0.5 block">
+              Confidentiality of Information &amp; Reasonable Safeguards Against Disclosure
+            </span>
+          </a>
+        </div>
+      </div>
+
       {/* Contextual Related Tools & Full Categorized Internal Linking Directory */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-2xs">
         <RelatedToolsInternalLinks
           route={currentRoute}
           onNavigate={onNavigateToRoute}
-          heading="Featured Legal, PDF & Image Utilities"
+          heading="Featured Legal Discovery & Client-Side PDF Utilities"
         />
       </div>
     </section>

@@ -7,8 +7,7 @@
  */
 
 import React from 'react';
-import { ArrowRight, BookOpen, FileText, Image as ImageIcon, Layers, Scale, ShieldCheck } from 'lucide-react';
-import { IMAGE_TOOLS_DEFINITIONS, IMAGE_TOOL_ROUTES } from '../data/imageToolsRegistry';
+import { ArrowRight, BookOpen, FileText, Layers, Scale, ShieldCheck } from 'lucide-react';
 import { PDF_IMAGE_TOOLS_SEO_REGISTRY, type PdfImageToolRoute } from '../utils/pdfImageUtilities';
 import { GUIDE_HUB_ARTICLES } from '../data/seoRoutesRegistry';
 
@@ -26,7 +25,7 @@ interface DirectoryGroup {
   id: string;
   title: string;
   description: string;
-  icon: 'scale' | 'shield' | 'layers' | 'file' | 'image' | 'book';
+  icon: 'scale' | 'shield' | 'layers' | 'file' | 'book';
   links: DirectoryLink[];
 }
 
@@ -52,8 +51,6 @@ const PDF_ORGANIZE_AND_CONVERT_ROUTES: PdfImageToolRoute[] = [
   '/pdf-to-pdfa',
   '/pdf-to-markdown',
   '/resize-pdf',
-  '/image-resizer',
-  '/png-to-jpg',
   '/images-to-pdf',
 ];
 
@@ -68,7 +65,6 @@ const PDF_EDIT_AND_SECURITY_ROUTES: PdfImageToolRoute[] = [
   '/unlock-pdf',
   '/protect-pdf',
   '/compare-pdf',
-  '/ai-pdf-summarizer',
   '/translate-pdf',
 ];
 
@@ -76,18 +72,23 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
   {
     id: 'bates-and-core-legal',
     title: 'Bates Numbering & Core Legal Tools',
-    description: 'Discovery-ready sequential numbering, exhibit assembly, and courtroom formatting executed locally in your browser.',
+    description: 'Discovery-ready sequential numbering, permanent raster redaction, exhibit assembly, and metadata scrubbing executed locally in your browser.',
     icon: 'scale',
     links: [
       { label: 'LegalBates Home Workspace', route: '/' },
+      { label: 'Free Bates Numbering & Bates Stamping Tool', route: '/bates-numbering' },
       { label: 'Bates Stamp PDF', route: '/bates-stamp-pdf' },
-      { label: 'Permanent PDF Redaction (300 DPI)', route: '/redact-pdf' },
-      { label: 'Metadata & XMP Sanitizer', route: '/sanitize-pdf-metadata' },
+      { label: 'Redact PDF Free Online (Permanent Burn-In)', route: '/redact-pdf' },
+      { label: 'Redact Text in PDF Permanently (SSNs & PII)', route: '/redact-text-in-pdf' },
+      { label: 'Strip PDF Metadata & XMP Data', route: '/strip-pdf-metadata' },
+      { label: 'PDF Metadata & XMP Sanitizer', route: '/sanitize-pdf-metadata' },
+      { label: 'PDF Exhibit Sticker & Court Stamp Tool', route: '/exhibit-sticker-pdf' },
       { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf' },
       { label: 'Court Exhibit Merger & Slip-Sheets', route: '/merge-court-exhibits' },
       { label: 'Split Discovery PDF by Bates Range', route: '/split-discovery-pdf' },
       { label: 'Normalize PDF Margins (US Letter)', route: '/normalize-pdf-margins' },
       { label: 'Evidence Photo Prep & EXIF Stripper', route: '/evidence-photo-prep' },
+      { label: 'OCR PDF (Make Redacted & Scanned PDFs Searchable)', route: '/ocr-pdf' },
     ],
   },
   {
@@ -122,25 +123,12 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
   {
     id: 'pdf-edit-security',
     title: 'PDF Editing, Signing & Security',
-    description: 'Annotate, sign, flatten forms, protect, compare, and summarize PDFs directly inside browser memory.',
+    description: 'Annotate, sign, flatten forms, protect, compare, and inspect PDFs directly inside browser memory.',
     icon: 'file',
     links: PDF_EDIT_AND_SECURITY_ROUTES.map((r) => ({
       label: PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle,
       route: r,
     })),
-  },
-  {
-    id: 'image-tools',
-    title: 'Client-Side Image Tools',
-    description: 'Resize, compress, crop, convert, watermark, and blur faces on photographs completely offline.',
-    icon: 'image',
-    links: [
-      { label: 'Image Resizer (Evidence Photo Prep)', route: '/image-resizer' },
-      ...IMAGE_TOOLS_DEFINITIONS.map((tool) => ({
-        label: tool.navLabel,
-        route: tool.route,
-      })),
-    ],
   },
   {
     id: 'guides-and-comparisons',
@@ -178,8 +166,6 @@ function renderGroupIcon(icon: DirectoryGroup['icon']) {
       return <Layers className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
     case 'file':
       return <FileText className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
-    case 'image':
-      return <ImageIcon className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
     case 'book':
       return <BookOpen className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
   }
@@ -204,14 +190,14 @@ export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({ onNavigateToRo
     >
       <div className="text-center max-w-3xl mx-auto">
         <span className="inline-block text-xs font-semibold uppercase tracking-wider text-[#2563EB] mb-2">
-          Complete Site Directory • 85 Indexable Routes
+          Complete Legal Site Directory
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
-          All Legal, PDF &amp; Image Tools — HTML Sitemap
+          All Legal &amp; PDF Tools — HTML Sitemap
         </h1>
         <p className="text-sm sm:text-base text-[#475569] mt-3 leading-relaxed">
-          Browse every client-side Bates numbering utility, 300-DPI redaction workflow, metadata
-          sanitizer, PDF converter, image editor, vendor comparison, and legal practice guide on
+          Browse every client-side Bates numbering utility, permanent raster redaction workflow,
+          metadata sanitizer, OCR PDF tool, vendor comparison, and legal practice guide on
           LegalBates.
         </p>
       </div>

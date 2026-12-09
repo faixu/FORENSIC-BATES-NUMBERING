@@ -260,25 +260,49 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
         'Repair corrupted PDF files online with zero uploads. Fix damaged PDF files in your browser and rebuild broken PDF cross-reference tables locally.',
     }
   ),
-  '/ocr-pdf': makeSeoEntry(
-    '/ocr-pdf',
-    'OPTIMIZE & REPAIR',
-    'OCR PDF',
-    'Extract searchable text & build OCR text layer',
-    'OCR PDF Online Free No Upload — Make Scanned PDFs Searchable',
-    'Extract text from scanned PDFs and make scanned PDFs searchable directly in your browser with downloadable searchable PDF and TXT export.',
-    'Inspect & Edit Recognized Text',
-    'Review the extracted page text in the live editor and choose Searchable PDF or .TXT transcript output.',
-    'Can I download both a searchable PDF and the raw extracted text?',
-    'Yes. You can export a rebuilt searchable PDF with clean text pages or download the full plain-text (.txt) transcript.',
-    {
-      primaryKeyword: 'ocr pdf online free no upload',
-      secondaryKeywords: ['make scanned pdf searchable in browser', 'extract text from scanned pdf'],
-      metaTitle: 'OCR PDF Free Offline — Searchable Scanned PDF | LegalBates',
-      metaDescription:
-        'OCR PDF online free with no upload. Make scanned PDFs searchable in your browser and extract editable text from scanned PDFs locally with zero server retention.',
-    }
-  ),
+  '/ocr-pdf': {
+    ...makeSeoEntry(
+      '/ocr-pdf',
+      'OPTIMIZE & REPAIR',
+      'OCR PDF',
+      'Extract searchable text & build OCR text layer',
+      'OCR PDF Online Free No Upload — Make Scanned PDFs Searchable',
+      'Extract text from scanned or raster-redacted PDFs and make PDFs searchable directly in your browser with downloadable searchable PDF and TXT export.',
+      'Inspect & Edit Recognized Text',
+      'Review the extracted page text in the live editor and choose Searchable PDF or .TXT transcript output.',
+      'Can I download both a searchable PDF and the raw extracted text?',
+      'Yes. You can export a rebuilt searchable PDF with clean text pages or download the full plain-text (.txt) transcript.',
+      {
+        primaryKeyword: 'ocr pdf online free no upload',
+        secondaryKeywords: ['make scanned pdf searchable in browser', 'extract text from scanned pdf'],
+        metaTitle: 'OCR PDF Free Offline — Searchable Scanned PDF | LegalBates',
+        metaDescription:
+          'OCR PDF online free with no upload. Make scanned or redacted PDFs searchable in your browser and extract editable text locally with zero retention.',
+      }
+    ),
+    faqs: [
+      {
+        question: 'Can I download both a searchable PDF and the raw extracted text?',
+        answer:
+          'Yes. You can export a rebuilt searchable PDF with clean text pages or download the full plain-text (.txt) transcript.',
+      },
+      {
+        question: 'Are my files uploaded to a server when using OCR PDF?',
+        answer:
+          'No. Every operation runs 100% inside your web browser using local WebAssembly and HTML5 Canvas, ensuring strict client confidentiality and zero server retention.',
+      },
+      {
+        question: 'Can I use OCR PDF to restore searchable text after permanent raster redaction?',
+        answer:
+          'Yes. Because permanent raster redaction flattens pages into high-DPI images to destroy underlying sensitive text, running OCR PDF afterward rebuilds a fresh text layer strictly from the remaining visible, unredacted characters.',
+      },
+      {
+        question: 'Will OCR recover text hidden behind solid black redaction boxes?',
+        answer:
+          'No. Solid #000000 burned-in pixels contain no character strokes for OCR to read, so only visible unredacted text becomes selectable while redacted zones remain blank.',
+      },
+    ],
+  },
   '/jpg-to-pdf': makeSeoEntry(
     '/jpg-to-pdf',
     'CONVERT TO PDF',
@@ -678,42 +702,23 @@ export const PDF_IMAGE_TOOLS_SEO_REGISTRY: Record<PdfImageToolRoute, PdfImageToo
         'Compare two PDFs visually and by text locally with zero uploads. Run a private PDF diff checker, highlight differences between PDFs, and export a redline report.',
     }
   ),
-  '/ai-pdf-summarizer': makeSeoEntry(
-    '/ai-pdf-summarizer',
-    'SECURITY & PDF INTELLIGENCE',
-    'AI Summarizer',
-    'Offline key-sentence & heading outline extraction',
-    'AI PDF Summarizer Private — Summarize Long Legal PDFs Locally',
-    'Summarize long contracts, briefs, and legal PDFs 100% locally in your browser using deterministic TF-IDF key-point extraction with zero server uploads.',
-    'Choose Summary Length & Focus',
-    'Select Brief (3 Key Points), Standard (5 Key Points), or Comprehensive (8 Key Points) and export as PDF or Markdown.',
-    'Does the PDF Summarizer send my confidential document to external AI servers?',
-    'No. By default, our extractive engine runs 100% offline in your browser using deterministic TF-IDF sentence scoring and heading detection.',
-    {
-      primaryKeyword: 'ai pdf summarizer private',
-      secondaryKeywords: ['summarize long legal pdf locally', 'extract key points from pdf'],
-      metaTitle: 'Private AI PDF Summarizer — Local Summaries | LegalBates',
-      metaDescription:
-        'Private AI PDF summarizer running 100% locally in your browser. Summarize long legal PDFs and extract key points and headings without uploading confidential files.',
-    }
-  ),
   '/translate-pdf': makeSeoEntry(
     '/translate-pdf',
     'SECURITY & PDF INTELLIGENCE',
     'Translate PDF',
-    'Multi-language document translation & PDF export',
-    'Translate PDF Document Online — Multilingual Legal PDF Translator',
-    'Translate PDF headings, clauses, and text into Spanish, French, German, Hindi, or Portuguese while preserving structured document export locally.',
+    'Offline legal glossary term translation & PDF export',
+    'Translate PDF Document Locally — Offline Legal Term Translator',
+    'Translate common legal headings and terms into Spanish, French, German, Hindi, or Portuguese locally in your browser using an offline legal glossary with zero external API uploads.',
     'Select Target Language & Preview Translation',
-    'Choose your target language, inspect or refine the translated text page-by-page, and download a formatted Translated PDF or Markdown file.',
-    'Can I edit the translated text before exporting the final PDF?',
-    'Yes. The live translation preview is fully editable so you can fine-tune any specialized terms before clicking "Export Translated PDF".',
+    'Choose your target language, inspect or refine the translated text page-by-page, and download a formatted Translated PDF.',
+    'Does Translate PDF send my document text to an external translation API?',
+    'No. Translate PDF runs strictly offline using a built-in legal terminology glossary inside your browser so document text never leaves your device; you can edit any paragraph before exporting.',
     {
       primaryKeyword: 'translate pdf document online',
-      secondaryKeywords: ['translate legal pdf preserving text', 'multilingual pdf translator'],
-      metaTitle: 'Translate PDF Locally — Private Translator | LegalBates',
+      secondaryKeywords: ['translate legal pdf locally', 'offline legal pdf translator'],
+      metaTitle: 'Translate PDF — Offline Legal PDF Translator | LegalBates',
       metaDescription:
-        'Translate PDF documents online locally in your browser. Translate legal PDFs while preserving text structure into Spanish, French, German, Hindi, or Portuguese.',
+        'Translate legal PDF terms locally in your browser using an offline glossary with zero external API calls. Edit and export to Spanish or French.',
     }
   ),
   '/image-resizer': makeSeoEntry(
@@ -1949,64 +1954,6 @@ export function compareTwoPdfPageTexts(
     removedCount,
     unchangedCount,
     diffLines,
-  };
-}
-
-/**
- * 100% Offline Extractive PDF Summarizer using key-clause & TF-IDF density scoring.
- */
-export function summarizePdfTextExtractive(
-  pageTexts: string[],
-  maxBullets = 5
-): {
-  headings: string[];
-  keyBullets: string[];
-  wordCount: number;
-} {
-  const fullText = pageTexts.join('\n');
-  const words = fullText.trim().split(/\s+/).filter(Boolean);
-  const rawLines = fullText
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-
-  const headings = rawLines
-    .filter((l) => l.length >= 6 && l.length <= 90 && (l === l.toUpperCase() || /^(SECTION|EXHIBIT|ARTICLE|CASE|PART)\b/i.test(l)))
-    .slice(0, 6);
-
-  const sentences = fullText
-    .replace(/\r?\n/g, ' ')
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length >= 25);
-
-  const legalKeywords =
-    /\b(court|exhibit|agreement|shall|confidential|redaction|discovery|hipaa|plaintiff|defendant|order|stipulation|total|amount|date|pursuant)\b/gi;
-
-  const scored = sentences.map((sentence, index) => {
-    const keywordMatches = (sentence.match(legalKeywords) || []).length;
-    const numericBonus = /\d+/.test(sentence) ? 1.5 : 0;
-    const positionBonus = index < 3 ? 2 : 0;
-    return {
-      sentence,
-      index,
-      score: keywordMatches * 2.5 + numericBonus + positionBonus + Math.min(2, sentence.length / 80),
-    };
-  });
-
-  const topBullets = scored
-    .sort((a, b) => b.score - a.score)
-    .slice(0, Math.max(1, maxBullets))
-    .sort((a, b) => a.index - b.index)
-    .map((item) => item.sentence);
-
-  return {
-    headings: headings.length > 0 ? headings : ['Document Structure Overview'],
-    keyBullets:
-      topBullets.length > 0
-        ? topBullets
-        : rawLines.slice(0, Math.max(1, maxBullets)),
-    wordCount: words.length,
   };
 }
 

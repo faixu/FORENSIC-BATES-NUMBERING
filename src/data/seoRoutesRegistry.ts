@@ -129,7 +129,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     title: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules)',
     seoTitle: 'How to Add Bates Numbers to a PDF (Rules) | LegalBates',
     metaDescription:
-      'Learn what Bates numbering is, standard legal prefix and zero-padding rules, and how to add sequential Bates numbers to a PDF in 4 steps directly in your browser.',
+      'Learn what Bates numbering is, standard prefix and zero-padding rules, and how to add sequential Bates numbers to a PDF free inside your browser.',
     primaryKeyword: 'how to add bates numbers to pdf',
     secondaryKeywords: [
       'how to bates number',
@@ -253,7 +253,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     title: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper',
     seoTitle: 'Adobe Bates Numbering Alternative (Free) | LegalBates',
     metaDescription:
-      'Looking for an Adobe Bates numbering alternative? Compare Adobe Acrobat Pro vs. LegalBates and learn how to Bates stamp multiple PDFs free in your browser without Adobe.',
+      'Looking for an Adobe Bates numbering alternative? Compare Acrobat Pro vs. LegalBates and Bates stamp multiple PDFs free locally in your browser.',
     primaryKeyword: 'adobe bates numbering',
     secondaryKeywords: [
       'bates numbering adobe',
@@ -262,7 +262,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
       'how to bates stamp pdf without acrobat',
     ],
     summary:
-      'Compare Adobe Acrobat Pro Bates numbering against LegalBates’ zero-upload browser engine, and follow our step-by-step guide to batch Bates stamping PDFs on Windows, Mac, or Chromebook without paying $239+/year.',
+      'Compare Adobe Acrobat Pro Bates numbering against LegalBates’ zero-upload browser engine, and follow our step-by-step guide to batch Bates stamping PDFs on Windows, Mac, or Chromebook without paying for a paid per-seat subscription.',
     readingTime: '5 min read',
     topCallout: {
       eyebrow: 'No Desktop License Required',
@@ -294,14 +294,14 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
       {
         heading: 'How Adobe Bates Numbering Works vs. Browser-Based Stamping',
         paragraphs: [
-          'For years, legal teams assumed that Bates numbering required an expensive Adobe Acrobat Pro desktop license. In Adobe Acrobat Pro, applying Bates stamps requires navigating a multi-step menu tree (All Tools → Organize Pages → More → Bates Numbering → Add), selecting files, configuring output folders, and separately running Sanitize Document and Apply Redactions. If you are a solo practitioner, contract paralegal, or working on a Mac, Windows laptop, or Chromebook without an active Creative Cloud subscription, Acrobat blocks Bates numbering behind a $239+/year paywall.',
+          'For years, legal teams assumed that Bates numbering required an expensive Adobe Acrobat Pro desktop license. In Adobe Acrobat Pro, applying Bates stamps requires navigating a multi-step menu tree (All Tools → Organize Pages → More → Bates Numbering → Add), selecting files, configuring output folders, and separately running Sanitize Document and Apply Redactions. If you are a solo practitioner, contract paralegal, or working on a Mac, Windows laptop, or Chromebook without an active Creative Cloud subscription, Acrobat locks Bates numbering behind a paid per-seat subscription.',
           'LegalBates replaces that workflow with a dedicated browser-native WebAssembly engine built specifically for litigation teams. Your files stay completely on your local device—just like desktop software—while bundling sequential Bates numbering, 300-DPI permanent redaction, and Document Info / XMP metadata sanitization into one clean workspace:',
         ],
         table: {
           caption: 'Adobe Acrobat Pro vs. LegalBates Browser Bates Stamper Comparison',
           headers: ['Feature / Requirement', 'Adobe Acrobat Pro', 'LegalBates (Browser Engine)'],
           rows: [
-            ['Annual Cost & Licensing', '$239+/yr subscription per seat', 'Free forever — no signup or license key'],
+            ['Annual Cost & Licensing', 'Paid per-seat subscription', 'Free browser-based — no signup or license key'],
             ['Installation & OS Support', 'Large desktop install (Windows / macOS only)', 'Instant browser launch (Windows, Mac, Chromebook, Linux)'],
             ['File Privacy & Data Flow', 'Local desktop (optional Document Cloud sync)', '0 uploads — 100% local WebAssembly execution in browser'],
             ['Bates Numbering Menu Path', 'Complex: Organize Pages → Header & Footer → Bates Numbering', 'Immediate live preview with Prefix, Start #, Padding & 6 margin zones'],
@@ -348,7 +348,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
       },
     ],
     keyTakeaway:
-      'You do not need a $239+/year Adobe Acrobat Pro license to run litigation-grade Bates numbering. LegalBates executes batch Bates stamping, margin normalization, 300-DPI redaction, and XMP metadata removal locally in your browser at zero cost.',
+      'You do not need a paid Adobe Acrobat Pro per-seat subscription to run litigation-grade Bates numbering. LegalBates executes batch Bates stamping, margin normalization, 300-DPI redaction, and XMP metadata removal locally in your browser as a free browser-based tool.',
     faqs: [
       {
         question: 'Can I add Bates numbers to a PDF without Adobe Acrobat Pro?',
@@ -375,11 +375,11 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
   {
     id: 'why-black-boxes-fail-pdf-redaction',
     slug: 'why-black-boxes-fail-pdf-redaction',
-    categoryBadge: 'Forensic Privacy • FRCP 5.2 & 300-DPI Guide',
+    categoryBadge: 'Document Privacy • FRCP 5.2 & 300-DPI Guide',
     title: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide)',
     seoTitle: 'Why Black Boxes Fail PDF Redaction (FRCP 5.2) | LegalBates',
     metaDescription:
-      'Learn why drawing black boxes fails in PDF redaction, FRCP Rule 5.2 and HIPAA Safe Harbor 18 identifier rules, and how to permanently redact a PDF at 300 DPI so text cannot be copied.',
+      'Learn why black boxes fail in PDF redaction, FRCP 5.2 and HIPAA Safe Harbor rules, and how to permanently burn in redactions so text cannot be copied.',
     primaryKeyword: 'why black box redaction fails in pdf',
     secondaryKeywords: [
       'frcp rule 5.2 redaction requirements',
@@ -442,25 +442,31 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
         checklist: [
           'FRCP Rule 5.2(a): Redact SSNs, TINs, birth dates, minor names, and bank/financial account numbers before CM/ECF e-filing.',
           'HIPAA Safe Harbor (45 CFR § 164.514(b)): Scrub all 18 PHI identifiers including MRNs, dates, phone numbers, and beneficiary IDs.',
-          'Zero-Upload Browser Processing: Keep privileged discovery and PHI inside local browser memory so no third-party BAA is needed.',
+          'Zero-Upload Browser Processing: Keep sensitive discovery and PHI inside local browser memory during preparation rather than uploading raw files to external web servers.',
         ],
       },
       {
         heading: 'How to Permanently Redact a PDF So Text Cannot Be Copied',
         paragraphs: [
-          'To guarantee that redacted information is forensically unrecoverable, burn opaque black boxes directly into a high-resolution rasterized page image, discard the vector text stream, and purge hidden XMP metadata before exporting:',
+          'To help teams comply with redaction requirements under FRCP Rule 5.2, GDPR, and HIPAA, burn opaque black boxes directly into a high-resolution rasterized page image, discard the vector text stream, and purge hidden XMP metadata before exporting—and always verify redacted files before filing:',
+          'Important Raster Trade-Off: Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf).',
         ],
         checklist: [
           'Step 1 — Load Your PDF Locally in /redact-pdf: Drop your court filing, financial ledger, or medical chart (up to 50MB) into browser memory with zero network uploads.',
           'Step 2 — Run Automated PII / HIPAA Scans & Manual Boxes: Stage automated regex matches for SSNs, bank accounts, and HIPAA 18 identifiers, then drag manual boxes over signatures, marginalia, or headers.',
           'Step 3 — Export with 300-DPI Raster Flattening & XMP Purge: LegalBates renders each redacted page onto an offscreen 300-DPI canvas, burns solid black pixels over every zone, removes the text layer, and strips Document Info and XMP XML metadata.',
-          'Step 4 — Run the 3-Point Verification Test: Open the exported PDF, test Ctrl+A copy-paste into Notepad, search (Ctrl+F) for the redacted SSN or name, and check File → Properties to confirm 0 exposed fields.',
+          'Step 4 — Run the 3-Point Verification Test (and Optional OCR): Open the exported PDF, test Ctrl+A copy-paste into Notepad, search (Ctrl+F) for the redacted SSN or name, and check File → Properties. If your court requires searchable text on the remaining unredacted content, re-run OCR via /ocr-pdf.',
         ],
         inlineLinks: [
           {
             label: 'Permanent PDF Redaction Tool (300 DPI)',
             route: '/redact-pdf',
             context: 'Auto-scan PII & HIPAA PHI and flatten pages at 300 DPI locally.',
+          },
+          {
+            label: 'OCR PDF Tool (Re-Add Searchable Text After Redaction)',
+            route: '/ocr-pdf',
+            context: 'Need selectable text after redaction? Re-run OCR on your flattened PDF locally.',
           },
           {
             label: 'Remove PDF Metadata & Hidden XMP Data',
@@ -503,7 +509,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     seoTitle:
       'Client-Side Bates vs. Cloud E-Discovery | LegalBates',
     metaDescription:
-      'Compare zero-upload client-side PDF Bates stamping and redaction against cloud e-discovery platforms like Logikcull and Everlaw. Cut litigation support costs while maintaining ABA Rule 1.6 confidentiality.',
+      'Compare client-side PDF Bates stamping and redaction vs. Logikcull and Everlaw. Cut litigation support costs while keeping client files local.',
     primaryKeyword: 'bates stamping software for law firms',
     secondaryKeywords: [
       'e discovery software for small law firms',
@@ -520,7 +526,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
         'Need Bates stamping software for law firms without paying monthly per-GB cloud hosting fees? Stamp sequential Bates numbers, flatten 300-DPI redactions, and strip XMP metadata locally in your browser.',
       ctaLabel: 'Launch Free Zero-Upload Bates & Redaction Suite',
       ctaRoute: '/bates-stamp-pdf',
-      trustLine: 'Up to 50MB • $0 per-GB hosting • ABA Rule 1.6 local browser processing',
+      trustLine: 'Up to 50MB • Free browser-based • Local browser processing',
     },
     primaryToolLink: {
       anchorText: 'Open Bates Stamp PDF Workspace',
@@ -545,7 +551,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
         heading: 'The Small Law Firm E-Discovery Cost & Complexity Gap',
         paragraphs: [
           'Enterprise cloud e-discovery platforms such as Logikcull, Everlaw, DISCO, and Relativity were engineered for massive multi-gigabyte corporate litigation involving hundreds of custodians and teams of contract document reviewers. Yet solo attorneys, litigation boutiques, family law practices, and small-to-midsize firms frequently discover that 85% of their day-to-day litigation support tasks are far more focused: applying sequential Bates numbers to client PDFs, permanently redacting Social Security Numbers and bank statements, stripping hidden author metadata, and assembling motion exhibit binders with slip-sheets.',
-          'Paying $250 to $1,000+ per matter—or recurring per-GB monthly cloud hosting fees—just to Bates stamp a 180-page discovery production or redact medical records rapidly erodes flat-fee margins and drives up client disbursements. Modern WebAssembly browser engines bridge this gap by giving small law firms dedicated litigation support software that executes locally on their own workstation at zero recurring cost.',
+          'Paying enterprise per-matter or per-GB monthly cloud hosting fees just to Bates stamp a 180-page discovery production or redact medical records rapidly erodes flat-fee margins and drives up client disbursements. Modern WebAssembly browser engines bridge this gap by giving small law firms dedicated litigation support software that executes locally on their own workstation as a free browser-based tool.',
         ],
       },
       {
@@ -564,8 +570,8 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
           rows: [
             [
               'Pricing & Hosting Model',
-              '$0 forever — no per-GB hosting, per-matter minimums, or seat licenses',
-              '$250–$600+/mo per matter or per-GB ingestion & hosting subscriptions',
+              'Free browser-based — no per-GB hosting, per-matter minimums, or seat licenses',
+              'Enterprise per-GB / seat pricing and hosted matter subscriptions',
             ],
             [
               'ABA Rule 1.6 & Client Data Flow',
@@ -604,12 +610,12 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
         heading: 'ABA Model Rule 1.6 Confidentiality & Zero-Upload Data Sovereignty',
         paragraphs: [
           'Under ABA Model Rule 1.6(c), attorneys have an affirmative ethical duty to make reasonable efforts to prevent the inadvertent or unauthorized disclosure of information relating to the representation of a client. Whenever a firm uploads sensitive settlement ledgers, mental health records, tax returns, or trade secrets to a cloud e-discovery vendor or generic online PDF website, that firm expands its third-party vendor risk surface and must monitor cloud data retention policies, sub-processors, and breach notification clauses.',
-          'Client-side litigation support software eliminates remote transmission altogether. When you open LegalBates’ permanent PDF redaction tool for legal filings or Bates stamper, WebAssembly and HTML5 Canvas parse your PDF inside your own device’s sandboxed browser memory. Zero bytes of your client’s PDF are uploaded to external servers, and closing the tab immediately releases browser memory—making client-side processing natively aligned with ABA Rule 1.6, FRCP Rule 5.2 privacy mandates, and HIPAA Safe Harbor de-identification.',
+          'Client-side litigation support software avoids remote transmission altogether. When you open LegalBates’ permanent PDF redaction tool for legal filings or Bates stamper, WebAssembly and HTML5 Canvas parse your PDF inside your own device’s sandboxed browser memory. Zero bytes of your client’s PDF are uploaded to external servers, and closing the tab releases browser memory—helping teams comply with redaction and confidentiality workflows under ABA Rule 1.6, FRCP Rule 5.2, and HIPAA Safe Harbor while always requiring human verification before filing.',
         ],
         checklist: [
-          'Zero Third-Party Retention: Eliminate waiting for cloud vendors to purge closed-matter data or paying "cold storage" archival fees.',
-          'True 300-DPI Forensic Redaction: Burn opaque black boxes into rasterized pixels and delete the underlying text stream so SSNs and PHI cannot be copy-pasted.',
-          'Automatic XMP & Revision Scrubbing: Strip hidden /Author, /Creator, /Producer, and XMP XML packets before opposing counsel ever receives the PDF.',
+          'Zero Third-Party Retention: Avoid waiting for cloud vendors to purge closed-matter data or paying "cold storage" archival fees.',
+          'True 300-DPI Raster Redaction: Burn opaque black boxes into rasterized pixels and delete the underlying text stream so SSNs and PHI cannot be copy-pasted.',
+          'Automatic XMP & Revision Scrubbing: Strip hidden /Author, /Creator, /Producer, and XMP XML packets before opposing counsel receives the PDF.',
         ],
       },
       {
@@ -618,7 +624,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
           'Smart small-firm managing partners do not treat client-side tools and cloud e-discovery software as mutually exclusive—they match the tool to the litigation budget and discovery scope:',
         ],
         checklist: [
-          'Use Client-Side Bates & Redaction (LegalBates) for: Summary judgment exhibits, family law financial disclosures, personal injury medical charts, employment disputes, solo/small-firm RFP responses, and urgent court filings where you need clean Bates stamps, slip-sheets, and 300-DPI redactions in minutes at $0 cost.',
+          'Use Client-Side Bates & Redaction (LegalBates) for: Summary judgment exhibits, family law financial disclosures, personal injury medical charts, employment disputes, solo/small-firm RFP responses, and urgent court filings where you need clean Bates stamps, slip-sheets, and 300-DPI redactions in minutes in a free browser-based workspace.',
           'Use Cloud E-Discovery (Logikcull / Everlaw) for: Massive multi-custodian corporate investigations containing 50,000+ native Outlook PST emails, Slack workspaces, deduplication across terabytes of ESI, Relativity load-file productions, and collaborative 10-reviewer coding workflows.',
           'Hybrid Small-Firm Strategy: Keep everyday Bates numbering, exhibit binder assembly, EXIF photo stripping, and FRCP 5.2 redactions completely in-house with zero-upload browser tools, and reserve paid cloud e-discovery subscriptions strictly for multi-gigabyte email discovery matters.',
         ],
@@ -692,6 +698,8 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     slug: 'how-to-bates-stamp-a-pdf-for-court-exhibits',
     categoryBadge: 'Court Exhibits & E-Filing',
     title: 'How to Bates Stamp a PDF for Court Exhibits',
+    metaDescription:
+      'Learn how legal teams format exhibit prefixes (EXHIBIT-A-0001), reserve safe margins, insert US Letter slip-sheets, and stamp PDFs locally offline.',
     primaryKeyword: 'how to bates stamp a pdf for court exhibits',
     secondaryKeywords: ['court exhibit bates prefix rules', 'exhibit slip sheets and bookmarks guide'],
     summary:
@@ -751,6 +759,8 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     slug: 'how-to-permanently-redact-ssns-and-phi-in-a-pdf',
     categoryBadge: 'Guide 02 • Forensic PII & HIPAA Redaction',
     title: 'How to Permanently Redact SSNs and PHI in a PDF',
+    metaDescription:
+      'Understand why black boxes fail forensic inspection and how 300-DPI raster flattening permanently removes SSNs, bank numbers, and HIPAA identifiers.',
     primaryKeyword: 'how to permanently redact ssns and phi in a pdf',
     secondaryKeywords: ['redact social security number medical chart pdf', '300 dpi raster redaction workflow'],
     summary:
@@ -809,6 +819,8 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     slug: 'pdf-metadata-removal-before-discovery-production',
     categoryBadge: 'Guide 03 • eDiscovery & Forensic Hygiene',
     title: 'PDF Metadata Removal Before Discovery Production',
+    metaDescription:
+      'Learn what hidden fields live in PDF Document Info and XMP catalog streams, and how to strip metadata and verify chain-of-custody before production.',
     primaryKeyword: 'pdf metadata removal before discovery production',
     secondaryKeywords: ['clean pdf document info dictionary xmp stream', 'ediscovery forensic metadata checklist'],
     summary:
@@ -869,7 +881,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     seoTitle:
       'How Client-Side PDF Redaction Works (300 DPI) | LegalBates',
     metaDescription:
-      'Technical guide explaining why black-box PDF annotations leak selectable text and how client-side HTML5 Canvas raster flattening and pdf-lib rebuild clean, unrecoverable PDFs.',
+      'Technical guide on why black-box PDF annotations leak selectable text and how HTML5 Canvas raster flattening and pdf-lib rebuild clean redactions.',
     primaryKeyword: 'how client side pdf redaction works',
     secondaryKeywords: [
       'html5 canvas pdf raster redaction',
@@ -924,16 +936,21 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
       {
         heading: '2. Inside LegalBates: 3-Stage Client-Side Canvas Flattening & pdf-lib Reconstruction',
         paragraphs: [
-          'LegalBates eliminates both text-layer leakage and cloud upload exposure by performing true destructive raster-flattening inside your browser’s local JavaScript/WebAssembly memory sandbox. Not a single page or byte ever leaves your device.',
+          'LegalBates reduces both text-layer leakage and cloud upload exposure by performing destructive raster-flattening inside your browser’s local JavaScript/WebAssembly memory sandbox so files never leave your device. Always verify redacted files before filing.',
           'Stage 1 — Local Rasterization via pdfjs-dist: When you export a redacted PDF, LegalBates decodes each redacted page locally using pdfjs-dist and paints it onto an offscreen HTML5 <canvas> element at high print resolution (200–300 DPI). This converts vector fonts, vector graphics, and embedded tables into a pure bitmap pixel grid.',
           'Stage 2 — Destructive Pixel-Buffer Masking: Each redaction rectangle (whether triggered by automated FRCP Rule 5.2 / HIPAA regex detection or manually drawn on the canvas) is filled with solid opaque #000000 pixels directly into the HTML5 Canvas 2D framebuffer, permanently overwriting the RGB values where sensitive characters used to exist.',
-          'Stage 3 — Clean PDF Reconstruction via pdf-lib & Metadata Purge: LegalBates encodes the flattened canvas image and builds a brand-new PDF page using pdf-lib. Because the new page contains zero vector text streams beneath the redacted zones, there is literally no hidden text object left in the binary file to copy, search, or extract. Finally, LegalBates clears the legacy /Info dictionary (/Author, /Creator, /Producer, /Title) and removes embedded /Metadata XMP XML streams.',
+          'Stage 3 — Clean PDF Reconstruction via pdf-lib & Metadata Purge: LegalBates encodes the flattened canvas image and builds a brand-new PDF page using pdf-lib. Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf). Finally, LegalBates clears the legacy /Info dictionary (/Author, /Creator, /Producer, /Title) and removes embedded /Metadata XMP XML streams.',
         ],
         inlineLinks: [
           {
             label: 'Permanent PDF Redaction (300 DPI)',
             route: '/redact-pdf',
             context: 'Raster-flattens Social Security Numbers and FRCP Rule 5.2 identifiers locally at 200–300 DPI.',
+          },
+          {
+            label: 'OCR PDF Tool (Restore Searchable Text After Redaction)',
+            route: '/ocr-pdf',
+            context: 'Need selectable text after redaction? Re-run OCR on your flattened PDF locally.',
           },
           {
             label: 'Redact Medical Records in PDF',
@@ -1008,6 +1025,619 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
         answer:
           'Yes. After loading any LegalBates page, open your browser’s DevTools Network tab or turn off Wi-Fi / enable Airplane Mode. You can still load, Bates-stamp, permanently redact, sanitize metadata, and export your PDF locally.',
       },
+      {
+        question: 'Does client-side raster flattening also remove hidden XMP and Document Info metadata?',
+        answer:
+          'Yes. While pdf-lib builds the new flattened PDF container, LegalBates automatically clears /Author, /Creator, /Producer, /Title, /Subject, timestamps, /PieceInfo, and XMP /Metadata XML streams.',
+      },
+    ],
+  },
+  {
+    id: 'bates-number-examples',
+    slug: 'bates-number-examples',
+    categoryBadge: 'Formatting Reference • Interactive Previewer',
+    title: 'Bates Numbering Examples & Legal Discovery Formatting Guide',
+    seoTitle: 'Bates Number Examples & Legal Format Guide | LegalBates',
+    metaDescription:
+      'Explore real Bates number examples for plaintiff, defendant, confidential, exhibit, and subpoena PDFs. Test formats live with our format previewer.',
+    primaryKeyword: 'bates number example',
+    secondaryKeywords: [
+      'bates numbering system',
+      'bates number format',
+      'sample bates numbering',
+      'bates stamped documents',
+    ],
+    summary:
+      'Use real-world litigation Bates number examples—including Plaintiff (PLTF-000001), Defendant (DEF-000001), Confidential/AEO suffixes, trial exhibits, and Rule 45 subpoenas—plus an interactive Bates Format Previewer.',
+    readingTime: '7 min read',
+    topCallout: {
+      eyebrow: 'Ready to Apply These Bates Formats Locally?',
+      description:
+        'Stamp sequential Bates numbers across single exhibits or multi-volume discovery PDFs using pdf-lib directly in your browser with zero server uploads and automatic metadata stripping.',
+      ctaLabel: 'Open Free Bates Numbering Tool',
+      ctaRoute: '/bates-numbering',
+      trustLine: 'Runs 100% locally in your browser · PLTF-000001 preset ready · Up to 50MB per PDF',
+    },
+    primaryToolLink: {
+      anchorText: 'Free Bates Numbering & Bates Stamping Tool',
+      route: '/bates-numbering',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Free Browser Alternative to Adobe Acrobat Pro',
+        route: '/guides/adobe-acrobat-redaction-bates-alternative',
+      },
+      {
+        anchorText: 'Free Online PDF Redactor (Permanent Burn-In)',
+        route: '/redact-pdf',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. Anatomy of a Standard Legal Bates Number Format',
+        paragraphs: [
+          'A Bates number (named after the 19th-century Bates automatic numbering machine) is a unique, sequential alphanumeric identifier stamped onto every individual page of a litigation production, court exhibit binder, or regulatory disclosure. Rather than relying on ambiguous internal page numbers—which reset to "Page 1" on every new email, invoice, or contract—a Bates numbering system gives attorneys, witnesses, and judges a single immutable coordinate such as PLTF-000142.',
+          'Every well-engineered Bates format consists of up to four parts: (1) a short uppercase party or matter prefix (such as PLTF-, DEF-, or ACME-), (2) a clean separator hyphen, (3) a fixed-width zero-padded sequential integer (typically 4 to 7 digits), and (4) an optional trailing confidentiality suffix (such as -CONFIDENTIAL or -AEO) when governed by a Stipulated Protective Order.',
+        ],
+      },
+      {
+        heading: '2. Standard Litigation Bates Numbering Examples Reference Table',
+        paragraphs: [
+          'Use the reference table below to select a court-recognized Bates number format designed to support standard litigation production workflows under FRCP Rule 34 (note that Rule 34 governs document production requests without mandating a single specific Bates format—always check your case ESI protocol).',
+        ],
+        table: {
+          caption: 'Standard litigation Bates number examples by party role and production volume',
+          headers: ['Litigation Scenario', 'Sample Bates Format', 'Padding', 'Placement & Notes'],
+          rows: [
+            [
+              'Plaintiff Civil Discovery',
+              'PLTF-000001 .. PLTF-001480',
+              '6 digits',
+              'Bottom-right, 32pt safe margin, Helvetica 10pt; supports up to 999,999 pages.',
+            ],
+            [
+              'Defendant Confidential Production',
+              'DEF-000001-CONFIDENTIAL',
+              '6 digits',
+              'Bottom-right or split bottom-left legend + bottom-right Bates number for protective order tiers.',
+            ],
+            [
+              'Multi-Volume Supplemental Production',
+              'VOL2-PLTF-001481 .. VOL2-PLTF-002900',
+              '6 digits',
+              'Continues sequentially from Volume 1 without restarting at 000001 so ranges never collide.',
+            ],
+            [
+              'Attorneys’ Eyes Only (AEO)',
+              'ACME-000001-AEO',
+              '6 digits',
+              'High-sensitivity trade secret or financial productions under tiered protective orders.',
+            ],
+            [
+              'Trial & Motion Exhibits',
+              'EXH-A-0001 .. EXH-A-0048',
+              '4 digits',
+              'Top-right or bottom-right Times-Roman 11pt; ideal for concise summary judgment appendices.',
+            ],
+            [
+              'Third-Party Rule 45 Subpoena',
+              'SUBP-BANK-00001 .. SUBP-BANK-00320',
+              '5 digits',
+              'Identifies the non-party custodian clearly so subpoenaed records never collide with party ranges.',
+            ],
+            [
+              'Medical Records & Lien Review',
+              'MED-000001 .. MED-000845',
+              '6 digits',
+              'Apply permanent burn-in redaction for HIPAA PHI before stamping final Bates ranges.',
+            ],
+          ],
+        },
+      },
+      {
+        heading: '3. Zero-Padding Rules, Multi-Volume Ranges & Margin Safety',
+        paragraphs: [
+          'Fixed-width zero-padding is essential in modern eDiscovery. Without leading zeros, computer file systems and review platforms sort alphanumeric strings lexicographically—placing PLTF-10 ahead of PLTF-2. By padding every sequence to 6 digits (PLTF-000001 through PLTF-999999), Bates-stamped pages sort identically across macOS Finder, Windows Explorer, Relativity, Everlaw, and court PACER filings.',
+          'When producing supplemental discovery weeks later, never restart your counter at 000001. Always check your previous Chain-of-Custody log and resume at the next unused integer (for example, starting Volume 2 at VOL2-PLTF-001481). Keep stamps inside a 32pt safe margin and use an opaque white backing box whenever stamping dense spreadsheets or scanned exhibits with dark borders.',
+        ],
+        checklist: [
+          'Never reuse or gap Bates numbers within the same party production prefix.',
+          'Avoid spaces, slashes, colons, or periods inside prefixes—use uppercase letters, digits, and hyphens only.',
+          'Keep Bates stamps in the bottom-right corner and confidentiality legends in bottom-left or bottom-center so they never overlap.',
+          'Run permanent burn-in redaction first, then apply sequential Bates numbers on the final flattened production set.',
+        ],
+        inlineLinks: [
+          {
+            label: 'Stamp PDFs Locally with /bates-numbering',
+            route: '/bates-numbering',
+            context: 'Pre-configured PLTF-000001 workspace running 100% locally in your browser via pdf-lib.',
+          },
+          {
+            label: 'History of the Bates Numbering Machine (1891 to Modern Browser Stamping)',
+            route: '/guides/bates-numbering-machine-history',
+            context: 'Learn how Edwin G. Bates’ mechanical self-advancing stamp evolved into digital eDiscovery Bates numbering.',
+          },
+          {
+            label: 'Verify PDF Redactions Before Stamping',
+            route: '/guides/how-to-check-if-pdf-is-properly-redacted',
+            context: 'Run the 4-step verification checklist before serving Bates-stamped productions.',
+          },
+        ],
+      },
+    ],
+    keyTakeaway:
+      'Consistent 6-digit zero-padded Bates prefixes (such as PLTF-000001 or DEF-000001), 32pt safe margins, and continuous multi-volume numbering prevent sorting errors and courtroom citation disputes.',
+    faqs: [
+      {
+        question: 'What is the most common Bates number format for civil litigation?',
+        answer:
+          'A 6-digit zero-padded party prefix placed in the bottom-right corner—such as PLTF-000001 for Plaintiff productions or DEF-000001 for Defendant productions—is the most widely accepted civil discovery format.',
+      },
+      {
+        question: 'How many leading zeros should I use in a Bates numbering system?',
+        answer:
+          'Use 4 digits (EXH-A-0001) for compact exhibit binders under 1,000 pages, 6 digits (PLTF-000001) for standard civil discovery up to 999,999 pages, and 7 digits (PROD-0000001) for multi-million-page enterprise productions.',
+      },
+      {
+        question: 'Where should Confidentiality or AEO designations go relative to the Bates number?',
+        answer:
+          'Most ESI protocols place the Bates number in the bottom-right margin and the Protective Order legend (CONFIDENTIAL or ATTORNEYS’ EYES ONLY) in the bottom-left or bottom-center margin, or append a concise suffix such as -CONFIDENTIAL.',
+      },
+      {
+        question: 'Should I Bates stamp a PDF before or after redacting sensitive text?',
+        answer:
+          'Always apply permanent burn-in redactions first (and verify zero hidden text remains), then apply sequential Bates numbers onto the final production copy so Bates labels stay crisp and legible.',
+      },
+      {
+        question: 'Can I stamp these Bates number formats without uploading confidential PDFs to the cloud?',
+        answer:
+          'Yes. LegalBates executes sequential Bates numbering locally inside your browser using pdf-lib and pdfjs-dist—zero document bytes are uploaded to any remote server.',
+      },
+    ],
+  },
+  {
+    id: 'adobe-acrobat-redaction-bates-alternative',
+    slug: 'adobe-acrobat-redaction-bates-alternative',
+    categoryBadge: 'Software Comparison • Adobe Acrobat Alternative',
+    title: 'Free Browser Alternative to Adobe Acrobat Pro for Bates Stamping & Redaction',
+    seoTitle: 'Adobe Acrobat Redaction & Bates Alternative | LegalBates',
+    metaDescription:
+      'Compare Adobe Acrobat Pro, Foxit, Tungsten Power PDF, and LegalBates for sequential Bates numbering, permanent burn-in redaction, and browser privacy.',
+    primaryKeyword: 'adobe acrobat redaction tool',
+    secondaryKeywords: [
+      'adobe acrobat pro redaction tool',
+      'adobe acrobat redact pdf',
+      'adobe acrobat bates numbering',
+      'adobe acrobat how to redact',
+    ],
+    summary:
+      'An objective feature and workflow comparison of desktop PDF suites (Adobe Acrobat Pro, Foxit PDF Editor Pro, Kofax/Tungsten Power PDF) versus LegalBates’s zero-install, client-side browser engine.',
+    readingTime: '8 min read',
+    topCallout: {
+      eyebrow: 'Need Immediate Bates Stamping or Permanent Redaction Without a Subscription?',
+      description:
+        'Skip desktop installers, license keys, and buried Organize Pages menus. LegalBates runs 100% locally in your browser via pdfjs-dist and pdf-lib with zero server uploads.',
+      ctaLabel: 'Launch Free Bates Stamping Tool',
+      ctaRoute: '/bates-numbering',
+      trustLine: 'Free forever · No account wall · Works on Windows, macOS, Linux & Chromebook',
+    },
+    primaryToolLink: {
+      anchorText: 'Free Bates Numbering & Stamping Tool',
+      route: '/bates-numbering',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Free Online PDF Redactor (Permanent Burn-In)',
+        route: '/redact-pdf',
+      },
+      {
+        anchorText: 'Bates Numbering Examples & Format Previewer',
+        route: '/guides/bates-number-examples',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. Why Solo Attorneys & Paralegals Look Beyond Adobe Acrobat Pro',
+        paragraphs: [
+          'Adobe Acrobat Pro has long been the default desktop utility in mid-sized and large law firms for Bates numbering and document redaction. However, both Bates Numbering and the Redact tool are locked behind Adobe’s paid Pro subscription tier—Standard and free Acrobat Reader cannot permanently redact text or apply sequential Bates stamps. For solo practitioners, legal aid clinics, court-appointed counsel, or paralegals working on a Chromebook or locked-down corporate laptop, paying recurring per-seat licensing fees just to stamp discovery exhibits or redact SSNs creates unnecessary friction.',
+          'Even when a firm already pays for Acrobat Pro, users routinely struggle with multi-step menus (All Tools → Organize Pages → Header & Footer → Add Bates Numbering, followed by a separate Sanitize Document pass) and accidental sync prompts to Adobe Document Cloud. A client-side browser alternative built on pdfjs-dist and pdf-lib provides instant access with local memory execution and zero installer overhead.',
+        ],
+      },
+      {
+        heading: '2. Objective Comparison: Adobe Acrobat Pro vs. Foxit vs. Kofax/Tungsten vs. LegalBates',
+        paragraphs: [
+          'Desktop suites still have clear strengths for heavy native PDF form authoring, multi-gigabyte OCR batch queues, and Microsoft 365 COM add-ins. The table below objectively compares where traditional desktop suites excel and where LegalBates’s browser-native architecture saves time and cost.',
+        ],
+        table: {
+          caption: 'Feature and workflow comparison of Adobe Acrobat Pro, Foxit PDF Editor Pro, Kofax/Tungsten Power PDF, and LegalBates',
+          headers: ['Capability', 'Adobe Acrobat Pro', 'Foxit PDF Editor Pro', 'Kofax / Tungsten Power PDF', 'LegalBates (Browser)'],
+          rows: [
+            [
+              'Pricing Model',
+              'Paid per-seat subscription',
+              'Paid per-seat subscription or perpetual Pro license',
+              'Perpetual desktop license (Windows/Mac Advanced)',
+              'Free browser-based (no account or license key)',
+            ],
+            [
+              'Installation & OS Support',
+              'Heavy desktop installer (Windows & macOS)',
+              'Desktop installer (Windows & macOS)',
+              'Desktop installer (best features on Windows)',
+              'Zero install; runs in Chrome, Safari, Edge, Firefox, Chromebook',
+            ],
+            [
+              'Document Privacy / Cloud Sync',
+              'Local processing with optional Adobe Document Cloud prompts',
+              'Local processing with optional cloud storage integrations',
+              'Local desktop processing',
+              '100% local browser RAM (pdfjs-dist + pdf-lib); 0 bytes uploaded',
+            ],
+            [
+              'Sequential Bates Numbering',
+              'Built-in via Organize Pages → Bates Numbering',
+              'Built-in in Pro tier',
+              'Built-in Bates numbering profiles',
+              '1-screen live preview: custom prefix/suffix, 3–8 digit padding, 32pt margins',
+            ],
+            [
+              'Permanent PDF Redaction',
+              'Vector content stream removal + separate Sanitize pass',
+              'Built-in redaction + sanitization in Pro',
+              'Built-in redaction + pattern search',
+              'Permanent raster burn-in via HTML5 Canvas + automatic metadata purge',
+            ],
+            [
+              'Metadata & XMP Sanitization',
+              'Requires separate "Sanitize Document" action',
+              'Separate "Sanitize Document" menu',
+              'Separate "Remove Document Elements" panel',
+              'Enabled by default on every export (/Author, XMP /Metadata, /PieceInfo)',
+            ],
+            [
+              'Best Fit Workload',
+              'Enterprise firms needing complex forms, preflight, and multi-GB OCR',
+              'Windows/Mac teams seeking an Acrobat desktop clone',
+              'Corporate legal departments standardizing on Windows desktop seats',
+              'Fast client-side Bates stamping, permanent redaction & metadata scrubbing up to 50MB',
+            ],
+          ],
+        },
+      },
+      {
+        heading: '3. How LegalBates Replaces Both Acrobat Redaction & Bates Workflows in One Tab',
+        paragraphs: [
+          'In Adobe Acrobat Pro, attorneys must remember two separate safeguards after marking redactions: clicking "Apply" to burn the black boxes and then running "Sanitize Document" so Document Info keys, author names, and Adobe XMP XML packets do not linger inside the PDF header. Missing either step is a well-documented cause of accidental disclosures.',
+          'LegalBates combines both safeguards into a single deterministic local pipeline. Using pdfjs-dist to rasterize redacted pages onto an HTML5 Canvas and pdf-lib to construct a clean, metadata-stripped output file, every exported redaction removes underlying selectable text and scrubs /Author, /Creator, /Producer, timestamps, and XMP streams automatically. For sequential Bates stamping, LegalBates writes crisp vector Type 1 text directly via pdf-lib across single exhibits or multi-PDF discovery batches—with zero files leaving your device.',
+        ],
+        inlineLinks: [
+          {
+            label: 'Try Free Client-Side Bates Numbering (/bates-numbering)',
+            route: '/bates-numbering',
+            context: 'Stamp sequential PLTF-000001 discovery ranges locally without installing Adobe Acrobat.',
+          },
+          {
+            label: 'Try Permanent Burn-In PDF Redaction (/redact-pdf)',
+            route: '/redact-pdf',
+            context: 'Permanently flatten sensitive text and strip XMP metadata locally in your browser.',
+          },
+        ],
+      },
+    ],
+    keyTakeaway:
+      'Desktop suites like Adobe Acrobat Pro remain useful for massive multi-gigabyte desktop archives, but LegalBates delivers instant, zero-cost, zero-upload sequential Bates stamping and permanent burn-in redaction directly in any browser.',
+    faqs: [
+      {
+        question: 'Can free Adobe Acrobat Reader redact a PDF or add Bates numbers?',
+        answer:
+          'No. Free Adobe Acrobat Reader only allows viewing, commenting, and drawing non-permanent shapes. Both permanent PDF redaction and sequential Bates numbering require a paid Adobe Acrobat Pro subscription.',
+      },
+      {
+        question: 'Is LegalBates’s redaction as permanent as Adobe Acrobat Pro’s Redact tool?',
+        answer:
+          'Yes for removing recoverable text. LegalBates rasterizes redacted pages onto an HTML5 Canvas via pdfjs-dist, burns solid #000000 pixels directly into the bitmap, rebuilds a clean PDF via pdf-lib with zero underlying text layer, and strips Document Info and XMP metadata.',
+      },
+      {
+        question: 'Do I have to upload confidential client files to use a browser alternative to Adobe?',
+        answer:
+          'Not with LegalBates. Unlike cloud PDF editors that upload documents to remote servers, LegalBates executes pdfjs-dist and pdf-lib strictly inside your local browser memory—you can verify 0 bytes uploaded in Chrome DevTools or run offline after initial page load.',
+      },
+      {
+        question: 'Does LegalBates support multi-file sequential Bates numbering like Adobe Acrobat Pro?',
+        answer:
+          'Yes. LegalBates supports continuous sequential Bates numbering across multi-PDF batches with custom prefixes, suffixes, 3 to 8 digit zero-padding, 6 margin placements, and a downloadable Chain-of-Custody Production Certificate PDF.',
+      },
+      {
+        question: 'When should a law firm still keep Adobe Acrobat Pro or an enterprise eDiscovery platform?',
+        answer:
+          'If your workflow requires processing single PDF files larger than 50MB, complex interactive XFA/AcroForm scripting, automated multi-terabyte native email ingestion, or multi-reviewer Relativity coding databases, dedicated desktop or enterprise eDiscovery platforms remain the right fit.',
+      },
+    ],
+  },
+  {
+    id: 'how-to-check-if-pdf-is-properly-redacted',
+    slug: 'how-to-check-if-pdf-is-properly-redacted',
+    categoryBadge: 'Forensic Verification • Redaction Audit',
+    title: 'How to Verify a PDF Is Permanently Redacted (Prevent Un-Redaction Leaks)',
+    seoTitle: 'How to Verify a PDF Is Properly Redacted | LegalBates',
+    metaDescription:
+      'Follow our 4-step forensic checklist to verify a PDF is permanently redacted before filing. Prevent leaks from text layers, metadata, and overlays.',
+    primaryKeyword: 'un redacted pdf',
+    secondaryKeywords: [
+      'removing redaction from pdf',
+      'blurring text in pdf',
+      'verify pdf redaction',
+      'check if pdf is redacted properly',
+    ],
+    summary:
+      'An actionable 4-step forensic verification checklist for paralegals and attorneys to confirm that blacked-out PDFs cannot be un-redacted via copy-paste, Ctrl+F, metadata inspection, or layer removal.',
+    readingTime: '7 min read',
+    topCallout: {
+      eyebrow: 'Found Selectable Text Beneath a Black Box?',
+      description:
+        'Re-process the document locally in LegalBates to raster-flatten pages into permanent burn-in PDFs via pdfjs-dist and pdf-lib while stripping all Document Info and XMP metadata.',
+      ctaLabel: 'Open Permanent PDF Redactor',
+      ctaRoute: '/redact-pdf',
+      trustLine: '100% client-side in your browser · Zero server uploads · Automatic XMP scrub',
+    },
+    primaryToolLink: {
+      anchorText: 'Free Online PDF Redactor (Permanent Burn-In)',
+      route: '/redact-pdf',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Redact Text in PDF Permanently (SSNs & PII)',
+        route: '/redact-text-in-pdf',
+      },
+      {
+        anchorText: 'Free Browser Alternative to Adobe Acrobat Pro',
+        route: '/guides/adobe-acrobat-redaction-bates-alternative',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. Why Famous Legal & Government Redaction Failures Keep Happening',
+        paragraphs: [
+          'Over the past two decades, numerous federal court filings, antitrust briefs, corporate disclosures, and government FOIA releases have suffered embarrassing "un-redaction" leaks. In almost every documented incident—including the 2019 Paul Manafort court filing and several major corporate litigation exhibits—the drafter applied black background shading in Microsoft Word or drew a solid black rectangle in a basic PDF viewer, then saved the file without flattening or removing the underlying text stream.',
+          'To the human eye, an overlay box and a true permanent redaction look identical on screen and on paper. Under the hood of the PDF file structure, however, an unflattened black box is merely a cosmetic annotation sitting on top of intact Unicode characters. Anyone who receives the file can select the blackened area, copy-paste it into a plain text editor, run a Ctrl+F search, or delete the rectangle in a PDF editor to read every word.',
+        ],
+      },
+      {
+        heading: '2. The 4-Step Forensic Verification Checklist Before E-Filing or Production',
+        paragraphs: [
+          'Before uploading any redacted PDF to PACER/CM-ECF, serving FRCP Rule 34 discovery, or releasing a HIPAA medical chart, run all four verification checks below on the final exported file.',
+        ],
+        checklist: [
+          'Step 1 — Select-All Copy/Paste & Ctrl+F Search Test: Open the exported PDF in Chrome, Edge, or Preview. Press Ctrl+A (Cmd+A), press Ctrl+C (Cmd+C), and paste into a blank plain-text editor (Notepad/TextEdit). Then press Ctrl+F (Cmd+F) and search for redacted names, SSNs, or account digits. A properly burned-in redaction must return 0 search hits and 0 copied characters from any blacked-out zone.',
+          'Step 2 — Document Info & XMP Metadata Inspection: Open Document Properties (Ctrl+D / Cmd+D) and inspect /Title, /Author, /Subject, /Keywords, /Creator, /Producer, and custom XML metadata. Privileged witness names, internal firm author IDs, and draft revision titles frequently survive in XMP /Metadata packets even when every visible page looks clean.',
+          'Step 3 — Hidden Annotation (/Annots), OCG Layer & Incremental Save Audit: Check the Comments/Annotations sidebar and Layers panel in your PDF viewer. If you can click a black rectangle and move or delete it, or toggle an Optional Content Group (OCG) layer off, the redaction is reversible. Also beware of PDF incremental saves, which append edits to the end of a file while leaving earlier unredacted byte revisions intact.',
+          'Step 4 — Font, Blur-Reversibility & /Contents Stream Sanity Check: Confirm no sensitive regions were merely blurred or pixelated (which can be mathematically reversed on numeric strings like SSNs) and verify via a plain-text grep or PDF structure inspector that redacted strings do not appear inside raw /Contents streams, form field values (/AcroForm), bookmarks (/Outlines), or embedded attachments.',
+        ],
+      },
+      {
+        heading: '3. Quick Redaction Audit Reference Matrix',
+        paragraphs: [
+          'Use this diagnostic matrix during pre-filing quality control to classify what each test reveals and how to remediate any leak immediately.',
+        ],
+        table: {
+          caption: 'Diagnostic matrix for verifying permanent PDF redactions',
+          headers: ['Verification Test', 'Failure Signal (Unsafe Leak)', 'Pass Criteria (Permanent)', 'Remediation Action'],
+          rows: [
+            [
+              '1. Ctrl+A / Ctrl+C & Ctrl+F',
+              'Redacted words paste into Notepad or highlight in search',
+              '0 matches and 0 selectable characters under black boxes',
+              'Re-export using LegalBates permanent burn-in raster redaction.',
+            ],
+            [
+              '2. Properties & XMP Audit',
+              'Author name, matter title, or XMP XML remains populated',
+              'Blank Document Info fields and deleted /Metadata & /PieceInfo',
+              'Enable automatic metadata sanitization in /redact-pdf or /sanitize-pdf-metadata.',
+            ],
+            [
+              '3. Annotation & Layer Check',
+              'Black box can be clicked, dragged, resized, or hidden',
+              'Zero /Annots rectangles; pixels fused directly into page image',
+              'Flatten pages via pdfjs-dist HTML5 Canvas + pdf-lib reconstruction.',
+            ],
+            [
+              '4. Blur & Structure Check',
+              'Text is blurred/pixelated or hidden inside bookmarks/forms',
+              'Solid #000000 opaque boxes; freshly rebuilt PDF with no incremental history',
+              'Replace blurred regions with solid permanent blackout boxes in /redact-text-in-pdf.',
+            ],
+          ],
+        },
+      },
+      {
+        heading: '4. How LegalBates Prevents Un-Redaction Leaks Structurally',
+        paragraphs: [
+          'LegalBates is engineered so that reversible black-box overlays cannot be exported by accident. Running 100% locally in your browser via pdfjs-dist and pdf-lib, our redaction workspace renders each affected page onto an offscreen HTML5 Canvas at high print resolution, overwrites every pixel inside your redaction boxes with solid #000000 black, and assembles a completely fresh PDF document from those flattened bitmaps. Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf).',
+          'Because a brand-new PDF container is written from scratch by pdf-lib, legacy incremental save histories, hidden vector text streams, removable annotation boxes, and embedded Adobe XMP metadata packets are left behind—helping teams comply with redaction requirements under FRCP Rule 5.2, GDPR, and HIPAA, while always verifying redacted files before filing.',
+        ],
+        inlineLinks: [
+          {
+            label: 'Re-Redact & Flatten Locally in /redact-pdf',
+            route: '/redact-pdf',
+            context: 'Convert unsafe documents into permanent burn-in raster PDFs locally in your browser.',
+          },
+          {
+            label: 'Re-Run OCR After Redaction (/ocr-pdf)',
+            route: '/ocr-pdf',
+            context: 'Need selectable text after redaction? Restore searchability on unredacted areas locally.',
+          },
+          {
+            label: 'Black Out SSNs & Sensitive Text in /redact-text-in-pdf',
+            route: '/redact-text-in-pdf',
+            context: 'Automated SSN/PII search plus manual blackout boxes with automatic metadata purge.',
+          },
+        ],
+      },
+    ],
+    keyTakeaway:
+      'Never judge a PDF redaction by sight alone: run the 4-step Ctrl+A/Ctrl+F, metadata, annotation/layer, and structure checklist on every production, and rely on permanent raster burn-in rather than overlays or blur filters.',
+    faqs: [
+      {
+        question: 'How can you tell if a blacked-out PDF can be un-redacted?',
+        answer:
+          'Open the PDF, press Ctrl+A (Cmd+A) to select all content, copy it, and paste it into a plain text editor, or press Ctrl+F to search for a word behind the black box. If text highlights or pastes out, the redaction was only a cosmetic overlay and is completely reversible.',
+      },
+      {
+        question: 'Can someone remove a black box from a PDF redacted in LegalBates?',
+        answer:
+          'No. LegalBates does not export removable black annotation boxes. It rasterizes redacted pages onto an HTML5 Canvas via pdfjs-dist, burns solid #000000 pixels permanently into the image buffer, and builds a clean new PDF via pdf-lib with no underlying text stream.',
+      },
+      {
+        question: 'Why does my redacted PDF become non-searchable, and how do I restore searchability?',
+        answer:
+          'Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf).',
+      },
+      {
+        question: 'Does blurring or pixelating sensitive text in a PDF count as permanent redaction?',
+        answer:
+          'No. Blurring and pixelation leave predictable luminance patterns and character widths that forensic recovery tools can often reverse—especially for fixed-format digits like SSNs and account numbers. Always use solid opaque burn-in redaction.',
+      },
+      {
+        question: 'Why must I inspect PDF metadata after redacting visible page text?',
+        answer:
+          'Even after visible text is flattened, PDF Document Info keys (/Author, /Title, /Subject, /Keywords) and embedded Adobe XMP XML packets can still reveal party names, firm authors, or internal document titles unless explicitly sanitized.',
+      },
+      {
+        question: 'Does running this verification checklist require paid forensic software?',
+        answer:
+          'No. You can perform Steps 1 through 3 using any standard desktop browser or PDF viewer (Ctrl+A, Ctrl+C, Ctrl+F, Document Properties, and Annotations panel) in under 60 seconds before filing.',
+      },
+    ],
+  },
+  {
+    id: 'bates-numbering-machine-history',
+    slug: 'bates-numbering-machine-history',
+    categoryBadge: 'Legal History & Modern Workflow • Bates Stamp Machine',
+    title: 'History of the Bates Numbering Machine (1891 Stamp to Browser eDiscovery)',
+    seoTitle: 'Bates Numbering Machine History & Modern Tool | LegalBates',
+    metaDescription:
+      'Explore the history of Edwin G. Bates’s 1891 mechanical Bates numbering machine and how physical Bates stamp machines evolved into browser PDF tools.',
+    primaryKeyword: 'bates numbering machine',
+    secondaryKeywords: [
+      'bates stamp machine',
+      'history of bates numbering',
+      'edwin g bates numbering machine',
+      'digital bates stamping pdf',
+    ],
+    summary:
+      'Explore how Edwin G. Bates’s 1891 mechanical self-advancing Bates numbering machine transformed courtroom evidence tracking—and why modern litigation teams replace physical ink stamps with zero-upload browser PDF Bates numbering.',
+    readingTime: '6 min read',
+    topCallout: {
+      eyebrow: 'Skip the Physical Ink Stamp & Desktop License',
+      description:
+        'Apply sequential digital Bates numbers (PLTF-000001, DEF-000001-CONFIDENTIAL) across single exhibits or multi-volume discovery PDFs directly in your browser with zero server uploads.',
+      ctaLabel: 'Launch Free Digital Bates Numbering Tool',
+      ctaRoute: '/bates-numbering',
+      trustLine: 'Runs locally in your browser · Custom prefixes & zero-padding · Free browser-based',
+    },
+    primaryToolLink: {
+      anchorText: 'Free Digital Bates Numbering Tool for PDFs',
+      route: '/bates-numbering',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Bates Numbering Examples & Legal Discovery Formatting Guide',
+        route: '/guides/bates-number-examples',
+      },
+      {
+        anchorText: 'Free Online PDF Redactor (Permanent Burn-In)',
+        route: '/redact-pdf',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. Edwin G. Bates & The 1891 Mechanical Bates Numbering Machine',
+        paragraphs: [
+          'Long before electronic discovery, PDFs, or court e-filing portals existed, attorneys and business clerks struggled with a fundamental records problem: keeping thousands of loose paper invoices, ledgers, and courtroom exhibits in verifiable sequential order. In the early 1890s, inventor Edwin G. Bates patented an automatic mechanical numbering machine and founded the Bates Manufacturing Company in New York (later expanding into New Jersey, where Thomas Edison’s laboratory also invested in manufacturing the device).',
+          'The original Bates stamp machine was a heavy, spring-loaded handheld metal stamp housing four to seven engraved steel number wheels alongside an internal felt ink pad. Each time a clerk pressed the handle down onto a sheet of paper, an internal ratchet pawl automatically advanced the rightmost steel wheel by one digit—stamping 000001, 000002, 000003, and so on without requiring manual resetting. Operators could also flip a selector lever to stamp the same number consecutively, in duplicate, or in triplicate for carbon-copy filings.',
+        ],
+      },
+      {
+        heading: '2. Why Courts & Law Firms Adopted the Bates Stamp Machine',
+        paragraphs: [
+          'As commercial litigation grew in scale throughout the 20th century, bankers’ boxes filled with mixed correspondence, contracts, and handwritten memos made ordinary page citations unworkable. Two different contracts inside the same production box both had a "Page 3." By running every produced sheet through a mechanical Bates numbering machine, paralegals assigned each individual page a globally unique identifier that survived photocopying, deposition questioning, and appellate review.',
+          'That mechanical heritage explains why litigators still say "Bates stamp" or "Bates-stamped documents" today even when no physical ink touches paper. Even modern zero-padded formats like PLTF-000001 echo the fixed-width six-wheel steel drums inside Edwin Bates’s 1891 machine.',
+        ],
+        table: {
+          caption: 'Evolution from the 1891 mechanical Bates stamp machine to browser-based PDF Bates numbering',
+          headers: ['Era', 'Primary Tooling', 'Typical Workflow', 'Key Limitations & Advances'],
+          rows: [
+            [
+              '1891 – 1980s (Mechanical Ink)',
+              'Handheld steel-wheel Bates numbering machine',
+              'Hand-stamp every paper sheet in bankers’ boxes with advancing ink wheels',
+              'Prone to ink smudges, skipped pages, physical fatigue, and no easy prefix changes',
+            ],
+            [
+              '1990s – 2010s (Desktop & Hosted eDiscovery)',
+              'Adobe Acrobat Pro & enterprise cloud review platforms',
+              'Scan paper to TIFF/PDF and apply digital prefixes via paid desktop or cloud suites',
+              'Solved paper bottlenecks, but introduced paid per-seat subscriptions or cloud upload risks',
+            ],
+            [
+              'Modern Era (Client-Side Browser)',
+              'Local WebAssembly / pdf-lib browser tools (LegalBates)',
+              'Stamp custom prefixes (PLTF-000001, DEF-000001-CONFIDENTIAL) locally in browser RAM',
+              'Zero server uploads, instant live margin preview, multi-file continuity, and free browser access',
+            ],
+          ],
+        },
+      },
+      {
+        heading: '3. From Mechanical Stamp Wheels to Modern Digital Bates Numbering',
+        paragraphs: [
+          'In modern civil practice, discovery productions are exchanged almost exclusively as electronic PDFs rather than paper boxes. While Federal Rule of Civil Procedure 34 governs document production requests without mandating a single specific Bates format, courts and opposing counsel routinely stipulate digital Bates prefixes, zero-padding widths, and confidentiality legends in their ESI protocols.',
+          'Digital browser-based Bates numbering preserves everything litigators relied on from the mechanical Bates stamp machine—unambiguous page-level traceability—while eliminating ink smears, misfeeds, desktop license fees, and cloud upload exposure. Using LegalBates, your PDFs are stamped directly inside local browser memory via pdf-lib with custom party prefixes, 3–8 digit zero-padding, safe 32pt margins, optional white backing pills for dense scans, and automatic metadata stripping.',
+        ],
+        checklist: [
+          'Replace fixed 6-wheel metal drums with flexible party and volume prefixes (PLTF-000001, DEF-000001-CONFIDENTIAL, VOL2-PLTF-001481).',
+          'Preview stamp clearance live on page 1 so digital Bates numbers never collide with court CM/ECF headers or scanned footers.',
+          'Maintain continuous sequential counters across multi-PDF batches and export a Chain-of-Custody Production Certificate PDF.',
+          'Process client documents 100% locally in your browser—files never leave your device.',
+        ],
+        inlineLinks: [
+          {
+            label: 'Apply Digital Bates Numbers Locally (/bates-numbering)',
+            route: '/bates-numbering',
+            context: 'Launch the free browser Bates stamping workspace pre-configured with PLTF-000001.',
+          },
+          {
+            label: 'Explore Real Bates Number Examples (/guides/bates-number-examples)',
+            route: '/guides/bates-number-examples',
+            context: 'Preview Plaintiff, Defendant Confidential, Multi-Volume, and Exhibit formats live.',
+          },
+        ],
+      },
+    ],
+    keyTakeaway:
+      'Edwin G. Bates’s 1891 mechanical self-advancing numbering machine established the foundation of modern evidence indexing; today, client-side browser PDF tools deliver the same page-level precision with flexible prefixes, zero-padding, and local privacy.',
+    faqs: [
+      {
+        question: 'Who invented the Bates numbering machine and when?',
+        answer:
+          'Edwin G. Bates invented and patented the automatic mechanical numbering machine in the early 1890s (commonly cited to 1891–1892) and founded the Bates Manufacturing Company to produce handheld self-advancing metal stamps.',
+      },
+      {
+        question: 'How did an original mechanical Bates stamp machine work?',
+        answer:
+          'A physical Bates stamp machine used engraved metal number wheels, an internal felt ink pad, and a spring-loaded ratchet mechanism that automatically advanced the sequential number by one each time the operator pressed the stamp onto a page.',
+      },
+      {
+        question: 'Why do lawyers still call digital PDF numbering "Bates stamping"?',
+        answer:
+          'The term carried over from a century of courtroom and paralegal practice using physical Bates numbering machines. Today, "Bates stamping" refers to applying unique sequential alphanumeric identifiers (such as PLTF-000001) to electronic PDF pages.',
+      },
+      {
+        question: 'Can I digitally Bates stamp PDFs without buying a machine or Adobe Acrobat Pro?',
+        answer:
+          'Yes. LegalBates runs locally in your browser via pdf-lib so you can apply sequential Bates numbers, custom prefixes, confidentiality suffixes, and zero-padding across single or multiple PDFs free with zero server uploads.',
+      },
     ],
   },
 ];
@@ -1015,25 +1645,25 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
 const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
   '/': {
     route: '/',
-    title: 'Bates Stamp & Number PDFs Free — Zero-Upload | LegalBates',
+    title: 'LegalBates — Free Online PDF Redactor & Bates Stamping Tool',
     description:
-      'Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and client-side privacy.',
-    h1: 'Bates Stamp & Permanently Redact PDFs',
-    heroBadge: 'Client-Side Browser PDF Engine • Local In-Browser Execution',
+      'Free online PDF redactor and Bates stamping tool running locally in your browser. Add sequential Bates numbers, permanent redactions, and strip metadata.',
+    h1: 'Free Online PDF Redactor & Bates Stamping Tool',
+    heroBadge: 'Built for Paralegals, Litigators & Privacy-Conscious Legal Teams',
     subtitle:
-      'Apply sequential Bates numbering, 300-DPI raster redaction, and metadata scrubbing directly inside your browser. Local processing. No signup. Free forever.',
-    primaryKeyword: 'bates number',
+      'Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser—files never leave your device.',
+    primaryKeyword: 'pdf redactor and bates stamping tool',
     secondaryKeywords: [
+      'redact pdf online free',
       'bates numbering pdf',
-      'bate stamp',
       'bates stamp pdf online free',
       'batch bates numbering pdf',
       'in browser bates numbering',
-      'bates numbering without uploading',
+      'permanent pdf redaction',
     ],
     introParagraphs: [
-      'LegalBates (LegalPDFTools) gives litigation attorneys, paralegals, and eDiscovery specialists a client-side browser workspace to apply sequential Bates identifiers with custom prefixes and 3–8 digit padding, run 300-DPI raster redaction for SSNs, financial PII, and medical records, and strip hidden Document Info and XMP streams.',
-      'Whether preparing trial exhibit binders or multi-volume discovery productions, our in-browser PDF engine processes documents locally in workstation memory via pdf-lib, pdfjs-dist, and HTML5 Canvas without uploading files to external servers.',
+      'LegalBates (LegalPDFTools) gives paralegals, litigators, and privacy-conscious legal teams a client-side browser workspace to permanently redact sensitive PDFs, apply sequential Bates numbers with custom prefixes and 3–8 digit zero-padding, and strip hidden Document Info and XMP metadata streams.',
+      'Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser via pdf-lib, pdfjs-dist, and HTML5 Canvas—files never leave your device. Because redacted pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable; if you need selectable text afterward, re-run OCR using our OCR PDF tool (/ocr-pdf).',
     ],
     primaryActionLabel: 'Stamp & Download PDF',
     primaryActionRoute: '/bates-stamp-pdf',
@@ -1090,6 +1720,11 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Yes. Enable Discovery Productions batch mode to calculate continuous sequential Bates ranges across multiple PDFs directly in your browser and export a signed Chain-of-Custody Production Certificate PDF—no Adobe Acrobat license required.',
       },
+      {
+        question: 'Does LegalBates also strip hidden author and XMP metadata before court filing?',
+        answer:
+          'Yes. Metadata sanitization is enabled by default on export, clearing /Author, /Creator, /Producer, /Title, timestamps, /PieceInfo, and XMP XML streams locally via pdf-lib.',
+      },
     ],
     schemaCategory: 'Legal Document Processing, Bates Numbering & eDiscovery Software',
   },
@@ -1098,7 +1733,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/bates-stamp-pdf',
     title: 'Free Bates Stamp PDF Online | Zero-Upload Bates Numbering',
     description:
-      'Bates stamp PDF documents online for free with zero server uploads. Configure sequential numbering, custom prefixes, 3–8 digit zero-padding, and multi-file discovery batches.',
+      'Bates stamp PDF documents online free with zero uploads. Configure sequential numbers, custom prefixes, 3-8 digit padding, and multi-file batches.',
     h1: 'Free Bates Stamp PDF Online — Sequential Bates Numbering',
     heroBadge: 'Discovery & Exhibit Numbering • 100% Client-Side WASM',
     subtitle:
@@ -1164,96 +1799,471 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'No. All PDF parsing, font embedding, Bates stamping, and metadata removal run 100% locally inside your browser using WebAssembly.',
       },
+      {
+        question: 'Will Bates stamping preserve searchable OCR text on my PDFs?',
+        answer:
+          'Yes. LegalBates embeds vector Bates stamps directly onto each page via pdf-lib without rasterizing unredacted documents, preserving selectable text layers and court e-filing searchability.',
+      },
     ],
     schemaCategory: 'Legal Bates Numbering & PDF Stamping Utility',
   },
 
   '/redact-pdf': {
     route: '/redact-pdf',
-    title: 'Permanent PDF Redaction (300 DPI) Offline | LegalBates',
+    title: 'Redact PDF Free Online — Permanent Burn-In | LegalBates',
     description:
-      'Permanently redact PDFs offline at 300 DPI with zero server uploads. Flatten redacted PDFs to remove SSNs, PII, and HIPAA PHI text layers locally in your browser.',
-    h1: 'Permanently Redact Sensitive Text & PII from PDFs Locally',
-    heroBadge: '300-DPI Raster Flattening • Complete Text-Layer Removal',
+      'Redact PDF free online with permanent burn-in flattening locally in your browser via pdfjs-dist and pdf-lib. Strip XMP metadata with zero file uploads.',
+    h1: 'Redact PDF Free Online — Permanent Client-Side PDF Redactor',
+    heroBadge: 'Permanent Burn-In Raster Redaction · pdfjs-dist + pdf-lib Local Engine',
     subtitle:
-      'Destroy sensitive PDF text permanently offline in your browser. Auto-detect SSNs, financial accounts, and HIPAA PHI, draw manual redaction boxes, and flatten pages at 300 DPI.',
-    primaryKeyword: 'permanent pdf redaction',
+      'Redact PDF free online directly in your browser with zero server uploads. Flatten pages into irreversible burn-in raster PDFs and strip Document Info and XMP metadata so underlying text cannot be copy-pasted.',
+    primaryKeyword: 'redact pdf',
     secondaryKeywords: [
-      'redact pdf offline',
-      'redact ssn from pdf',
-      'flatten redacted pdf',
-      'hipaa pdf redaction tool',
-      'redact pdf without uploading',
+      'redact pdf free',
+      'redact pdf online',
+      'pdf online redactor',
+      'redact pdf document',
+      'permanent pdf redaction',
       'client side pdf redaction',
     ],
     introParagraphs: [
-      'Drawing a black rectangle over text in a conventional PDF editor is not true redaction—the underlying text stream remains selectable and searchable underneath the box. Our Permanent PDF Redaction tool eliminates hidden text leaks by raster-flattening redacted pages at 300 DPI, burning opaque black boxes directly into the pixel buffer, and deleting the underlying text layer.',
-      'Scan documents automatically for US Social Security Numbers, 12-digit Aadhaar numbers, emails, phone numbers, bank accounts, and HIPAA Safe Harbor 18 PHI identifiers, or drag across the preview canvas to draw custom redaction zones.',
+      'When you redact PDF documents in a basic editor by drawing a black rectangle over sensitive words, the underlying text stream remains selectable, searchable, and trivially copy-pasted. LegalBates lets you redact PDF free online 100% locally in your browser using pdfjs-dist and pdf-lib—rasterizing redacted pages onto an HTML5 Canvas, burning solid #000000 black pixels into the page bitmap, and rebuilding a clean PDF with zero underlying text layer.',
+      'Combine one-click automated scanning for US Social Security numbers, emails, phone numbers, financial accounts, and HIPAA Safe Harbor identifiers with manual click-and-drag blackout boxes while stripping /Author, /Creator, /Producer, timestamps, and XMP metadata. Note: Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf). Always verify redacted files before filing.',
     ],
-    primaryActionLabel: 'Apply Permanent Redaction & Export PDF',
+    primaryActionLabel: 'Redact PDF & Export Flattened File',
     primaryActionRoute: '/redact-pdf',
     examples: [
       {
-        label: 'FRCP Rule 5.2 Privacy Compliance',
-        codeSample: 'SSN: [REDACTED 300-DPI] • DOB: [REDACTED]',
-        useCase: 'Removes Social Security Numbers, taxpayer IDs, and birth dates before court e-filing.',
+        label: 'FRCP Rule 5.2 Privacy Workflow',
+        codeSample: 'SSN: [BURNED-IN #000000] · DOB: [REDACTED]',
+        useCase: 'Helps teams redact Social Security numbers, taxpayer IDs, and birth dates before court e-filing.',
       },
       {
         label: 'HIPAA Safe Harbor Medical Charts',
-        codeSample: 'MRN: [REDACTED] • Patient: [REDACTED]',
-        useCase: 'Detects and flattens all 18 HIPAA PHI identifiers across clinical records.',
+        codeSample: 'MRN: [REDACTED] · Patient: [REDACTED]',
+        useCase: 'Detects and raster-flattens HIPAA PHI identifiers locally with zero server transmission.',
       },
       {
         label: 'Financial & Wire Ledger Redaction',
-        codeSample: 'ABA: [REDACTED] • IBAN: [REDACTED]',
-        useCase: 'Purges routing numbers, SWIFT codes, and credit card numbers from discovery exhibits.',
+        codeSample: 'ABA: [REDACTED] · Account: [REDACTED]',
+        useCase: 'Burns out routing numbers, SWIFT codes, and account numbers from discovery exhibits.',
       },
     ],
     contextualLinks: [
       {
-        roleLabel: 'Related Workflow',
-        anchorText: 'Redact SSN and PII',
-        route: '/redact-ssn-pii',
-        description: 'Pre-configured automated pattern detection for US SSNs, Aadhaar numbers, emails, and phones.',
+        roleLabel: 'Post-Redaction OCR',
+        anchorText: 'OCR PDF Tool — Restore Selectable Text After Redaction',
+        route: '/ocr-pdf',
+        description: 'Need selectable text after raster redaction? Re-run OCR on your flattened PDF locally.',
       },
       {
-        roleLabel: 'Related Workflow',
-        anchorText: 'HIPAA Medical Records',
-        route: '/hipaa-medical-records',
-        description: 'Automated scanning and 300-DPI permanent redaction for HIPAA Safe Harbor 18 PHI identifiers.',
+        roleLabel: 'Verification Guide',
+        anchorText: 'How to Verify a PDF Is Permanently Redacted (4-Step Checklist)',
+        route: '/guides/how-to-check-if-pdf-is-properly-redacted',
+        description: 'Run Ctrl+A/Ctrl+F, metadata, annotation, and stream checks to prevent un-redaction leaks.',
       },
       {
-        roleLabel: 'Relevant Guide',
-        anchorText: 'How to Permanently Redact SSNs and PHI in a PDF',
-        route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf',
-        description: 'Learn why vector black boxes fail and how 300-DPI raster flattening removes hidden text.',
+        roleLabel: 'Targeted Tool',
+        anchorText: 'Redact Text in PDF Permanently — Black Out SSNs & Sensitive Info',
+        route: '/redact-text-in-pdf',
+        description: 'Pre-configured SSN & PII pattern search and manual blackout workspace.',
       },
     ],
     faqs: [
       {
-        question: 'How does permanent PDF redaction remove hidden text underneath black boxes?',
+        question: 'How do I redact a PDF free online so hidden text cannot be copied?',
         answer:
-          'When you export a redacted PDF, LegalBates renders each page with opaque black redaction boxes at 300 DPI, re-encodes the page as a flattened raster image, deletes the vector text layer, and strips Document Info and XMP metadata so redacted words cannot be copied or searched.',
+          'Upload your file into LegalBates’s local browser workspace, mark sensitive words via automated SSN/PII scan or manual blackout boxes, and export. LegalBates uses pdfjs-dist to rasterize each redacted page onto an HTML5 Canvas, burns solid #000000 pixels directly into the image, and rebuilds a fresh text-free PDF via pdf-lib.',
       },
       {
-        question: 'Can I combine automated regex PII detection with manual redaction boxes?',
+        question: 'Are my PDF documents uploaded to a cloud server when I redact PDF online here?',
         answer:
-          'Yes. Run an automated scan for SSNs, financial accounts, or HIPAA identifiers first, then click and drag anywhere on the live PDF canvas to draw additional manual redaction boxes over signatures or paragraphs.',
+          'No. LegalBates executes 100% locally inside your browser RAM with zero server uploads and zero remote file retention. You can verify 0 bytes uploaded in your browser DevTools Network tab or even disconnect Wi-Fi after the page loads.',
       },
       {
-        question: 'What privacy precautions protect my sensitive PDF during redaction?',
+        question: 'Why does a redacted PDF become non-searchable, and how can I make it searchable again?',
         answer:
-          'Your PDF never leaves your device. Pattern scanning and 300-DPI raster flattening execute entirely inside your browser memory with zero network uploads.',
+          'Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf).',
+      },
+      {
+        question: 'Does LegalBates also strip hidden Document Info and XMP metadata on export?',
+        answer:
+          'Yes. Metadata sanitization is enabled by default on /redact-pdf, automatically clearing /Author, /Creator, /Producer, /Title, /Subject, /Keywords, timestamps, XMP /Metadata XML streams, and /PieceInfo.',
+      },
+      {
+        question: 'How do I verify that my redacted PDF cannot be un-redacted before filing?',
+        answer:
+          'Always verify redacted files before filing: open the downloaded PDF, press Ctrl+A / Ctrl+C and paste into Notepad, and press Ctrl+F to search for any redacted phrase. Because the underlying text stream is removed during flattening, both tests return zero matches.',
       },
     ],
-    schemaCategory: 'Forensic PDF Redaction & PII Removal Software',
+    schemaCategory: 'PDF Redaction & PII Removal Software',
+  },
+
+  '/redact-text-in-pdf': {
+    route: '/redact-text-in-pdf',
+    title: 'Redact Text in PDF Permanently — Black Out SSNs | LegalBates',
+    description:
+      'Redact text in a PDF permanently in your browser. Black out SSNs, EINs, bank accounts, and addresses with raster burn-in pixels and zero file uploads.',
+    h1: 'Redact Text in PDF Permanently — Black Out SSNs & Sensitive Info',
+    heroBadge: 'SSN & PII Text Blackout · Permanent Burn-In Raster Engine',
+    subtitle:
+      'Search and permanently black out Social Security numbers, EINs, account numbers, and home addresses locally in your browser using pdfjs-dist and pdf-lib. Irreversible burn-in pixels—never reversible blur.',
+    primaryKeyword: 'redact text in pdf',
+    secondaryKeywords: [
+      'redact text',
+      'redact information in pdf',
+      'blackout pdf',
+      'blurring text in pdf',
+      'black out ssn in pdf',
+    ],
+    introParagraphs: [
+      'When preparing court filings under FRCP Rule 5.2, sharing tax returns, or sanitizing HR and banking packets, blurring or pixelating text in a PDF is unsafe: deterministic blur filters can be mathematically reversed on 9-digit SSNs and account numbers, and marker overlays leave underlying text selectable.',
+      'LegalBates opens pre-configured for SSN/PII text search and manual blackout boxes directly in your browser. Powered locally by pdfjs-dist and pdf-lib, redacted pages are flattened into solid #000000 burn-in raster bitmaps with Document Info and XMP metadata stripped and zero bytes uploaded to any server.',
+    ],
+    primaryActionLabel: 'Black Out Text & Export Flattened PDF',
+    primaryActionRoute: '/redact-text-in-pdf',
+    examples: [
+      {
+        label: 'Social Security & Taxpayer IDs',
+        codeSample: 'SSN: [BLACKED OUT #000000] · EIN: [REDACTED]',
+        useCase: 'Automated pattern scan + permanent raster burn-in for W-2s, 1040s, and Rule 5.2 filings.',
+      },
+      {
+        label: 'Home Addresses & Personal Contact Info',
+        codeSample: 'Address: [MANUAL BLACKOUT] · Phone: [REDACTED]',
+        useCase: 'Draw opaque blackout rectangles over witness addresses, dates of birth, and personal emails.',
+      },
+      {
+        label: 'Financial & Bank Statements',
+        codeSample: 'Routing: [REDACTED] · Account: [REDACTED]',
+        useCase: 'Irreversible pixel replacement removes account digits and metadata without cloud uploads.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Forensic Checklist',
+        anchorText: 'How to Verify a PDF Is Permanently Redacted (Prevent Leaks)',
+        route: '/guides/how-to-check-if-pdf-is-properly-redacted',
+        description: 'Confirm zero selectable text, zero XMP metadata, and zero removable overlays before sharing.',
+      },
+      {
+        roleLabel: 'Full Redactor',
+        anchorText: 'Free Online PDF Redactor — Permanent Client-Side PDF Redaction',
+        route: '/redact-pdf',
+        description: 'Open the full redaction and metadata sanitization workspace.',
+      },
+      {
+        roleLabel: 'Discovery Stamping',
+        anchorText: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
+        route: '/bates-numbering',
+        description: 'Apply sequential PLTF-000001 discovery Bates numbers after redacting sensitive text.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Why is blurring or pixelating text in a PDF unsafe for SSNs and account numbers?',
+        answer:
+          'Gaussian blur and pixelation compute reversible mathematical averages of surrounding pixels while preserving character widths. Tools such as Depix can reconstruct fixed-format numbers like SSNs, and image-blur overlays often leave the underlying PDF text stream selectable.',
+      },
+      {
+        question: 'How does LegalBates permanently black out text in a PDF?',
+        answer:
+          'LegalBates renders redacted pages locally onto an HTML5 Canvas via pdfjs-dist, overwrites every pixel inside your blackout zones with solid #000000 black, discards the original vector text layer, and rebuilds a clean PDF via pdf-lib with metadata stripped.',
+      },
+      {
+        question: 'Can LegalBates automatically find Social Security numbers, emails, and phone numbers in my PDF?',
+        answer:
+          'Yes. The workspace is pre-configured with SSN and PII pattern detection so you can scan every page in one click, review detected matches, and draw additional manual blackout boxes over addresses, names, or handwritten notes.',
+      },
+      {
+        question: 'Is it safe to redact tax returns or bank statements here without uploading them?',
+        answer:
+          'Yes. Every byte of your PDF stays strictly inside your local browser memory—LegalBates transmits zero document files to remote servers and retains nothing when you close the tab.',
+      },
+      {
+        question: 'Does blacking out text also remove hidden document author and XMP metadata?',
+        answer:
+          'Yes. LegalBates automatically strips Document Info fields (/Author, /Creator, /Producer, /Title, /Subject, /Keywords, timestamps) along with XMP /Metadata XML and /PieceInfo streams on export.',
+      },
+    ],
+    schemaCategory: 'Permanent PDF Text Redaction & PII Blackout Utility',
+  },
+
+  '/bates-numbering': {
+    route: '/bates-numbering',
+    title: 'Free Bates Numbering & Stamping Tool for PDFs | LegalBates',
+    description:
+      'Free browser Bates numbering tool for single or multi-PDF discovery batches. Pre-configured PLTF-000001 prefix, 32pt safe margins, and zero uploads.',
+    h1: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
+    heroBadge: 'Sequential Discovery Stamping · PLTF-000001 Preset · 100% Local pdf-lib',
+    subtitle:
+      'Add sequential Bates numbers across single court exhibits or multi-PDF discovery batches locally in your browser via pdf-lib. Custom prefixes, 3–8 digit zero-padding, 32pt safe margins, and zero server uploads.',
+    primaryKeyword: 'bates numbering',
+    secondaryKeywords: [
+      'bates stamp',
+      'bates numbering pdf',
+      'add bates numbers to pdf',
+      'free bates stamping',
+      'sequential bates numbering',
+    ],
+    introParagraphs: [
+      'LegalBates provides a free, zero-upload Bates numbering and Bates stamping workspace designed to support standard litigation production workflows under FRCP Rule 34 (while Rule 34 governs document production requests without mandating a single specific Bates format, teams rely on consistent sequential numbering across discovery sets). Pre-loaded with the PLTF-000001 discovery preset, you can customize prefixes (PLTF-, DEF-, EXH-A-), confidentiality suffixes (-CONFIDENTIAL, -AEO), starting integers, and 3 to 8 digits of zero-padding with an instant live preview.',
+      'Running 100% locally in your browser through pdf-lib and pdfjs-dist, LegalBates maintains continuous page numbering across multi-PDF batches, positions stamps safely inside 32pt margins with optional white-backing contrast for scanned exhibits, strips hidden drafting metadata, and exports a Chain-of-Custody Production Certificate PDF.',
+    ],
+    primaryActionLabel: 'Stamp Sequential Bates Numbers & Download PDF',
+    primaryActionRoute: '/bates-numbering',
+    examples: [
+      {
+        label: 'Plaintiff Civil Discovery Default',
+        codeSample: 'PLTF-000001 .. PLTF-000450',
+        useCase: '6-digit zero-padded sequential numbering in bottom-right 32pt safe margin (Helvetica 10pt).',
+      },
+      {
+        label: 'Defendant Multi-Volume Production',
+        codeSample: 'DEF-001201 .. DEF-003850',
+        useCase: 'Continuous sequential counter across multiple queued PDFs with Chain-of-Custody summary.',
+      },
+      {
+        label: 'Confidential Protective Order Suffix',
+        codeSample: 'ACME-000001-CONFIDENTIAL',
+        useCase: 'Combines sequential Bates numbering with protective order designation and white-backing contrast.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Interactive Format Guide',
+        anchorText: 'Bates Numbering Examples & Legal Discovery Formatting Guide',
+        route: '/guides/bates-number-examples',
+        description: 'Test PLTF-, DEF-, AEO, and Exhibit formats in our live interactive Bates Format Previewer.',
+      },
+      {
+        roleLabel: 'Adobe Alternative',
+        anchorText: 'Free Browser Alternative to Adobe Acrobat Pro for Bates & Redaction',
+        route: '/guides/adobe-acrobat-redaction-bates-alternative',
+        description: 'Compare Adobe Acrobat Pro, Foxit, and Kofax against LegalBates’s zero-install workflow.',
+      },
+      {
+        roleLabel: 'Companion Redactor',
+        anchorText: 'Free Online PDF Redactor — Permanent Client-Side PDF Redaction',
+        route: '/redact-pdf',
+        description: 'Permanently burn in redactions before applying final sequential Bates numbers.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How do I add continuous Bates numbers across multiple PDFs in one batch?',
+        answer:
+          'Enable Multi-File Discovery Batch Mode in the workspace above and drop all PDFs in production order. LegalBates calculates continuous sequential Bates ranges across every file automatically and generates a Chain-of-Custody Production Certificate PDF.',
+      },
+      {
+        question: 'What is the best prefix and zero-padding convention for litigation discovery?',
+        answer:
+          'Most civil litigation productions use a short party prefix with 6-digit zero-padding (such as PLTF-000001 or DEF-000001) so files sort strictly in numerical order across operating systems and eDiscovery platforms.',
+      },
+      {
+        question: 'How does LegalBates prevent Bates stamps from overlapping court footers or scanned text?',
+        answer:
+          'LegalBates positions stamps within a 32pt safe margin across 6 corner and center anchors (defaulting to bottom-right), offers live rendered canvas inspection before export, and supports opaque white-backing contrast for dense scanned exhibits.',
+      },
+      {
+        question: 'Do I need Adobe Acrobat Pro or an account to Bates stamp PDFs here?',
+        answer:
+          'No. LegalBates is free with no account wall, no watermarks, and no desktop installation—running 100% locally inside Chrome, Safari, Edge, or Firefox via pdf-lib and pdfjs-dist.',
+      },
+      {
+        question: 'Are my client discovery PDFs uploaded to a server during Bates stamping?',
+        answer:
+          'Never. All PDF loading, font embedding, Bates stamping, and metadata sanitization execute strictly in local browser memory with zero server uploads and zero file retention.',
+      },
+    ],
+    schemaCategory: 'Legal Bates Numbering & Discovery PDF Stamping Software',
+  },
+
+  '/strip-pdf-metadata': {
+    route: '/strip-pdf-metadata',
+    title: 'Strip PDF Metadata & XMP Data Free Locally | LegalBates',
+    description:
+      'Strip hidden PDF metadata locally in your browser using pdf-lib. Inspect and purge Author, Creator, Producer, timestamps, PieceInfo, and XMP streams.',
+    h1: 'Strip PDF Metadata, Author Info & XMP Streams Locally',
+    heroBadge: 'Forensic Metadata Removal · Document Info + XMP Purge via pdf-lib',
+    subtitle:
+      'Inspect and permanently strip hidden /Author, /Creator, /Producer, /Title, timestamps, /PieceInfo, and Adobe XMP XML metadata packets locally in your browser with zero uploads.',
+    primaryKeyword: 'strip pdf metadata',
+    secondaryKeywords: [
+      'strip metadata from pdf',
+      'clean pdf xmp metadata locally',
+      'remove hidden pdf properties before court filing',
+      'pdf metadata scrubber browser',
+      'purge pdf author creator producer',
+    ],
+    introParagraphs: [
+      'PDF files exported from Microsoft Word, Adobe Acrobat, or office scanners routinely carry invisible Document Info dictionaries and Adobe XMP XML catalog streams containing associate usernames, draft titles, file paths, and revision timestamps. Stripping PDF metadata before court e-filing or FRCP Rule 34 discovery production protects internal drafting history without altering visible page layout.',
+      'LegalBates executes forensic metadata inspection and sanitization 100% locally in your browser using pdf-lib—clearing all 8 standard Document Info keys and deleting catalog /Metadata and /PieceInfo objects while preserving sharp vector typography, bookmarks, and searchable text.',
+    ],
+    primaryActionLabel: 'Strip Metadata & Download Clean PDF',
+    primaryActionRoute: '/strip-pdf-metadata',
+    examples: [
+      {
+        label: 'Document Info Dictionary Scrub',
+        codeSample: '/Author: "" · /Creator: "" · /Producer: "" · /Title: ""',
+        useCase: 'Clears legacy PDF header metadata fields and resets creation and modification timestamps.',
+      },
+      {
+        label: 'Adobe XMP XML Stream Deletion',
+        codeSample: 'catalog.delete(/Metadata) · catalog.delete(/PieceInfo)',
+        useCase: 'Removes embedded Dublin Core XML packets and private desktop application editing data.',
+      },
+      {
+        label: 'Post-Export Zero-Field Verification',
+        codeSample: 'Exposed Fields: 0 · XMP XML Stream: Absent',
+        useCase: 'Re-parses exported bytes locally so paralegals verify cleanliness before serving files.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Previous Workflow Step',
+        anchorText: 'Free Bates Numbering & Stamping Tool for PDFs',
+        route: '/bates-numbering',
+        description: 'Apply sequential PLTF-000001 discovery Bates numbers before final metadata sanitization.',
+      },
+      {
+        roleLabel: 'Companion Redactor',
+        anchorText: 'Free Online PDF Redactor — Permanent Burn-In',
+        route: '/redact-pdf',
+        description: 'Burn permanent raster redactions and purge hidden text streams alongside XMP removal.',
+      },
+      {
+        roleLabel: 'Practice Guide',
+        anchorText: 'PDF Metadata Removal Before Discovery Production',
+        route: '/guides/pdf-metadata-removal-before-discovery-production',
+        description: 'Learn which hidden PDF dictionaries leak drafting metadata and how to audit outputs.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'What hidden metadata fields are removed when I strip PDF metadata here?',
+        answer:
+          'LegalBates clears /Author, /Title, /Subject, /Keywords, /Creator, /Producer, /CreationDate, and /ModDate from the Document Info dictionary, and deletes embedded XMP /Metadata XML streams and /PieceInfo application dictionaries via pdf-lib.',
+      },
+      {
+        question: 'Does stripping PDF metadata change fonts, page margins, or searchable OCR text?',
+        answer:
+          'No. Metadata sanitization modifies only non-visual PDF catalog and info dictionaries while keeping every visible page, vector font, Bates stamp, and searchable text layer completely untouched.',
+      },
+      {
+        question: 'Why is removing XMP metadata just as important as clearing the Author property?',
+        answer:
+          'Many desktop property editors clear only the legacy Document Info /Author key while leaving duplicate author names, document UUIDs, and software edit history inside the XMP XML catalog packet. LegalBates purges both layers simultaneously.',
+      },
+      {
+        question: 'Are my confidential court filings uploaded to a server during metadata removal?',
+        answer:
+          'Never. All metadata inspection, dictionary clearing, and clean PDF serialization run 100% locally inside your browser RAM using pdf-lib with zero server uploads and zero file retention.',
+      },
+      {
+        question: 'Can I verify that zero metadata remains after downloading the cleaned PDF?',
+        answer:
+          'Yes. LegalBates immediately audits the sanitized output in browser memory and you can double-check Document Properties (Ctrl+D / Cmd+D) in Adobe Reader or Chrome to confirm every field is blank.',
+      },
+    ],
+    schemaCategory: 'PDF Metadata Removal & Forensic Sanitization Software',
+  },
+
+  '/exhibit-sticker-pdf': {
+    route: '/exhibit-sticker-pdf',
+    title: 'Free PDF Exhibit Sticker & Court Stamp Tool | LegalBates',
+    description:
+      'Add court exhibit stickers and EXHIBIT-A-0001 stamps to PDFs locally via pdf-lib. Customize exhibit labels, corners, fonts, and strip XMP metadata.',
+    h1: 'Add Court Exhibit Stickers & Sequential Exhibit Stamps to PDFs',
+    heroBadge: 'Court Exhibit Stamping · EXHIBIT-A-0001 Preset · 100% Local pdf-lib',
+    subtitle:
+      'Stamp court exhibit stickers and sequential exhibit labels (EXHIBIT A-0001, PLTF EXH 1, DEF EXH B) onto motion appendices and trial exhibits locally in your browser with zero uploads.',
+    primaryKeyword: 'exhibit sticker pdf',
+    secondaryKeywords: [
+      'digital exhibit sticker pdf free',
+      'add exhibit stamp to pdf online',
+      'court exhibit label generator pdf',
+      'electronic exhibit sticker deposition pdf',
+      'stamp exhibit a on pdf locally',
+    ],
+    introParagraphs: [
+      'Litigation paralegals and trial attorneys preparing depositions, motions for summary judgment, and bench books need crisp, legible exhibit stickers and sequential exhibit stamps on every page without printing, applying physical adhesive labels, and re-scanning.',
+      'LegalBates opens pre-configured with the EXHIBIT A- top-right Times-Roman 11pt court exhibit layout, running 100% locally in your browser via pdf-lib and pdfjs-dist so you can customize exhibit designations, preview exact 32pt safe margin placement, and scrub hidden XMP metadata before e-filing.',
+    ],
+    primaryActionLabel: 'Apply Exhibit Sticker & Download PDF',
+    primaryActionRoute: '/exhibit-sticker-pdf',
+    examples: [
+      {
+        label: 'Motion & Declaration Exhibit Stamp',
+        codeSample: 'EXHIBIT A-0001 .. EXHIBIT A-0024',
+        useCase: 'Top-right or bottom-right Times-Roman 11pt court exhibit stamp with 4-digit zero-padding.',
+      },
+      {
+        label: 'Deposition Witness Exhibit Sticker',
+        codeSample: 'DEP-EXH-01-0001 .. DEP-EXH-01-0015',
+        useCase: 'Clear electronic exhibit labeling for Zoom/remote depositions and court reporter packets.',
+      },
+      {
+        label: 'Trial Exhibit Binder Labeling',
+        codeSample: 'PLTF-EXH-101 .. PLTF-EXH-145',
+        useCase: 'Pairs directly with Court Exhibit Merger to insert full-page US Letter slip-sheets and bookmarks.',
+      },
+    ],
+    contextualLinks: [
+      {
+        roleLabel: 'Next Step in Workflow',
+        anchorText: 'Merge Court Exhibits & Insert PDF Slip-Sheets',
+        route: '/merge-court-exhibits',
+        description: 'Combine labeled exhibits into a single PDF binder with divider slip-sheets and clickable bookmarks.',
+      },
+      {
+        roleLabel: 'Sequential Discovery',
+        anchorText: 'Free Bates Numbering & Stamping Tool for PDFs',
+        route: '/bates-numbering',
+        description: 'Apply continuous PLTF-000001 or DEF-000001 numbering across multi-exhibit productions.',
+      },
+      {
+        roleLabel: 'Formatting Guide',
+        anchorText: 'How to Bates Stamp a PDF for Court Exhibits',
+        route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
+        description: 'Learn court margin standards, exhibit prefixes, and slip-sheet conventions.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'How do I add a digital exhibit sticker or Exhibit A stamp to a PDF without Adobe Acrobat?',
+        answer:
+          'Drop your exhibit PDF into the workspace above, customize the pre-loaded EXHIBIT A- label, select your preferred corner placement (top-right or bottom-right) and font, verify alignment on the live preview, and download the stamped PDF locally.',
+      },
+      {
+        question: 'Where should court exhibit stickers be placed so they do not overlap CM/ECF headers?',
+        answer:
+          'Bottom-right placement inside a 32pt safe margin avoids federal CM/ECF top-of-page docketing headers, while top-right placement is standard for deposition exhibits and printed trial binders. You can switch between all 6 margin zones with live preview.',
+      },
+      {
+        question: 'Does adding an exhibit stamp preserve searchable OCR text for court e-filing?',
+        answer:
+          'Yes. LegalBates writes sharp vector Type 1 text directly via pdf-lib without flattening or re-compressing unredacted pages, preserving selectable text layers required by federal and state e-filing portals.',
+      },
+      {
+        question: 'Can I combine my labeled exhibits with separator slip-sheets and a Table of Contents?',
+        answer:
+          'Yes. After applying exhibit stickers or stamps, open our Court Exhibit Merger (/merge-court-exhibits) to insert full-page US Letter exhibit divider slip-sheets, prepend an Exhibit Index cover page, and attach clickable PDF bookmarks.',
+      },
+      {
+        question: 'Are confidential trial exhibits uploaded to any server when applying exhibit stickers?',
+        answer:
+          'Never. Every PDF is parsed, previewed via pdfjs-dist, stamped via pdf-lib, and metadata-scrubbed strictly inside your local browser memory with zero remote uploads.',
+      },
+    ],
+    schemaCategory: 'Digital Court Exhibit Sticker & PDF Labeling Software',
   },
 
   '/court-exhibits': {
     route: '/court-exhibits',
     title: 'Court Exhibit PDF Preparation | Bates Stamps and Slip Sheets',
     description:
-      'Prepare court exhibit PDFs online with EXHIBIT-A- Bates stamps, US Letter separator slip-sheets, Table of Contents cover pages, and clickable PDF bookmarks.',
+      'Prepare court exhibit PDFs locally with EXHIBIT-A- Bates stamps, US Letter slip-sheets, Table of Contents cover pages, and clickable PDF bookmarks.',
     h1: 'Court Exhibit PDF Preparation — Bates Stamps and Slip Sheets',
     heroBadge: 'Court Filing & Motion Practice • Zero-Upload Browser Engine',
     subtitle:
@@ -1319,6 +2329,11 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Yes. Exporting your stamped court exhibit automatically strips the Document Info dictionary and XMP XML metadata stream unless unchecked.',
       },
+      {
+        question: 'How do I prevent exhibit Bates stamps from overlapping existing footers on scanned contracts?',
+        answer:
+          'Inspect page 1 in the live canvas preview and toggle between top-right and bottom-right placement, or run mixed-size scans through Normalize PDF Margins (/normalize-pdf-margins) before stamping.',
+      },
     ],
     schemaCategory: 'Court Exhibit PDF Preparation & Stamping Software',
   },
@@ -1327,7 +2342,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/discovery-productions',
     title: 'Discovery Production Bates Numbering | PDF Batch Workflow',
     description:
-      'Run continuous multi-file discovery production Bates numbering with 7-digit PROD- prefixes, XMP metadata removal, and a Chain-of-Custody Certificate PDF.',
+      'Run continuous multi-file discovery production Bates numbering with 7-digit PROD- prefixes, XMP metadata removal, and a Chain-of-Custody Certificate.',
     h1: 'Discovery Production Bates Numbering — PDF Batch Workflow',
     heroBadge: 'Multi-Volume eDiscovery Batch Engine • Chain-of-Custody Ledger',
     subtitle:
@@ -1393,6 +2408,11 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Yes. Every batch production populates the Chain-of-Custody Production Audit Log at the bottom of the workspace, which exports directly to CSV or JSON.',
       },
+      {
+        question: 'Are multi-file discovery batches processed locally without uploading to cloud servers?',
+        answer:
+          'Yes. Every PDF in your discovery batch is parsed, sequentially stamped via pdf-lib, and scrubbed of XMP metadata strictly inside local browser memory with zero remote uploads.',
+      },
     ],
     schemaCategory: 'eDiscovery Batch Bates Numbering & Production Software',
   },
@@ -1401,7 +2421,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/sanitize-pdf-metadata',
     title: 'Remove PDF Metadata & XMP Data Free Online | LegalBates',
     description:
-      'Remove PDF metadata online free without uploading. Strip hidden XMP metadata, author fields, revision history, and comments to sanitize PDFs for legal discovery.',
+      'Remove PDF metadata online free without uploading. Strip hidden XMP packets, author fields, timestamps, and PieceInfo to sanitize discovery filings.',
     h1: 'Strip Hidden Metadata, XMP & Revision History from PDFs',
     heroBadge: 'Forensic PDF Hygiene • Document Info & XMP Stream Purge',
     subtitle:
@@ -1463,6 +2483,16 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'No. Metadata sanitization only removes hidden dictionary keys and catalog XML streams while preserving 100% of your visible page typography and vector graphics.',
       },
+      {
+        question: 'Does this tool also delete private /PieceInfo editing dictionaries?',
+        answer:
+          'Yes. LegalBates deletes both the root catalog /Metadata XMP packet and /PieceInfo application-private dictionaries left behind by desktop PDF editors.',
+      },
+      {
+        question: 'Can I audit which metadata fields exist before and after scrubbing?',
+        answer:
+          'Yes. Dropping a PDF into the local workspace immediately lists every populated Document Info field and detects XMP streams, then verifies 0 exposed fields after export.',
+      },
     ],
     schemaCategory: 'PDF Metadata Removal & Forensic Sanitization Tool',
   },
@@ -1471,7 +2501,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/redact-ssn-pii',
     title: 'Redact SSN & PII from PDF Online (300 DPI) | LegalBates',
     description:
-      'Automatically detect and permanently redact US Social Security Numbers (SSNs), Aadhaar numbers, emails, and phone numbers from PDFs at 300 DPI in your browser.',
+      'Automatically detect and permanently redact US Social Security numbers, Aadhaar IDs, emails, and phone numbers from PDFs at 300 DPI in your browser.',
     h1: 'Redact SSN and PII from PDF Online — Automated Pattern Redaction',
     heroBadge: 'FRCP Rule 5.2 Privacy Compliance • Automated Regex Detection',
     subtitle:
@@ -1527,6 +2557,16 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Yes. Every auto-detected SSN or PII match appears in the Staged Redaction List where you can toggle individual boxes on or off before flattening.',
       },
+      {
+        question: 'Does SSN redaction also work on scanned PDFs without selectable text?',
+        answer:
+          'Yes. While regex auto-detection scans selectable text layers, you can click and drag manual opaque redaction boxes over any scanned number, handwritten note, or signature before 300-DPI flattening.',
+      },
+      {
+        question: 'Does exporting a redacted SSN PDF automatically scrub hidden metadata?',
+        answer:
+          'Yes. Document Info fields (/Author, /Title, /Creator, /Producer) and embedded XMP XML catalog streams are purged automatically alongside raster flattening.',
+      },
     ],
     schemaCategory: 'SSN & PII PDF Redaction Software',
   },
@@ -1535,7 +2575,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/confidential-stamps',
     title: 'Confidential PDF Stamps & Protective Banners | LegalBates',
     description:
-      'Stamp CONFIDENTIAL, ATTORNEYS EYES ONLY, and protective order headers and footers across PDF pages in your browser with zero server uploads.',
+      'Stamp CONFIDENTIAL, ATTORNEYS EYES ONLY, and protective order headers and footers across PDF pages locally in your browser with zero server uploads.',
     h1: 'Confidential PDF Stamps — Protective Order & Privilege Legends',
     heroBadge: 'Protective Order Compliance • Bold Monospace & Serif Stamps',
     subtitle:
@@ -1586,6 +2626,21 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Yes. Use a prefix such as CONFIDENTIAL- with sequential numbering enabled, or use the Privilege & Confidentiality Stamps tool (/privilege-watermark-pdf) to place a protective order banner in the bottom-left and a Bates number in the bottom-right.',
       },
+      {
+        question: 'Which fonts and placements work best for protective order legends?',
+        answer:
+          'Courier or Helvetica bold in 10pt to 14pt placed at bottom-center or bottom-left ensures high visibility without colliding with bottom-right Bates numbers or court e-filing headers.',
+      },
+      {
+        question: 'Are confidential PDFs uploaded to a server when applying protective stamps?',
+        answer:
+          'Never. Every stamp is embedded directly into the PDF inside your local browser memory via pdf-lib with zero server uploads and zero file retention.',
+      },
+      {
+        question: 'Does stamping CONFIDENTIAL preserve searchable text and strip hidden metadata?',
+        answer:
+          'Yes. Vector stamping preserves selectable text layers required for eDiscovery review while automatically purging /Author, /Creator, and XMP XML metadata on export.',
+      },
     ],
     schemaCategory: 'Legal Confidentiality & Protective Order PDF Stamping Tool',
   },
@@ -1594,7 +2649,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/financial-redaction',
     title: 'Financial PDF Redaction — Bank, ABA & IBAN | LegalBates',
     description:
-      'Automatically detect and permanently redact bank account numbers, ABA routing numbers, SWIFT codes, IBAN strings, and credit cards from PDFs at 300 DPI.',
+      'Automatically detect and permanently redact bank account numbers, ABA routing numbers, SWIFT codes, IBANs, and card numbers from PDFs at 300 DPI.',
     h1: 'Financial PDF Redaction — Bank Accounts, ABA Routing & Wire Ledgers',
     heroBadge: 'Financial Discovery Privacy • 300-DPI Flattened Redaction',
     subtitle:
@@ -1645,6 +2700,21 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'The scanner detects 9-digit ABA routing numbers, international IBAN strings, SWIFT/BIC identifiers, 13–19 digit credit/debit card numbers, and labeled bank account numbers.',
       },
+      {
+        question: 'How does 300-DPI flattening protect redacted bank account numbers under FRCP Rule 5.2?',
+        answer:
+          'Instead of leaving removable black boxes above intact account digits, LegalBates rasterizes each redacted page via pdfjs-dist, burns solid #000000 pixels into the image, and rebuilds a text-free PDF via pdf-lib.',
+      },
+      {
+        question: 'Can I manually redact custom balance figures, account headers, or check signatures?',
+        answer:
+          'Yes. After reviewing automated financial pattern matches, click and drag directly on the live page canvas to draw additional opaque blackout boxes over any visual area.',
+      },
+      {
+        question: 'Do my bank statements or wire ledgers ever get uploaded to a cloud server?',
+        answer:
+          'No. All financial pattern scanning, canvas rasterization, and metadata scrubbing execute 100% locally inside your browser tab with zero remote transmissions.',
+      },
     ],
     schemaCategory: 'Financial PDF Redaction & Account Number Removal Tool',
   },
@@ -1653,7 +2723,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/hipaa-medical-records',
     title: 'HIPAA Medical PDF Redaction (18 PHI Rules) | LegalBates',
     description:
-      'Permanently redact HIPAA Safe Harbor 18 PHI identifiers (MRNs, patient names, dates, SSNs, beneficiary IDs) from medical record PDFs at 300 DPI in your browser.',
+      'Permanently redact HIPAA Safe Harbor 18 PHI identifiers (MRNs, patient names, dates, SSNs, beneficiary IDs) from medical PDFs at 300 DPI locally.',
     h1: 'HIPAA Medical Records PDF Redaction — Safe Harbor 18 PHI Identifiers',
     heroBadge: '45 CFR § 164.514(b) Safe Harbor • Zero-Upload Browser Processing',
     subtitle:
@@ -1709,6 +2779,16 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'The scanner targets patient name labels, Medical Record Numbers (MRNs), dates (DOB, admission, discharge), Social Security Numbers, phone/fax numbers, emails, account/beneficiary numbers, and device serial patterns.',
       },
+      {
+        question: 'Does medical record redaction also scrub hidden EHR metadata from PDF properties?',
+        answer:
+          'Yes. Exporting a redacted clinical chart automatically purges Document Info keys (/Author, /Title, /Creator, /Producer, dates) and embedded XMP XML streams that EHR print drivers often populate.',
+      },
+      {
+        question: 'Can I redact scanned faxed medical charts and handwritten clinical notes?',
+        answer:
+          'Yes. In addition to automated regex detection on text-based PDFs, you can drag manual blackout rectangles across any scanned header, margin barcode, or handwritten patient identifier before flattening.',
+      },
     ],
     schemaCategory: 'HIPAA PHI PDF Redaction & De-Identification Software',
   },
@@ -1717,7 +2797,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/merge-court-exhibits',
     title: 'Court PDF Merger & Exhibit Slip-Sheets Free | LegalBates',
     description:
-      'Insert exhibit slip sheets into PDFs and merge court exhibits with separator pages, an automated Exhibit Index cover page, and clickable bookmarks locally.',
+      'Insert exhibit slip-sheets into PDFs and merge court exhibits with divider pages, an Exhibit Index cover page, and clickable PDF bookmarks locally.',
     h1: 'Merge Court Exhibits & Insert PDF Slip-Sheets Locally',
     heroBadge: 'Exhibit Merger & Slip-Sheet Inserter • Zero Server Uploads',
     subtitle:
@@ -1769,6 +2849,26 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Yes. Every merged court packet includes native PDF Outlines so judges and clerks can click Exhibit A, Exhibit B, or Exhibit C in the PDF bookmark sidebar to jump straight to that exhibit.',
       },
+      {
+        question: 'Can I automatically generate a Table of Contents Exhibit Index cover page?',
+        answer:
+          'Yes. Toggle the Exhibit Index option to prepend a formatted US Letter Table of Contents listing every exhibit label, document description, starting page number, and Bates range.',
+      },
+      {
+        question: 'Can I customize exhibit slip-sheet numbering between letters (A, B, C) and numbers (1, 2, 3)?',
+        answer:
+          'Yes. Choose alphabetic (Exhibit A, Exhibit B), numeric (Exhibit 1, Exhibit 2), or custom prefixes along with Classic Centered or Bottom-Right Tab US Letter divider styles.',
+      },
+      {
+        question: 'Does merging exhibits keep existing OCR text searchable for CM/ECF court portals?',
+        answer:
+          'Yes. LegalBates merges PDFs and generates slip-sheets purely in vector format using pdf-lib, keeping all selectable text layers intact and stripping hidden drafting metadata.',
+      },
+      {
+        question: 'Are my confidential motion exhibits uploaded to a server when merging?',
+        answer:
+          'Never. All exhibit merging, slip-sheet creation, bookmark writing, and optional Bates stamping execute 100% locally inside your browser memory.',
+      },
     ],
     schemaCategory: 'Legal Exhibit Packet Assembly & Slip-Sheet Generator',
   },
@@ -1777,7 +2877,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/evidence-photo-prep',
     title: 'Evidence Photo Prep & EXIF/GPS Stripper | LegalBates',
     description:
-      'Strip EXIF metadata and GPS location from evidence photos locally, resize photos for court e-filing, and convert evidence photos into captioned US Letter exhibit PDFs.',
+      'Strip hidden EXIF metadata and GPS location from evidence photos locally, resize images for e-filing, and export captioned US Letter exhibit PDFs.',
     h1: 'Strip EXIF Metadata & Format Evidence Photos into Court PDFs',
     heroBadge: 'Court Filing & Exhibits • 100% Client-Side Canvas Engine',
     subtitle:
@@ -1827,6 +2927,21 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Canvas decoding reads only raw RGB pixel values and discards all APP1/EXIF, GPS, and IPTC metadata headers when re-encoding the sanitized image.',
       },
+      {
+        question: 'Can I add custom exhibit captions and reserve bottom Bates margins on photo pages?',
+        answer:
+          'Yes. You can add per-photo exhibit labels and captions formatted cleanly onto US Letter PDF pages with dedicated bottom margin space for subsequent Bates numbering.',
+      },
+      {
+        question: 'Which image formats are supported for evidence photo preparation?',
+        answer:
+          'You can drop standard JPG/JPEG, PNG, and WebP photos taken on smartphones or digital cameras and export either sanitized images or a compiled US Letter exhibit PDF.',
+      },
+      {
+        question: 'Do client accident or property photos get uploaded to external servers?',
+        answer:
+          'No. All image decoding, EXIF/GPS stripping, resizing, and PDF compilation via pdf-lib run 100% locally in your browser with zero remote uploads.',
+      },
     ],
     schemaCategory: 'Legal Evidence Photo Preparation & EXIF Removal Tool',
   },
@@ -1835,7 +2950,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/privilege-watermark-pdf',
     title: 'Privilege & Confidentiality PDF Stamps Free | LegalBates',
     description:
-      'Batch-apply Attorney-Client Privilege stamps, Attorneys’ Eyes Only watermarks, and protective order confidentiality banners across PDFs locally in your browser.',
+      'Batch-apply Attorney-Client Privilege stamps, Attorneys’ Eyes Only watermarks, and protective order banners across PDFs locally in your browser.',
     h1: 'Stamp Privilege & Confidentiality Banners Across PDFs Locally',
     heroBadge: 'Discovery & Redaction • Protective Order Compliance',
     subtitle:
@@ -1885,6 +3000,26 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Yes. Choose Top Header, Bottom Footer, Top & Bottom Banners, or 45° Diagonal Center Watermark with adjustable opacity and color.',
       },
+      {
+        question: 'Can I pair a CONFIDENTIAL or ATTORNEYS’ EYES ONLY legend with sequential Bates numbers?',
+        answer:
+          'Yes. LegalBates lets you place a protective order banner in the bottom-left or top header while applying sequential Bates numbering in the bottom-right margin without overlap.',
+      },
+      {
+        question: 'Will adding a privilege watermark make underlying legal text unreadable or unsearchable?',
+        answer:
+          'No. Adjustable transparency keeps diagonal watermarks subtle behind body copy, and vector embedding via pdf-lib preserves 100% of selectable and searchable OCR text.',
+      },
+      {
+        question: 'Does this tool also strip hidden author and XMP metadata from privileged documents?',
+        answer:
+          'Yes. Document Info keys (/Author, /Creator, /Producer, timestamps) and XMP XML catalog streams are purged locally on export so internal drafting telemetry never leaks.',
+      },
+      {
+        question: 'Are privileged client documents ever uploaded to a cloud server during stamping?',
+        answer:
+          'Never. Every privilege banner, diagonal watermark, and metadata scrub executes 100% locally inside your browser memory using pdf-lib with zero server transmissions.',
+      },
     ],
     schemaCategory: 'Legal Privilege & Confidentiality PDF Watermarking Tool',
   },
@@ -1893,7 +3028,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/split-discovery-pdf',
     title: 'Split Discovery PDF by Bates Range Locally | LegalBates',
     description:
-      'Split large discovery PDFs by Bates number, Bates range, or bookmarks locally in your browser. Extract pages from discovery productions into Bates-named exhibits.',
+      'Split large discovery PDFs by Bates number, page range, or bookmarks locally in your browser. Extract exhibits into clean Bates-named PDF files free.',
     h1: 'Split Large Discovery Productions by Bates Range or Bookmarks',
     heroBadge: 'Court Filing & Exhibits • eDiscovery Production Splitter',
     subtitle:
@@ -1943,6 +3078,21 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Each extracted PDF is automatically named using your configured Bates prefix and the exact start and end sequence numbers for that segment.',
       },
+      {
+        question: 'Does splitting a discovery production PDF alter or degrade page quality?',
+        answer:
+          'No. LegalBates copies exact page objects via pdf-lib without re-compressing scans or stripping selectable OCR text layers.',
+      },
+      {
+        question: 'Can I split a large omnibus production into separate exhibits by custom page ranges?',
+        answer:
+          'Yes. Define multiple custom page intervals (for example, 1-5, 6-14, 15-42) to break a concatenated opposing-counsel PDF into discrete, Bates-named files in one local pass.',
+      },
+      {
+        question: 'Are discovery PDFs uploaded to remote servers when splitting ranges?',
+        answer:
+          'Never. Page extraction and Bates filename generation execute 100% locally inside your browser memory with zero remote uploads.',
+      },
     ],
     schemaCategory: 'eDiscovery PDF Splitter & Bates File Naming Tool',
   },
@@ -1951,7 +3101,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/normalize-pdf-margins',
     title: 'Resize PDF to US Letter & Add Bates Margins | LegalBates',
     description:
-      'Add safe margins to PDFs for Bates stamping and resize mixed page sizes to standard US Letter (8.5×11 in) for court filing locally without overlapping body text.',
+      'Add safe margins to PDFs for Bates stamping and resize mixed page sizes to US Letter (8.5x11 in) locally via pdf-lib without overlapping body text.',
     h1: 'Standardize Mixed PDF Page Sizes & Add Safe Bates Margins',
     heroBadge: 'Court Filing & Exhibits • Vector Page Normalizer',
     subtitle:
@@ -2001,6 +3151,21 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'No. Page embedding and scaling use pure vector PDF form XObjects (pdf-lib embedPage), keeping text 100% crisp and searchable.',
       },
+      {
+        question: 'Why should I normalize mixed A4, Legal, and receipt scans before Bates stamping?',
+        answer:
+          'Standardizing every page onto a uniform US Letter (612×792 pt) canvas with reserved 32pt–36pt bottom clearance prevents Bates stamps from scaling inconsistently or obscuring scanned signatures.',
+      },
+      {
+        question: 'Can I preserve aspect ratio so spreadsheets and contracts never stretch or distort?',
+        answer:
+          'Yes. LegalBates scales each source page proportionally inside the safe printable bounding box and centers it cleanly on the US Letter canvas.',
+      },
+      {
+        question: 'Does margin normalization upload my court exhibits to any server?',
+        answer:
+          'No. All vector page scaling and US Letter canvas assembly execute strictly inside your local browser memory via pdf-lib.',
+      },
     ],
     schemaCategory: 'PDF Page Size & Bates Margin Normalization Utility',
   },
@@ -2009,7 +3174,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/guides',
     title: 'Legal PDF Guides: Bates, Redaction & Metadata | LegalBates',
     description:
-      'Practical litigation & eDiscovery guides: How to Add Bates Numbers to a PDF, Adobe Bates Numbering Alternatives, Why Black Boxes Fail in PDF Redaction, and Metadata Removal.',
+      'Practical litigation and eDiscovery guides: Bates numbering rules, Adobe Acrobat alternatives, why black boxes fail redaction, and metadata removal.',
     h1: 'Legal PDF Guides: Bates Stamping, Permanent Redaction & Discovery Workflows',
     heroBadge: 'Litigation & eDiscovery Knowledge Hub • Practice Guides',
     subtitle:
@@ -2070,6 +3235,16 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Follow "Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide)" to flatten pages at 300 DPI, remove the underlying text layer, and purge XMP metadata.',
       },
+      {
+        question: 'Where can I test standard plaintiff, defendant, and AEO Bates formats?',
+        answer:
+          'Open our Bates Numbering Examples guide (/guides/bates-number-examples) to test prefixes, suffixes, and zero-padding live in our interactive Bates Format Previewer.',
+      },
+      {
+        question: 'Do these practice guides require paid desktop software like Adobe Acrobat Pro?',
+        answer:
+          'No. Every workflow documented in our guides can be executed free locally inside your browser using LegalBates’s pdfjs-dist and pdf-lib engine.',
+      },
     ],
     schemaCategory: 'Legal Document Processing & eDiscovery Practice Guides',
   },
@@ -2078,11 +3253,11 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/about',
     title: 'About LegalBates — Client-Side Legal PDF Architecture',
     description:
-      'Learn how LegalBates (LegalPDFTools) delivers 100% client-side browser Bates stamping, 300-DPI permanent PDF redaction, and forensic metadata removal with zero server retention.',
+      'Learn how LegalBates builds 100% client-side browser Bates stamping, 300-DPI permanent PDF redaction, and forensic metadata removal with zero uploads.',
     h1: 'About LegalBates — Zero-Upload Legal PDF Architecture',
-    heroBadge: 'Company & Security Architecture • San Francisco, CA',
+    heroBadge: 'Built for Paralegals, Litigators & Privacy-Conscious Legal Teams',
     subtitle:
-      'Built for litigation attorneys, paralegals, and eDiscovery professionals who need courtroom-grade PDF tools without uploading confidential client files to external servers.',
+      'Built for paralegals, litigators, and privacy-conscious legal teams who need browser-native PDF tools without uploading confidential client files to external servers.',
     primaryKeyword: 'about legalbates legalpdftools',
     secondaryKeywords: ['zero upload browser legal pdf architecture', 'client side wasm ediscovery tools'],
     introParagraphs: [
@@ -2119,6 +3294,21 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Client-side browser execution removes remote upload latency and keeps sensitive litigation documents and medical PDFs inside local browser memory rather than transmitting them to external servers.',
       },
+      {
+        question: 'Which open-source PDF libraries power LegalBates inside the browser?',
+        answer:
+          'LegalBates uses pdfjs-dist for high-DPI canvas rendering and raster redaction flattening, paired with pdf-lib for vector Bates stamping, exhibit merging, and Document Info/XMP metadata removal.',
+      },
+      {
+        question: 'How can law firm IT teams audit LegalBates’s zero-upload architecture?',
+        answer:
+          'IT teams can inspect outbound traffic in Chrome DevTools Network tab (0 bytes uploaded during PDF processing), test offline in Airplane Mode, and review our public repository on GitHub.',
+      },
+      {
+        question: 'Is LegalBates free for solo attorneys, legal aid clinics, and boutique firms?',
+        answer:
+          'Yes. All core Bates numbering, permanent burn-in PDF redaction, exhibit merging, and metadata scrubbing workflows are free to use without account registration or per-page fees.',
+      },
     ],
     schemaCategory: 'Legal Technology Organization',
   },
@@ -2127,7 +3317,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/privacy',
     title: 'Privacy Policy — Client-Side PDF Guarantee | LegalBates',
     description:
-      'Learn how client-side PDF Bates stamping, 300-DPI permanent redaction, and metadata stripping execute strictly in local browser memory with zero remote document retention.',
+      'Learn how client-side Bates stamping, 300-DPI permanent PDF redaction, and metadata removal execute in local browser memory with zero file uploads.',
     h1: 'Privacy Policy & Zero-Upload Security Guarantee',
     heroBadge: 'Local Browser Memory • Zero Remote File Storage • Effective December 9, 2026',
     subtitle:
@@ -2180,15 +3370,25 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'No. Local File objects and rendered document buffers remain confined to client-side JavaScript memory and are never passed to analytics tags, session replay scripts, or ad networks.',
       },
+      {
+        question: 'What happens to my PDF in browser memory after I close the tab?',
+        answer:
+          'All local ArrayBuffers and temporary Blob URLs are released automatically when you clear the workspace, load another document, or close the browser tab.',
+      },
+      {
+        question: 'Can I use LegalBates completely offline after the page loads?',
+        answer:
+          'Yes. Once static scripts and styles load in your browser, you can disable Wi-Fi or switch to Airplane Mode and continue Bates stamping, redacting, and scrubbing PDF metadata locally.',
+      },
     ],
     schemaCategory: 'Privacy Policy',
   },
 
   '/terms': {
     route: '/terms',
-    title: 'Terms of Use | LegalBates (LegalPDFTools)',
+    title: 'Terms of Use & Practitioner Verification | LegalBates',
     description:
-      'Review permitted commercial and litigation use, practitioner verification duties, file-size limits, warranty disclaimers, and liability terms for client-side PDF tools.',
+      'Review permitted commercial and litigation use, practitioner verification duties, 50MB file limits, warranty disclaimers, and client-side tool terms.',
     h1: 'Terms of Use & Practitioner Verification Standards',
     heroBadge: 'Terms of Service • LegalPDFTools • Effective December 9, 2026',
     subtitle:
@@ -2241,15 +3441,25 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Yes. Because 300-DPI raster redaction permanently destroys text layers in the exported copy, practitioners should always archive the unaltered original in a secure case repository before releasing redacted copies.',
       },
+      {
+        question: 'Does using LegalBates presets or practice guides constitute legal advice?',
+        answer:
+          'No. LegalBates provides technical document-formatting utilities and workflow guides—not legal advice or compliance certification. Filing attorneys retain responsibility for inspecting final outputs.',
+      },
+      {
+        question: 'What is the maximum supported PDF file size per document?',
+        answer:
+          'To maintain local browser RAM stability across standard workstations, individual PDF inputs are capped at 50 MB per file.',
+      },
     ],
     schemaCategory: 'Terms of Service',
   },
 
   '/contact': {
     route: '/contact',
-    title: 'Contact LegalBates Support & Engineering Team',
+    title: 'Contact Support & Legal PDF Engineering | LegalBates',
     description:
-      'Reach the LegalBates engineering team via contact@legalbates.com for custom court presets, bug reports, security disclosures, and litigation workflow inquiries.',
+      'Reach the LegalBates engineering team via contact@legalbates.com for custom court presets, bug reports, security disclosures, and workflow support.',
     h1: 'Contact LegalBates Support & Engineering',
     heroBadge: 'Direct Support • Srinagar, Jammu and Kashmir, India',
     subtitle:
@@ -2302,6 +3512,16 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'No. Never email privileged filings or medical records. Instead, describe the PDF generator, page size, and browser version—or test with a blank dummy file containing placeholder text.',
       },
+      {
+        question: 'How quickly does the LegalBates team respond to support or security reports?',
+        answer:
+          'General support and custom preset requests are monitored Monday through Friday with a typical 1–2 business day response; responsible security disclosures are prioritized immediately.',
+      },
+      {
+        question: 'Where is the LegalBates engineering office located and how can I call?',
+        answer:
+          'Our engineering office is located in Srinagar, Jammu and Kashmir, India, and you can reach support at contact@legalbates.com or +91 6006580370.',
+      },
     ],
     schemaCategory: 'ContactPage',
   },
@@ -2310,7 +3530,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/sitemap',
     title: 'HTML Sitemap — All Legal, PDF & Image Tools | LegalBates',
     description:
-      'Complete categorized HTML directory of all 85 LegalBates client-side Bates numbering, permanent PDF redaction, metadata sanitization, PDF conversion, and image tools.',
+      'Complete categorized HTML directory of all LegalBates client-side Bates numbering, permanent PDF redaction, metadata sanitization, and exhibit tools.',
     h1: 'All Legal, PDF & Image Tools — HTML Sitemap',
     heroBadge: 'Complete Categorized Directory • 85 Local Browser Routes',
     subtitle:
@@ -2354,15 +3574,30 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         answer:
           'Yes. Every Bates numbering, permanent redaction, metadata sanitization, PDF conversion, and image editing tool runs locally in browser memory with no signup and no daily limits.',
       },
+      {
+        question: 'Which LegalBates routes are best for court exhibit preparation?',
+        answer:
+          'Use Exhibit Sticker PDF (/exhibit-sticker-pdf), Court Exhibit Merger (/merge-court-exhibits), Bates Numbering (/bates-numbering), and Strip PDF Metadata (/strip-pdf-metadata) in sequence.',
+      },
+      {
+        question: 'Where can I find guides on verifying permanent PDF redactions?',
+        answer:
+          'Visit our Litigation Guides hub (/guides) or read How to Verify a PDF Is Properly Redacted (/guides/how-to-check-if-pdf-is-properly-redacted).',
+      },
+      {
+        question: 'Does LegalBates also provide an XML sitemap and llms.txt directory?',
+        answer:
+          'Yes. Search engines can crawl /sitemap.xml and AI/agentic systems can read /llms.txt and /llms-full.txt directly from the site root.',
+      },
     ],
     schemaCategory: 'CollectionPage',
   },
 
   '/guides/bates-numbering-best-practices': {
     route: '/guides/bates-numbering-best-practices',
-    title: 'Bates Numbering Best Practices: Formatting, Prefixes & Placement | LegalBates',
+    title: 'Bates Numbering Best Practices & Margin Rules | LegalBates',
     description:
-      'Learn legal industry standards for Bates stamping discovery PDFs—including zero-padding, prefix rules, margin placement, and free browser-based stamping.',
+      'Learn legal industry standards for Bates stamping discovery PDFs—including zero-padding, prefix rules, margin placement, and free browser stamping.',
     h1: 'Bates Numbering Best Practices: Formatting, Prefixes & Margin Placement',
     heroBadge: 'Discovery Standards Guide · FRCP 34 & Court Filing Conventions',
     subtitle:
@@ -2453,9 +3688,9 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/tools/redact-medical-records-pdf': {
     route: '/tools/redact-medical-records-pdf',
-    title: 'Redact Medical Records in PDF (100% Offline & Private) | LegalBates',
+    title: 'Redact Medical Records in PDF Offline Free | LegalBates',
     description:
-      'Permanently burn-in redactions and strip metadata from medical PDFs directly in your browser. Zero file uploads—your patient data never leaves your device.',
+      'Permanently burn in redactions and strip metadata from medical PDFs directly in your browser. Zero file uploads—patient records never leave your PC.',
     h1: 'Redact Medical Records in PDF — 100% Offline & Private',
     heroBadge: 'HIPAA Safe Harbor Workflow · Client-Side Browser Execution',
     subtitle:
@@ -2692,10 +3927,10 @@ export function getProofAndTrustForRoute(rawRoute: string): ProofAndTrustProfile
           'Open File → Properties (or re-open in the LegalBates Metadata Inspector) to confirm Author, Title, Creator, Producer, and XMP XML catalog streams are completely blank.',
       },
     ],
-    authorName: 'LegalBates Litigation Support & eDiscovery Engineering Team',
-    authorRole: 'Legal Document Engineering & Forensic Privacy Specialists · San Francisco, CA',
+    authorName: 'LegalBates Engineering Team',
+    authorRole: 'Built for Paralegals, Litigators & Privacy-Conscious Legal Teams',
     authorBio:
-      'Authored and maintained by litigation workflow engineers specializing in federal court e-filing conventions (FRCP Rule 5.2), HIPAA Safe Harbor de-identification (45 CFR § 164.514(b)), and zero-upload WebAssembly PDF processing.',
+      'Maintained by browser PDF workflow engineers focused on client-side Bates numbering, raster-flattened redaction, and metadata sanitization using pdfjs-dist and pdf-lib.',
     authorReviewedDate: 'Reviewed & verified December 9, 2026',
     primarySources: [
       {
@@ -2846,6 +4081,16 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
           answer:
             'Preview page 1 in the live canvas, use a 32pt safe margin offset, or run mixed-size scans through the Page Size & Margin Normalizer (/normalize-pdf-margins) before stamping.',
         },
+        {
+          question: 'Should I insert separator slip-sheets before or after applying exhibit Bates stamps?',
+          answer:
+            'Most courts prefer continuous pagination across the entire assembled appendix, so insert US Letter separator slip-sheets and generate your Exhibit Index first, then apply sequential Bates numbers.',
+        },
+        {
+          question: 'Does browser-based court exhibit stamping keep OCR text searchable for CM/ECF?',
+          answer:
+            'Yes. LegalBates embeds crisp vector Type 1 fonts directly onto each page via pdf-lib without rasterizing unredacted documents, preserving searchable text layers.',
+        },
       ],
       'how-to-permanently-redact-ssns-and-phi-in-a-pdf': [
         {
@@ -2858,6 +4103,16 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
           answer:
             'Open the exported PDF, run Ctrl+A and paste into Notepad to verify zero redacted strings appear, run Ctrl+F for redacted terms to confirm 0 hits, and inspect Document Properties for blank metadata.',
         },
+        {
+          question: 'Which HIPAA Safe Harbor identifiers are detected automatically?',
+          answer:
+            'Automated local regex scanning locates patient name headers, Medical Record Numbers (MRNs), birth and service dates, SSNs, phone/fax numbers, emails, beneficiary IDs, and device serials.',
+        },
+        {
+          question: 'Are medical records uploaded to any cloud server during SSN or PHI redaction?',
+          answer:
+            'Never. Every regex scan, HTML5 Canvas raster burn-in, and pdf-lib document rebuild runs strictly inside your local browser memory with zero remote uploads.',
+        },
       ],
       'pdf-metadata-removal-before-discovery-production': [
         {
@@ -2869,6 +4124,16 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
           question: 'Does sanitizing PDF metadata change Bates numbers or page formatting?',
           answer:
             'No. Metadata sanitization strips hidden dictionary keys and XML streams while keeping visible text, Bates numbers, and vector layout untouched.',
+        },
+        {
+          question: 'Can I strip PDF metadata automatically while running a multi-file Bates batch?',
+          answer:
+            'Yes. Keeping "Strip Document Info & XMP Metadata on Export" enabled purges hidden metadata across every file in your discovery production batch in one local pass.',
+        },
+        {
+          question: 'How do I confirm zero metadata remains before serving opposing counsel?',
+          answer:
+            'Check the post-export audit readout in /strip-pdf-metadata or open Document Properties (Ctrl+D / Cmd+D) in your PDF viewer to verify all author, creator, and XMP fields are empty.',
         },
       ],
     };
@@ -3027,7 +4292,11 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
 export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/',
   '/bates-stamp-pdf',
+  '/bates-numbering',
   '/redact-pdf',
+  '/redact-text-in-pdf',
+  '/strip-pdf-metadata',
+  '/exhibit-sticker-pdf',
   '/sanitize-pdf-metadata',
   '/privilege-watermark-pdf',
   '/merge-court-exhibits',
@@ -3071,7 +4340,12 @@ export const CONSOLIDATED_CANONICAL_MAP: Record<string, string> = {};
 export const INDEXABLE_CANONICAL_SITEMAP_ROUTES: string[] = [
   '/',
   '/bates-stamp-pdf',
+  '/bates-numbering',
   '/redact-pdf',
+  '/redact-text-in-pdf',
+  '/strip-pdf-metadata',
+  '/exhibit-sticker-pdf',
+  '/ocr-pdf',
   '/tools/redact-medical-records-pdf',
   '/sanitize-pdf-metadata',
   '/privilege-watermark-pdf',
@@ -3101,6 +4375,11 @@ export const INDEXABLE_CANONICAL_SITEMAP_ROUTES: string[] = [
 ];
 
 const INDEXABLE_CANONICAL_SET = new Set<string>(INDEXABLE_CANONICAL_SITEMAP_ROUTES);
+const HIDDEN_CONSUMER_NOINDEX_NOFOLLOW_SET = new Set<string>([
+  ...IMAGE_TOOL_ROUTES,
+  '/image-resizer',
+  '/png-to-jpg',
+]);
 
 export interface RouteIndexabilityInfo {
   indexable: boolean;
@@ -3117,10 +4396,13 @@ export function getRouteIndexability(rawRoute: string): RouteIndexabilityInfo {
       ? 'https://www.legalbates.com/'
       : `https://www.legalbates.com${canonicalRoute}`;
   const indexable = INDEXABLE_CANONICAL_SET.has(cleanRoute);
+  const isHiddenConsumerTool = HIDDEN_CONSUMER_NOINDEX_NOFOLLOW_SET.has(cleanRoute);
   return {
     indexable,
     robotsContent: indexable
       ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+      : isHiddenConsumerTool
+      ? 'noindex, nofollow'
       : 'noindex, follow',
     canonicalRoute,
     canonicalUrl,
@@ -3166,7 +4448,7 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
         headline: def.h1,
         inLanguage: 'en-US',
         url: canonicalUrl,
-        dateModified: '2026-12-09',
+        dateModified: '2026-12-10',
         keywords: routeKeywordsString,
         description: def.description,
         isPartOf: {
@@ -3183,7 +4465,7 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
         description: article.metaDescription || article.summary,
         url: `https://www.legalbates.com/guides/${article.slug}`,
         datePublished: '2026-12-07',
-        dateModified: '2026-12-09',
+        dateModified: '2026-12-10',
         author: {
           '@type': 'Person',
           '@id': 'https://www.legalbates.com/#lead-engineer',
@@ -3196,6 +4478,20 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
         },
       })),
     ];
+    if (synchronizedFaqs.length > 0) {
+      graph.push({
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: synchronizedFaqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      });
+    }
     return {
       '@context': 'https://schema.org',
       '@graph': graph,
@@ -3244,7 +4540,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
 
   const renderArticleMarkup = (art: GuideArticleDefinition, isStandalone: boolean) => `
     <article id="${escapeHtml(art.id)}" class="p-6 bg-white rounded-2xl border border-slate-200">
-      <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">${escapeHtml(art.categoryBadge)} • ${escapeHtml(art.readingTime)} • <time datetime="2026-12-09">Updated December 9, 2026</time></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">${escapeHtml(art.categoryBadge)} • ${escapeHtml(art.readingTime)} • <time datetime="2026-12-10">Updated December 10, 2026</time></div>
       ${
         isStandalone
           ? ''
@@ -3423,7 +4719,11 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
   const isCoreLegalToolRoute =
     def.route === '/' ||
     def.route === '/bates-stamp-pdf' ||
+    def.route === '/bates-numbering' ||
     def.route === '/redact-pdf' ||
+    def.route === '/redact-text-in-pdf' ||
+    def.route === '/strip-pdf-metadata' ||
+    def.route === '/exhibit-sticker-pdf' ||
     def.route === '/tools/redact-medical-records-pdf' ||
     def.route === '/sanitize-pdf-metadata' ||
     def.route === '/privilege-watermark-pdf' ||
@@ -3504,7 +4804,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           </div>
           <div class="pt-3 border-t border-slate-200">
             <p class="font-bold text-slate-900">${escapeHtml(proof.authorName)} — ${escapeHtml(proof.authorRole)}</p>
-            <p class="mt-1">${escapeHtml(proof.authorBio)} (<time datetime="2026-12-09">${escapeHtml(proof.authorReviewedDate)}</time>). This guide provides technical workflow documentation and is not legal advice. <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates</a></p>
+            <p class="mt-1">${escapeHtml(proof.authorBio)} (<time datetime="2026-12-10">${escapeHtml(proof.authorReviewedDate)}</time>). This guide provides technical workflow documentation and is not legal advice. <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates</a></p>
           </div>
         </section>`
     : '';
@@ -3653,6 +4953,17 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           </div>
         </section>`;
 
+  const primaryStatutoryReferencesHtml = `<section aria-label="Authoritative Statutory and Regulatory Primary Sources" class="mt-10 p-6 bg-white rounded-2xl border border-slate-200 space-y-3">
+          <h2 class="text-lg font-bold text-slate-900">Authoritative Statutory &amp; Regulatory Primary Sources</h2>
+          <p class="text-xs text-slate-600">LegalBates is a client-side technical PDF utility and does not provide legal advice. Review official federal rules and professional conduct standards from primary legal repositories:</p>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <li><a href="https://www.law.cornell.edu/rules/frcp/rule_34" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">FRCP Rule 34 — Producing Documents, ESI, and Tangible Things (Cornell LII)</a></li>
+            <li><a href="https://www.law.cornell.edu/rules/frcp/rule_5.2" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">FRCP Rule 5.2 — Privacy Protection For Filings Made with the Court (Cornell LII)</a></li>
+            <li><a href="https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">HIPAA Safe Harbor De-Identification (45 CFR § 164.514(b)) — HHS.gov</a></li>
+            <li><a href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_6_confidentiality_of_information/" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">ABA Model Rule 1.6(c) — Confidentiality of Information (American Bar Association)</a></li>
+          </ul>
+        </section>`;
+
   const rootBodyHtml = `<div id="root">
       <header class="bg-white border-b border-slate-100">
         <div class="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
@@ -3662,8 +4973,8 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           <nav aria-label="Primary Navigation" class="flex items-center gap-6 text-sm font-medium text-slate-700">
             <a href="/bates-stamp-pdf">Legal Tools</a>
             <a href="/merge-pdf">PDF Tools</a>
-            <a href="/compress-image">Image Tools</a>
             <a href="/redact-pdf">Permanent PDF Redaction</a>
+            <a href="/ocr-pdf">OCR PDF</a>
             <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
             <a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a>
             <a href="/guides">Guides</a>
@@ -3688,104 +4999,93 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
         ${geoComparisonAndSpecsHtml}
         ${proofAndTrustHtml}
         ${examplesHtml}
+        ${primaryStatutoryReferencesHtml}
         ${contextualLinksHtml}
         ${faqsHtml}
       </main>
-      <footer class="border-t border-slate-200 bg-white py-8 px-6 text-xs text-slate-500">
-        <div class="max-w-[1380px] mx-auto space-y-6">
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+      <footer class="border-t border-[#E2E8F0] bg-white py-10 px-6 text-xs text-slate-600">
+        <div class="max-w-[1380px] mx-auto space-y-8">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">Legal Tools</h2>
-              <ul class="space-y-1.5">
-                <li><a href="/bates-stamp-pdf">Bates Stamp PDF</a></li>
-                <li><a href="/redact-pdf">Permanent PDF Redaction</a></li>
-                <li><a href="/sanitize-pdf-metadata">Metadata Sanitizer</a></li>
-                <li><a href="/privilege-watermark-pdf">Privilege Stamps</a></li>
-                <li><a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a></li>
-                <li><a href="/split-discovery-pdf">Split Discovery PDF</a></li>
-                <li><a href="/normalize-pdf-margins">Normalize PDF Margins</a></li>
-                <li><a href="/evidence-photo-prep">Evidence Photo Prep</a></li>
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-900 mb-3">Core PDF Tools</h2>
+              <ul class="space-y-2">
+                <li><a href="/bates-numbering">Free Bates Numbering &amp; Bates Stamping Tool</a></li>
+                <li><a href="/bates-stamp-pdf">Bates Stamp PDF Online</a></li>
+                <li><a href="/redact-pdf">Redact PDF Free Online (Permanent Burn-In)</a></li>
+                <li><a href="/redact-text-in-pdf">Redact Text in PDF Permanently (SSNs &amp; PII)</a></li>
+                <li><a href="/ocr-pdf">OCR PDF (Restore Searchable Text After Redaction)</a></li>
+                <li><a href="/strip-pdf-metadata">Strip PDF Metadata &amp; XMP Data</a></li>
+                <li><a href="/sanitize-pdf-metadata">PDF Metadata &amp; XMP Sanitizer</a></li>
+                <li><a href="/tools/redact-medical-records-pdf">Redact medical records in PDF</a></li>
+                <li><a href="/redact-ssn-pii-pdf">Permanent SSN &amp; PII Redaction Preset</a></li>
+                <li><a href="/hipaa-compliant-pdf-redaction">HIPAA Safe Harbor PDF Redaction</a></li>
+                <li><a href="/remove-pdf-metadata-before-filing">Remove PDF Metadata Before Filing</a></li>
               </ul>
             </div>
             <div>
-              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">Presets &amp; Workflows</h2>
-              <ul class="space-y-1.5">
-                <li><a href="/bates-stamp-court-exhibits">Bates Stamp Court Exhibits</a></li>
-                <li><a href="/redact-ssn-pii-pdf">Permanent SSN Redaction</a></li>
-                <li><a href="/hipaa-compliant-pdf-redaction">HIPAA PDF Redaction</a></li>
-                <li><a href="/tools/redact-medical-records-pdf">Redact medical records in PDF</a></li>
-                <li><a href="/remove-pdf-metadata-before-filing">Remove PDF Metadata</a></li>
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-900 mb-3">Court &amp; Discovery Tools</h2>
+              <ul class="space-y-2">
+                <li><a href="/exhibit-sticker-pdf">PDF Exhibit Sticker &amp; Court Stamp Tool</a></li>
+                <li><a href="/merge-court-exhibits">Court Exhibit Merger &amp; Slip-Sheets</a></li>
+                <li><a href="/privilege-watermark-pdf">Privilege &amp; Confidentiality Stamps</a></li>
+                <li><a href="/split-discovery-pdf">Split Discovery Production PDF</a></li>
+                <li><a href="/normalize-pdf-margins">Normalize PDF Page Size &amp; Margins</a></li>
+                <li><a href="/evidence-photo-prep">Evidence Photo Prep &amp; EXIF Scrub</a></li>
+                <li><a href="/bates-stamp-court-exhibits">Bates Stamp Court Exhibits Preset</a></li>
                 <li><a href="/court-exhibits">Court Exhibits Workflow</a></li>
-                <li><a href="/discovery-productions">Discovery Productions</a></li>
-                <li><a href="/redact-ssn-pii">Redact SSN &amp; PII</a></li>
+                <li><a href="/discovery-productions">Discovery Productions Batch</a></li>
+                <li><a href="/redact-ssn-pii">Redact SSN &amp; PII Workflow</a></li>
                 <li><a href="/confidential-stamps">Confidential Stamps</a></li>
                 <li><a href="/financial-redaction">Financial Redaction</a></li>
                 <li><a href="/hipaa-medical-records">HIPAA Medical Records</a></li>
               </ul>
             </div>
             <div>
-              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">PDF: Organize &amp; Convert</h2>
-              <ul class="space-y-1.5">
-                ${PDF_IMAGE_TOOL_ROUTES.slice(0, 18)
-                  .map(
-                    (r) =>
-                      `<li><a href="${escapeHtml(r)}">${escapeHtml(
-                        PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle
-                      )}</a></li>`
-                  )
-                  .join('\n                ')}
-              </ul>
-            </div>
-            <div>
-              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">PDF: Edit &amp; Security</h2>
-              <ul class="space-y-1.5">
-                ${PDF_IMAGE_TOOL_ROUTES.slice(18)
-                  .map(
-                    (r) =>
-                      `<li><a href="${escapeHtml(r)}">${escapeHtml(
-                        PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle
-                      )}</a></li>`
-                  )
-                  .join('\n                ')}
-              </ul>
-            </div>
-            <div>
-              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">Image Tools</h2>
-              <ul class="space-y-1.5">
-                <li><a href="/image-resizer">Image Resizer</a></li>
-                ${IMAGE_TOOLS_DEFINITIONS.map(
-                  (tool) =>
-                    `<li><a href="${escapeHtml(tool.route)}">${escapeHtml(
-                      tool.navLabel
-                    )}</a></li>`
-                ).join('\n                ')}
-              </ul>
-            </div>
-            <div>
-              <h2 class="font-semibold uppercase tracking-wider text-slate-400 mb-2">Guides &amp; Compare</h2>
-              <ul class="space-y-1.5">
-                <li><a href="/guides">All Practice Guides</a></li>
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-900 mb-3">Litigation Guides</h2>
+              <ul class="space-y-2">
+                <li><a href="/guides">All Legal PDF Practice Guides</a></li>
+                <li><a href="/guides/bates-number-examples">Bates Numbering Examples &amp; Format Previewer</a></li>
+                <li><a href="/guides/bates-numbering-machine-history">History of the Bates Numbering Machine</a></li>
                 <li><a href="/guides/bates-numbering-best-practices">Bates numbering best practices</a></li>
-                ${GUIDE_HUB_ARTICLES.map(
+                <li><a href="/guides/adobe-acrobat-redaction-bates-alternative">Free Browser Alternative to Adobe Acrobat Pro</a></li>
+                <li><a href="/guides/how-to-check-if-pdf-is-properly-redacted">How to Verify a PDF Is Permanently Redacted</a></li>
+                ${GUIDE_HUB_ARTICLES.filter(
                   (g) =>
-                    `<li><a href="/guides/${escapeHtml(g.slug)}">${escapeHtml(
-                      g.title
-                        .split(':')[0]
-                        .replace(/\s*\([^)]*\)\s*$/, '')
-                        .replace(/\s+for Small Law Firms$/, '')
-                        .trim()
-                    )}</a></li>`
-                ).join('\n                ')}
-                <li><a href="/compare/legalbates-vs-smallpdf-sejda">vs. Smallpdf &amp; Sejda</a></li>
-                <li><a href="/compare/adobe-acrobat-bates-stamping-alternative">Adobe Acrobat Alternative</a></li>
-                <li><a href="/compare/legalbates-vs-xodo-pdf-redaction">vs. Xodo PDF</a></li>
+                    g.slug !== 'bates-number-examples' &&
+                    g.slug !== 'bates-numbering-machine-history' &&
+                    g.slug !== 'adobe-acrobat-redaction-bates-alternative' &&
+                    g.slug !== 'how-to-check-if-pdf-is-properly-redacted'
+                )
+                  .map(
+                    (g) =>
+                      `<li><a href="/guides/${escapeHtml(g.slug)}">${escapeHtml(
+                        g.title
+                          .split(':')[0]
+                          .replace(/\s*\([^)]*\)\s*$/, '')
+                          .replace(/\s+for Small Law Firms$/, '')
+                          .trim()
+                      )}</a></li>`
+                  )
+                  .join('\n                ')}
+                <li><a href="/compare/legalbates-vs-smallpdf-sejda">LegalBates vs. Smallpdf &amp; Sejda</a></li>
+                <li><a href="/compare/adobe-acrobat-bates-stamping-alternative">Adobe Acrobat Bates Stamping Alternative</a></li>
+                <li><a href="/compare/legalbates-vs-xodo-pdf-redaction">LegalBates vs. Xodo PDF Redaction</a></li>
               </ul>
             </div>
           </div>
+          <div class="pt-5 border-t border-slate-100 text-[11px] text-slate-500">
+            <span class="font-semibold uppercase tracking-wider text-slate-400 mr-2">Additional Client-Side PDF Utilities:</span>
+            ${PDF_IMAGE_TOOL_ROUTES.filter((r) => r !== '/image-resizer' && r !== '/png-to-jpg').map(
+              (r) =>
+                `<a href="${escapeHtml(r)}" class="mr-3 hover:text-blue-600">${escapeHtml(
+                  PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle
+                )}</a>`
+            ).join(' ')}
+          </div>
           <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-            <span>LegalBates · Client-Side Browser Bates Numbering &amp; Permanent Redaction Suite</span>
+            <span>LegalBates · Core PDF tools run locally in your browser (pdfjs-dist + pdf-lib)</span>
             <nav aria-label="Footer Legal and Company Links" class="flex flex-wrap items-center gap-4">
-              <a href="/sitemap">HTML Sitemap (All Tools)</a>
+              <a href="/sitemap">HTML Sitemap</a>
               <a href="/llms.txt">llms.txt</a>
               <a href="/llms-full.txt">llms-full.txt</a>
               <a href="/about">About</a>
@@ -3809,12 +5109,8 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
     `<meta name="description" content="${escapeHtml(def.description)}" />`
   );
 
-  // Replace <meta name="keywords" ... /> with route-specific non-cannibalizing keyword cluster
-  const routeKeywords = [def.primaryKeyword, ...def.secondaryKeywords].join(', ');
-  html = html.replace(
-    /<meta\s+name="keywords"[\s\S]*?content="[^"]*"\s*\/>/i,
-    `<meta name="keywords" content="${escapeHtml(routeKeywords)}" />`
-  );
+  // Strip obsolete <meta name="keywords" ... /> tag completely
+  html = html.replace(/\s*<meta\s+name="keywords"[\s\S]*?content="[^"]*"\s*\/?>/i, '');
 
   // Replace or inject <meta name="robots" ... /> with route-specific indexability policy
   const robotsTag = `<meta name="robots" content="${escapeHtml(indexability.robotsContent)}" />`;

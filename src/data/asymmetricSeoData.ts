@@ -108,7 +108,7 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
     route: '/bates-stamp-court-exhibits',
     title: 'Bates Stamp Court Exhibits Free — Offline PDF | LegalBates',
     description:
-      'Bates stamp court exhibits online free with pre-configured EXH- prefix, 4-digit zero-padding, and bottom-right placement. 100% browser-based with zero server uploads.',
+      'Bates stamp court exhibits free with EXH- prefix, 4-digit padding, and bottom-right placement. 100% browser-based via pdf-lib with zero server uploads.',
     h1: 'Bates Stamp Court Exhibits Online Free (EXH-0001 Bottom-Right)',
     subtitle:
       'Pre-configured with EXH- prefix, 4-digit zero-padding (EXH-0001), Times-Roman 11pt typography, and bottom-right court margin placement. Runs locally in your browser with zero uploads.',
@@ -202,7 +202,7 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
     route: '/redact-ssn-pii-pdf',
     title: 'Permanent SSN & PII PDF Redaction Offline | LegalBates',
     description:
-      'Permanently redact Social Security Numbers and PII from PDFs offline in your browser. Burns opaque black boxes into rasterized page images so redacted text can never be copied.',
+      'Permanently redact Social Security numbers and PII from PDFs offline in your browser. Burns black boxes into rasterized pages so text cannot be copied.',
     h1: 'Permanent SSN & PII Redaction for PDFs (Offline Raster Flattening)',
     subtitle:
       'Pre-configured for Federal Rule 5.2 privacy protection: auto-detects US SSNs, emails, phone numbers, and personal identifiers, then burns permanent black boxes into high-DPI flattened pages.',
@@ -288,7 +288,7 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
     route: '/hipaa-compliant-pdf-redaction',
     title: 'HIPAA Safe Harbor PDF Redaction Tool Free | LegalBates',
     description:
-      'Free browser PDF redaction preset for medical records. Auto-detects 45 CFR 164.514(b) Safe Harbor PHI identifiers and permanently flattens pages locally with zero uploads.',
+      'Free browser PDF redaction preset for medical records. Auto-detects Safe Harbor PHI identifiers and permanently flattens pages with zero file uploads.',
     h1: 'Medical Record PDF Redaction for HIPAA Safe Harbor Workflows (Zero Uploads)',
     subtitle:
       'Pre-configured for 45 CFR § 164.514(b)(2) Safe Harbor de-identification: detects patient names, DOBs, MRNs, Medicare/beneficiary IDs, device serials, and contact info locally inside your browser.',
@@ -374,7 +374,7 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
     route: '/remove-pdf-metadata-before-filing',
     title: 'Remove Legal PDF Metadata Before Filing Free | LegalBates',
     description:
-      'Strip hidden metadata from legal PDFs before e-filing: inspect and purge Author, Creator, Producer, timestamps, PieceInfo, and XMP XML streams locally with zero uploads.',
+      'Strip hidden metadata from legal PDFs before e-filing: inspect and purge Author, Creator, Producer, dates, PieceInfo, and XMP streams locally offline.',
     h1: 'Strip Hidden Metadata & XMP Data from Legal PDFs Before E-Filing',
     subtitle:
       'Pre-configured forensic PDF metadata sanitizer: inspects every exposed Document Info field and embedded XMP catalog stream, then scrubs revision artifacts locally before court submission.',
@@ -459,9 +459,9 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
 export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition> = {
   '/compare/legalbates-vs-smallpdf-sejda': {
     route: '/compare/legalbates-vs-smallpdf-sejda',
-    title: 'LegalBates vs. Smallpdf & Sejda — Privacy Compare',
+    title: 'LegalBates vs. Smallpdf & Sejda: Privacy Comparison',
     description:
-      'Compare LegalBates client-side PDF Bates stamping and redaction against cloud tools like Smallpdf and Sejda. Protect attorney-client privilege with zero uploads and no daily limits.',
+      'Compare LegalBates client-side Bates stamping and PDF redaction vs. Smallpdf and Sejda. Keep client files local with zero uploads and no daily limits.',
     h1: 'LegalBates vs. Smallpdf & Sejda: Why Cloud Uploads Risk Client Privilege',
     subtitle:
       'A factual technical comparison of browser-native zero-upload processing versus cloud-hosted PDF editors for attorneys, paralegals, and compliance teams handling confidential client records.',
@@ -480,11 +480,11 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     secondaryCtaLabel: 'Try Offline SSN Redaction Preset',
     secondaryCtaRoute: '/redact-ssn-pii-pdf',
     executiveSummary:
-      'Consumer web PDF editors such as Smallpdf and Sejda are convenient for non-sensitive flyers or public brochures, but their core processing architecture uploads your raw PDF files to remote cloud servers. For law firms bound by ABA Model Rule 1.6(c), HIPAA, or court protective orders, transmitting unredacted client files to third-party servers introduces avoidable confidentiality, retention, and privilege-waiver exposure. LegalBates eliminates the upload entirely by executing Bates numbering, permanent raster redaction, and XMP metadata scrubbing 100% inside your browser.',
+      'Consumer web PDF editors such as Smallpdf and Sejda are convenient for non-sensitive flyers or public brochures, but their core processing architecture uploads your raw PDF files to remote cloud servers. For law firms working under ABA Model Rule 1.6(c), HIPAA, or court protective orders, transmitting unredacted client files to third-party servers introduces avoidable confidentiality, retention, and privilege exposure. LegalBates avoids server uploads for its core PDF tools by executing Bates numbering, permanent raster redaction, and XMP metadata scrubbing locally inside your browser.',
     reviewUpdatedDate: '2026-12-09',
     whenToChooseLegalBates: [
-      'You handle privileged legal discovery, FRCP Rule 5.2 court exhibits, or HIPAA medical records that must never be uploaded to third-party servers.',
-      'You need unlimited daily Bates stamping, 300-DPI destructive redaction, and XMP metadata removal at $0 cost without hitting hourly task caps.',
+      'You handle privileged legal discovery, FRCP Rule 5.2 court exhibits, or HIPAA medical records that should remain off third-party cloud servers.',
+      'You need unlimited daily Bates stamping, 300-DPI destructive redaction, and XMP metadata removal in a free browser-based workspace without hourly task caps.',
       'You want verifiable offline execution (confirmable in Airplane Mode or Chrome DevTools Network tab).',
     ],
     whenToChooseCompetitor: [
@@ -495,7 +495,7 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     comparisonRows: [
       {
         criterion: 'File Upload Risk',
-        legalBates: 'Zero uploads — 100% processed locally in browser RAM (verifiable offline in Airplane Mode)',
+        legalBates: 'Zero uploads — core PDF tools process locally in browser RAM (verifiable offline in Airplane Mode)',
         competitor: 'Files uploaded over HTTPS to remote third-party cloud servers for processing & temporary storage',
         legalBatesAdvantage: true,
       },
@@ -513,14 +513,14 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
       },
       {
         criterion: 'Redaction Flattening',
-        legalBates: 'True high-DPI rasterized page flattening destroys underlying text streams & purges XMP metadata',
+        legalBates: 'High-DPI rasterized page flattening destroys underlying text streams & purges XMP metadata (outputs non-searchable PDFs; re-run OCR PDF if searchable text is needed)',
         competitor: 'Limited or paywalled redaction; basic PDF editor blackout shapes risk leaving selectable text intact',
         legalBatesAdvantage: true,
       },
       {
         criterion: 'Cost',
-        legalBates: '$0 Free Forever (no per-seat subscription)',
-        competitor: 'Freemium — ~$7.50–$12+/month per user for unlimited tasks, batching, and desktop access',
+        legalBates: 'Free browser-based (no per-seat subscription)',
+        competitor: 'Freemium — paid per-seat subscription required for unlimited tasks, batching, and desktop access',
         legalBatesAdvantage: true,
       },
       {
@@ -562,6 +562,11 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
         answer:
           'Yes. Modern browsers execute pdf-lib vector Bates stamping in milliseconds without waiting for slow upload/download round-trips over office Wi-Fi or courthouse hotspots.',
       },
+      {
+        question: 'Can LegalBates strip hidden Document Info and XMP metadata after Bates stamping?',
+        answer:
+          'Yes. LegalBates automatically removes /Author, /Creator, /Producer, timestamps, /PieceInfo, and embedded XMP XML metadata packets locally before downloading your final PDF.',
+      },
     ],
   },
 
@@ -569,11 +574,11 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     route: '/compare/adobe-acrobat-bates-stamping-alternative',
     title: 'Free Adobe Acrobat Bates Stamping Alternative | LegalBates',
     description:
-      'Compare LegalBates against Adobe Acrobat Pro for Bates numbering and permanent PDF redaction. Zero install, zero monthly subscription, and 100% local browser execution.',
+      'Compare LegalBates against Adobe Acrobat Pro for Bates numbering and permanent PDF redaction. Zero install, no monthly subscription, and local privacy.',
     h1: 'Adobe Acrobat Pro Alternative for Bates Stamping & Permanent Redaction',
     subtitle:
-      'Skip the $239/year Adobe Acrobat Pro subscription and bloated desktop installer. Apply sequential Bates numbers, flatten permanent redactions, and scrub XMP metadata locally in your browser.',
-    heroBadge: 'Acrobat Pro Alternative · Zero Install & $0/Month',
+      'Skip paid per-seat desktop subscriptions and heavy installers. Apply sequential Bates numbers, flatten permanent redactions, and scrub XMP metadata locally in your browser.',
+    heroBadge: 'Acrobat Pro Alternative · Free Browser-Based',
     primaryKeyword: 'adobe acrobat bates stamping alternative free',
     secondaryKeywords: [
       'free alternative to adobe acrobat pro bates numbering',
@@ -588,10 +593,10 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     secondaryCtaLabel: 'Open Permanent Redaction Workspace',
     secondaryCtaRoute: '/redact-pdf',
     executiveSummary:
-      'Adobe Acrobat Pro has long been the default desktop tool for legal Bates numbering and redaction, but its mandatory recurring subscription (~$19.99–$29.99/month per seat), Adobe Creative Cloud background services, and cloud-sync prompts create unnecessary overhead for solo attorneys, small firms, and paralegals who only need fast, reliable discovery preparation. LegalBates delivers the core litigation workflow—sequential Bates numbering, continuous batch ranges, high-DPI permanent redaction, and forensic XMP metadata removal—directly in any browser with zero installation and zero recurring fees.',
+      'Adobe Acrobat Pro has long been the default desktop tool for legal Bates numbering and redaction, but its paid per-seat subscription, Adobe Creative Cloud background services, and cloud-sync prompts create unnecessary overhead for solo attorneys, small firms, and paralegals who only need fast, reliable discovery preparation. LegalBates delivers the core litigation workflow—sequential Bates numbering, continuous batch ranges, high-DPI permanent redaction, and XMP metadata removal—directly in any browser with zero installation and free browser-based access.',
     reviewUpdatedDate: '2026-12-09',
     whenToChooseLegalBates: [
-      'You want fast, $0 Bates stamping, exhibit slip-sheets, 300-DPI redaction, and XMP scrubbing on Windows, Mac, Linux, or Chromebook without a $240–$360/year seat license.',
+      'You want fast, free browser-based Bates stamping, exhibit slip-sheets, 300-DPI redaction, and XMP scrubbing on Windows, Mac, Linux, or Chromebook without a paid per-seat subscription.',
       'You process everyday motion exhibits, declarations, and medical records up to 50 MB per PDF and want zero software installation or Adobe ID sign-in.',
       'You prefer automated FRCP Rule 5.2 SSN and HIPAA Safe Harbor 18-identifier presets built specifically for legal workflows.',
     ],
@@ -627,8 +632,8 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
       },
       {
         criterion: 'Cost',
-        legalBates: '$0 Free Forever for every attorney, paralegal, and law clerk',
-        competitor: '$19.99/mo (annual commitment) to $29.99/mo (month-to-month) per seat (~$240–$360/year per user)',
+        legalBates: 'Free browser-based for every attorney, paralegal, and law clerk',
+        competitor: 'Paid per-seat subscription (annual or month-to-month licensing per user)',
         legalBatesAdvantage: true,
       },
       {
@@ -642,15 +647,15 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
       {
         heading: 'Built for Solo Practitioners, Boutique Firms, and Legal Aid Teams',
         paragraphs: [
-          'For a 5-person litigation boutique, five seats of Adobe Acrobat Pro cost over $1,200 to $1,800 every single year—often just so paralegals can apply EXH-0001 Bates stamps, redact SSNs under FRCP 5.2, insert exhibit slip-sheets, and strip author metadata before CM/ECF e-filing.',
-          'LegalBates replaces that recurring seat tax with a clean, fast browser workspace that starts in under two seconds on any laptop in the office, at home, or at counsel table in court. Because nothing installs locally, you never fight broken Adobe updater popups or deactivated seat errors right before a hearing.',
+          'For a multi-attorney litigation boutique, equipping every seat with Adobe Acrobat Pro adds recurring per-seat subscription overhead—often just so paralegals can apply EXH-0001 Bates stamps, redact SSNs under FRCP 5.2, insert exhibit slip-sheets, and strip author metadata before CM/ECF e-filing.',
+          'LegalBates replaces that recurring seat overhead with a clean, fast browser workspace that starts in under two seconds on any laptop in the office, at home, or at counsel table in court. Because nothing installs locally, you never fight broken Adobe updater popups or deactivated seat errors right before a hearing.',
         ],
       },
       {
         heading: 'When You Should Use LegalBates vs. Adobe Acrobat Pro',
         paragraphs: [
-          'LegalBates is engineered specifically for fast, zero-upload discovery prep: Bates stamping single or multi-file productions (up to 50 MB per PDF), automated SSN/Financial/HIPAA permanent raster redaction, exhibit slip-sheet merging, and forensic XMP metadata scrubbing.',
-          'If your firm regularly processes single monolithic 500 MB–2 GB scanned productions or requires enterprise Bates-linked Relativity load-file automation across 50,000+ pages, a dedicated desktop e-discovery suite or Acrobat Pro remains complementary. For the 90% of day-to-day motion exhibits, declarations, and clinic records, LegalBates finishes the job faster at $0 cost.',
+          'LegalBates is engineered specifically for fast, zero-upload discovery prep: Bates stamping single or multi-file productions (up to 50 MB per PDF), automated SSN/Financial/HIPAA permanent raster redaction, exhibit slip-sheet merging, and XMP metadata scrubbing.',
+          'If your firm regularly processes single monolithic 500 MB–2 GB scanned productions or requires enterprise Bates-linked Relativity load-file automation across 50,000+ pages, a dedicated desktop e-discovery suite or Acrobat Pro remains complementary. For the majority of day-to-day motion exhibits, declarations, and clinic records, LegalBates finishes the job directly in the browser for free.',
         ],
       },
     ],
@@ -670,6 +675,11 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
         answer:
           'Yes. LegalBates embeds standard PDF vector fonts (Times-Roman, Helvetica, and Courier) directly onto each page at precise court-margin coordinates so stamps render sharply in Adobe Reader, macOS Preview, and court e-filing viewers.',
       },
+      {
+        question: 'Does LegalBates permanently flatten redacted pages like Adobe Acrobat Pro?',
+        answer:
+          'Yes. LegalBates rasterizes redacted pages onto an HTML5 Canvas via pdfjs-dist, burns solid black #000000 pixels into the image buffer, rebuilds a text-free PDF via pdf-lib, and scrubs XMP metadata so text cannot be copied or searched.',
+      },
     ],
   },
 
@@ -677,7 +687,7 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     route: '/compare/legalbates-vs-xodo-pdf-redaction',
     title: 'LegalBates vs. Xodo PDF Redaction — Privacy & Cost',
     description:
-      'Compare LegalBates unlimited client-side PDF redaction with flattened rasterization against Xodo daily file caps and subscription tiers. Zero uploads, zero signup.',
+      'Compare LegalBates unlimited client-side PDF redaction and raster flattening against Xodo daily file caps and paid tiers. Zero uploads and zero signup.',
     h1: 'LegalBates vs. Xodo PDF Redaction: Unlimited Local Flattening vs. Daily Caps',
     subtitle:
       'Compare unlimited browser-native permanent PDF redaction with automated SSN/HIPAA detection against freemium daily action limits and cloud-connected PDF editors.',
@@ -696,11 +706,11 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     secondaryCtaLabel: 'Read How Client-Side Redaction Works',
     secondaryCtaRoute: '/guides/how-client-side-redaction-works',
     executiveSummary:
-      'Xodo offers a capable browser PDF toolkit, but its free tier restricts users to limited daily actions and gates batch processing, automated pattern redaction, and unrestricted workflows behind a paid Pro subscription. LegalBates is built specifically for legal and healthcare privacy workflows: unlimited daily files, automated US SSN, financial account, and HIPAA Safe Harbor 18-identifier detection, plus guaranteed high-DPI rasterized page flattening—all running 100% locally with zero signup.',
+      'Xodo offers a capable browser PDF toolkit, but its free tier restricts users to limited daily actions and gates batch processing, automated pattern redaction, and unrestricted workflows behind a paid Pro subscription. LegalBates is built specifically for legal and healthcare privacy workflows: unlimited daily files, automated US SSN, financial account, and HIPAA Safe Harbor 18-identifier detection, plus high-DPI rasterized page flattening—all running locally in your browser with zero signup.',
     reviewUpdatedDate: '2026-12-09',
     whenToChooseLegalBates: [
       'You need unlimited daily redactions, automated FRCP Rule 5.2 / HIPAA Safe Harbor regex detection, and 300-DPI text-layer destruction without paying for a Pro plan.',
-      'You also need sequential Bates numbering, court exhibit slip-sheets, and forensic XMP metadata scrubbing in the same local browser session.',
+      'You also need sequential Bates numbering, court exhibit slip-sheets, and XMP metadata scrubbing in the same local browser session.',
       'You prefer zero account creation and verifiable offline execution with zero cloud storage connectors.',
     ],
     whenToChooseCompetitor: [
@@ -729,14 +739,14 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
       },
       {
         criterion: 'Redaction Flattening',
-        legalBates: 'High-DPI rasterized canvas flattening burns opaque black pixels and completely destroys underlying text streams + XMP metadata',
+        legalBates: 'High-DPI rasterized canvas flattening burns opaque black pixels and destroys underlying text streams + XMP metadata (non-searchable output; re-run OCR PDF if selectable text is needed)',
         competitor: 'Redaction available in web/Pro tools, but lacks built-in legal FRCP 5.2 SSN / HIPAA Safe Harbor automated regex presets',
         legalBatesAdvantage: true,
       },
       {
         criterion: 'Cost',
-        legalBates: '$0 Free Forever — no credit card or trial expiration',
-        competitor: 'Freemium — Xodo Pro starts around ~$12/month (billed annually) or ~$14.99/month monthly',
+        legalBates: 'Free browser-based — no credit card or trial expiration',
+        competitor: 'Freemium — paid per-seat subscription required for Xodo Pro unlimited access',
         legalBatesAdvantage: true,
       },
       {
@@ -751,7 +761,7 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
         heading: 'Why Automated Legal Pattern Scanning + Raster Flattening Saves Hours',
         paragraphs: [
           'Manually hunting through a 60-page medical chart or multi-account wire ledger for every Social Security Number, Medical Record Number, IBAN, or date of birth is slow and error-prone. Missing a single SSN on page 47 can expose a client to identity theft and trigger court sanctions under Federal Rule 5.2.',
-          'LegalBates combines local automated pattern detection (SSN/PII, Financial Accounts, and HIPAA Safe Harbor) with interactive manual box drawing—and then flattens every page into a high-DPI raster image before rebuilding the PDF. That guarantees zero hidden text layers remain behind your blackouts, without hitting a daily limit halfway through your production set.',
+          'LegalBates combines local automated pattern detection (SSN/PII, Financial Accounts, and HIPAA Safe Harbor) with interactive manual box drawing—and then flattens every page into a high-DPI raster image before rebuilding the PDF. Because pages are flattened into high-DPI images, redacted PDFs become non-searchable; always verify redacted files before filing, and re-run OCR via our OCR PDF tool if selectable text is needed afterward.',
         ],
       },
       {
@@ -776,6 +786,11 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
         question: 'Can I verify that my redacted PDF has zero selectable text left?',
         answer:
           'Yes. Open your downloaded PDF in Chrome, Edge, or Adobe Reader and try dragging your mouse over a redacted area or pressing Ctrl+F for the redacted string—zero text can be selected, copied, or searched.',
+      },
+      {
+        question: 'Does LegalBates also support Bates numbering and XMP metadata removal in the same session?',
+        answer:
+          'Yes. After permanently redacting a PDF, you can apply sequential Bates numbers, merge exhibits with slip-sheets, or scrub XMP metadata locally inside the same browser session without switching apps.',
       },
     ],
   },

@@ -6,12 +6,8 @@
     <meta name="google-site-verification" content="uGNEFQGxpw7ps2Qxo2ngh-0M_jDrSwXvhRKS_KBNXog" />
     <meta name="msvalidate.01" content="C03D4600336468DEEC33EFE0AA979DA7" />
     <meta name="yandex-verification" content="e0653b89191fb4e0" />
-    <title>Bates Stamp &amp; Number PDFs Free — Zero-Upload | LegalBates</title>
-    <meta name="description" content="Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and zero server uploads." />
-    <meta
-      name="keywords"
-      content="bates number, bates numbering pdf, bate stamp, bates stamp pdf online free, batch bates numbering pdf, in browser bates numbering, bates numbering without uploading"
-    />
+    <title>LegalBates — Free Online PDF Redactor &amp; Bates Stamping Tool</title>
+    <meta name="description" content="Free online PDF redactor and Bates stamping tool running locally in your browser. Add sequential Bates numbers, permanent redactions, and strip metadata." />
     <meta name="author" content="LegalBates (LegalPDFTools)" />
     <meta
       name="robots"
@@ -45,8 +41,8 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="LegalBates (LegalPDFTools)" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Bates Stamp &amp; Number PDFs Free — Zero-Upload | LegalBates" />
-    <meta property="og:description" content="Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and zero server uploads." />
+    <meta property="og:title" content="LegalBates — Free Online PDF Redactor &amp; Bates Stamping Tool" />
+    <meta property="og:description" content="Free online PDF redactor and Bates stamping tool running locally in your browser. Add sequential Bates numbers, permanent redactions, and strip metadata." />
     <meta property="og:url" id="og-url-meta" content="https://www.legalbates.com/" />
     <meta
       property="og:image"
@@ -61,8 +57,8 @@
 
     <!-- Twitter / X Social Card Metadata -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Bates Stamp &amp; Number PDFs Free — Zero-Upload | LegalBates" />
-    <meta name="twitter:description" content="Add sequential Bates numbers and bate stamps to PDFs directly in your browser. Custom prefixes, zero-padding, permanent redaction, and zero server uploads." />
+    <meta name="twitter:title" content="LegalBates — Free Online PDF Redactor &amp; Bates Stamping Tool" />
+    <meta name="twitter:description" content="Free online PDF redactor and Bates stamping tool running locally in your browser. Add sequential Bates numbers, permanent redactions, and strip metadata." />
     <meta
       name="twitter:image"
       content="https://www.legalbates.com/assets/aistudio/bates_494dd382.png"
@@ -162,7 +158,7 @@
             },
             "offers": {
               "@type": "Offer",
-              "price": 0,
+              "price": "0",
               "priceCurrency": "USD",
               "availability": "https://schema.org/InStock",
               "seller": {
@@ -195,19 +191,71 @@
             },
             "offers": {
               "@type": "Offer",
-              "price": 0,
+              "price": "0",
               "priceCurrency": "USD",
               "availability": "https://schema.org/InStock",
               "seller": {
                 "@id": "https://www.legalbates.com/#organization"
               }
             }
+          },
+          {
+            "@type": "HowTo",
+            "@id": "https://www.legalbates.com/#howto",
+            "name": "How to Bates Stamp & Permanently Redact a PDF Locally in Your Browser",
+            "description": "Add sequential Bates numbers, apply permanent burn-in raster redactions, and strip XMP metadata using pdfjs-dist and pdf-lib locally in your browser with zero server uploads.",
+            "inLanguage": "en-US",
+            "totalTime": "PT1M",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Select PDF Locally in Your Browser",
+                "text": "Drag and drop a legal PDF up to 50MB into the browser workspace. Zero document bytes are transmitted to remote servers."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Configure Bates Prefix or Stage Permanent Redactions",
+                "text": "Configure prefix (PLTF-, DEF-, EXH-), start number, 3-8 digit padding, and 32pt safe margins, or stage SSN/PII blackout boxes."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Export Flattened & Sanitized PDF",
+                "text": "Download your Bates-stamped or permanently rasterized burn-in PDF with Document Info and XMP metadata stripped automatically."
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://www.legalbates.com/#faq",
+            "url": "https://www.legalbates.com/",
+            "inLanguage": "en-US",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does zero-upload browser Bates stamping protect client confidentiality?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "LegalBates executes PDF parsing, Bates numbering, and permanent burn-in redaction 100% locally inside your browser using pdfjs-dist and pdf-lib with zero server uploads and zero file retention."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why is permanent burn-in raster redaction required instead of a black box overlay?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Drawing a black box overlay leaves underlying text selectable via Ctrl+A and searchable via Ctrl+F. LegalBates flattens redacted pages onto an HTML5 Canvas and rebuilds a text-free PDF via pdf-lib with XMP metadata stripped."
+                }
+              }
+            ]
           }
         ]
       }
     </script>
   </head>
-  <body class="bg-[#F9FAFB] text-slate-900 antialiased selection:bg-blue-100 selection:text-slate-900">
+  <body class="bg-[#F9F9F8] text-[#0F172A] antialiased selection:bg-blue-100 selection:text-slate-900">
     <div id="root">
       <header class="bg-white border-b border-slate-100">
         <div class="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
@@ -230,10 +278,10 @@
       <main class="max-w-[1320px] mx-auto px-6 pt-12 pb-16">
         <section class="text-center max-w-5xl mx-auto mb-11">
           <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
-            Bates Stamp &amp; Permanently Redact PDFs
+            Free Online PDF Redactor &amp; Bates Stamping Tool
           </h1>
           <p class="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
-            Add sequential Bates numbers, apply bate stamps, and permanently redact sensitive legal PDFs directly in your browser. Zero server uploads. No signup. Free forever.
+            Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge &amp; Exhibit Stickers) run locally in your browser—files never leave your device.
           </p>
         </section>
         <section aria-label="PDF Processing Workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -268,24 +316,34 @@
             Execute zero-upload browser Bates numbering, bate stamping, 300-DPI raster-flattened permanent PDF redaction, and Document Info / XMP metadata sanitization.
           </p>
           <ul class="mt-3 space-y-2 text-sm text-blue-600 font-semibold">
+            <li><a href="/bates-numbering">Free Bates Numbering &amp; Bates Stamping Tool for PDFs</a></li>
+            <li><a href="/redact-pdf">Redact PDF Free Online — Permanent Client-Side PDF Redactor</a></li>
+            <li><a href="/redact-text-in-pdf">Redact Text in PDF Permanently — Black Out SSNs &amp; Sensitive Info</a></li>
+            <li><a href="/ocr-pdf">OCR PDF — Restore Searchable Text After Raster Redaction</a></li>
+            <li><a href="/strip-pdf-metadata">Strip PDF Metadata &amp; XMP Data Free Locally</a></li>
+            <li><a href="/exhibit-sticker-pdf">Free PDF Exhibit Sticker &amp; Court Stamp Tool</a></li>
+            <li><a href="/guides/bates-number-examples">Bates Numbering Examples &amp; Legal Discovery Formatting Guide</a></li>
+            <li><a href="/guides/bates-numbering-machine-history">History of the Bates Numbering Machine (1891 Stamp to Browser eDiscovery)</a></li>
+            <li><a href="/guides/adobe-acrobat-redaction-bates-alternative">Free Browser Alternative to Adobe Acrobat Pro for Bates Stamping &amp; Redaction</a></li>
+            <li><a href="/guides/how-to-check-if-pdf-is-properly-redacted">How to Verify a PDF Is Permanently Redacted (Prevent Un-Redaction Leaks)</a></li>
             <li><a href="/guides/how-to-add-bates-numbers-to-pdf">How to Add Bates Numbers to a PDF (Step-by-Step Guide &amp; Rules)</a></li>
-            <li><a href="/guides/bates-numbering-without-adobe-acrobat">Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper</a></li>
-            <li><a href="/guides/why-black-boxes-fail-pdf-redaction">Why Black Boxes Fail in PDF Redaction (FRCP 5.2 &amp; 300 DPI Guide)</a></li>
-            <li><a href="/guides/client-side-bates-stamping-vs-cloud-ediscovery">Client-Side Bates Stamping vs. Cloud E-Discovery Software for Small Law Firms</a></li>
-            <li><a href="/guides/how-to-bates-stamp-a-pdf-for-court-exhibits">How to Bates Stamp a PDF for Court Exhibits</a></li>
-            <li><a href="/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf">How to Permanently Redact SSNs and PHI in a PDF</a></li>
-            <li><a href="/guides/pdf-metadata-removal-before-discovery-production">PDF Metadata Removal Before Discovery Production</a></li>
           </ul>
         </section>
       </main>
-      <footer class="border-t border-slate-200 bg-white py-6 px-6 text-xs text-slate-500">
+      <footer class="border-t border-[#E2E8F0] bg-white py-6 px-6 text-xs text-slate-600">
         <div class="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-4">
-          <span>LegalBates · Zero-Upload Browser Bates Stamping &amp; Permanent Redaction Suite</span>
-          <nav aria-label="Footer Legal and Company Links" class="flex items-center gap-4">
-            <a href="/bates-stamp-pdf">Bates Stamp PDF</a>
+          <span>LegalBates · Core PDF tools run locally in your browser (pdfjs-dist + pdf-lib)</span>
+          <nav aria-label="Footer Legal and Company Links" class="flex flex-wrap items-center gap-4">
+            <a href="/bates-numbering">Bates Numbering</a>
             <a href="/redact-pdf">Permanent PDF Redaction</a>
-            <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
-            <a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a>
+            <a href="/redact-text-in-pdf">Redact Text in PDF</a>
+            <a href="/ocr-pdf">OCR PDF</a>
+            <a href="/strip-pdf-metadata">Strip PDF Metadata</a>
+            <a href="/exhibit-sticker-pdf">Exhibit Sticker PDF</a>
+            <a href="/guides/bates-number-examples">Bates Examples</a>
+            <a href="/guides/bates-numbering-machine-history">Bates Machine History</a>
+            <a href="/guides/adobe-acrobat-redaction-bates-alternative">Adobe Alternative</a>
+            <a href="/guides/how-to-check-if-pdf-is-properly-redacted">Verify PDF Redaction</a>
             <a href="/about">About</a>
             <a href="/privacy">Privacy Policy</a>
             <a href="/terms">Terms of Use</a>

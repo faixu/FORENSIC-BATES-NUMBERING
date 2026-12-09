@@ -30,10 +30,10 @@ LegalBates loads the local PDF `ArrayBuffer` directly in browser memory using `p
 Standard PDF editors and free overlay tools often place a black rectangle annotation over sensitive text, leaving the underlying text stream intact and trivially recoverable via Copy/Paste, `Ctrl+F`, or PDF text extraction. LegalBates eliminates this failure mode with a three-stage destructive pipeline:
 1. **Local High-DPI Page Rasterization (`pdfjs-dist`):** Each page is decoded locally and rendered onto an offscreen HTML5 `<canvas>` at high print resolution (200–300 DPI equivalent), turning vector glyphs into bitmap pixels.
 2. **Opaque Pixel Overwrite:** Automated regex matches (US SSNs, 12-digit Aadhaar numbers, emails, phone numbers, bank account numbers, ABA routing numbers, SWIFT/BIC codes, IBAN strings, and HIPAA Safe Harbor 18 PHI identifiers including MRNs, dates, beneficiary numbers, and device serials) plus user-drawn manual boxes are burned directly into the canvas pixel buffer as solid `#000000` pixels.
-3. **Clean PDF Reconstruction & Metadata Purge (`pdf-lib`):** The flattened raster images are embedded into a brand-new `PDFDocument` with zero residual text objects, zero hidden layers, and purged metadata streams. Redacted text cannot be searched, selected, copied, or forensically recovered.
+3. **Clean PDF Reconstruction & Metadata Purge (`pdf-lib`):** The flattened raster images are embedded into a brand-new `PDFDocument` with zero residual text objects, zero hidden layers, and purged metadata streams. Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (`https://www.legalbates.com/ocr-pdf`). Always verify redacted files before filing.
 
-### 2.3 Forensic PDF Metadata Sanitization (`pdf-lib`)
-Before filing on PACER/CM-ECF or producing discovery under FRCP Rule 34, LegalBates strips hidden metadata fields that commonly expose firm authors, editing software, internal drafting history, or privileged review notes:
+### 2.3 PDF Metadata Sanitization (`pdf-lib`)
+Before filing on PACER/CM-ECF or producing discovery in standard litigation workflows under FRCP Rule 34 (note that Rule 34 governs document production requests without mandating a specific Bates format), LegalBates strips hidden metadata fields that commonly expose firm authors, editing software, internal drafting history, or review notes:
 - **Document Info Dictionary Keys Purged:** `/Title`, `/Author`, `/Subject`, `/Keywords`, `/Creator`, `/Producer`, `/CreationDate`, `/ModDate`
 - **Catalog & Structural Streams Deleted:** `/Metadata` (embedded Adobe XMP XML packet) and `/PieceInfo` (application-specific editing state)
 
@@ -44,7 +44,7 @@ Before filing on PACER/CM-ECF or producing discovery under FRCP Rule 34, LegalBa
 | Evaluation Criterion | LegalBates (Client-Side Browser) | Cloud E-Discovery (Logikcull / Everlaw) | Desktop Adobe Acrobat Pro |
 | --- | --- | --- | --- |
 | **File Upload / Cloud Risk** | Zero server uploads; 100% local browser memory (`pdf-lib` + `pdfjs-dist`) | Mandatory cloud ingestion onto vendor servers | Local desktop processing (optional Adobe Document Cloud sync) |
-| **Pricing & Cost** | Free forever ($0, no license or per-GB fees) | Enterprise subscription ($250–$500+/month or per-GB hosting fees) | Paid annual subscription (~$19.99–$29.99/user/month) |
+| **Pricing & Cost** | Free browser-based (no license or per-GB fees) | Enterprise per-GB / seat pricing | Paid per-seat subscription |
 | **Permanent Redaction Method** | Destructive 200–300 DPI Canvas raster flattening + complete text-layer removal | Server-side optical burning / TIFF production pipeline | Built-in permanent redaction tool (requires paid Pro tier) |
 | **Metadata Sanitization** | Automatic 1-click purge of Document Info + XMP `/Metadata` + `/PieceInfo` | Supported via production export templates | Requires separate "Sanitize Document" workflow in Pro |
 | **Account, Setup & Onboarding** | Instant browser launch, zero signup, zero install | Multi-step account provisioning, matter setup, and database indexing | Desktop installer, Adobe ID login, and license activation |
@@ -81,12 +81,16 @@ Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile brow
 
 ---
 
-## 5. Complete Canonical URL Directory (All 85 Published Routes)
+## 5. Complete Canonical URL Directory
 
-### Core Legal Tools (9 Routes)
+### Core Legal Tools (13 Routes)
 - https://www.legalbates.com/
 - https://www.legalbates.com/bates-stamp-pdf
+- https://www.legalbates.com/bates-numbering
 - https://www.legalbates.com/redact-pdf
+- https://www.legalbates.com/redact-text-in-pdf
+- https://www.legalbates.com/strip-pdf-metadata
+- https://www.legalbates.com/exhibit-sticker-pdf
 - https://www.legalbates.com/sanitize-pdf-metadata
 - https://www.legalbates.com/privilege-watermark-pdf
 - https://www.legalbates.com/merge-court-exhibits
@@ -111,7 +115,7 @@ Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile brow
 - https://www.legalbates.com/compare/adobe-acrobat-bates-stamping-alternative
 - https://www.legalbates.com/compare/legalbates-vs-xodo-pdf-redaction
 
-### PDF Tools Suite (36 Routes)
+### PDF Tools Suite (33 Routes)
 - https://www.legalbates.com/merge-pdf
 - https://www.legalbates.com/split-pdf
 - https://www.legalbates.com/remove-pdf-pages
@@ -142,31 +146,17 @@ Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile brow
 - https://www.legalbates.com/unlock-pdf
 - https://www.legalbates.com/protect-pdf
 - https://www.legalbates.com/compare-pdf
-- https://www.legalbates.com/ai-pdf-summarizer
 - https://www.legalbates.com/translate-pdf
 - https://www.legalbates.com/resize-pdf
-- https://www.legalbates.com/image-resizer
-- https://www.legalbates.com/png-to-jpg
 - https://www.legalbates.com/images-to-pdf
 
-### Image Tools Suite (13 Routes)
-- https://www.legalbates.com/compress-image
-- https://www.legalbates.com/upscale-image
-- https://www.legalbates.com/remove-background
-- https://www.legalbates.com/meme-generator
-- https://www.legalbates.com/photo-editor
-- https://www.legalbates.com/resize-image
-- https://www.legalbates.com/crop-image
-- https://www.legalbates.com/rotate-image
-- https://www.legalbates.com/convert-to-jpg
-- https://www.legalbates.com/convert-from-jpg
-- https://www.legalbates.com/html-to-image
-- https://www.legalbates.com/watermark-image
-- https://www.legalbates.com/blur-face
-
-### Legal Practice Guides & Dedicated Tools (11 Routes)
+### Legal Practice Guides & Dedicated Tools (15 Routes)
 - https://www.legalbates.com/guides
 - https://www.legalbates.com/guides/bates-numbering-best-practices
+- https://www.legalbates.com/guides/bates-number-examples
+- https://www.legalbates.com/guides/bates-numbering-machine-history
+- https://www.legalbates.com/guides/adobe-acrobat-redaction-bates-alternative
+- https://www.legalbates.com/guides/how-to-check-if-pdf-is-properly-redacted
 - https://www.legalbates.com/guides/how-to-add-bates-numbers-to-pdf
 - https://www.legalbates.com/guides/bates-numbering-without-adobe-acrobat
 - https://www.legalbates.com/guides/why-black-boxes-fail-pdf-redaction

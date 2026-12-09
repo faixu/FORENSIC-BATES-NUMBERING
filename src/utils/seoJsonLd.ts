@@ -131,6 +131,19 @@ export const DEFAULT_CLIENT_SIDE_HOWTO_STEPS: SeoHowToStep[] = [
   },
 ];
 
+export const DEFAULT_FALLBACK_FAQS: SeoFaqItem[] = [
+  {
+    question: 'Does LegalBates upload my PDF documents to a remote server?',
+    answer:
+      'No. LegalBates runs 100% locally inside your browser using pdfjs-dist, HTML5 Canvas, and pdf-lib with zero server uploads and zero remote file retention.',
+  },
+  {
+    question: 'How does LegalBates prevent redacted PDF text from being copied or searched?',
+    answer:
+      'LegalBates raster-flattens redacted pages onto an HTML5 Canvas via pdfjs-dist, burns opaque #000000 pixels directly over each redacted zone, and reconstructs a clean PDF via pdf-lib with Document Info and XMP metadata stripped.',
+  },
+];
+
 export function buildCanonicalUrl(rawRoute: string): string {
   const clean = rawRoute.replace(/\/+$/, '').toLowerCase() || '/';
   return clean === '/' ? 'https://www.legalbates.com/' : `https://www.legalbates.com${clean}`;
@@ -172,20 +185,65 @@ export function buildAsymmetricJsonLdGraph(
     ? imageSrc
     : `https://www.legalbates.com${imageSrc}`;
 
-  if (options.isGuideArticle) {
-    graph.push(LEGALBATES_AUTHOR_PERSON_SCHEMA);
-    graph.push({
-      '@type': 'ImageObject',
+  const freeOffer = {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+    availability: 'https://schema.org/InStock',
+    seller: {
+      '@id': 'https://www.legalbates.com/#organization',
+    },
+  };
+
+  const softwareApplicationNode: Record<string, unknown> = {
+    '@type': 'SoftwareApplication',
+    '@id': `${canonicalUrl}#software`,
+    name: options.isGuideArticle ? 'LegalBates — Client-Side PDF Bates & Redaction Suite' : options.title,
+    alternateName: 'LegalPDFTools',
+    headline: options.h1,
+    url: options.isGuideArticle ? 'https://www.legalbates.com/' : canonicalUrl,
+    inLanguage: 'en-US',
+    dateModified: '2026-12-10',
+    keywords: keywordsStr,
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory:
+      options.schemaSubCategory || 'Legal Document Processing, Bates Numbering & PDF Redaction',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript, HTML5 Canvas, and WebAssembly-capable browser',
+    softwareVersion: '2.6',
+    isAccessibleForFree: true,
+    description: options.description,
+    image: {
       '@id': `${canonicalUrl}#primaryimage`,
-      url: absoluteImageUrl,
-      contentUrl: absoluteImageUrl,
-      width: 1200,
-      height: 630,
-      caption: options.articleImageAlt || `${options.h1} — technical workflow diagram`,
-      creator: {
-        '@id': 'https://www.legalbates.com/#organization',
-      },
-    });
+    },
+    featureList:
+      options.featureList && options.featureList.length > 0
+        ? options.featureList
+        : DEFAULT_SOFTWARE_FEATURE_LIST,
+    offers: freeOffer,
+    author: {
+      '@id': 'https://www.legalbates.com/#lead-engineer',
+    },
+    publisher: {
+      '@id': 'https://www.legalbates.com/#organization',
+    },
+  };
+
+  graph.push(LEGALBATES_AUTHOR_PERSON_SCHEMA);
+  graph.push({
+    '@type': 'ImageObject',
+    '@id': `${canonicalUrl}#primaryimage`,
+    url: absoluteImageUrl,
+    contentUrl: absoluteImageUrl,
+    width: 1200,
+    height: 630,
+    caption: options.articleImageAlt || `${options.h1} — technical workflow diagram`,
+    creator: {
+      '@id': 'https://www.legalbates.com/#organization',
+    },
+  });
+
+  if (options.isGuideArticle) {
     graph.push({
       '@type': 'Article',
       '@id': `${canonicalUrl}#article`,
@@ -203,7 +261,7 @@ export function buildAsymmetricJsonLdGraph(
         '@id': `${canonicalUrl}#primaryimage`,
       },
       datePublished: '2026-12-07',
-      dateModified: '2026-12-09',
+      dateModified: '2026-12-10',
       author: {
         '@id': 'https://www.legalbates.com/#lead-engineer',
       },
@@ -211,6 +269,7 @@ export function buildAsymmetricJsonLdGraph(
         '@id': 'https://www.legalbates.com/#organization',
       },
     });
+    graph.push(softwareApplicationNode);
   } else if (isInformationalRoute) {
     const pageType =
       cleanRoute === '/about'
@@ -226,7 +285,7 @@ export function buildAsymmetricJsonLdGraph(
       description: options.description,
       inLanguage: 'en-US',
       url: canonicalUrl,
-      dateModified: '2026-12-09',
+      dateModified: '2026-12-10',
       isPartOf: {
         '@id': 'https://www.legalbates.com/#website',
       },
@@ -234,63 +293,9 @@ export function buildAsymmetricJsonLdGraph(
         '@id': 'https://www.legalbates.com/#organization',
       },
     });
+    graph.push(softwareApplicationNode);
   } else {
-    const freeOffer = {
-      '@type': 'Offer',
-      price: 0,
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
-      seller: {
-        '@id': 'https://www.legalbates.com/#organization',
-      },
-    };
-
-    graph.push(LEGALBATES_AUTHOR_PERSON_SCHEMA);
-    graph.push({
-      '@type': 'ImageObject',
-      '@id': `${canonicalUrl}#primaryimage`,
-      url: absoluteImageUrl,
-      contentUrl: absoluteImageUrl,
-      width: 1200,
-      height: 630,
-      caption: options.articleImageAlt || `${options.h1} — before and after comparison`,
-      creator: {
-        '@id': 'https://www.legalbates.com/#organization',
-      },
-    });
-    graph.push({
-      '@type': 'SoftwareApplication',
-      '@id': `${canonicalUrl}#software`,
-      name: options.title,
-      alternateName: 'LegalBates (LegalPDFTools)',
-      headline: options.h1,
-      url: canonicalUrl,
-      inLanguage: 'en-US',
-      dateModified: '2026-12-09',
-      keywords: keywordsStr,
-      applicationCategory: 'BusinessApplication',
-      applicationSubCategory:
-        options.schemaSubCategory || 'Legal Document Processing, Bates Numbering & PDF Redaction',
-      operatingSystem: 'Any',
-      browserRequirements: 'Requires JavaScript, HTML5 Canvas, and WebAssembly-capable browser',
-      softwareVersion: '2.6',
-      isAccessibleForFree: true,
-      description: options.description,
-      image: {
-        '@id': `${canonicalUrl}#primaryimage`,
-      },
-      featureList:
-        options.featureList && options.featureList.length > 0
-          ? options.featureList
-          : DEFAULT_SOFTWARE_FEATURE_LIST,
-      offers: freeOffer,
-      author: {
-        '@id': 'https://www.legalbates.com/#lead-engineer',
-      },
-      publisher: {
-        '@id': 'https://www.legalbates.com/#organization',
-      },
-    });
+    graph.push(softwareApplicationNode);
     graph.push({
       '@type': 'Product',
       '@id': `${canonicalUrl}#product`,
@@ -304,6 +309,48 @@ export function buildAsymmetricJsonLdGraph(
       offers: freeOffer,
     });
   }
+
+  // HowTo structured workflow steps for client-side execution & verification
+  const resolvedSteps =
+    options.howToSteps && options.howToSteps.length > 0
+      ? options.howToSteps
+      : DEFAULT_CLIENT_SIDE_HOWTO_STEPS;
+  graph.push({
+    '@type': 'HowTo',
+    '@id': `${canonicalUrl}#howto`,
+    name: options.howToName || `How to use ${options.h1}`,
+    description: options.description,
+    inLanguage: 'en-US',
+    totalTime: 'PT1M',
+    tool: [
+      { '@type': 'HowToTool', name: 'LegalBates Browser Workspace (pdfjs-dist & pdf-lib)' },
+    ],
+    step: resolvedSteps.map((s, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      name: s.name,
+      text: s.text,
+      url: `${canonicalUrl}#step-${index + 1}`,
+    })),
+  });
+
+  // FAQPage structured Q&A schema synchronized with visible page FAQs
+  const resolvedFaqs =
+    options.faqs && options.faqs.length > 0 ? options.faqs : DEFAULT_FALLBACK_FAQS;
+  graph.push({
+    '@type': 'FAQPage',
+    '@id': `${canonicalUrl}#faq`,
+    url: canonicalUrl,
+    inLanguage: 'en-US',
+    mainEntity: resolvedFaqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  });
 
   return {
     '@context': 'https://schema.org',

@@ -35,7 +35,6 @@ import {
   repairPdfStructure,
   resizePdfVectorPages,
   signPdfDocument,
-  summarizePdfTextExtractive,
   translatePdfPageTextsOffline,
   unlockPdfRestrictions,
 } from './pdfImageUtilities';
@@ -64,10 +63,10 @@ async function createSampleTestPdf(pagesCount: number, w = 400, h = 600): Promis
   return doc.save();
 }
 
-test('MEGA_MENU_CATEGORIES defines 6 categories, 33 tools, and filterMegaMenuCategories filters accurately', () => {
+test('MEGA_MENU_CATEGORIES defines 6 categories, 32 tools, and filterMegaMenuCategories filters accurately', () => {
   assert.equal(MEGA_MENU_CATEGORIES.length, 6);
   const totalTools = MEGA_MENU_CATEGORIES.reduce((sum, g) => sum + g.items.length, 0);
-  assert.equal(totalTools, 33);
+  assert.equal(totalTools, 32);
 
   const filtered = filterMegaMenuCategories('watermark');
   assert.equal(filtered.length, 1);
@@ -77,8 +76,8 @@ test('MEGA_MENU_CATEGORIES defines 6 categories, 33 tools, and filterMegaMenuCat
   assert.equal(all.length, 6);
 });
 
-test('SEO registry defines complete metadata, 3-step How It Works, and FAQs for all 36 PDF & Image routes', () => {
-  assert.equal(PDF_IMAGE_TOOL_ROUTES.length, 36);
+test('SEO registry defines complete metadata, 3-step How It Works, and FAQs for all 35 PDF & Image routes', () => {
+  assert.equal(PDF_IMAGE_TOOL_ROUTES.length, 35);
   for (const route of PDF_IMAGE_TOOL_ROUTES) {
     const cfg = PDF_IMAGE_TOOLS_SEO_REGISTRY[route];
     assert.ok(cfg, `Missing SEO entry for ${route}`);
@@ -248,14 +247,6 @@ test('Repair, Unlock, Protect, PDF/A, Office/HTML conversion, Compare, Summarize
   assert.equal(diff.addedCount, 1);
   assert.equal(diff.removedCount, 1);
   assert.equal(diff.unchangedCount, 1);
-
-  const summary = summarizePdfTextExtractive(
-    [
-      'SECTION 1: STIPULATED DISCOVERY ORDER\nPursuant to the Court Order dated March 14, 2026, Defendant shall produce all confidential medical exhibits within 15 days.',
-    ],
-    3
-  );
-  assert.ok(summary.keyBullets.length >= 1);
 
   const translated = translatePdfPageTextsOffline(
     ['UNITED STATES DISTRICT COURT — CONFIDENTIAL Discovery Exhibit'],

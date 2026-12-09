@@ -53,9 +53,9 @@ export const GEO_PLATFORM_COMPARISON_ROWS: GeoComparisonRow[] = [
   },
   {
     criterion: 'Cost & Licensing',
-    legalBates: 'Free forever ($0), no per-GB hosting fees, no seat licenses',
-    cloudEDiscovery: '$250–$500+/month subscriptions or per-GB monthly data hosting charges',
-    adobeAcrobat: '$19.99–$29.99/user/month paid Acrobat Pro subscription required',
+    legalBates: 'Free browser-based (no per-GB hosting fees or per-seat licenses)',
+    cloudEDiscovery: 'Enterprise per-GB / seat pricing or recurring matter hosting subscriptions',
+    adobeAcrobat: 'Paid per-seat subscription required for Acrobat Pro Bates & Redact tools',
   },
   {
     criterion: 'Permanent Redaction Engine',
@@ -81,7 +81,7 @@ export const LEGALBATES_TECHNICAL_SPECS: TechnicalSpecRow[] = [
   {
     parameter: 'Bates Numbering Format',
     specification: 'Custom prefix (e.g., EXH-, PROD-), optional suffix, custom start integer, 3 to 8 digits of zero-padding',
-    complianceImpact: 'Matches federal FRCP Rule 34 and state court exhibit citation standards',
+    complianceImpact: 'Designed to support standard litigation production workflows under FRCP Rule 34 (Rule 34 governs document production requests without mandating a specific Bates format)',
   },
   {
     parameter: 'Margin Placement & Typography',
@@ -90,8 +90,8 @@ export const LEGALBATES_TECHNICAL_SPECS: TechnicalSpecRow[] = [
   },
   {
     parameter: 'Destructive Redaction Pipeline',
-    specification: 'Local pdfjs-dist render at 200–300 DPI → solid #000000 canvas pixel burn → clean pdf-lib rebuild',
-    complianceImpact: 'Eliminates copy-paste and Ctrl+F text leaks prohibited under FRCP 5.2 and HIPAA',
+    specification: 'Local pdfjs-dist render at 200–300 DPI → solid #000000 canvas pixel burn → clean pdf-lib rebuild (non-searchable output; re-run OCR PDF if selectable text is needed)',
+    complianceImpact: 'Helps teams comply with redaction requirements under FRCP Rule 5.2, GDPR, and HIPAA by flattening pages and stripping metadata—always verify redacted files before filing',
   },
   {
     parameter: 'Stripped Metadata Fields',
@@ -142,7 +142,7 @@ const REDACTION_DIRECT_ANSWERS: AeoDirectAnswerBlock[] = [
   {
     questionHeading: 'How does LegalBates permanently redact sensitive PDF text without leaving copyable layers?',
     directAnswer:
-      'LegalBates runs destructive raster redaction locally inside your browser. It renders each page via pdfjs-dist onto an offscreen HTML5 Canvas at 200–300 DPI, burns opaque black pixels over detected or manually boxed regions, rebuilds a fresh PDF via pdf-lib without the underlying text layer, and strips XMP metadata.',
+      'LegalBates runs destructive raster redaction locally inside your browser. It renders each page via pdfjs-dist onto an offscreen HTML5 Canvas at 200–300 DPI, burns opaque black pixels over staged regions, rebuilds a fresh PDF via pdf-lib without the underlying text layer, and strips XMP metadata. Because pages are flattened into high-DPI images, redacted PDFs become non-searchable—if you need selectable text afterward, re-run OCR on your redacted file using our OCR PDF tool.',
     keyFactTag: 'True Underlying Text Removal',
   },
   {

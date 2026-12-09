@@ -103,14 +103,9 @@ import {
 import { ToolBreadcrumbs } from './components/InternalLinkingSection';
 import {
   IMAGE_TOOL_ROUTES,
-  IMAGE_TOOLS_DEFINITIONS,
   isImageToolRoute,
   type ImageToolRoute,
 } from './data/imageToolsRegistry';
-import {
-  ImageToolsMegaMenu,
-  MobileImageToolsAccordion,
-} from './components/image-tools/ImageToolsMegaMenu';
 import { ImageToolsWorkspaceRouter } from './components/image-tools/ImageToolsWorkspaceRouter';
 import { SEOHead } from './components/SEOHead';
 import { HtmlSitemapPage } from './components/HtmlSitemapPage';
@@ -125,6 +120,11 @@ import {
   HighIntentPresetWorkflowSection,
   RelatedLegalWorkflowsHub,
 } from './components/RelatedLegalWorkflowsHub';
+import {
+  HighIntentToolLandingSection,
+  isHighIntentToolRoute,
+  type HighIntentToolRoute,
+} from './components/HighIntentToolLandingSection';
 import {
   HIGH_INTENT_PRESETS,
   isComparisonRoute,
@@ -181,12 +181,10 @@ export default function App() {
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
   const [pdfImageMenuOpen, setPdfImageMenuOpen] = useState<boolean>(false);
-  const [imageToolsMenuOpen, setImageToolsMenuOpen] = useState<boolean>(false);
   const [megaMenuSearchQuery, setMegaMenuSearchQuery] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [mobileToolsAccordionOpen, setMobileToolsAccordionOpen] = useState<boolean>(true);
   const [mobilePdfImageAccordionOpen, setMobilePdfImageAccordionOpen] = useState<boolean>(false);
-  const [mobileImageToolsAccordionOpen, setMobileImageToolsAccordionOpen] = useState<boolean>(true);
   const [mobileExpandedCategory, setMobileExpandedCategory] =
     useState<MegaMenuCategoryTitle | 'ALL'>('ALL');
   const [infoModal, setInfoModal] = useState<'privacy' | 'terms' | 'about' | 'contact' | null>(null);
@@ -221,6 +219,11 @@ export default function App() {
     ? currentRoutePath
     : null;
   const highIntentPresetRoute: HighIntentPresetRoute | null = isHighIntentPresetRoute(
+    currentRoutePath
+  )
+    ? currentRoutePath
+    : null;
+  const highIntentToolRoute: HighIntentToolRoute | null = isHighIntentToolRoute(
     currentRoutePath
   )
     ? currentRoutePath
@@ -410,10 +413,69 @@ export default function App() {
       } else if (cleanPath === '/redact-pdf') {
         setActivePresetId(null);
         setToolMode('redact');
+        setEnableBatesNumbering(false);
         setEnableRedactionMode(true);
-      } else if (cleanPath === '/sanitize-pdf-metadata') {
+        setBatesConfig((prev) => ({ ...prev, sanitizeMetadataOnExport: true }));
+        setStatusMessage(
+          'Permanent PDF Redaction & Metadata Sanitization mode active — pages flatten to burn-in raster PDFs 100% locally in your browser.'
+        );
+      } else if (cleanPath === '/redact-text-in-pdf') {
+        setActivePresetId(null);
+        setToolMode('redact');
+        setEnableBatesNumbering(false);
+        setEnableRedactionMode(true);
+        setRedactionCategory('ssn_pii');
+        setBatesConfig((prev) => ({ ...prev, sanitizeMetadataOnExport: true }));
+        setStatusMessage(
+          'SSN & Sensitive Text Blackout mode active — run one-click PII detection or draw manual blackout boxes with permanent burn-in flattening.'
+        );
+      } else if (cleanPath === '/bates-numbering') {
+        setActivePresetId(null);
+        setToolMode('bates');
+        setEnableBatesNumbering(true);
+        setEnableRedactionMode(false);
+        setBatesConfig({
+          ...INITIAL_SCREENSHOT_BATES_CONFIG,
+          prefix: 'PLTF-',
+          suffix: '',
+          startNumber: 1,
+          padding: 6,
+          alignment: 'bottom-right',
+          fontFamily: 'Helvetica',
+          fontSize: 10,
+          sanitizeMetadataOnExport: true,
+        });
+        setStatusMessage(
+          'Sequential Bates Numbering ready — PLTF-000001 preset (6-digit zero-padding, bottom-right 32pt safe margin, metadata stripping enabled).'
+        );
+      } else if (cleanPath === '/exhibit-sticker-pdf') {
+        setActivePresetId(null);
+        setToolMode('bates');
+        setEnableBatesNumbering(true);
+        setEnableRedactionMode(false);
+        setBatesConfig({
+          ...INITIAL_SCREENSHOT_BATES_CONFIG,
+          prefix: 'EXHIBIT A-',
+          suffix: '',
+          startNumber: 1,
+          padding: 4,
+          alignment: 'top-right',
+          fontFamily: 'Times-Roman',
+          fontSize: 11,
+          sanitizeMetadataOnExport: true,
+        });
+        setStatusMessage(
+          'Digital Court Exhibit Sticker preset ready — EXHIBIT A-0001 (top-right 32pt safe margin, Times-Roman 11pt, metadata stripping enabled).'
+        );
+      } else if (cleanPath === '/strip-pdf-metadata' || cleanPath === '/sanitize-pdf-metadata') {
         setActivePresetId(null);
         setToolMode('metadata');
+        setEnableBatesNumbering(false);
+        setEnableRedactionMode(false);
+        setBatesConfig((prev) => ({ ...prev, sanitizeMetadataOnExport: true }));
+        setStatusMessage(
+          'Local PDF Metadata & XMP Scrubber active — clears /Author, /Creator, /Producer, timestamps, /Metadata XML, and /PieceInfo inside your browser.'
+        );
       } else if (cleanPath === '/bates-stamp-pdf' || cleanPath === '/') {
         setActivePresetId(null);
         setToolMode('bates');
@@ -490,7 +552,6 @@ export default function App() {
       if (e.key === 'Escape') {
         setToolsMenuOpen(false);
         setPdfImageMenuOpen(false);
-        setImageToolsMenuOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -960,7 +1021,7 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F9FAFB] text-slate-900"
+      className="min-h-screen flex flex-col bg-[#F9F9F8] text-[#0F172A]"
       onDragOver={(e) => {
         if (imageToolRoute) return;
         e.preventDefault();
@@ -1028,7 +1089,6 @@ export default function App() {
                 onClick={() => {
                   setToolsMenuOpen((v) => !v);
                   setPdfImageMenuOpen(false);
-                  setImageToolsMenuOpen(false);
                 }}
                 aria-expanded={toolsMenuOpen}
                 aria-controls="unified-tools-dropdown"
@@ -1479,7 +1539,6 @@ export default function App() {
                 onClick={() => {
                   setPdfImageMenuOpen((v) => !v);
                   setToolsMenuOpen(false);
-                  setImageToolsMenuOpen(false);
                 }}
                 aria-expanded={pdfImageMenuOpen}
                 aria-controls="pdf-image-tools-dropdown"
@@ -1574,26 +1633,13 @@ export default function App() {
               )}
             </div>
 
-            {/* 3. Dedicated 5-Column Image Tools Mega-Menu Dropdown (Hover Desktop / Click) */}
-            <ImageToolsMegaMenu
-              isOpen={imageToolsMenuOpen}
-              onOpenChange={setImageToolsMenuOpen}
-              currentRoutePath={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-              onCloseOtherMenus={() => {
-                setToolsMenuOpen(false);
-                setPdfImageMenuOpen(false);
-              }}
-            />
-
-            {/* 4. Guides Topical Hub (/guides) */}
+            {/* 3. Guides Topical Hub (/guides) */}
             <a
               href="/guides"
               onClick={(e) => {
                 e.preventDefault();
                 setToolsMenuOpen(false);
                 setPdfImageMenuOpen(false);
-                setImageToolsMenuOpen(false);
                 navigateToPath('/guides');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -2012,18 +2058,6 @@ export default function App() {
               )}
             </div>
 
-            {/* Mobile Collapsible Section: Image Tools (5 categories, 13 tools) */}
-            <MobileImageToolsAccordion
-              isOpen={mobileImageToolsAccordionOpen}
-              onToggle={() => setMobileImageToolsAccordionOpen((v) => !v)}
-              currentRoutePath={currentRoutePath}
-              onSelectRoute={(route) => {
-                setMobileMenuOpen(false);
-                navigateToPath(route);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-
             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-700 px-2">
               <a
                 href="/guides"
@@ -2128,12 +2162,8 @@ export default function App() {
             <div className="mt-6">
               <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
             </div>
-            <ServiceRouteSeoSection
-              route={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-            <RelatedLegalWorkflowsHub
-              currentRoute={currentRoutePath}
+            <HighIntentToolLandingSection
+              route="/merge-court-exhibits"
               onNavigateToRoute={navigateToPath}
             />
           </>
@@ -2166,14 +2196,23 @@ export default function App() {
             <div className="mt-6">
               <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
             </div>
-            <ServiceRouteSeoSection
-              route={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-            <RelatedLegalWorkflowsHub
-              currentRoute={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
+            {highIntentToolRoute ? (
+              <HighIntentToolLandingSection
+                route={highIntentToolRoute}
+                onNavigateToRoute={navigateToPath}
+              />
+            ) : (
+              <>
+                <ServiceRouteSeoSection
+                  route={currentRoutePath}
+                  onNavigateToRoute={navigateToPath}
+                />
+                <RelatedLegalWorkflowsHub
+                  currentRoute={currentRoutePath}
+                  onNavigateToRoute={navigateToPath}
+                />
+              </>
+            )}
           </>
         ) : imageToolRoute ? (
           <>
@@ -2245,9 +2284,7 @@ export default function App() {
                     <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
                       {currentRoutePath === '/' ? (
                         <>
-                          Add sequential Bates numbers, apply bate stamps, and permanently redact sensitive legal PDFs directly in your browser.
-                          <br />
-                          Zero server uploads. No signup. Free forever.
+                          Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge &amp; Exhibit Stickers) run locally in your browser—files never leave your device.
                         </>
                       ) : (
                         activeRouteSeo.subtitle
@@ -2935,6 +2972,23 @@ export default function App() {
                       </div>
                     </div>
 
+                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5 text-xs text-slate-600 leading-relaxed">
+                      <span className="font-semibold text-[#0F172A]">Raster Redaction Note: </span>
+                      Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our{' '}
+                      <a
+                        href="/ocr-pdf"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateToPath('/ocr-pdf');
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
+                      >
+                        OCR PDF tool
+                      </a>
+                      . Always verify redacted files before filing.
+                    </div>
+
                     {/* Staged Redaction Matches List */}
                     <div>
                       <div className="flex items-center justify-between mb-2">
@@ -3118,13 +3172,21 @@ export default function App() {
           />
         )}
 
+        {/* Dedicated High-Intent Editorial Documentation for /redact-pdf, /redact-text-in-pdf & /bates-numbering */}
+        {highIntentToolRoute && (
+          <HighIntentToolLandingSection
+            route={highIntentToolRoute}
+            onNavigateToRoute={navigateToPath}
+          />
+        )}
+
         {/* High-Intent Workflow Preset Editorial Guide & FAQs (below the fold) */}
         {highIntentPresetRoute && (
           <HighIntentPresetWorkflowSection route={highIntentPresetRoute} />
         )}
 
         {/* Route-Specific Service Overview, Examples, Contextual Internal Links & FAQs */}
-        {!isMedicalRedactionToolRoute && (
+        {!isMedicalRedactionToolRoute && !highIntentToolRoute && (
           <ServiceRouteSeoSection
             route={currentRoutePath}
             onNavigateToRoute={navigateToPath}
@@ -3132,7 +3194,7 @@ export default function App() {
         )}
 
         {/* Section 2: Common Legal Workflows (All 6 Working Presets) */}
-        {!isMedicalRedactionToolRoute && (
+        {!isMedicalRedactionToolRoute && !highIntentToolRoute && (
           <CommonWorkflowsSection
             activePresetId={activePresetId}
             onActivatePreset={handleActivateWorkflowPreset}
@@ -3140,13 +3202,15 @@ export default function App() {
         )}
 
         {/* Hub-and-Spoke Related Legal Workflows & Privacy Comparisons */}
-        <RelatedLegalWorkflowsHub
-          currentRoute={currentRoutePath}
-          onNavigateToRoute={navigateToPath}
-        />
+        {!highIntentToolRoute && (
+          <RelatedLegalWorkflowsHub
+            currentRoute={currentRoutePath}
+            onNavigateToRoute={navigateToPath}
+          />
+        )}
 
         {/* Section 3: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage + Internal Links) */}
-        {!isMedicalRedactionToolRoute && (
+        {!isMedicalRedactionToolRoute && !highIntentToolRoute && (
           <LegalGuidesAndFaqSection
             currentRoute={currentRoutePath}
             onNavigateToRoute={navigateToPath}
@@ -3277,25 +3341,28 @@ export default function App() {
       {/* Workbox Offline Status Banner */}
       <OfflineIndicator />
 
-      {/* Quiet Editorial Footer — Complete Categorized Directory (Zero Orphan Routes) */}
-      <footer className="border-t border-slate-200 bg-white pt-10 pb-8 px-6">
-        <div className="max-w-[1380px] mx-auto text-xs text-slate-500">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-7 pb-8">
-            {/* Column 1: Core Legal Tools */}
+      {/* Structured 3-Column Site Directory / Legal Tools & Guides Footer */}
+      <footer className="border-t border-[#E2E8F0] bg-white pt-10 pb-8 px-6">
+        <div className="max-w-[1380px] mx-auto text-xs text-slate-600">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-8">
+            {/* Column 1: Core PDF Tools */}
             <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Legal Tools
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#0F172A] mb-3">
+                Core PDF Tools
               </h2>
               <ul className="space-y-2">
                 {[
-                  { label: 'Bates Stamp PDF', route: '/bates-stamp-pdf' },
-                  { label: 'Permanent PDF Redaction', route: '/redact-pdf' },
-                  { label: 'Metadata Sanitization', route: '/sanitize-pdf-metadata' },
-                  { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf' },
-                  { label: 'Exhibit Merger & Slip-Sheets', route: '/merge-court-exhibits' },
-                  { label: 'Split Discovery Production', route: '/split-discovery-pdf' },
-                  { label: 'Page Size & Margin Normalizer', route: '/normalize-pdf-margins' },
-                  { label: 'Evidence Photo Prep & EXIF', route: '/evidence-photo-prep' },
+                  { label: 'Free Bates Numbering & Bates Stamping Tool', route: '/bates-numbering' },
+                  { label: 'Bates Stamp PDF Online', route: '/bates-stamp-pdf' },
+                  { label: 'Redact PDF Free Online (Permanent Burn-In)', route: '/redact-pdf' },
+                  { label: 'Redact Text in PDF Permanently (SSNs & PII)', route: '/redact-text-in-pdf' },
+                  { label: 'OCR PDF (Restore Searchable Text After Redaction)', route: '/ocr-pdf' },
+                  { label: 'Strip PDF Metadata & XMP Data', route: '/strip-pdf-metadata' },
+                  { label: 'PDF Metadata & XMP Sanitizer', route: '/sanitize-pdf-metadata' },
+                  { label: 'Redact medical records in PDF', route: '/tools/redact-medical-records-pdf' },
+                  { label: 'Permanent SSN & PII Redaction Preset', route: '/redact-ssn-pii-pdf' },
+                  { label: 'HIPAA Safe Harbor PDF Redaction', route: '/hipaa-compliant-pdf-redaction' },
+                  { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
                 ].map((item) => (
                   <li key={item.route}>
                     <a
@@ -3305,7 +3372,7 @@ export default function App() {
                         navigateToPath(item.route);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                      className="text-[#334155] hover:text-[#2563EB] transition-colors"
                     >
                       {item.label}
                     </a>
@@ -3314,22 +3381,24 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 2: Workflow Presets & Practice Areas */}
+            {/* Column 2: Court & Discovery Tools */}
             <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Presets &amp; Workflows
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#0F172A] mb-3">
+                Court &amp; Discovery Tools
               </h2>
               <ul className="space-y-2">
                 {[
-                  { label: 'Bates Stamp Court Exhibits (EXH-)', route: '/bates-stamp-court-exhibits' },
-                  { label: 'Permanent SSN & PII Redaction', route: '/redact-ssn-pii-pdf' },
-                  { label: 'HIPAA-Compliant PDF Redaction', route: '/hipaa-compliant-pdf-redaction' },
-                  { label: 'Redact medical records in PDF', route: '/tools/redact-medical-records-pdf' },
-                  { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
+                  { label: 'PDF Exhibit Sticker & Court Stamp Tool', route: '/exhibit-sticker-pdf' },
+                  { label: 'Court Exhibit Merger & Slip-Sheets', route: '/merge-court-exhibits' },
+                  { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf' },
+                  { label: 'Split Discovery Production PDF', route: '/split-discovery-pdf' },
+                  { label: 'Page Size & Margin Normalizer', route: '/normalize-pdf-margins' },
+                  { label: 'Evidence Photo Prep & EXIF Scrub', route: '/evidence-photo-prep' },
+                  { label: 'Bates Stamp Court Exhibits Preset', route: '/bates-stamp-court-exhibits' },
                   { label: 'Court Exhibits Workflow', route: '/court-exhibits' },
                   { label: 'Discovery Productions Batch', route: '/discovery-productions' },
+                  { label: 'Confidential Stamps & Protective Orders', route: '/confidential-stamps' },
                   { label: 'Redact SSN & PII Workflow', route: '/redact-ssn-pii' },
-                  { label: 'Confidential Stamps', route: '/confidential-stamps' },
                   { label: 'Financial Redaction', route: '/financial-redaction' },
                   { label: 'HIPAA Medical Records', route: '/hipaa-medical-records' },
                 ].map((item) => (
@@ -3341,7 +3410,7 @@ export default function App() {
                         navigateToPath(item.route);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                      className="text-[#334155] hover:text-[#2563EB] transition-colors"
                     >
                       {item.label}
                     </a>
@@ -3350,153 +3419,30 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 3: PDF Tools — Organize & Convert */}
+            {/* Column 3: Litigation Guides */}
             <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                PDF: Organize &amp; Convert
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#0F172A] mb-3">
+                Litigation Guides
               </h2>
-              <ul className="space-y-1.5">
-                {(
-                  [
-                    '/merge-pdf',
-                    '/split-pdf',
-                    '/remove-pdf-pages',
-                    '/extract-pdf-pages',
-                    '/organize-pdf',
-                    '/scan-to-pdf',
-                    '/compress-pdf',
-                    '/resize-pdf',
-                    '/repair-pdf',
-                    '/ocr-pdf',
-                    '/image-resizer',
-                    '/jpg-to-pdf',
-                    '/png-to-jpg',
-                    '/images-to-pdf',
-                    '/word-to-pdf',
-                    '/powerpoint-to-pdf',
-                    '/excel-to-pdf',
-                    '/html-to-pdf',
-                  ] as PdfImageToolRoute[]
-                ).map((r) => (
-                  <li key={r}>
-                    <a
-                      href={r}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateToPath(r);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
-                    >
-                      {PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 4: PDF Tools — Export, Edit & Security */}
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                PDF: Edit &amp; Security
-              </h2>
-              <ul className="space-y-1.5">
-                {(
-                  [
-                    '/pdf-to-jpg',
-                    '/pdf-to-word',
-                    '/pdf-to-powerpoint',
-                    '/pdf-to-excel',
-                    '/pdf-to-pdfa',
-                    '/pdf-to-markdown',
-                    '/rotate-pdf',
-                    '/add-page-numbers-pdf',
-                    '/watermark-pdf',
-                    '/crop-pdf',
-                    '/edit-pdf',
-                    '/pdf-forms',
-                    '/sign-pdf',
-                    '/unlock-pdf',
-                    '/protect-pdf',
-                    '/compare-pdf',
-                    '/ai-pdf-summarizer',
-                    '/translate-pdf',
-                  ] as PdfImageToolRoute[]
-                ).map((r) => (
-                  <li key={r}>
-                    <a
-                      href={r}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateToPath(r);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
-                    >
-                      {PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 5: Client-Side Image Tools */}
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Image Tools
-              </h2>
-              <ul className="space-y-1.5">
-                <li>
-                  <a
-                    href="/image-resizer"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToPath('/image-resizer');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="text-slate-600 hover:text-[#2563EB] transition-colors"
-                  >
-                    Image Resizer
-                  </a>
-                </li>
-                {IMAGE_TOOLS_DEFINITIONS.map((tool) => (
-                  <li key={tool.route}>
-                    <a
-                      href={tool.route}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateToPath(tool.route);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
-                    >
-                      {tool.navLabel}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 6: Guides & Privacy Comparisons */}
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                Guides &amp; Comparisons
-              </h2>
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {[
-                  { label: 'All Practice Guides', route: '/guides' },
+                  { label: 'All Legal PDF Practice Guides', route: '/guides' },
+                  { label: 'Bates Numbering Examples & Format Previewer', route: '/guides/bates-number-examples' },
+                  { label: 'History of the Bates Numbering Machine', route: '/guides/bates-numbering-machine-history' },
                   { label: 'Bates numbering best practices', route: '/guides/bates-numbering-best-practices' },
-                  { label: 'How to Add Bates Numbers', route: '/guides/how-to-add-bates-numbers-to-pdf' },
-                  { label: 'Bates Without Adobe Acrobat', route: '/guides/bates-numbering-without-adobe-acrobat' },
-                  { label: 'Why Black Boxes Fail', route: '/guides/why-black-boxes-fail-pdf-redaction' },
-                  { label: 'Client-Side vs. Cloud eDiscovery', route: '/guides/client-side-bates-stamping-vs-cloud-ediscovery' },
-                  { label: 'Bates Stamp Court Exhibits Guide', route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits' },
-                  { label: 'Redact SSNs & PHI Guide', route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf' },
-                  { label: 'Metadata Removal Before Discovery', route: '/guides/pdf-metadata-removal-before-discovery-production' },
-                  { label: 'How Client-Side Redaction Works', route: '/guides/how-client-side-redaction-works' },
+                  { label: 'Free Browser Alternative to Adobe Acrobat Pro', route: '/guides/adobe-acrobat-redaction-bates-alternative' },
+                  { label: 'How to Verify a PDF Is Permanently Redacted', route: '/guides/how-to-check-if-pdf-is-properly-redacted' },
+                  { label: 'How to Add Bates Numbers to a PDF', route: '/guides/how-to-add-bates-numbers-to-pdf' },
+                  { label: 'Bates Numbering Without Adobe Acrobat', route: '/guides/bates-numbering-without-adobe-acrobat' },
+                  { label: 'Why Black Boxes Fail in PDF Redaction', route: '/guides/why-black-boxes-fail-pdf-redaction' },
+                  { label: 'Client-Side vs. Cloud eDiscovery Software', route: '/guides/client-side-bates-stamping-vs-cloud-ediscovery' },
+                  { label: 'How to Bates Stamp Court Exhibits', route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits' },
+                  { label: 'How to Permanently Redact SSNs & PHI', route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf' },
+                  { label: 'PDF Metadata Removal Before Discovery', route: '/guides/pdf-metadata-removal-before-discovery-production' },
+                  { label: 'How Client-Side PDF Redaction Works', route: '/guides/how-client-side-redaction-works' },
                   { label: 'LegalBates vs. Smallpdf & Sejda', route: '/compare/legalbates-vs-smallpdf-sejda' },
-                  { label: 'Adobe Acrobat Alternative', route: '/compare/adobe-acrobat-bates-stamping-alternative' },
-                  { label: 'LegalBates vs. Xodo PDF', route: '/compare/legalbates-vs-xodo-pdf-redaction' },
+                  { label: 'Adobe Acrobat Bates Stamping Alternative', route: '/compare/adobe-acrobat-bates-stamping-alternative' },
+                  { label: 'LegalBates vs. Xodo PDF Redaction', route: '/compare/legalbates-vs-xodo-pdf-redaction' },
                 ].map((item) => (
                   <li key={item.route}>
                     <a
@@ -3506,7 +3452,7 @@ export default function App() {
                         navigateToPath(item.route);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="text-slate-600 hover:text-[#2563EB] transition-colors"
+                      className="text-[#334155] hover:text-[#2563EB] transition-colors"
                     >
                       {item.label}
                     </a>
@@ -3516,12 +3462,55 @@ export default function App() {
             </div>
           </div>
 
+          {/* Quiet Secondary PDF Utilities Strip */}
+          <div className="pt-5 pb-5 border-t border-[#E2E8F0] text-[11px] text-[#64748B] leading-relaxed">
+            <span className="font-semibold uppercase tracking-wider text-[#0F172A] mr-2">
+              Additional PDF Utilities:
+            </span>
+            {[
+              { label: 'Redact SSN & PII', route: '/redact-ssn-pii' },
+              { label: 'Financial Redaction', route: '/financial-redaction' },
+              { label: 'HIPAA Medical Records', route: '/hipaa-medical-records' },
+              { label: 'LegalBates vs. Xodo PDF', route: '/compare/legalbates-vs-xodo-pdf-redaction' },
+              ...PDF_IMAGE_TOOL_ROUTES.filter(
+                (r) => r !== '/image-resizer' && r !== '/png-to-jpg'
+              ).map((r) => ({
+                label: PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle,
+                route: r,
+              })),
+            ]
+              .filter(
+                (item, index, list) =>
+                  list.findIndex((candidate) => candidate.route === item.route) === index
+              )
+              .map((item, idx, arr) => (
+              <React.Fragment key={item.route}>
+                <a
+                  href={item.route}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToPath(item.route);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="hover:text-[#2563EB] transition-colors"
+                >
+                  {item.label}
+                </a>
+                {idx < arr.length - 1 && (
+                  <span className="mx-1.5 text-slate-300" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+
           {/* Bottom Brand & Company Bar */}
-          <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="text-slate-500">
-              <span className="font-semibold text-slate-900">LegalBates</span>
+          <div className="pt-6 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="text-[#475569]">
+              <span className="font-semibold text-[#0F172A]">LegalBates</span>
               <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
-              <span>Client-Side Browser Bates Numbering &amp; Permanent Redaction Suite</span>
+              <span>Core PDF tools run locally in your browser (pdfjs-dist + pdf-lib)</span>
             </div>
             <div className="flex flex-wrap items-center gap-5">
               <a

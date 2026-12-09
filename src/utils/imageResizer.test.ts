@@ -158,23 +158,48 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
     .filter((l) => /^sitemap:/i.test(l));
   assert.deepEqual(sitemapLines, ['Sitemap: https://www.legalbates.com/sitemap.xml']);
 
-  // Verify 44-route keyword-to-route map in toolsRegistry.ts
+  // Verify 47-route keyword-to-route map in toolsRegistry.ts (AI Summarizer removed)
   const mappedRoutes = Object.keys(ROUTE_SEO_KEYWORD_MAP);
-  assert.equal(mappedRoutes.length, 44, `Expected 44 routes in ROUTE_SEO_KEYWORD_MAP, got ${mappedRoutes.length}`);
+  assert.equal(mappedRoutes.length, 47, `Expected 47 routes in ROUTE_SEO_KEYWORD_MAP, got ${mappedRoutes.length}`);
+  assert.ok(!mappedRoutes.includes('/ai-pdf-summarizer'), 'Expected /ai-pdf-summarizer to be removed');
 
-  // Exact titles & H1s for Core Legal Suite (Routes 1-8), Guides (Routes 9-11), and Image Resizer (Route 12)
+  // Exact titles & H1s for Core Legal Suite, High-Intent Tool Routes, Guides, and Image Resizer
   const exactChecks: Array<{ route: string; title: string; h1: string; primaryKeyword: string }> = [
     {
       route: '/',
-      title: 'Bates Stamp & Number PDFs Free — Zero-Upload | LegalBates',
-      h1: 'Bates Stamp & Permanently Redact PDFs',
-      primaryKeyword: 'bates number',
+      title: 'LegalBates — Free Online PDF Redactor & Bates Stamping Tool',
+      h1: 'Free Online PDF Redactor & Bates Stamping Tool',
+      primaryKeyword: 'pdf redactor and bates stamping tool',
     },
     {
       route: '/redact-pdf',
-      title: 'Permanent PDF Redaction (300 DPI) Offline | LegalBates',
-      h1: 'Permanently Redact Sensitive Text & PII from PDFs Locally',
-      primaryKeyword: 'permanent pdf redaction',
+      title: 'Redact PDF Free Online — Permanent Burn-In | LegalBates',
+      h1: 'Redact PDF Free Online — Permanent Client-Side PDF Redactor',
+      primaryKeyword: 'redact pdf',
+    },
+    {
+      route: '/redact-text-in-pdf',
+      title: 'Redact Text in PDF Permanently — Black Out SSNs | LegalBates',
+      h1: 'Redact Text in PDF Permanently — Black Out SSNs & Sensitive Info',
+      primaryKeyword: 'redact text in pdf',
+    },
+    {
+      route: '/bates-numbering',
+      title: 'Free Bates Numbering & Stamping Tool for PDFs | LegalBates',
+      h1: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
+      primaryKeyword: 'bates numbering',
+    },
+    {
+      route: '/strip-pdf-metadata',
+      title: 'Strip PDF Metadata & XMP Data Free Locally | LegalBates',
+      h1: 'Strip PDF Metadata, Author Info & XMP Streams Locally',
+      primaryKeyword: 'strip pdf metadata',
+    },
+    {
+      route: '/exhibit-sticker-pdf',
+      title: 'Free PDF Exhibit Sticker & Court Stamp Tool | LegalBates',
+      h1: 'Add Court Exhibit Stickers & Sequential Exhibit Stamps to PDFs',
+      primaryKeyword: 'exhibit sticker pdf',
     },
     {
       route: '/sanitize-pdf-metadata',
@@ -249,9 +274,10 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
     assert.equal(cluster.h1, check.h1);
   }
 
-  // Guides Hub + 8 standalone guide article routes
-  assert.equal(GUIDE_HUB_ARTICLES.length, 8);
-  assert.equal(GUIDE_ARTICLE_ROUTES.length, 8);
+  // Guides Hub + 12 standalone guide article routes (including /guides/bates-numbering-machine-history)
+  assert.equal(GUIDE_HUB_ARTICLES.length, 12);
+  assert.equal(GUIDE_ARTICLE_ROUTES.length, 12);
+  assert.ok(GUIDE_ARTICLE_ROUTES.includes('/guides/bates-numbering-machine-history'));
   const cloudCompareDef = getRouteSeoPageDefinition('/guides/client-side-bates-stamping-vs-cloud-ediscovery');
   assert.equal(
     cloudCompareDef.title,
@@ -259,7 +285,7 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
   );
   assert.equal(
     cloudCompareDef.description,
-    'Compare zero-upload client-side PDF Bates stamping and redaction against cloud e-discovery platforms like Logikcull and Everlaw. Cut litigation support costs while maintaining ABA Rule 1.6 confidentiality.'
+    'Compare client-side PDF Bates stamping and redaction vs. Logikcull and Everlaw. Cut litigation support costs while keeping client files local.'
   );
   assert.equal(cloudCompareDef.primaryKeyword, 'bates stamping software for law firms');
   for (const guideRoute of GUIDE_ARTICLE_ROUTES) {
@@ -271,6 +297,10 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       `Expected Article JSON-LD with keywords on ${guideRoute}`
     );
     assert.ok(
+      graph.some((node) => node['@type'] === 'SoftwareApplication'),
+      `Expected SoftwareApplication JSON-LD on ${guideRoute}`
+    );
+    assert.ok(
       graph.some((node) => node['@type'] === 'Person'),
       `Expected Person author JSON-LD on ${guideRoute}`
     );
@@ -279,8 +309,8 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       `Expected ImageObject JSON-LD on ${guideRoute}`
     );
     assert.ok(
-      !graph.some((node) => node['@type'] === 'FAQPage' || node['@type'] === 'HowTo'),
-      `Expected deprecated HowTo and retired FAQPage JSON-LD to be omitted on ${guideRoute}`
+      graph.some((node) => node['@type'] === 'FAQPage') && graph.some((node) => node['@type'] === 'HowTo'),
+      `Expected FAQPage and HowTo JSON-LD on ${guideRoute}`
     );
   }
 
@@ -315,7 +345,8 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
     const rendered = renderStaticRouteHtml(route, mockTemplate);
     assert.ok(rendered.includes(`<title>${def.title.replace(/&/g, '&amp;')}</title>`));
     assert.ok(
-      rendered.includes(`<meta name="keywords" content="${[def.primaryKeyword, ...def.secondaryKeywords].join(', ').replace(/&/g, '&amp;')}" />`)
+      !rendered.includes('<meta name="keywords"'),
+      `Obsolete <meta name="keywords"> tag must be stripped on ${route}`
     );
     assert.ok(
       rendered.includes(
@@ -389,6 +420,8 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
       !sitemapContent.includes(`<loc>https://www.legalbates.com${imgRoute}</loc>`),
       `Expected secondary utility ${imgRoute} to be excluded from canonical XML sitemap`
     );
+    const imgIdx = getRouteIndexability(imgRoute);
+    assert.equal(imgIdx.robotsContent, 'noindex, nofollow');
   }
 
   // Verify asymmetric SEO architecture: 4 high-intent presets, 3 comparison pages, and 1 technical privacy guide
@@ -437,8 +470,10 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
 
     const graph = buildRouteJsonLdGraph(route)['@graph'] as Array<Record<string, unknown>>;
     assert.ok(
-      !graph.some((node) => node['@type'] === 'HowTo' || node['@type'] === 'FAQPage'),
-      `Expected deprecated HowTo and retired FAQPage to be omitted on ${route}`
+      graph.some((node) => node['@type'] === 'HowTo') &&
+        graph.some((node) => node['@type'] === 'FAQPage') &&
+        graph.some((node) => node['@type'] === 'SoftwareApplication'),
+      `Expected SoftwareApplication + HowTo + FAQPage JSON-LD on ${route}`
     );
     if (!route.startsWith('/guides/')) {
       assert.ok(
@@ -448,9 +483,9 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
             node['applicationCategory'] === 'BusinessApplication' &&
             node['operatingSystem'] === 'Any' &&
             typeof node['offers'] === 'object' &&
-            (node['offers'] as Record<string, unknown>)['price'] === 0
+            (node['offers'] as Record<string, unknown>)['price'] === '0'
         ),
-        `Expected SoftwareApplication JSON-LD with numeric price 0 on ${route}`
+        `Expected SoftwareApplication JSON-LD with string price "0" on ${route}`
       );
       assert.ok(
         graph.some((node) => node['@type'] === 'Product'),
@@ -503,13 +538,35 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   assert.ok(llmsTxt.startsWith('# LegalBates'), 'llms.txt must start with # LegalBates');
   assert.ok(llmsTxt.includes('https://www.legalbates.com/llms-full.txt'), 'llms.txt must link to llms-full.txt');
 
+  const hiddenConsumerSet = new Set<string>([
+    '/image-resizer',
+    '/png-to-jpg',
+    '/compress-image',
+    '/upscale-image',
+    '/remove-background',
+    '/meme-generator',
+    '/photo-editor',
+    '/resize-image',
+    '/crop-image',
+    '/rotate-image',
+    '/convert-to-jpg',
+    '/convert-from-jpg',
+    '/html-to-image',
+    '/watermark-image',
+    '/blur-face',
+  ]);
   for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
     const canonical =
       route === '/'
         ? 'https://www.legalbates.com/'
         : `https://www.legalbates.com${route}`;
-    assert.ok(llmsTxt.includes(canonical), `Expected ${canonical} in public/llms.txt`);
-    assert.ok(llmsFullTxt.includes(canonical), `Expected ${canonical} in public/llms-full.txt`);
+    if (hiddenConsumerSet.has(route)) {
+      assert.ok(!llmsTxt.includes(canonical), `Expected hidden consumer tool ${canonical} excluded from public/llms.txt`);
+      assert.ok(!llmsFullTxt.includes(canonical), `Expected hidden consumer tool ${canonical} excluded from public/llms-full.txt`);
+    } else {
+      assert.ok(llmsTxt.includes(canonical), `Expected ${canonical} in public/llms.txt`);
+      assert.ok(llmsFullTxt.includes(canonical), `Expected ${canonical} in public/llms-full.txt`);
+    }
   }
 
   // 3. Validate clean JSON-LD graph (Organization with verified sameAs & email, SoftwareApplication with numeric price 0, Product, ImageObject, Person; NO HowTo/FAQPage)
@@ -541,16 +598,20 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
           (n['featureList'] as unknown[]).length >= 3 &&
           typeof n['browserRequirements'] === 'string' &&
           typeof n['offers'] === 'object' &&
-          (n['offers'] as Record<string, unknown>)['price'] === 0
+          (n['offers'] as Record<string, unknown>)['price'] === '0'
       ),
-      `Expected SoftwareApplication with numeric price 0, featureList, and browserRequirements on ${keyRoute}`
+      `Expected SoftwareApplication with string price "0", featureList, and browserRequirements on ${keyRoute}`
     );
     assert.ok(graph.some((n) => n['@type'] === 'Product'), `Expected Product schema on ${keyRoute}`);
     assert.ok(graph.some((n) => n['@type'] === 'ImageObject'), `Expected ImageObject schema on ${keyRoute}`);
     assert.ok(graph.some((n) => n['@type'] === 'Person'), `Expected Person author schema on ${keyRoute}`);
     assert.ok(
-      !graph.some((n) => n['@type'] === 'HowTo' || n['@type'] === 'FAQPage' || n['@type'] === 'LocalBusiness'),
-      `Expected deprecated HowTo, retired FAQPage, and unverified LocalBusiness to be absent on ${keyRoute}`
+      graph.some((n) => n['@type'] === 'HowTo') && graph.some((n) => n['@type'] === 'FAQPage'),
+      `Expected HowTo and FAQPage structured data on ${keyRoute}`
+    );
+    assert.ok(
+      !graph.some((n) => n['@type'] === 'LocalBusiness'),
+      `Expected Organization rather than unverified LocalBusiness on ${keyRoute}`
     );
 
     const renderedHtml = renderStaticRouteHtml(keyRoute, mockTemplate);
@@ -582,55 +643,123 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   assert.ok(!homeHtml.includes('loading="lazy"'), 'Hero/primary image on homepage must not use loading="lazy"');
   assert.ok(homeHtml.includes('loading="eager" fetchpriority="high"'), 'Hero/primary image must use loading="eager" fetchpriority="high"');
 
-  const EXPLICIT_CUSTOM_TITLE_ROUTES = new Set([
-    '/guides/bates-numbering-best-practices',
-    '/tools/redact-medical-records-pdf',
-  ]);
+  // Enforce strict 50-60 char titles, 140-155 char descriptions, and >=4 FAQs across ALL indexable routes
+  const { INDEXABLE_CANONICAL_SITEMAP_ROUTES } = await import('../data/seoRoutesRegistry');
+  for (const route of INDEXABLE_CANONICAL_SITEMAP_ROUTES) {
+    const def = getRouteSeoPageDefinition(route);
+    assert.ok(
+      def.title.length >= 50 && def.title.length <= 60,
+      `Indexable route ${route} title length (${def.title.length}) must be 50-60 chars: ${def.title}`
+    );
+    assert.ok(
+      def.description.length >= 140 && def.description.length <= 155,
+      `Indexable route ${route} description length (${def.description.length}) must be 140-155 chars: ${def.description}`
+    );
+    assert.ok(
+      def.faqs.length >= 4,
+      `Indexable route ${route} must have at least 4 FAQs, got ${def.faqs.length}`
+    );
+  }
 
   for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
     const def = getRouteSeoPageDefinition(route);
-    if (!EXPLICIT_CUSTOM_TITLE_ROUTES.has(route)) {
-      assert.ok(
-        def.title.length <= 60,
-        `Title exceeds 60 chars (${def.title.length}) on ${route}: ${def.title}`
-      );
-    }
-    if (route !== '/') {
+    assert.ok(
+      def.title.length <= 60,
+      `Title exceeds 60 chars (${def.title.length}) on ${route}: ${def.title}`
+    );
+    if (route !== '/' && !hiddenConsumerSet.has(route)) {
       assert.ok(
         homeHtml.includes(`href="${route}"`),
         `Orphan route detected — ${route} is not linked from static homepage HTML`
       );
     }
+    if (hiddenConsumerSet.has(route)) {
+      assert.ok(
+        !homeHtml.includes(`href="${route}"`),
+        `Hidden consumer route ${route} must not appear in homepage navigation or footer`
+      );
+    }
   }
 
-  // Verify both dedicated GSC SEO routes: exact titles, meta descriptions, visible FAQs (without retired FAQPage JSON-LD), and exact anchors
+  // Verify 3-column footer headings on static homepage HTML
+  for (const colHeading of ['Core PDF Tools', 'Court &amp; Discovery Tools', 'Litigation Guides']) {
+    assert.ok(
+      homeHtml.includes(colHeading),
+      `Expected footer column heading "${colHeading}" in static homepage HTML`
+    );
+  }
+
+  // Verify all flagship high-intent tool & guide routes: exact titles, 4+ FAQs, SoftwareApplication + FAQPage + HowTo JSON-LD, 1-click footer links, and 2026-12-10 sitemap inclusion
+  const EXPECTED_HIGH_INTENT_TITLES: Record<string, string> = {
+    '/redact-pdf': 'Redact PDF Free Online — Permanent Burn-In | LegalBates',
+    '/redact-text-in-pdf': 'Redact Text in PDF Permanently — Black Out SSNs | LegalBates',
+    '/bates-numbering': 'Free Bates Numbering & Stamping Tool for PDFs | LegalBates',
+    '/strip-pdf-metadata': 'Strip PDF Metadata & XMP Data Free Locally | LegalBates',
+    '/exhibit-sticker-pdf': 'Free PDF Exhibit Sticker & Court Stamp Tool | LegalBates',
+    '/ocr-pdf': 'OCR PDF Free Offline — Searchable Scanned PDF | LegalBates',
+    '/guides/bates-number-examples': 'Bates Number Examples & Legal Format Guide | LegalBates',
+    '/guides/bates-numbering-machine-history':
+      'Bates Numbering Machine History & Modern Tool | LegalBates',
+    '/guides/adobe-acrobat-redaction-bates-alternative':
+      'Adobe Acrobat Redaction & Bates Alternative | LegalBates',
+    '/guides/how-to-check-if-pdf-is-properly-redacted':
+      'How to Verify a PDF Is Properly Redacted | LegalBates',
+  };
+  const sitemapXmlText = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
+  assert.ok(
+    sitemapXmlText.includes('<lastmod>2026-12-10</lastmod>'),
+    'Expected updated <lastmod>2026-12-10</lastmod> in public/sitemap.xml'
+  );
+  for (const [route, expectedTitle] of Object.entries(EXPECTED_HIGH_INTENT_TITLES)) {
+    const def = getRouteSeoPageDefinition(route);
+    assert.equal(def.title, expectedTitle, `Exact title mismatch on ${route}`);
+    assert.ok(def.faqs.length >= 4, `Expected at least 4 FAQs on ${route}, got ${def.faqs.length}`);
+    assert.ok(
+      sitemapXmlText.includes(`<loc>https://www.legalbates.com${route}</loc>`),
+      `Expected ${route} in public/sitemap.xml`
+    );
+    assert.ok(
+      homeHtml.includes(`href="${route}"`),
+      `Expected ${route} reachable in 1 click from homepage directory footer`
+    );
+    const graph = buildRouteJsonLdGraph(route)['@graph'] as Array<Record<string, unknown>>;
+    assert.ok(
+      graph.some((n) => n['@type'] === 'SoftwareApplication') &&
+        graph.some((n) => n['@type'] === 'FAQPage') &&
+        graph.some((n) => n['@type'] === 'HowTo'),
+      `Expected SoftwareApplication + FAQPage + HowTo JSON-LD on ${route}`
+    );
+  }
+
+  // Verify both dedicated GSC SEO routes: exact titles, meta descriptions, visible FAQs, and exact anchors
   const batesBestPracticesDef = getRouteSeoPageDefinition('/guides/bates-numbering-best-practices');
   assert.equal(
     batesBestPracticesDef.title,
-    'Bates Numbering Best Practices: Formatting, Prefixes & Placement | LegalBates'
+    'Bates Numbering Best Practices & Margin Rules | LegalBates'
   );
   assert.equal(
     batesBestPracticesDef.description,
-    'Learn legal industry standards for Bates stamping discovery PDFs—including zero-padding, prefix rules, margin placement, and free browser-based stamping.'
+    'Learn legal industry standards for Bates stamping discovery PDFs—including zero-padding, prefix rules, margin placement, and free browser stamping.'
   );
   const batesGuideGraph = buildRouteJsonLdGraph('/guides/bates-numbering-best-practices')[
     '@graph'
   ] as Array<Record<string, unknown>>;
   assert.ok(
     batesGuideGraph.some((n) => n['@type'] === 'Article') &&
-      !batesGuideGraph.some((n) => n['@type'] === 'FAQPage'),
-    'Expected Article schema and no retired FAQPage JSON-LD on /guides/bates-numbering-best-practices'
+      batesGuideGraph.some((n) => n['@type'] === 'FAQPage') &&
+      batesGuideGraph.some((n) => n['@type'] === 'HowTo'),
+    'Expected Article + FAQPage + HowTo JSON-LD on /guides/bates-numbering-best-practices'
   );
-  assert.ok(batesBestPracticesDef.faqs.length >= 2, 'Visible FAQ items must remain on /guides/bates-numbering-best-practices');
+  assert.ok(batesBestPracticesDef.faqs.length >= 4, 'Visible FAQ items must remain on /guides/bates-numbering-best-practices');
 
   const medicalRedactionDef = getRouteSeoPageDefinition('/tools/redact-medical-records-pdf');
   assert.equal(
     medicalRedactionDef.title,
-    'Redact Medical Records in PDF (100% Offline & Private) | LegalBates'
+    'Redact Medical Records in PDF Offline Free | LegalBates'
   );
   assert.equal(
     medicalRedactionDef.description,
-    'Permanently burn-in redactions and strip metadata from medical PDFs directly in your browser. Zero file uploads—your patient data never leaves your device.'
+    'Permanently burn in redactions and strip metadata from medical PDFs directly in your browser. Zero file uploads—patient records never leave your PC.'
   );
   const medicalRedactionGraph = buildRouteJsonLdGraph('/tools/redact-medical-records-pdf')[
     '@graph'
@@ -638,10 +767,11 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   assert.ok(
     medicalRedactionGraph.some((n) => n['@type'] === 'SoftwareApplication') &&
       medicalRedactionGraph.some((n) => n['@type'] === 'Product') &&
-      !medicalRedactionGraph.some((n) => n['@type'] === 'FAQPage'),
-    'Expected SoftwareApplication + Product and no retired FAQPage JSON-LD on /tools/redact-medical-records-pdf'
+      medicalRedactionGraph.some((n) => n['@type'] === 'FAQPage') &&
+      medicalRedactionGraph.some((n) => n['@type'] === 'HowTo'),
+    'Expected SoftwareApplication + Product + FAQPage + HowTo JSON-LD on /tools/redact-medical-records-pdf'
   );
-  assert.ok(medicalRedactionDef.faqs.length >= 2, 'Visible FAQ items must remain on /tools/redact-medical-records-pdf');
+  assert.ok(medicalRedactionDef.faqs.length >= 4, 'Visible FAQ items must remain on /tools/redact-medical-records-pdf');
   assert.ok(
     homeHtml.includes('Bates numbering best practices'),
     'Expected exact anchor text "Bates numbering best practices" in homepage static HTML'
@@ -789,6 +919,12 @@ test('URL structure best practices: IETF STD 66 lowercase hyphenated paths, zero
         r.source === '/index.html' && r.destination === '/' && r.statusCode === 308
     ),
     'Expected 308 /index.html -> / redirect in vercel.json'
+  );
+  const lastRewrite = vercelConfig.rewrites[vercelConfig.rewrites.length - 1];
+  assert.deepEqual(
+    lastRewrite,
+    { source: '/(.*)', destination: '/index.html' },
+    'Expected SPA catch-all rewrite at end of vercel.json rewrites'
   );
 
   // 4. Verify server.ts enforces 301 canonical redirects and true HTTP 404 for unknown routes

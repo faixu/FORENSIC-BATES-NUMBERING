@@ -41,14 +41,13 @@ export const SEOHead: React.FC<SEOHeadProps> = ({ route }) => {
   const isArticle =
     Boolean(getGuideArticleByRoute(cleanRoute)) ||
     cleanRoute === '/guides/bates-numbering-best-practices';
-  const keywordsContent = [seoDef.primaryKeyword, ...seoDef.secondaryKeywords].join(', ');
   const jsonLdString = JSON.stringify(buildRouteJsonLdGraph(cleanRoute));
 
   useEffect(() => {
     document.title = seoDef.title;
 
     upsertMetaTag('name', 'description', seoDef.description);
-    upsertMetaTag('name', 'keywords', keywordsContent);
+    document.querySelector('meta[name="keywords"]')?.remove();
     upsertMetaTag('name', 'robots', indexability.robotsContent);
     upsertMetaTag('property', 'og:type', isArticle ? 'article' : 'website');
     upsertMetaTag('property', 'og:title', seoDef.title);
@@ -83,7 +82,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({ route }) => {
     indexability.robotsContent,
     isArticle,
     jsonLdString,
-    keywordsContent,
     seoDef.description,
     seoDef.title,
   ]);

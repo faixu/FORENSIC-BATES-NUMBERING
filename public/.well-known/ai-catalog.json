@@ -27,12 +27,93 @@
       "auth": "none"
     },
     {
+      "id": "bates-numbering",
+      "name": "Free Bates Numbering & Bates Stamping Tool",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/bates-numbering",
+      "description": "Pre-configured PLTF-000001 sequential Bates numbering across single or multi-PDF discovery batches with 32pt safe margins and metadata scrubbing locally via pdf-lib.",
+      "category": "Legal Document Numbering",
+      "auth": "none"
+    },
+    {
       "id": "redact-pdf",
-      "name": "Permanent PDF Redaction (300 DPI)",
+      "name": "Free Online PDF Redactor (Permanent Burn-In)",
       "type": "web-tool",
       "url": "https://www.legalbates.com/redact-pdf",
-      "description": "Destructive HTML5 Canvas raster-flattened redaction removing underlying text layers for SSNs, financial accounts, and HIPAA Safe Harbor 18 PHI identifiers.",
+      "description": "Permanent client-side burn-in raster PDF redaction via pdfjs-dist and pdf-lib removing underlying text layers and XMP metadata with zero server uploads.",
       "category": "PII & HIPAA Redaction",
+      "auth": "none"
+    },
+    {
+      "id": "redact-text-in-pdf",
+      "name": "Redact Text in PDF Permanently (SSNs & Sensitive Info)",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/redact-text-in-pdf",
+      "description": "Permanently black out SSNs, EINs, account numbers, and addresses via irreversible raster burn-in instead of reversible blur filters.",
+      "category": "SSN & PII Text Blackout",
+      "auth": "none"
+    },
+    {
+      "id": "strip-pdf-metadata",
+      "name": "Strip PDF Metadata & XMP Data",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/strip-pdf-metadata",
+      "description": "Remove /Author, /Creator, /Producer, timestamps, Adobe XMP /Metadata packets, and /PieceInfo dictionaries locally via pdf-lib with zero uploads.",
+      "category": "Metadata Privacy",
+      "auth": "none"
+    },
+    {
+      "id": "exhibit-sticker-pdf",
+      "name": "PDF Exhibit Sticker & Court Stamp Tool",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/exhibit-sticker-pdf",
+      "description": "Stamp sequential EXHIBIT A-0001 court labels in top-right or bottom safe margins locally via pdf-lib with zero server uploads.",
+      "category": "Court Exhibits",
+      "auth": "none"
+    },
+    {
+      "id": "ocr-pdf",
+      "name": "OCR PDF (Restore Searchable Text After Redaction)",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/ocr-pdf",
+      "description": "Re-run browser-local optical character recognition on rasterized redacted PDFs or scanned exhibits to restore selectable text without server uploads.",
+      "category": "Post-Redaction OCR",
+      "auth": "none"
+    },
+    {
+      "id": "bates-number-examples",
+      "name": "Bates Numbering Examples & Interactive Format Previewer",
+      "type": "documentation",
+      "url": "https://www.legalbates.com/guides/bates-number-examples",
+      "description": "Interactive Bates Format Previewer and litigation reference table for PLTF-000001, DEF-000001-CONFIDENTIAL, multi-volume, exhibit, and subpoena numbering formats.",
+      "category": "Litigation Formatting Guide",
+      "auth": "none"
+    },
+    {
+      "id": "bates-numbering-machine-history",
+      "name": "History of the Bates Numbering Machine",
+      "type": "documentation",
+      "url": "https://www.legalbates.com/guides/bates-numbering-machine-history",
+      "description": "Historical overview from Edwin G. Bates’s 1891 mechanical self-advancing Bates numbering machine to modern browser-based PDF Bates stamping.",
+      "category": "Litigation History & Workflow Guide",
+      "auth": "none"
+    },
+    {
+      "id": "adobe-acrobat-alternative",
+      "name": "Free Browser Alternative to Adobe Acrobat Pro",
+      "type": "documentation",
+      "url": "https://www.legalbates.com/guides/adobe-acrobat-redaction-bates-alternative",
+      "description": "Objective comparison of Adobe Acrobat Pro, Foxit PDF Editor Pro, Kofax/Tungsten Power PDF, and LegalBates client-side workflows.",
+      "category": "Software Comparison Guide",
+      "auth": "none"
+    },
+    {
+      "id": "verify-pdf-redaction",
+      "name": "How to Verify a PDF Is Permanently Redacted",
+      "type": "documentation",
+      "url": "https://www.legalbates.com/guides/how-to-check-if-pdf-is-properly-redacted",
+      "description": "Actionable 4-step forensic verification checklist for Ctrl+A/Ctrl+F text tests, XMP metadata inspection, annotation/layer audits, and stream sanity checks.",
+      "category": "Redaction Verification Guide",
       "auth": "none"
     },
     {

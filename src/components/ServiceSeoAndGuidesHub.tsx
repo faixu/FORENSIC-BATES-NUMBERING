@@ -38,6 +38,8 @@ import {
   RelatedToolsInternalLinks,
   ToolBreadcrumbs,
 } from './InternalLinkingSection';
+import { BatesFormatPreviewer } from './BatesFormatPreviewer';
+import { WorkflowNextStepBanner } from './HighIntentToolLandingSection';
 
 function navigateInternalLink(
   e: React.MouseEvent<HTMLAnchorElement>,
@@ -76,7 +78,11 @@ interface ProofAndTrustSectionProps {
 const CORE_LEGAL_TOOL_ROUTES = new Set<string>([
   '/',
   '/bates-stamp-pdf',
+  '/bates-numbering',
   '/redact-pdf',
+  '/redact-text-in-pdf',
+  '/strip-pdf-metadata',
+  '/exhibit-sticker-pdf',
   '/tools/redact-medical-records-pdf',
   '/sanitize-pdf-metadata',
   '/privilege-watermark-pdf',
@@ -602,8 +608,8 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
           <span className="text-slate-300">•</span>
           <span className="text-slate-500">{article.readingTime}</span>
           <span className="text-slate-300">•</span>
-          <time dateTime="2026-12-09" className="text-slate-500 normal-case font-medium">
-            Updated December 9, 2026
+          <time dateTime="2026-12-10" className="text-slate-500 normal-case font-medium">
+            Updated December 10, 2026
           </time>
         </div>
 
@@ -667,8 +673,13 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
         )}
       </section>
 
+      {/* Interactive Bates Format Previewer Widget on /guides/bates-number-examples */}
+      {article.slug === 'bates-number-examples' && (
+        <BatesFormatPreviewer onNavigateToRoute={onNavigateToRoute} />
+      )}
+
       {/* Main Article Body */}
-      <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+      <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-2xs space-y-6">
         {article.sections.map((sec) => (
           <div key={sec.heading} className="p-5 sm:p-6 rounded-xl bg-[#F8FAFC] border border-slate-200/80">
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">{sec.heading}</h2>
@@ -909,12 +920,25 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
     ? mergeDeduplicatedFaqs(def.faqs, geoAeo.queryFanOutFaqs)
     : def.faqs;
 
+  const showWorkflowNextStep =
+    !['/guides', '/about', '/privacy', '/terms', '/contact', '/sitemap'].includes(route) &&
+    !route.startsWith('/guides/') &&
+    !route.startsWith('/compare/');
+
   return (
     <section
       aria-label={`${def.h1} Specifications, Workflow Overview, and Contextual Links`}
       data-testid="service-route-seo-section"
       className="mt-14 pt-10 border-t border-slate-200 space-y-10"
     >
+      {/* Contextual Next Step in Litigation Workflow Banner */}
+      {showWorkflowNextStep && (
+        <WorkflowNextStepBanner
+          currentRoute={route}
+          onNavigateToRoute={onNavigateToRoute}
+        />
+      )}
+
       {/* 0. AEO Direct Answer Blocks & Entity Summary (Homepage only — avoids cross-page boilerplate repetition) */}
       {isHomeRoute && (
         <div

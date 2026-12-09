@@ -172,7 +172,11 @@
       "destination": "/index.md"
     },
     { "source": "/bates-stamp-pdf", "destination": "/bates-stamp-pdf/index.html" },
+    { "source": "/bates-numbering", "destination": "/bates-numbering/index.html" },
     { "source": "/redact-pdf", "destination": "/redact-pdf/index.html" },
+    { "source": "/redact-text-in-pdf", "destination": "/redact-text-in-pdf/index.html" },
+    { "source": "/strip-pdf-metadata", "destination": "/strip-pdf-metadata/index.html" },
+    { "source": "/exhibit-sticker-pdf", "destination": "/exhibit-sticker-pdf/index.html" },
     { "source": "/sanitize-pdf-metadata", "destination": "/sanitize-pdf-metadata/index.html" },
     { "source": "/privilege-watermark-pdf", "destination": "/privilege-watermark-pdf/index.html" },
     { "source": "/merge-court-exhibits", "destination": "/merge-court-exhibits/index.html" },
@@ -209,7 +213,6 @@
     { "source": "/unlock-pdf", "destination": "/unlock-pdf/index.html" },
     { "source": "/protect-pdf", "destination": "/protect-pdf/index.html" },
     { "source": "/compare-pdf", "destination": "/compare-pdf/index.html" },
-    { "source": "/ai-pdf-summarizer", "destination": "/ai-pdf-summarizer/index.html" },
     { "source": "/translate-pdf", "destination": "/translate-pdf/index.html" },
     { "source": "/resize-pdf", "destination": "/resize-pdf/index.html" },
     { "source": "/image-resizer", "destination": "/image-resizer/index.html" },
@@ -251,11 +254,16 @@
     { "source": "/guides/pdf-metadata-removal-before-discovery-production", "destination": "/guides/pdf-metadata-removal-before-discovery-production/index.html" },
     { "source": "/guides/how-client-side-redaction-works", "destination": "/guides/how-client-side-redaction-works/index.html" },
     { "source": "/guides/bates-numbering-best-practices", "destination": "/guides/bates-numbering-best-practices/index.html" },
+    { "source": "/guides/bates-number-examples", "destination": "/guides/bates-number-examples/index.html" },
+    { "source": "/guides/bates-numbering-machine-history", "destination": "/guides/bates-numbering-machine-history/index.html" },
+    { "source": "/guides/adobe-acrobat-redaction-bates-alternative", "destination": "/guides/adobe-acrobat-redaction-bates-alternative/index.html" },
+    { "source": "/guides/how-to-check-if-pdf-is-properly-redacted", "destination": "/guides/how-to-check-if-pdf-is-properly-redacted/index.html" },
     { "source": "/tools/redact-medical-records-pdf", "destination": "/tools/redact-medical-records-pdf/index.html" },
     { "source": "/about", "destination": "/about/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
     { "source": "/terms", "destination": "/terms/index.html" },
     { "source": "/contact", "destination": "/contact/index.html" },
-    { "source": "/sitemap", "destination": "/sitemap/index.html" }
+    { "source": "/sitemap", "destination": "/sitemap/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

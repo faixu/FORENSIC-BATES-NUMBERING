@@ -46,35 +46,83 @@ export interface RouteSeoKeywordEntry {
 }
 
 /**
- * Authoritative 44-route non-cannibalizing SEO keyword-to-route registry.
+ * Authoritative 48-route non-cannibalizing SEO keyword-to-route registry.
  */
 export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   '/': {
     route: '/',
-    title: 'Bates Stamp & Number PDFs Free — Zero-Upload | LegalBates',
-    h1: 'Bates Stamp & Permanently Redact PDFs',
-    primaryKeyword: 'bates number',
+    title: 'LegalBates — Free Online PDF Redactor & Bates Stamping Tool',
+    h1: 'Free Online PDF Redactor & Bates Stamping Tool',
+    primaryKeyword: 'pdf redactor and bates stamping tool',
     secondaryKeywords: [
+      'redact pdf online free',
       'bates numbering pdf',
-      'bate stamp',
       'bates stamp pdf online free',
       'batch bates numbering pdf',
       'in browser bates numbering',
-      'bates numbering without uploading',
+      'permanent pdf redaction',
     ],
   },
   '/redact-pdf': {
     route: '/redact-pdf',
-    title: 'Permanent PDF Redaction (300 DPI) Offline | LegalBates',
-    h1: 'Permanently Redact Sensitive Text & PII from PDFs Locally',
-    primaryKeyword: 'permanent pdf redaction',
+    title: 'Redact PDF Free Online — Permanent Burn-In | LegalBates',
+    h1: 'Redact PDF Free Online — Permanent Client-Side PDF Redactor',
+    primaryKeyword: 'redact pdf',
     secondaryKeywords: [
-      'redact pdf offline',
-      'redact ssn from pdf',
-      'flatten redacted pdf',
-      'hipaa pdf redaction tool',
-      'redact pdf without uploading',
+      'redact pdf free',
+      'redact pdf online',
+      'pdf online redactor',
+      'redact pdf document',
+      'permanent pdf redaction',
       'client side pdf redaction',
+    ],
+  },
+  '/redact-text-in-pdf': {
+    route: '/redact-text-in-pdf',
+    title: 'Redact Text in PDF Permanently — Black Out SSNs | LegalBates',
+    h1: 'Redact Text in PDF Permanently — Black Out SSNs & Sensitive Info',
+    primaryKeyword: 'redact text in pdf',
+    secondaryKeywords: [
+      'redact text',
+      'redact information in pdf',
+      'blackout pdf',
+      'blurring text in pdf',
+    ],
+  },
+  '/bates-numbering': {
+    route: '/bates-numbering',
+    title: 'Free Bates Numbering & Stamping Tool for PDFs | LegalBates',
+    h1: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
+    primaryKeyword: 'bates numbering',
+    secondaryKeywords: [
+      'bates stamp',
+      'bates numbering pdf',
+      'add bates numbers to pdf',
+      'free bates stamping',
+    ],
+  },
+  '/strip-pdf-metadata': {
+    route: '/strip-pdf-metadata',
+    title: 'Strip PDF Metadata & XMP Data Free Locally | LegalBates',
+    h1: 'Strip PDF Metadata, Author Info & XMP Streams Locally',
+    primaryKeyword: 'strip pdf metadata',
+    secondaryKeywords: [
+      'remove pdf metadata online',
+      'scrub xmp metadata pdf',
+      'clean hidden properties pdf',
+      'delete pdf author before filing',
+    ],
+  },
+  '/exhibit-sticker-pdf': {
+    route: '/exhibit-sticker-pdf',
+    title: 'Free PDF Exhibit Sticker & Court Stamp Tool | LegalBates',
+    h1: 'Add Court Exhibit Stickers & Sequential Exhibit Stamps to PDFs',
+    primaryKeyword: 'exhibit sticker pdf',
+    secondaryKeywords: [
+      'digital exhibit sticker pdf',
+      'add exhibit label to pdf',
+      'court exhibit stamp online free',
+      'plaintiff exhibit a stamp pdf',
     ],
   },
   '/sanitize-pdf-metadata': {
@@ -220,7 +268,6 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
         '/unlock-pdf',
         '/protect-pdf',
         '/compare-pdf',
-        '/ai-pdf-summarizer',
         '/translate-pdf',
       ] as PdfImageToolRoute[]
     ).map((route) => {
@@ -258,6 +305,12 @@ export const CORE_LEGAL_TOOL_LINKS: RelatedToolLink[] = [
     category: 'Discovery & Redaction',
   },
   {
+    label: 'Strip PDF Metadata & XMP',
+    route: '/strip-pdf-metadata',
+    subtext: 'Remove /Author, /Creator, /Producer, timestamps & Adobe XMP XML locally',
+    category: 'Discovery & Redaction',
+  },
+  {
     label: 'Metadata & XMP Sanitization',
     route: '/sanitize-pdf-metadata',
     subtext: 'Purge hidden Author, Producer, XMP XML & PieceInfo dictionaries',
@@ -268,6 +321,12 @@ export const CORE_LEGAL_TOOL_LINKS: RelatedToolLink[] = [
     route: '/privilege-watermark-pdf',
     subtext: 'Batch protective order, Attorneys’ Eyes Only & privilege banners',
     category: 'Discovery & Redaction',
+  },
+  {
+    label: 'PDF Exhibit Sticker & Stamp',
+    route: '/exhibit-sticker-pdf',
+    subtext: 'Stamp EXHIBIT A-0001 court labels in top-right or bottom margin locally',
+    category: 'Court Filing & Exhibits',
   },
   {
     label: 'Exhibit Merger & Slip-Sheets',
@@ -355,16 +414,16 @@ export const FULL_INTERNAL_LINK_DIRECTORY: CategorizedInternalDirectoryGroup[] =
     }),
   })),
   {
-    category: 'IMAGE & RESIZING UTILITIES',
-    hubRoute: '/image-resizer',
-    items: (['/image-resizer', '/resize-pdf', '/png-to-jpg', '/images-to-pdf'] as PdfImageToolRoute[]).map(
+    category: 'PAGE SIZING & IMAGE-TO-PDF',
+    hubRoute: '/resize-pdf',
+    items: (['/resize-pdf', '/images-to-pdf'] as PdfImageToolRoute[]).map(
       (route) => {
         const seo = PDF_IMAGE_TOOLS_SEO_REGISTRY[route];
         return {
           label: seo.dropdownTitle,
           route,
           subtext: seo.dropdownSubtext,
-          category: 'Image & Resizing Utilities',
+          category: 'Page Sizing & Image-to-PDF',
         };
       }
     ),
@@ -380,6 +439,17 @@ const ALL_TOOLS_FLAT_MAP: Map<string, RelatedToolLink> = (() => {
       }
     }
   }
+  for (const route of ['/image-resizer', '/png-to-jpg'] as PdfImageToolRoute[]) {
+    if (!map.has(route)) {
+      const seo = PDF_IMAGE_TOOLS_SEO_REGISTRY[route];
+      map.set(route, {
+        label: seo.dropdownTitle,
+        route,
+        subtext: seo.dropdownSubtext,
+        category: 'Image Utilities',
+      });
+    }
+  }
   return map;
 })();
 
@@ -387,7 +457,7 @@ const ALL_TOOLS_FLAT_MAP: Map<string, RelatedToolLink> = (() => {
  * Curated contextual internal links map so every route links to its most relevant sibling and next-step tools.
  */
 const CURATED_RELATED_ROUTES_BY_PATH: Record<string, string[]> = {
-  '/': ['/redact-pdf', '/merge-court-exhibits', '/sanitize-pdf-metadata', '/image-resizer'],
+  '/': ['/redact-pdf', '/bates-stamp-pdf', '/merge-court-exhibits', '/sanitize-pdf-metadata'],
   '/bates-stamp-pdf': [
     '/merge-court-exhibits',
     '/normalize-pdf-margins',
@@ -395,28 +465,52 @@ const CURATED_RELATED_ROUTES_BY_PATH: Record<string, string[]> = {
     '/privilege-watermark-pdf',
   ],
   '/redact-pdf': [
-    '/sanitize-pdf-metadata',
-    '/bates-stamp-pdf',
+    '/strip-pdf-metadata',
+    '/redact-text-in-pdf',
+    '/bates-numbering',
     '/privilege-watermark-pdf',
-    '/ocr-pdf',
+  ],
+  '/redact-text-in-pdf': [
+    '/strip-pdf-metadata',
+    '/redact-pdf',
+    '/bates-numbering',
+    '/privilege-watermark-pdf',
+  ],
+  '/bates-numbering': [
+    '/redact-pdf',
+    '/merge-court-exhibits',
+    '/exhibit-sticker-pdf',
+    '/strip-pdf-metadata',
+  ],
+  '/strip-pdf-metadata': [
+    '/redact-pdf',
+    '/bates-numbering',
+    '/exhibit-sticker-pdf',
+    '/evidence-photo-prep',
+  ],
+  '/exhibit-sticker-pdf': [
+    '/merge-court-exhibits',
+    '/bates-numbering',
+    '/redact-pdf',
+    '/strip-pdf-metadata',
   ],
   '/sanitize-pdf-metadata': [
+    '/strip-pdf-metadata',
     '/redact-pdf',
     '/evidence-photo-prep',
-    '/pdf-to-pdfa',
-    '/bates-stamp-pdf',
+    '/bates-numbering',
   ],
   '/privilege-watermark-pdf': [
-    '/bates-stamp-pdf',
-    '/watermark-pdf',
+    '/bates-numbering',
     '/redact-pdf',
-    '/protect-pdf',
+    '/strip-pdf-metadata',
+    '/merge-court-exhibits',
   ],
   '/merge-court-exhibits': [
-    '/bates-stamp-pdf',
-    '/merge-pdf',
+    '/bates-numbering',
+    '/exhibit-sticker-pdf',
+    '/redact-pdf',
     '/normalize-pdf-margins',
-    '/split-discovery-pdf',
   ],
   '/split-discovery-pdf': [
     '/split-pdf',
@@ -431,10 +525,10 @@ const CURATED_RELATED_ROUTES_BY_PATH: Record<string, string[]> = {
     '/merge-court-exhibits',
   ],
   '/evidence-photo-prep': [
-    '/image-resizer',
     '/jpg-to-pdf',
     '/bates-stamp-pdf',
     '/sanitize-pdf-metadata',
+    '/merge-court-exhibits',
   ],
   '/image-resizer': ['/jpg-to-pdf', '/png-to-jpg', '/evidence-photo-prep', '/compress-pdf'],
   '/merge-pdf': ['/merge-court-exhibits', '/split-pdf', '/organize-pdf', '/compress-pdf'],
@@ -442,24 +536,24 @@ const CURATED_RELATED_ROUTES_BY_PATH: Record<string, string[]> = {
   '/remove-pdf-pages': ['/extract-pdf-pages', '/organize-pdf', '/split-pdf', '/crop-pdf'],
   '/extract-pdf-pages': ['/split-pdf', '/remove-pdf-pages', '/organize-pdf', '/merge-pdf'],
   '/organize-pdf': ['/rotate-pdf', '/merge-pdf', '/remove-pdf-pages', '/add-page-numbers-pdf'],
-  '/scan-to-pdf': ['/ocr-pdf', '/evidence-photo-prep', '/image-resizer', '/compress-pdf'],
-  '/compress-pdf': ['/resize-pdf', '/image-resizer', '/normalize-pdf-margins', '/pdf-to-pdfa'],
-  '/resize-pdf': ['/normalize-pdf-margins', '/compress-pdf', '/crop-pdf', '/image-resizer'],
+  '/scan-to-pdf': ['/ocr-pdf', '/evidence-photo-prep', '/compress-pdf', '/bates-stamp-pdf'],
+  '/compress-pdf': ['/resize-pdf', '/normalize-pdf-margins', '/pdf-to-pdfa', '/bates-stamp-pdf'],
+  '/resize-pdf': ['/normalize-pdf-margins', '/compress-pdf', '/crop-pdf', '/bates-stamp-pdf'],
   '/repair-pdf': ['/pdf-to-pdfa', '/unlock-pdf', '/compress-pdf', '/sanitize-pdf-metadata'],
-  '/ocr-pdf': ['/scan-to-pdf', '/pdf-to-word', '/ai-pdf-summarizer', '/translate-pdf'],
-  '/jpg-to-pdf': ['/image-resizer', '/images-to-pdf', '/evidence-photo-prep', '/png-to-jpg'],
-  '/images-to-pdf': ['/jpg-to-pdf', '/image-resizer', '/png-to-jpg', '/evidence-photo-prep'],
+  '/ocr-pdf': ['/redact-pdf', '/scan-to-pdf', '/pdf-to-word', '/bates-numbering'],
+  '/jpg-to-pdf': ['/images-to-pdf', '/evidence-photo-prep', '/bates-stamp-pdf', '/merge-court-exhibits'],
+  '/images-to-pdf': ['/jpg-to-pdf', '/evidence-photo-prep', '/bates-stamp-pdf', '/merge-court-exhibits'],
   '/png-to-jpg': ['/image-resizer', '/jpg-to-pdf', '/pdf-to-jpg', '/evidence-photo-prep'],
   '/word-to-pdf': ['/pdf-to-word', '/merge-pdf', '/sign-pdf', '/pdf-to-pdfa'],
   '/powerpoint-to-pdf': ['/pdf-to-powerpoint', '/compress-pdf', '/merge-pdf', '/watermark-pdf'],
   '/excel-to-pdf': ['/pdf-to-excel', '/normalize-pdf-margins', '/bates-stamp-pdf', '/protect-pdf'],
   '/html-to-pdf': ['/pdf-to-markdown', '/word-to-pdf', '/crop-pdf', '/pdf-to-pdfa'],
-  '/pdf-to-jpg': ['/jpg-to-pdf', '/image-resizer', '/png-to-jpg', '/extract-pdf-pages'],
+  '/pdf-to-jpg': ['/jpg-to-pdf', '/extract-pdf-pages', '/evidence-photo-prep', '/bates-stamp-pdf'],
   '/pdf-to-word': ['/word-to-pdf', '/ocr-pdf', '/pdf-to-markdown', '/edit-pdf'],
-  '/pdf-to-powerpoint': ['/powerpoint-to-pdf', '/pdf-to-jpg', '/extract-pdf-pages', '/ai-pdf-summarizer'],
+  '/pdf-to-powerpoint': ['/powerpoint-to-pdf', '/pdf-to-jpg', '/extract-pdf-pages', '/compress-pdf'],
   '/pdf-to-excel': ['/excel-to-pdf', '/ocr-pdf', '/pdf-to-markdown', '/extract-pdf-pages'],
   '/pdf-to-pdfa': ['/repair-pdf', '/sanitize-pdf-metadata', '/compress-pdf', '/bates-stamp-pdf'],
-  '/pdf-to-markdown': ['/html-to-pdf', '/ai-pdf-summarizer', '/pdf-to-word', '/ocr-pdf'],
+  '/pdf-to-markdown': ['/html-to-pdf', '/pdf-to-word', '/ocr-pdf', '/compare-pdf'],
   '/rotate-pdf': ['/organize-pdf', '/normalize-pdf-margins', '/crop-pdf', '/merge-pdf'],
   '/add-page-numbers-pdf': ['/bates-stamp-pdf', '/merge-court-exhibits', '/watermark-pdf', '/organize-pdf'],
   '/watermark-pdf': ['/privilege-watermark-pdf', '/bates-stamp-pdf', '/protect-pdf', '/sign-pdf'],
@@ -469,9 +563,8 @@ const CURATED_RELATED_ROUTES_BY_PATH: Record<string, string[]> = {
   '/sign-pdf': ['/pdf-forms', '/protect-pdf', '/bates-stamp-pdf', '/pdf-to-pdfa'],
   '/unlock-pdf': ['/protect-pdf', '/repair-pdf', '/sanitize-pdf-metadata', '/bates-stamp-pdf'],
   '/protect-pdf': ['/redact-pdf', '/sanitize-pdf-metadata', '/privilege-watermark-pdf', '/sign-pdf'],
-  '/compare-pdf': ['/ai-pdf-summarizer', '/pdf-to-word', '/redact-pdf', '/merge-court-exhibits'],
-  '/ai-pdf-summarizer': ['/compare-pdf', '/translate-pdf', '/pdf-to-markdown', '/ocr-pdf'],
-  '/translate-pdf': ['/ai-pdf-summarizer', '/pdf-to-word', '/ocr-pdf', '/word-to-pdf'],
+  '/compare-pdf': ['/pdf-to-word', '/redact-pdf', '/merge-court-exhibits', '/bates-numbering'],
+  '/translate-pdf': ['/pdf-to-word', '/ocr-pdf', '/word-to-pdf', '/compare-pdf'],
   '/bates-stamp-court-exhibits': ['/merge-court-exhibits', '/redact-pdf', '/sanitize-pdf-metadata', '/normalize-pdf-margins'],
   '/redact-ssn-pii-pdf': ['/sanitize-pdf-metadata', '/bates-stamp-pdf', '/privilege-watermark-pdf', '/merge-court-exhibits'],
   '/hipaa-compliant-pdf-redaction': ['/sanitize-pdf-metadata', '/redact-pdf', '/bates-stamp-pdf', '/privilege-watermark-pdf'],
@@ -491,7 +584,7 @@ export function getContextualRelatedToolsForRoute(route: string): RelatedToolLin
     '/bates-stamp-pdf',
     '/redact-pdf',
     '/merge-court-exhibits',
-    '/image-resizer',
+    '/sanitize-pdf-metadata',
   ];
 
   const resolved: RelatedToolLink[] = [];
@@ -573,9 +666,41 @@ export function getWorkflowHandoffForRoute(route: string): WorkflowHandoffLink {
       label: 'Need Permanent PII/HIPAA Redaction? Open 300-DPI Redactor →',
       route: '/redact-pdf',
     },
+    '/exhibit-sticker-pdf': {
+      label: 'Next Step: Merge Court Exhibits with Slip-Sheets →',
+      route: '/merge-court-exhibits',
+    },
+    '/merge-court-exhibits': {
+      label: 'Next Step: Apply Sequential Bates Numbering →',
+      route: '/bates-numbering',
+    },
+    '/bates-numbering': {
+      label: 'Next Step: Permanently Redact SSNs & Sensitive Text →',
+      route: '/redact-pdf',
+    },
+    '/bates-stamp-pdf': {
+      label: 'Next Step: Permanently Redact Sensitive Text →',
+      route: '/redact-pdf',
+    },
+    '/redact-pdf': {
+      label: 'Next Step: Strip Hidden PDF Metadata & XMP Data →',
+      route: '/strip-pdf-metadata',
+    },
+    '/redact-text-in-pdf': {
+      label: 'Next Step: Strip Hidden PDF Metadata & XMP Data →',
+      route: '/strip-pdf-metadata',
+    },
+    '/strip-pdf-metadata': {
+      label: 'Next Step: Stamp Privilege & Confidentiality Banners →',
+      route: '/privilege-watermark-pdf',
+    },
+    '/privilege-watermark-pdf': {
+      label: 'Next Step: Strip Hidden PDF Metadata Before Filing →',
+      route: '/strip-pdf-metadata',
+    },
     '/protect-pdf': {
-      label: 'Need Hidden XMP & Author Scrubbing? Open Metadata Sanitizer →',
-      route: '/sanitize-pdf-metadata',
+      label: 'Need Hidden XMP & Author Scrubbing? Open Metadata Stripper →',
+      route: '/strip-pdf-metadata',
     },
   };
 
@@ -679,6 +804,38 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
     '/guides/bates-numbering-best-practices': {
       category: { label: 'Guides', route: '/guides' },
       label: 'Bates numbering best practices',
+    },
+    '/guides/bates-number-examples': {
+      category: { label: 'Litigation & Bates Guides', route: '/guides' },
+      label: 'Bates Numbering Examples & Formatting Guide',
+    },
+    '/guides/bates-numbering-machine-history': {
+      category: { label: 'Litigation & Bates Guides', route: '/guides' },
+      label: 'History of the Bates Numbering Machine (1891 to Digital)',
+    },
+    '/guides/adobe-acrobat-redaction-bates-alternative': {
+      category: { label: 'Litigation & Bates Guides', route: '/guides' },
+      label: 'Free Browser Alternative to Adobe Acrobat Pro',
+    },
+    '/guides/how-to-check-if-pdf-is-properly-redacted': {
+      category: { label: 'Litigation & Bates Guides', route: '/guides' },
+      label: 'How to Verify a PDF Is Permanently Redacted',
+    },
+    '/bates-numbering': {
+      category: { label: 'Core PDF Tools', route: '/bates-numbering' },
+      label: 'Free Bates Numbering & Bates Stamping Tool',
+    },
+    '/redact-text-in-pdf': {
+      category: { label: 'Core PDF Tools', route: '/redact-pdf' },
+      label: 'Redact Text in PDF Permanently (SSNs & PII)',
+    },
+    '/strip-pdf-metadata': {
+      category: { label: 'Core PDF Tools', route: '/strip-pdf-metadata' },
+      label: 'Strip PDF Metadata & XMP Data',
+    },
+    '/exhibit-sticker-pdf': {
+      category: { label: 'Court & Discovery Tools', route: '/merge-court-exhibits' },
+      label: 'PDF Exhibit Sticker & Court Stamp Tool',
     },
     '/tools/redact-medical-records-pdf': {
       category: { label: 'Discovery & Redaction', route: '/redact-pdf' },

@@ -94,11 +94,11 @@ const CORE_TOOL_CATALOG = [
     description: 'Reduce PDF file size locally for CM/ECF court e-filing and email limits.',
   },
   {
-    name: 'Blur Face & Visual PII',
-    category: 'image',
-    route: '/blur-face',
-    url: 'https://www.legalbates.com/blur-face',
-    description: 'Permanently blur or pixelate faces and license plates on evidence photos offline.',
+    name: 'OCR PDF (Local Searchable Text Layer)',
+    category: 'pdf',
+    route: '/ocr-pdf',
+    url: 'https://www.legalbates.com/ocr-pdf',
+    description: 'Run local browser OCR on scanned or raster-redacted PDFs to restore selectable text without uploading files.',
   },
   {
     name: 'Bates Numbering Best Practices Guide',

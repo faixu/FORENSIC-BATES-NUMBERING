@@ -36,8 +36,9 @@
 /unlock-pdf /index.html 200
 /protect-pdf /index.html 200
 /compare-pdf /index.html 200
-/ai-pdf-summarizer /index.html 200
 /translate-pdf /index.html 200
+/guides/bates-number-examples /index.html 200
+/guides/bates-numbering-machine-history /index.html 200
 /resize-pdf /index.html 200
 /image-resizer /index.html 200
 /png-to-jpg /index.html 200

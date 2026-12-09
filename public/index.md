@@ -1,16 +1,16 @@
-# Bates Stamp & Permanently Redact PDFs — LegalBates (LegalPDFTools)
+# Free Online PDF Redactor & Bates Stamping Tool — LegalBates (LegalPDFTools)
 
-> Professional legal document processing in your browser. Zero server retention. No signup. Free forever.
+> Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser—files never leave your device.
 
-LegalBates (`https://www.legalbates.com/`) is a zero-upload legal PDF processing platform for sequential Bates numbering, 300-DPI raster-flattened permanent redaction, automated SSN/PII/HIPAA Safe Harbor pattern detection, and forensic Document Info / XMP metadata sanitization.
+LegalBates (`https://www.legalbates.com/`) is a client-side legal PDF processing platform built for paralegals, litigators, and privacy-conscious legal teams for sequential Bates numbering, 300-DPI raster-flattened permanent redaction, automated SSN/PII/HIPAA Safe Harbor pattern detection, and Document Info / XMP metadata sanitization.
 
 ## Core Capabilities
 
-1. **Zero-Upload Browser Bates Stamping** (`/bates-stamp-pdf`)
-   - Custom prefixes (`EXH-`, `EXHIBIT-A-`, `PROD-`, `CONFIDENTIAL-`) and optional suffixes.
+1. **Zero-Upload Browser Bates Stamping** (`/bates-stamp-pdf` & `/bates-numbering`)
+   - Custom prefixes (`PLTF-`, `DEF-`, `EXH-`, `EXHIBIT-A-`, `PROD-`, `CONFIDENTIAL-`) and optional suffixes.
    - Configurable starting sequence number (default `1`) and zero-padding width (`3` to `8` digits).
    - Standard legal typography (`Times-Roman`, `Helvetica`, `Courier`, `8pt`–`24pt`) and 6 margin alignments (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`).
-   - Multi-file discovery batch queue with continuous cross-document sequence locking and signed Chain-of-Custody Production Certificate PDF export.
+   - Multi-file discovery batch queue with continuous cross-document sequence locking and Chain-of-Custody Production Certificate PDF export.
 
 2. **Permanent PDF Redaction & 300-DPI Flattening** (`/redact-pdf`)
    - Manual bounding-box drawing directly on the interactive PDF preview canvas.
@@ -18,9 +18,9 @@ LegalBates (`https://www.legalbates.com/`) is a zero-upload legal PDF processing
      - **SSN & PII**: US Social Security Numbers, 12-digit Aadhaar IDs, email addresses, and phone numbers.
      - **Financial PII**: Bank account numbers, 9-digit ABA routing numbers, SWIFT/BIC codes, IBAN strings, and payment card digits.
      - **HIPAA Safe Harbor 18 PHI Identifiers**: Medical Record Numbers (MRNs), patient name headers, dates of birth/admission, health plan beneficiary IDs, and contact details.
-   - High-DPI raster page flattening that permanently destroys underlying text layers so redacted text can never be copy-pasted or extracted.
+   - High-DPI raster page flattening that permanently destroys underlying text layers so redacted text cannot be copy-pasted or extracted. Because pages are flattened into high-DPI images, redacted PDFs become non-searchable—re-run OCR via `/ocr-pdf` if selectable text is needed afterward. Always verify redacted files before filing.
 
-3. **Forensic Metadata & XMP Sanitization** (`/sanitize-pdf-metadata`)
+3. **Metadata & XMP Sanitization** (`/sanitize-pdf-metadata` & `/strip-pdf-metadata`)
    - Purges the PDF Document Info dictionary (`Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer`, `CreationDate`, `ModDate`).
    - Deletes embedded XMP XML catalog metadata streams and `PieceInfo` dictionaries on export.
 

@@ -56,7 +56,6 @@ import {
   repairPdfStructure,
   resizePdfVectorPages,
   signPdfDocument,
-  summarizePdfTextExtractive,
   translatePdfPageTextsOffline,
   unlockPdfRestrictions,
   type AddPageNumbersConfig,
@@ -732,9 +731,7 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
   const [officeOrientation, setOfficeOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const [ocrExportFormat, setOcrExportFormat] = useState<'searchable_pdf' | 'txt'>('searchable_pdf');
 
-  // /ai-pdf-summarizer & /translate-pdf options
-  const [summaryBulletCount, setSummaryBulletCount] = useState<3 | 5 | 8>(5);
-  const [summaryExportFormat, setSummaryExportFormat] = useState<'pdf' | 'md'>('pdf');
+  // /translate-pdf options
   const [translationLang, setTranslationLang] = useState<SupportedTranslationLang>('es');
   const [translatedTextDraft, setTranslatedTextDraft] = useState<string>('');
 
@@ -1577,7 +1574,7 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
           `Embedded electronic signature stamp on Page ${signTargetPage} and downloaded "${outName}".`
         );
       }
-      // 10. Security & PDF Intelligence (/compare-pdf, /ai-pdf-summarizer, /translate-pdf)
+      // 10. Security & PDF Intelligence (/compare-pdf, /translate-pdf)
       else if (route === '/compare-pdf') {
         const docA = pdfQueue[0];
         const docB = pdfQueue[1] || pdfQueue[0];
@@ -1601,35 +1598,6 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
         setStatusMessage(
           `Generated Redline Diff Report PDF (+${diff.addedCount} additions, -${diff.removedCount} removals across ${diff.totalPagesCompared} pages).`
         );
-      } else if (route === '/ai-pdf-summarizer') {
-        if (!activePdf) throw new Error('Please upload a PDF file first.');
-        const summary = summarizePdfTextExtractive(
-          activePdf.extractedPageTexts,
-          summaryBulletCount
-        );
-        const lines = [
-          `Document: ${activePdf.fileName} (${activePdf.pageCount} pages • ${summary.wordCount} words)`,
-          'DETECTED HEADINGS & STRUCTURE:',
-          ...summary.headings.map((h) => `• ${h}`),
-          `KEY EXTRACTED CLAUSES (Top ${summary.keyBullets.length}):`,
-          ...summary.keyBullets.map((b, i) => `${i + 1}. ${b}`),
-        ];
-        if (summaryExportFormat === 'md') {
-          const md = `# Executive Summary — ${activePdf.fileName}\n\n${lines.join('\n\n')}\n`;
-          const outName = `${activePdf.fileName.replace(/\.pdf$/i, '')}_Executive_Summary.md`;
-          triggerDownload(new TextEncoder().encode(md), outName, 'text/markdown;charset=utf-8');
-          setStatusMessage(`Exported offline executive summary Markdown "${outName}".`);
-        } else {
-          const res = await renderTextLinesToFormattedPdf(
-            `Executive Summary — ${activePdf.fileName}`,
-            lines
-          );
-          const outName = `${activePdf.fileName.replace(/\.pdf$/i, '')}_Executive_Summary.pdf`;
-          triggerDownload(res.pdfBytes, outName, 'application/pdf');
-          setStatusMessage(
-            `Generated offline Executive Summary PDF "${outName}" (${summary.keyBullets.length} key clauses extracted).`
-          );
-        }
       } else if (route === '/translate-pdf') {
         if (!activePdf) throw new Error('Please upload a PDF file first.');
         const lines = translatedTextDraft
@@ -1845,11 +1813,6 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
       ? compareTwoPdfPageTexts(activePdf.extractedPageTexts, secondaryPdf.extractedPageTexts)
       : null;
 
-  const extractiveSummary =
-    route === '/ai-pdf-summarizer' && activePdf
-      ? summarizePdfTextExtractive(activePdf.extractedPageTexts, summaryBulletCount)
-      : null;
-
   // Determine Primary Action Button Label
   const getPrimaryActionButtonLabel = (): string => {
     if (isProcessing) return 'Processing Locally in Browser...';
@@ -1919,10 +1882,6 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
         return 'Apply Security Policy & Download PDF';
       case '/compare-pdf':
         return 'Generate & Download Diff Report PDF';
-      case '/ai-pdf-summarizer':
-        return summaryExportFormat === 'md'
-          ? 'Download Executive Summary (.MD)'
-          : 'Export Executive Summary PDF';
       case '/translate-pdf':
         return `Export Translated PDF (${translationLang.toUpperCase()})`;
       case '/resize-pdf':
@@ -2912,47 +2871,6 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
             </div>
           )}
 
-          {/* /ai-pdf-summarizer Extractive Key-Sentence Digest */}
-          {route === '/ai-pdf-summarizer' && extractiveSummary && (
-            <div className="space-y-3">
-              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
-                    <span>Offline TF-IDF Extractive Executive Summary</span>
-                  </span>
-                  <span className="text-[11px] font-mono text-slate-500">
-                    {extractiveSummary.wordCount} total words analyzed
-                  </span>
-                </div>
-                <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider pt-1">
-                  Detected Section Headings
-                </div>
-                <ul className="space-y-1 text-xs text-slate-700 font-medium">
-                  {extractiveSummary.headings.map((h, i) => (
-                    <li key={i} className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider pt-2">
-                  Top {extractiveSummary.keyBullets.length} Key Clauses &amp; Findings
-                </div>
-                <ol className="space-y-2 text-xs text-[#0F172A] list-decimal list-inside">
-                  {extractiveSummary.keyBullets.map((b, i) => (
-                    <li
-                      key={i}
-                      className="p-2.5 rounded-lg bg-white border border-slate-200 leading-relaxed"
-                    >
-                      {b}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          )}
-
           {/* /repair-pdf, /unlock-pdf, /protect-pdf, /pdf-to-pdfa, /pdf-to-jpg Diagnostics Summary */}
           {(route === '/repair-pdf' ||
             route === '/unlock-pdf' ||
@@ -3710,89 +3628,32 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
         </div>
       )}
 
-      {/* /ai-pdf-summarizer controls */}
-      {route === '/ai-pdf-summarizer' && (
-        <div className="space-y-3">
-          <div>
-            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Executive Summary Depth
-            </span>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { count: 3, label: 'Brief (3)' },
-                  { count: 5, label: 'Standard (5)' },
-                  { count: 8, label: 'Detailed (8)' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.count}
-                  type="button"
-                  onClick={() => setSummaryBulletCount(opt.count)}
-                  className={`py-2 px-2 rounded-xl text-xs font-semibold border cursor-pointer ${
-                    summaryBulletCount === opt.count
-                      ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                      : 'bg-[#F8FAFC] text-slate-700 border-slate-200'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Export Format
-            </span>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setSummaryExportFormat('pdf')}
-                className={`py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
-                  summaryExportFormat === 'pdf'
-                    ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                    : 'bg-[#F8FAFC] text-slate-700 border-slate-200'
-                }`}
-              >
-                Executive Summary PDF
-              </button>
-              <button
-                type="button"
-                onClick={() => setSummaryExportFormat('md')}
-                className={`py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
-                  summaryExportFormat === 'md'
-                    ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                    : 'bg-[#F8FAFC] text-slate-700 border-slate-200'
-                }`}
-              >
-                Markdown (.MD)
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* /translate-pdf controls */}
       {route === '/translate-pdf' && (
-        <div>
-          <label
-            htmlFor="translate-target-lang"
-            className="block text-xs font-semibold text-slate-700 mb-1"
-          >
-            Target Translation Language
-          </label>
-          <select
-            id="translate-target-lang"
-            value={translationLang}
-            onChange={(e) => setTranslationLang(e.target.value as SupportedTranslationLang)}
-            className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0F172A]"
-          >
-            <option value="es">Spanish (Español)</option>
-            <option value="fr">French (Français)</option>
-            <option value="de">German (Deutsch)</option>
-            <option value="pt">Portuguese (Português)</option>
-            <option value="hi">Hindi (हिन्दी / Transliterated)</option>
-          </select>
+        <div className="space-y-3">
+          <div>
+            <label
+              htmlFor="translate-target-lang"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
+              Target Translation Language
+            </label>
+            <select
+              id="translate-target-lang"
+              value={translationLang}
+              onChange={(e) => setTranslationLang(e.target.value as SupportedTranslationLang)}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0F172A]"
+            >
+              <option value="es">Spanish (Español)</option>
+              <option value="fr">French (Français)</option>
+              <option value="de">German (Deutsch)</option>
+              <option value="pt">Portuguese (Português)</option>
+              <option value="hi">Hindi (हिन्दी / Transliterated)</option>
+            </select>
+          </div>
+          <p className="text-[11px] text-[#475569] leading-relaxed bg-[#F9F9F8] border border-[#E2E8F0] rounded-lg p-3">
+            <strong className="text-[#0F172A]">Local Offline Glossary Mode:</strong> Runs strictly in browser memory using a built-in legal terminology glossary—zero text is sent to any external translation API. Review and edit the translated preview before exporting.
+          </p>
         </div>
       )}
 

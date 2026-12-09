@@ -44,7 +44,6 @@ export type PdfImageToolRoute =
   | '/unlock-pdf'
   | '/protect-pdf'
   | '/compare-pdf'
-  | '/ai-pdf-summarizer'
   | '/translate-pdf'
   // Backward-compatible routes
   | '/resize-pdf'
@@ -83,7 +82,6 @@ export const PDF_IMAGE_TOOL_ROUTES: PdfImageToolRoute[] = [
   '/unlock-pdf',
   '/protect-pdf',
   '/compare-pdf',
-  '/ai-pdf-summarizer',
   '/translate-pdf',
   '/resize-pdf',
   '/image-resizer',
@@ -122,7 +120,6 @@ export const PDF_IMAGE_TOOL_LABELS: Record<PdfImageToolRoute, string> = {
   '/unlock-pdf': 'Unlock PDF',
   '/protect-pdf': 'Protect PDF',
   '/compare-pdf': 'Compare PDF',
-  '/ai-pdf-summarizer': 'AI Summarizer',
   '/translate-pdf': 'Translate PDF',
   '/resize-pdf': 'Resize PDF',
   '/image-resizer': 'Image Resizer',
@@ -370,15 +367,9 @@ export const MEGA_MENU_CATEGORIES: MegaMenuCategoryGroup[] = [
         category: 'SECURITY & PDF INTELLIGENCE',
       },
       {
-        label: 'AI Summarizer',
-        route: '/ai-pdf-summarizer',
-        subtext: 'Offline key-sentence & heading outline extraction',
-        category: 'SECURITY & PDF INTELLIGENCE',
-      },
-      {
         label: 'Translate PDF',
         route: '/translate-pdf',
-        subtext: 'Multi-language document translation & PDF export',
+        subtext: 'Offline legal glossary term translation & PDF export',
         category: 'SECURITY & PDF INTELLIGENCE',
       },
     ],
