@@ -1,4 +1,5 @@
 {
+  "specVersion": "1.0",
   "schema_version": "1.0",
   "name": "LegalBates",
   "alternate_name": "LegalPDFTools",
@@ -15,6 +16,80 @@
     "html_sitemap": "https://www.legalbates.com/sitemap",
     "mcp_server_card": "https://www.legalbates.com/.well-known/mcp/server-card.json"
   },
+  "entries": [
+    {
+      "id": "bates-stamp-pdf",
+      "name": "Bates Stamp PDF",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/bates-stamp-pdf",
+      "description": "Sequential discovery Bates numbering with custom prefixes, 3-8 digit padding, 6 safe margin placements, and Chain-of-Custody certificates executed locally in the browser.",
+      "category": "Legal Document Numbering",
+      "auth": "none"
+    },
+    {
+      "id": "redact-pdf",
+      "name": "Permanent PDF Redaction (300 DPI)",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/redact-pdf",
+      "description": "Destructive HTML5 Canvas raster-flattened redaction removing underlying text layers for SSNs, financial accounts, and HIPAA Safe Harbor 18 PHI identifiers.",
+      "category": "PII & HIPAA Redaction",
+      "auth": "none"
+    },
+    {
+      "id": "sanitize-pdf-metadata",
+      "name": "PDF Metadata & XMP Sanitizer",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/sanitize-pdf-metadata",
+      "description": "Strips Document Info keys (/Author, /Creator, /Producer, timestamps), XMP /Metadata XML streams, and /PieceInfo locally.",
+      "category": "Metadata Privacy",
+      "auth": "none"
+    },
+    {
+      "id": "merge-court-exhibits",
+      "name": "Court Exhibit Merger & Slip-Sheets",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/merge-court-exhibits",
+      "description": "Combines multiple court exhibits with automated separator slip-sheets, bookmarks, and continuous Bates numbering.",
+      "category": "Court Exhibits",
+      "auth": "none"
+    },
+    {
+      "id": "bates-stamp-court-exhibits",
+      "name": "Bates Stamp Court Exhibits Preset",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/bates-stamp-court-exhibits",
+      "description": "Pre-configured EXH- prefix, 4-digit padding, and bottom-right placement for trial exhibits.",
+      "category": "Workflow Preset",
+      "auth": "none"
+    },
+    {
+      "id": "redact-medical-records-pdf",
+      "name": "Redact Medical Records in PDF",
+      "type": "web-tool",
+      "url": "https://www.legalbates.com/tools/redact-medical-records-pdf",
+      "description": "Local browser 300-DPI raster redaction aligned with HIPAA Safe Harbor 18 PHI identifier patterns with zero document uploads to LegalBates servers.",
+      "category": "Healthcare Privacy Workflow",
+      "auth": "none"
+    },
+    {
+      "id": "llms-txt",
+      "name": "LegalBates LLMs Index",
+      "type": "documentation",
+      "url": "https://www.legalbates.com/llms.txt",
+      "description": "Concise machine-readable directory of LegalBates tools, guides, and technical architecture.",
+      "category": "AI Documentation",
+      "auth": "none"
+    },
+    {
+      "id": "mcp-server-card",
+      "name": "LegalBates MCP Server Card",
+      "type": "mcp-server",
+      "url": "https://www.legalbates.com/.well-known/mcp/server-card.json",
+      "description": "SEP-1649 MCP Server Card exposing LegalBates client-side tool metadata.",
+      "category": "Agentic Discovery",
+      "auth": "none"
+    }
+  ],
   "core_tools": [
     {
       "name": "Bates Stamp PDF",

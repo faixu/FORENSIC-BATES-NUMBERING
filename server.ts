@@ -533,7 +533,7 @@ async function startServer() {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('ETag', etag);
     res.setHeader('Last-Modified', lastModifiedHttp);
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader('Cache-Control', 'public, max-age=0, stale-while-revalidate=86400, must-revalidate');
 
     const ifNoneMatch = req.headers['if-none-match'];
     if (typeof ifNoneMatch === 'string') {

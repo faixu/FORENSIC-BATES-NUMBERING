@@ -3163,13 +3163,13 @@ export default function App() {
           aria-modal="true"
           className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-2xs flex items-center justify-center p-6"
         >
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-lg font-bold text-slate-900 capitalize">
-                {infoModal === 'privacy' && 'Zero-Retention Privacy Guarantee'}
-                {infoModal === 'terms' && 'Terms of Use'}
+              <h3 className="text-lg font-bold text-slate-900">
+                {infoModal === 'privacy' && 'Privacy Policy & Zero-Upload Security Guarantee'}
+                {infoModal === 'terms' && 'Terms of Use & Practitioner Verification Standards'}
                 {infoModal === 'about' && 'About LegalPDFTools / LegalBates'}
-                {infoModal === 'contact' && 'Contact LegalBates Support'}
+                {infoModal === 'contact' && 'Contact LegalBates Support & Engineering'}
               </h3>
               <button
                 type="button"
@@ -3181,37 +3181,80 @@ export default function App() {
               </button>
             </div>
 
-            <div className="text-sm text-slate-600 leading-relaxed space-y-2">
+            <div className="text-sm text-slate-600 leading-relaxed space-y-3 max-h-[65vh] overflow-y-auto pr-1">
               {infoModal === 'privacy' && (
-                <p>
-                  All Bates numbering, high-DPI permanent redaction flattening, and XMP/Document Info metadata sanitization execute locally in your browser memory with zero server retention. Your sensitive litigation exhibits and medical records never leave your machine.
-                </p>
+                <>
+                  <p>
+                    <strong className="text-slate-900">Local Browser Execution:</strong> Every PDF Bates stamping, 300-DPI HTML5 Canvas raster redaction, exhibit merging, and Document Info/XMP metadata scrubbing operation runs strictly inside your browser tab’s local ArrayBuffer memory via pdf-lib and pdfjs-dist. Source files and exported PDFs are never uploaded to LegalBates servers, cloud buckets, or AI training pipelines.
+                  </p>
+                  <p>
+                    <strong className="text-slate-900">GDPR, CCPA &amp; Verification:</strong> Because document contents never leave your workstation, LegalBates does not store or process your PDFs remotely. You can independently verify zero outbound file uploads in Chrome DevTools’ Network tab or by running the workspace offline after initial page load.
+                  </p>
+                  <p>
+                    <strong className="text-slate-900">Analytics &amp; Advertising:</strong> The static site loads deferred Google Tag Manager, Microsoft Clarity (with text masking), and Google AdSense after first paint to measure aggregate traffic and fund free access. These third-party scripts have zero access to local File objects or document buffers.
+                  </p>
+                </>
               )}
               {infoModal === 'terms' && (
-                <p>
-                  Provided free forever with no account signup required. Users are responsible for verifying final Bates sequence numbers and redaction bounding boxes prior to court filing or eDiscovery production.
-                </p>
+                <>
+                  <p>
+                    <strong className="text-slate-900">Permitted Use &amp; Scope:</strong> LegalBates is free for personal, academic, government, and commercial litigation or eDiscovery workflows with no account signup required. Individual inputs are capped at 50 MB to maintain browser memory stability.
+                  </p>
+                  <p>
+                    <strong className="text-slate-900">Practitioner Verification Responsibility:</strong> LegalBates provides automated technical utilities—not legal advice or compliance certification. Filing attorneys, paralegals, and privacy officers remain solely responsible for archiving original backups and verifying Bates sequences, manual and regex redaction coverage (via visual and Ctrl+F/Ctrl+A checks), and metadata cleanliness before court filing or production.
+                  </p>
+                  <p>
+                    <strong className="text-slate-900">Disclaimer &amp; Liability:</strong> Tools are provided “AS IS” without express or implied warranties. LegalBates is not liable for indirect or consequential damages arising from unverified filings or device-level data loss.
+                  </p>
+                </>
               )}
               {infoModal === 'about' && (
                 <p>
-                  LegalPDFTools (LegalBates) is an attorney-grade PDF utility built for court exhibits, discovery productions, HIPAA Safe Harbor de-identification, and permanent 300-DPI flattened redaction.
-                </p>
-              )}
-              {infoModal === 'contact' && (
-                <p>
-                  For enterprise legal workflows, custom practice presets, or security inquiries, reach our engineering team directly at{' '}
+                  LegalPDFTools (LegalBates) is an attorney-grade browser-native PDF utility built for court exhibits, discovery productions, HIPAA Safe Harbor de-identification, and permanent 300-DPI flattened redaction with open-source transparency at{' '}
                   <a
-                    href="mailto:contact@legalbates.com"
+                    href="https://github.com/faixu/legal-pdf-tools"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="font-semibold text-[#1D4ED8] underline"
                   >
-                    contact@legalbates.com
+                    github.com/faixu/legal-pdf-tools
                   </a>
                   .
                 </p>
               )}
+              {infoModal === 'contact' && (
+                <>
+                  <p>
+                    <strong className="text-slate-900">Direct Support:</strong> Email our engineering team at{' '}
+                    <a
+                      href="mailto:contact@legalbates.com"
+                      className="font-semibold text-[#1D4ED8] underline"
+                    >
+                      contact@legalbates.com
+                    </a>{' '}
+                    (Monday–Friday, 9:00 AM–5:00 PM PT, typical reply within 1–2 business days) for custom court presets, bug reports, or security disclosures.
+                  </p>
+                  <p>
+                    <strong className="text-slate-900">Confidentiality Reminder:</strong> Never email privileged case filings, unredacted SSNs, or patient medical records. Reproduce rendering edge cases with a blank or placeholder dummy PDF and include your browser version and page dimensions.
+                  </p>
+                </>
+              )}
             </div>
 
-            <div className="pt-2 flex justify-end">
+            <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
+              <a
+                href={`/${infoModal}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const target = `/${infoModal}`;
+                  setInfoModal(null);
+                  navigateToPath(target);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+              >
+                Read full {infoModal} page →
+              </a>
               <button
                 type="button"
                 onClick={() => setInfoModal(null)}

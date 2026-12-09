@@ -4,6 +4,7 @@ User-agent: Googlebot
 User-agent: Google-Extended
 User-agent: AdsBot-Google
 User-agent: AdsBot-Google-Mobile
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /api/
 Disallow: /*?*sessionid=
@@ -18,6 +19,7 @@ User-agent: GPTBot
 User-agent: OAI-SearchBot
 User-agent: ClaudeBot
 User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /api/
 

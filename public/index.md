@@ -43,6 +43,5 @@ LegalBates (`https://www.legalbates.com/`) is a zero-upload legal PDF processing
 - **Organization**: LegalBates (LegalPDFTools)
 - **Website**: [https://www.legalbates.com/](https://www.legalbates.com/)
 - **Email**: [contact@legalbates.com](mailto:contact@legalbates.com)
-- **Telephone**: +1-800-555-0199
-- **Address**: 548 Market St, Suite 38410, San Francisco, CA 94104, US
+- **Source Repository**: [https://github.com/faixu/legal-pdf-tools](https://github.com/faixu/legal-pdf-tools)
 - **Links**: [About](https://www.legalbates.com/about) | [Privacy Policy](https://www.legalbates.com/privacy) | [Terms of Use](https://www.legalbates.com/terms) | [Contact](https://www.legalbates.com/contact) | [llms.txt](https://www.legalbates.com/llms.txt)

@@ -3,11 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Reusable Schema.org JSON-LD builder generating valid rich-snippet & GEO/AEO graphs:
- * - Organization (LegalBates / LegalPDFTools canonical publisher entity)
- * - SoftwareApplication (BusinessApplication, operatingSystem: "Any", featureList, browserRequirements, free USD Offer)
- * - HowTo (4-step client-side workflow: Upload locally -> Configure -> Preview -> Download)
- * - FAQPage (1:1 synchronized word-for-word with visible route Q&A blocks)
- * - BreadcrumbList (and Article for /guides/* routes)
+ * - Organization (LegalBates / LegalPDFTools canonical publisher entity with verified sameAs & email)
+ * - WebSite (canonical site entity)
+ * - SoftwareApplication & Product (BusinessApplication, numeric price: 0, InStock Offer, featureList)
+ * - ImageObject (for route-specific before/after comparison SVG visuals)
+ * - Person author attribution (on core legal tools and practice guides)
+ * - BreadcrumbList & Article (for /guides/* routes)
+ * Note: Deprecated HowTo (Sept 2023) and retired FAQPage (May 2026) JSON-LD nodes are intentionally omitted;
+ * visible Q&A sections remain rendered in semantic HTML for users and AI citation systems.
  */
 
 export interface SeoFaqItem {
@@ -30,6 +33,7 @@ export interface BuildAsymmetricJsonLdOptions {
   isGuideArticle?: boolean;
   articleHeadline?: string;
   articleImageSrc?: string;
+  articleImageAlt?: string;
   authorName?: string;
   schemaSubCategory?: string;
   breadcrumbItems?: Array<{ name: string; item: string }>;
@@ -38,6 +42,21 @@ export interface BuildAsymmetricJsonLdOptions {
   featureList?: string[];
   canonicalOverrideUrl?: string;
 }
+
+export const LEGALBATES_AUTHOR_PERSON_SCHEMA: Record<string, unknown> = {
+  '@type': 'Person',
+  '@id': 'https://www.legalbates.com/#lead-engineer',
+  name: 'Faizan',
+  jobTitle: 'Founder & Lead Legal PDF Engineer',
+  url: 'https://www.legalbates.com/about',
+  sameAs: [
+    'https://github.com/faixu',
+    'https://github.com/faixu/legal-pdf-tools',
+  ],
+  worksFor: {
+    '@id': 'https://www.legalbates.com/#organization',
+  },
+};
 
 export const LEGALBATES_WEBSITE_SCHEMA: Record<string, unknown> = {
   '@type': 'WebSite',
@@ -62,29 +81,18 @@ export const LEGALBATES_ORGANIZATION_SCHEMA: Record<string, unknown> = {
   logo: 'https://www.legalbates.com/favicon.svg',
   image: 'https://www.legalbates.com/assets/aistudio/bates_494dd382.png',
   email: 'contact@legalbates.com',
-  telephone: '+1-800-555-0199',
   description:
     'Free, zero-upload browser-native legal PDF software for sequential Bates stamping, permanent 300-DPI PII/HIPAA redaction, and forensic metadata sanitization.',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '548 Market St, Suite 38410',
-    addressLocality: 'San Francisco',
-    addressRegion: 'CA',
-    postalCode: '94104',
-    addressCountry: 'US',
-  },
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: '+1-800-555-0199',
     email: 'contact@legalbates.com',
     contactType: 'customer support',
     areaServed: 'US',
     availableLanguage: ['English'],
   },
   sameAs: [
-    'https://github.com/legalbates',
-    'https://www.linkedin.com/company/legalbates',
-    'https://x.com/legalbates',
+    'https://github.com/faixu/legal-pdf-tools',
+    'https://indiehackers.com/product/legalpdf-tools',
   ],
 };
 
@@ -151,7 +159,25 @@ export function buildAsymmetricJsonLdGraph(
     cleanRoute === '/contact' ||
     cleanRoute === '/sitemap';
 
+  const imageSrc = options.articleImageSrc || '/assets/seo/bates-before-after.svg';
+  const absoluteImageUrl = imageSrc.startsWith('http')
+    ? imageSrc
+    : `https://www.legalbates.com${imageSrc}`;
+
   if (options.isGuideArticle) {
+    graph.push(LEGALBATES_AUTHOR_PERSON_SCHEMA);
+    graph.push({
+      '@type': 'ImageObject',
+      '@id': `${canonicalUrl}#primaryimage`,
+      url: absoluteImageUrl,
+      contentUrl: absoluteImageUrl,
+      width: 1200,
+      height: 630,
+      caption: options.articleImageAlt || `${options.h1} — technical workflow diagram`,
+      creator: {
+        '@id': 'https://www.legalbates.com/#organization',
+      },
+    });
     graph.push({
       '@type': 'Article',
       '@id': `${canonicalUrl}#article`,
@@ -165,15 +191,13 @@ export function buildAsymmetricJsonLdGraph(
         '@type': 'WebPage',
         '@id': canonicalUrl,
       },
-      image: options.articleImageSrc
-        ? `https://www.legalbates.com${options.articleImageSrc}`
-        : 'https://www.legalbates.com/assets/seo/redaction-before-after.svg',
+      image: {
+        '@id': `${canonicalUrl}#primaryimage`,
+      },
       datePublished: '2026-12-07',
       dateModified: '2026-12-09',
       author: {
-        '@type': 'Organization',
-        name: options.authorName || 'LegalBates Legal Engineering Team',
-        url: 'https://www.legalbates.com/about',
+        '@id': 'https://www.legalbates.com/#lead-engineer',
       },
       publisher: {
         '@id': 'https://www.legalbates.com/#organization',
@@ -203,6 +227,29 @@ export function buildAsymmetricJsonLdGraph(
       },
     });
   } else {
+    const freeOffer = {
+      '@type': 'Offer',
+      price: 0,
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      seller: {
+        '@id': 'https://www.legalbates.com/#organization',
+      },
+    };
+
+    graph.push(LEGALBATES_AUTHOR_PERSON_SCHEMA);
+    graph.push({
+      '@type': 'ImageObject',
+      '@id': `${canonicalUrl}#primaryimage`,
+      url: absoluteImageUrl,
+      contentUrl: absoluteImageUrl,
+      width: 1200,
+      height: 630,
+      caption: options.articleImageAlt || `${options.h1} — before and after comparison`,
+      creator: {
+        '@id': 'https://www.legalbates.com/#organization',
+      },
+    });
     graph.push({
       '@type': 'SoftwareApplication',
       '@id': `${canonicalUrl}#software`,
@@ -221,57 +268,32 @@ export function buildAsymmetricJsonLdGraph(
       softwareVersion: '2.6',
       isAccessibleForFree: true,
       description: options.description,
+      image: {
+        '@id': `${canonicalUrl}#primaryimage`,
+      },
       featureList:
         options.featureList && options.featureList.length > 0
           ? options.featureList
           : DEFAULT_SOFTWARE_FEATURE_LIST,
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-        availability: 'https://schema.org/InStock',
+      offers: freeOffer,
+      author: {
+        '@id': 'https://www.legalbates.com/#lead-engineer',
       },
       publisher: {
         '@id': 'https://www.legalbates.com/#organization',
       },
     });
-  }
-
-  // 4-Step Client-Side HowTo Schema (only for actionable tools, presets, comparisons, and practice guides)
-  if (!isInformationalRoute) {
-    const steps =
-      options.howToSteps && options.howToSteps.length > 0
-        ? options.howToSteps
-        : DEFAULT_CLIENT_SIDE_HOWTO_STEPS;
-
     graph.push({
-      '@type': 'HowTo',
-      '@id': `${canonicalUrl}#howto`,
-      name: options.howToName || `How to Use ${options.h1}`,
+      '@type': 'Product',
+      '@id': `${canonicalUrl}#product`,
+      name: options.h1,
       description: options.description,
-      totalTime: 'PT1M',
-      step: steps.map((step, index) => ({
-        '@type': 'HowToStep',
-        position: index + 1,
-        name: step.name,
-        text: step.text,
-      })),
-    });
-  }
-
-  // FAQPage Schema synchronized 1:1 with visible Q&A section
-  if (options.faqs.length > 0) {
-    graph.push({
-      '@type': 'FAQPage',
-      '@id': `${canonicalUrl}#faq`,
-      mainEntity: options.faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.answer,
-        },
-      })),
+      category: options.schemaSubCategory || 'Legal Document Processing Software',
+      image: absoluteImageUrl,
+      brand: {
+        '@id': 'https://www.legalbates.com/#organization',
+      },
+      offers: freeOffer,
     });
   }
 

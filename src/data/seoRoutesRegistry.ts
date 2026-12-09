@@ -869,7 +869,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
     seoTitle:
       'How Client-Side PDF Redaction Works (300 DPI) | LegalBates',
     metaDescription:
-      'Technical guide explaining why black-box PDF annotations leak selectable text and how LegalBates raster-flattens pages on HTML5 Canvas before rebuilding clean PDFs with pdf-lib.',
+      'Technical guide explaining why black-box PDF annotations leak selectable text and how client-side HTML5 Canvas raster flattening and pdf-lib rebuild clean, unrecoverable PDFs.',
     primaryKeyword: 'how client side pdf redaction works',
     secondaryKeywords: [
       'html5 canvas pdf raster redaction',
@@ -2127,16 +2127,24 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/privacy',
     title: 'Privacy Policy — Client-Side PDF Guarantee | LegalBates',
     description:
-      'Read the LegalBates Privacy Policy. 100% of PDF Bates stamping, 300-DPI permanent redaction, and metadata stripping executes locally in your browser with zero file retention.',
+      'Learn how client-side PDF Bates stamping, 300-DPI permanent redaction, and metadata stripping execute strictly in local browser memory with zero remote document retention.',
     h1: 'Privacy Policy & Zero-Upload Security Guarantee',
-    heroBadge: 'Zero Server Retention • HIPAA & Attorney-Client Privilege Safe',
+    heroBadge: 'Local Browser Memory • Zero Remote File Storage • Effective December 9, 2026',
     subtitle:
-      'How LegalBates protects confidential discovery productions, court exhibits, and medical records through 100% local browser execution.',
+      'Detailed privacy disclosures covering local ArrayBuffer document execution, GDPR/CCPA data-handling posture, analytics and advertising technologies, and browser cache controls.',
     primaryKeyword: 'legalbates privacy policy',
-    secondaryKeywords: ['zero server retention pdf processing', 'hipaa attorney client safe browser tools'],
+    secondaryKeywords: [
+      'zero server retention pdf processing',
+      'client side legal pdf privacy policy',
+      'local browser document processing gdpr ccpa',
+    ],
     introParagraphs: [
-      'When you drag and drop a PDF or image into LegalBates (LegalPDFTools), the file is read directly into your browser tab’s local ArrayBuffer memory. Your documents are never transmitted to or stored on remote cloud storage.',
-      'All temporary Blob URLs created for file downloads exist strictly inside your browser session and are revoked automatically when you clear the workspace or close the tab.',
+      '1. Zero-Upload Document Processing Architecture: When you drag, drop, or select a PDF or image file inside LegalBates (LegalPDFTools), the file is read directly into your browser tab’s volatile local ArrayBuffer memory via the browser File API. All sequential Bates numbering, 300-DPI HTML5 Canvas raster redaction, exhibit merging, margin normalization, and Document Info/XMP metadata stripping execute locally on your workstation using client-side JavaScript and WebAssembly modules (pdf-lib and pdfjs-dist). Your confidential court exhibits, discovery productions, financial statements, and medical records are never transmitted to LegalBates servers, cloud buckets, or third-party AI training pipelines.',
+      '2. Volatile Memory Lifecycle & Local Downloads: During processing, temporary in-memory Blob URLs are generated exclusively within your browser origin so you can preview rendered pages and save the stamped or redacted PDF directly to your local disk. Every Blob URL is revoked automatically when you clear the workspace, load a replacement document, or close the browser tab. LegalBates does not maintain user accounts, login credentials, server-side document databases, or automated file backups, ensuring that no copy of your source or exported file exists outside your own device.',
+      '3. Independent Technical Verification (Network & Airplane Mode Audit): Legal professionals handling sensitive materials under ABA Model Rule 1.6(c), FRCP Rule 5.2, or HIPAA Safe Harbor workflows can verify our zero-upload guarantee directly. Open your browser DevTools Network inspector prior to loading a PDF—or disconnect Wi-Fi completely after the application loads—and execute Bates stamping, raster redaction, and metadata sanitization to observe zero outbound file-payload transmissions.',
+      '4. GDPR, CCPA/CPRA & Data Processor Posture: Because LegalBates never receives, transmits, stores, or processes user document contents on remote infrastructure, LegalBates does not act as a cloud data processor or business associate for the PDFs you edit locally in your browser. Under the EU General Data Protection Regulation (GDPR Article 28) and the California Consumer Privacy Act (CCPA/CPRA), document contents remain exclusively under your organization’s local custody and control. No Business Associate Agreement (BAA) is required to run client-side browser computations where zero Protected Health Information leaves your machine; however, covered entities remain responsible for workstation security and local regulatory compliance.',
+      '5. Website Analytics, Performance Telemetry & Advertising Disclosures: While document contents never leave your device, the static web application itself uses standard web telemetry and advertising partners to measure aggregate page traffic, diagnose broken routes, and fund free access without paywalls. Specifically, the site loads Google Tag Manager (GTM), Microsoft Clarity (session usability heatmaps with automatic text input masking), and Google AdSense after initial page paint. These third-party scripts may set browser cookies or collect pseudonymous usage metadata such as page URL, browser type, viewport size, referrer, and approximate region. None of these services have access to local File objects, ArrayBuffers, or HTML5 Canvas document contents.',
+      '6. Offline PWA Storage, Cookie Controls & User Privacy Rights: LegalBates registers a Workbox Service Worker solely to cache static application scripts, stylesheets, and SVG assets for fast repeat loads and offline Airplane Mode capability—never user PDFs. You may block or clear analytics and advertising cookies at any time using your browser privacy controls, content blockers, or Google Ads Settings without losing access to any PDF tool. For privacy inquiries, data-access questions regarding direct email correspondence, or security audits, email contact@legalbates.com.',
     ],
     primaryActionLabel: 'Open Zero-Upload PDF Workspace',
     primaryActionRoute: '/bates-stamp-pdf',
@@ -2163,9 +2171,14 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     ],
     faqs: [
       {
-        question: 'Does LegalBates store or log uploaded PDF contents?',
+        question: 'Does LegalBates store, log, or transmit the contents of my PDF files?',
         answer:
-          'No. PDF files are processed inside your browser via WebAssembly and HTML5 Canvas and are never uploaded to or stored on external servers.',
+          'No. PDF parsing, Bates stamping, 300-DPI raster redaction, and metadata sanitization execute inside your browser tab’s local memory with zero server uploads and zero remote retention.',
+      },
+      {
+        question: 'Can analytics or advertising scripts inspect the PDFs I load in the workspace?',
+        answer:
+          'No. Local File objects and rendered document buffers remain confined to client-side JavaScript memory and are never passed to analytics tags, session replay scripts, or ad networks.',
       },
     ],
     schemaCategory: 'Privacy Policy',
@@ -2175,16 +2188,24 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     route: '/terms',
     title: 'Terms of Use | LegalBates (LegalPDFTools)',
     description:
-      'Review the Terms of Use for LegalBates (LegalPDFTools), including practitioner verification responsibilities for Bates numbering, 300-DPI redaction, and court e-filing.',
+      'Review permitted commercial and litigation use, practitioner verification duties, file-size limits, warranty disclaimers, and liability terms for client-side PDF tools.',
     h1: 'Terms of Use & Practitioner Verification Standards',
-    heroBadge: 'Terms of Service • LegalPDFTools',
+    heroBadge: 'Terms of Service • LegalPDFTools • Effective December 9, 2026',
     subtitle:
-      'Terms governing use of the LegalBates zero-upload Bates stamping, permanent PDF redaction, and document processing suite.',
+      'Binding terms governing access to browser-native Bates stamping, 300-DPI PDF redaction, exhibit merging, and metadata sanitization utilities.',
     primaryKeyword: 'legalbates terms of use',
-    secondaryKeywords: ['practitioner verification standards legal pdf tools'],
+    secondaryKeywords: [
+      'practitioner verification standards legal pdf tools',
+      'client side pdf tool terms of service',
+      'litigation software disclaimer bates redaction',
+    ],
     introParagraphs: [
-      'LegalBates provides automated client-side software utilities for PDF Bates numbering, pattern-assisted 300-DPI raster redaction, exhibit merging, and metadata sanitization. It does not provide legal advice or representation.',
-      'Filing attorneys and paralegals remain responsible for reviewing all exported documents and verifying that automated regex pattern scans and manual redaction boxes cover all required confidential text before court filing or discovery production.',
+      '1. Acceptance of Terms & Permitted Commercial Use: By accessing or using LegalBates (LegalPDFTools) at https://www.legalbates.com/, you agree to these Terms of Use. LegalBates is provided free of charge for personal, academic, government, healthcare administrative, and commercial law firm or eDiscovery workflows without account registration, seat licenses, or per-page fees. You may use the software to prepare court exhibits, discovery productions, privilege stamps, and redacted document sets provided your use complies with applicable court rules, privacy statutes, and professional conduct obligations.',
+      '2. Not Legal Advice or Representation: LegalBates supplies technical document-formatting utilities—not legal advice, compliance certification, or attorney-client representation. Workflow presets such as Court Exhibits, Discovery Productions, FRCP Rule 5.2 PII scanning, and HIPAA Safe Harbor 18 pattern detection are operational aids designed to accelerate manual review. Using any preset or reading any practice guide on this site does not establish an attorney-client relationship or guarantee compliance with a specific judge’s standing order or regulatory audit.',
+      '3. Mandatory Practitioner Verification Obligation: Filing attorneys, paralegals, litigation support managers, and healthcare privacy officers retain sole professional responsibility for inspecting every exported PDF prior to CM/ECF e-filing, opposing-counsel production, or public release. Automated regex and pattern detectors cannot catch handwritten notes, scanned image text without OCR, non-standard date formats, or context-dependent identifiers. Before serving or filing any document, you must manually verify: (a) continuous Bates numbering without gaps, overlaps, or obscured body text; (b) visual and Ctrl+F / Ctrl+A verification that every redacted zone is fully masked and non-selectable; and (c) Document Info and XMP metadata cleanliness.',
+      '4. Technical Operating Limits & Prohibited Conduct: To preserve local browser stability across standard desktop workstations, individual PDF inputs are capped at 50 MB per file. Extremely dense multi-hundred-page scans rasterized at 300 DPI may consume substantial device RAM; users should maintain clean backup copies of all original source files prior to processing. You agree not to scrape, reverse-engineer for malicious redistribution, overload server routes with automated denial-of-service traffic, or misrepresent LegalBates outputs as officially certified by any court or regulatory agency.',
+      '5. Intellectual Property, Open Architecture & Third-Party Libraries: The LegalBates user interface, workflow presets, documentation, and original editorial guides remain the property of LegalBates (LegalPDFTools). Client-side PDF execution relies on open-source libraries including pdf-lib and pdfjs-dist under their respective permissive licenses. You retain 100% ownership and copyright over all documents you process locally.',
+      '6. Disclaimer of Warranties, Limitation of Liability & Updates: LegalBates is provided strictly on an “AS IS” and “AS AVAILABLE” basis without express or implied warranties of merchantability, fitness for a particular legal purpose, uninterrupted availability, or error-free automated detection. To the maximum extent permitted by applicable law, LegalBates and its contributors shall not be liable for any indirect, incidental, special, consequential, or punitive damages—including missed filing deadlines, inadvertent disclosure of unredacted text, court sanctions, or data loss—arising from use of or inability to use the tools. We may update these Terms periodically; continued use after the effective date constitutes acceptance. Questions regarding these Terms may be directed to contact@legalbates.com.',
     ],
     primaryActionLabel: 'Return to Bates Stamp PDF Tool',
     primaryActionRoute: '/bates-stamp-pdf',
@@ -2213,7 +2234,12 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         question: 'Is LegalBates free for commercial law firm and paralegal use?',
         answer:
-          'Yes. LegalBates is free to use for litigation practice, eDiscovery production, and court exhibit preparation without account registration.',
+          'Yes. LegalBates is free to use for litigation practice, eDiscovery production, and court exhibit preparation without account registration or per-page fees.',
+      },
+      {
+        question: 'Should I keep a backup of my original unredacted PDF before exporting?',
+        answer:
+          'Yes. Because 300-DPI raster redaction permanently destroys text layers in the exported copy, practitioners should always archive the unaltered original in a secure case repository before releasing redacted copies.',
       },
     ],
     schemaCategory: 'Terms of Service',
@@ -2221,17 +2247,26 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/contact': {
     route: '/contact',
-    title: 'Contact LegalBates Support & Enterprise eDiscovery Team',
+    title: 'Contact LegalBates Support & Engineering Team',
     description:
-      'Contact the LegalBates (LegalPDFTools) engineering and litigation support team for custom Bates numbering presets, enterprise eDiscovery inquiries, or technical support.',
+      'Reach the LegalBates engineering team via contact@legalbates.com for custom court presets, bug reports, security disclosures, and litigation workflow inquiries.',
     h1: 'Contact LegalBates Support & Engineering',
-    heroBadge: 'Direct Support • San Francisco, CA',
+    heroBadge: 'Direct Email Support • Open-Source Transparency',
     subtitle:
-      'Reach our legal engineering team at contact@legalbates.com for custom practice presets, court rule formatting questions, or technical feedback.',
+      'Connect directly with the LegalBates engineering team at contact@legalbates.com for court formatting presets, technical bug reports, or responsible security disclosures.',
     primaryKeyword: 'contact legalbates support',
-    secondaryKeywords: ['legalpdftools enterprise ediscovery support'],
+    secondaryKeywords: [
+      'legalpdftools technical support email',
+      'custom bates numbering preset request',
+      'legalbates security disclosure contact',
+    ],
     introParagraphs: [
-      'Have a question about local court exhibit numbering rules, multi-volume discovery batch certificates, or 300-DPI HIPAA redaction workflows? Reach out to our San Francisco team at contact@legalbates.com or +1-800-555-0199.',
+      '1. Direct Support Channels & Response Hours: For technical assistance, feature requests, or litigation workflow questions, email our engineering team directly at contact@legalbates.com. We monitor support messages Monday through Friday, 9:00 AM to 5:00 PM Pacific Time (excluding US federal holidays), and aim to respond to general support requests within 1 to 2 business days. You can also inspect open-source code updates and file public technical issues on our verified GitHub repository at https://github.com/faixu/legal-pdf-tools.',
+      '2. Important Confidentiality Notice — Do Not Email Sensitive Case Files: Because LegalBates is architected so that confidential exhibits, client records, and Protected Health Information stay strictly inside your local browser, please NEVER attach privileged court filings, unredacted SSNs, or HIPAA patient charts to support emails. If you encounter a PDF rendering edge case, reproduce the issue with a sanitized dummy PDF containing placeholder text (or share the PDF producer name and page dimensions) so your client confidentiality remains fully protected.',
+      '3. Requesting a Custom Court or Jurisdiction Preset: Paralegals, trial technicians, and court clerks frequently request reusable presets tailored to federal district standing orders or state court formatting conventions. When emailing contact@legalbates.com to propose a new preset, include: (a) target court or practice workflow (e.g., Delaware Chancery exhibits, Social Security administrative records, or multi-party MDL productions); (b) preferred prefix, suffix, and zero-padding width (3 to 8 digits); (c) required font family, point size, and safe margin coordinates; and (d) any recurring regex patterns or privilege banner wording needed by your team.',
+      '4. Bug Reports, Browser Compatibility & Broken-Link Reporting: If a specific browser version, malformed PDF xref table, or link on LegalBates behaves unexpectedly, include the page URL, your browser name and version (e.g., Chrome 131, Safari 18, Edge, or Firefox), approximate file size and page count, and any console error messages. Detailed diagnostics allow our engineers to patch parsing or rendering edge cases quickly without needing access to your underlying document.',
+      '5. Responsible Security & Privacy Disclosure: We take client-side isolation, Content-Security-Policy hardening, and redaction permanence seriously. Security researchers or legal IT teams who identify a potential vulnerability—such as an XSS vector, metadata leak in a specific PDF structure, or unexpected network call—should email contact@legalbates.com with the subject line “SECURITY DISCLOSURE” and step-by-step reproduction notes. We acknowledge verified security reports promptly and coordinate transparent fixes before public disclosure.',
+      '6. Law Firm IT Review, Offline PWA Deployment & Open-Source Contributions: Legal IT administrators evaluating LegalBates for firm-wide litigation support desks or air-gapped paralegal workstations can inspect our public build pipeline, Content-Security-Policy headers, and client-side pdf-lib/pdfjs-dist integration directly on GitHub at https://github.com/faixu/legal-pdf-tools. For firms requiring guidance on installing the Progressive Web App (PWA) for offline Airplane Mode usage, verifying zero outbound file payloads via proxy logs, or contributing court-specific Bates numbering presets and redaction regex improvements, reach out via contact@legalbates.com or open a pull request on GitHub.',
     ],
     primaryActionLabel: 'Open Bates Stamp PDF Workspace',
     primaryActionRoute: '/bates-stamp-pdf',
@@ -2260,7 +2295,12 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         question: 'How can I request a custom court exhibit or redaction preset?',
         answer:
-          'Email contact@legalbates.com with your jurisdiction’s local rule requirements and prefix specification.',
+          'Email contact@legalbates.com with your jurisdiction’s local rule requirements, prefix format, zero-padding width, and margin placement specification.',
+      },
+      {
+        question: 'Should I attach my confidential PDF when reporting a rendering bug?',
+        answer:
+          'No. Never email privileged filings or medical records. Instead, describe the PDF generator, page size, and browser version—or test with a blank dummy file containing placeholder text.',
       },
     ],
     schemaCategory: 'ContactPage',
@@ -3016,26 +3056,17 @@ export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
 ];
 
 /**
- * Maps overlapping workflow/preset alias routes to their single primary canonical URL
- * to prevent keyword cannibalization while keeping every preset interactive for users.
+ * Maps near-duplicate alias routes to their primary canonical URL while ensuring distinct
+ * practice-area presets (/bates-stamp-court-exhibits, /financial-redaction, /hipaa-medical-records,
+ * /confidential-stamps, etc.) remain self-canonical and indexable.
  */
-export const CONSOLIDATED_CANONICAL_MAP: Record<string, string> = {
-  '/bates-stamp-court-exhibits': '/bates-stamp-pdf',
-  '/court-exhibits': '/bates-stamp-pdf',
-  '/discovery-productions': '/bates-stamp-pdf',
-  '/redact-ssn-pii-pdf': '/redact-pdf',
-  '/redact-ssn-pii': '/redact-pdf',
-  '/financial-redaction': '/redact-pdf',
-  '/hipaa-compliant-pdf-redaction': '/tools/redact-medical-records-pdf',
-  '/hipaa-medical-records': '/tools/redact-medical-records-pdf',
-  '/remove-pdf-metadata-before-filing': '/sanitize-pdf-metadata',
-  '/confidential-stamps': '/privilege-watermark-pdf',
-};
+export const CONSOLIDATED_CANONICAL_MAP: Record<string, string> = {};
 
 /**
- * Focused, non-cannibalizing canonical routes included in sitemap.xml (index, follow).
- * Overlapping preset aliases and secondary general-purpose PDF/Image utilities remain
- * live for users with meta robots="noindex, follow" to prevent index bloat.
+ * Focused, non-cannibalizing canonical legal & guide routes included in sitemap.xml (index, follow).
+ * Thin/off-brand overlapping image tools (/meme-generator, /compress-image, /upscale-image, etc.)
+ * and secondary general-purpose utilities remain live for users with meta robots="noindex, follow"
+ * so they never dilute legal topical authority or bloat the XML sitemap.
  */
 export const INDEXABLE_CANONICAL_SITEMAP_ROUTES: string[] = [
   '/',
@@ -3048,6 +3079,16 @@ export const INDEXABLE_CANONICAL_SITEMAP_ROUTES: string[] = [
   '/split-discovery-pdf',
   '/normalize-pdf-margins',
   '/evidence-photo-prep',
+  '/bates-stamp-court-exhibits',
+  '/redact-ssn-pii-pdf',
+  '/hipaa-compliant-pdf-redaction',
+  '/remove-pdf-metadata-before-filing',
+  '/court-exhibits',
+  '/discovery-productions',
+  '/redact-ssn-pii',
+  '/confidential-stamps',
+  '/financial-redaction',
+  '/hipaa-medical-records',
   '/guides',
   '/guides/bates-numbering-best-practices',
   ...GUIDE_ARTICLE_ROUTES,
@@ -3144,8 +3185,10 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
         datePublished: '2026-12-07',
         dateModified: '2026-12-09',
         author: {
-          '@type': 'Organization',
-          name: proofProfile.authorName,
+          '@type': 'Person',
+          '@id': 'https://www.legalbates.com/#lead-engineer',
+          name: 'Faizan',
+          jobTitle: 'Founder & Lead Legal PDF Engineer',
           url: 'https://www.legalbates.com/about',
         },
         publisher: {
@@ -3153,20 +3196,6 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
         },
       })),
     ];
-    if (synchronizedFaqs.length > 0) {
-      graph.push({
-        '@type': 'FAQPage',
-        '@id': `${canonicalUrl}#faq`,
-        mainEntity: synchronizedFaqs.map((f) => ({
-          '@type': 'Question',
-          name: f.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: f.answer,
-          },
-        })),
-      });
-    }
     return {
       '@context': 'https://schema.org',
       '@graph': graph,
@@ -3192,6 +3221,7 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
       matchedGuide?.title ||
       (def.route === '/guides/bates-numbering-best-practices' ? def.h1 : undefined),
     articleImageSrc: proofProfile.comparisonImage.src,
+    articleImageAlt: proofProfile.comparisonImage.alt,
     authorName: proofProfile.authorName,
     schemaSubCategory: def.schemaCategory,
     breadcrumbItems: crumbs,
@@ -3799,6 +3829,14 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
     /<link\s+rel="canonical"[^>]*href="[^"]*"\s*\/>/i,
     `<link rel="canonical" id="canonical-url-link" href="${escapeHtml(canonicalUrl)}" />`
   );
+
+  // Sync hero LCP preload link to match this route's primary comparison SVG
+  const heroPreloadTag = `<link rel="preload" id="hero-lcp-preload" as="image" href="${escapeHtml(proof.comparisonImage.src)}" fetchpriority="high" />`;
+  if (/<link\s+rel="preload"\s+id="hero-lcp-preload"[^>]*>/i.test(html)) {
+    html = html.replace(/<link\s+rel="preload"\s+id="hero-lcp-preload"[^>]*>/i, heroPreloadTag);
+  } else {
+    html = html.replace(/<\/head>/i, `    ${heroPreloadTag}\n  </head>`);
+  }
 
   // Replace og:title, og:description, og:url
   html = html.replace(
