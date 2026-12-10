@@ -490,8 +490,8 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
         `Expected SoftwareApplication JSON-LD with string price "0" on ${route}`
       );
       assert.ok(
-        graph.some((node) => node['@type'] === 'Product'),
-        `Expected Product JSON-LD alongside SoftwareApplication on ${route}`
+        !graph.some((node) => node['@type'] === 'Product'),
+        `Expected no e-commerce Product JSON-LD on software utility route ${route}`
       );
       assert.ok(
         graph.some((node) => node['@type'] === 'ImageObject'),
@@ -605,7 +605,10 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
       ),
       `Expected SoftwareApplication with string price "0", featureList, and browserRequirements on ${keyRoute}`
     );
-    assert.ok(graph.some((n) => n['@type'] === 'Product'), `Expected Product schema on ${keyRoute}`);
+    assert.ok(
+      !graph.some((n) => n['@type'] === 'Product'),
+      `Expected no e-commerce Product schema on ${keyRoute}`
+    );
     assert.ok(graph.some((n) => n['@type'] === 'ImageObject'), `Expected ImageObject schema on ${keyRoute}`);
     assert.ok(graph.some((n) => n['@type'] === 'Person'), `Expected Person author schema on ${keyRoute}`);
     assert.ok(
@@ -780,10 +783,10 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
   ] as Array<Record<string, unknown>>;
   assert.ok(
     medicalRedactionGraph.some((n) => n['@type'] === 'SoftwareApplication') &&
-      medicalRedactionGraph.some((n) => n['@type'] === 'Product') &&
+      !medicalRedactionGraph.some((n) => n['@type'] === 'Product') &&
       medicalRedactionGraph.some((n) => n['@type'] === 'FAQPage') &&
       medicalRedactionGraph.some((n) => n['@type'] === 'HowTo'),
-    'Expected SoftwareApplication + Product + FAQPage + HowTo JSON-LD on /tools/redact-medical-records-pdf'
+    'Expected SoftwareApplication + FAQPage + HowTo JSON-LD (without Product) on /tools/redact-medical-records-pdf'
   );
   assert.ok(medicalRedactionDef.faqs.length >= 4, 'Visible FAQ items must remain on /tools/redact-medical-records-pdf');
   assert.ok(

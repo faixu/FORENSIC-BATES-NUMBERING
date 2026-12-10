@@ -65,7 +65,7 @@
     />
 
     <!-- Schema.org Structured Data (JSON-LD) -->
-    <script type="application/ld+json">
+    <script id="dynamic-route-jsonld" type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
@@ -110,6 +110,18 @@
             }
           },
           {
+            "@type": "BreadcrumbList",
+            "@id": "https://www.legalbates.com/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://www.legalbates.com/"
+              }
+            ]
+          },
+          {
             "@type": "Person",
             "@id": "https://www.legalbates.com/#lead-engineer",
             "name": "Faisal Hassan Dar",
@@ -138,7 +150,7 @@
           {
             "@type": "SoftwareApplication",
             "@id": "https://www.legalbates.com/#software",
-            "name": "LegalBates — Free Browser Bates Number & Bate Stamp PDF Tool",
+            "name": "Free Online PDF Redactor & Bates Stamping Tool | LegalBates",
             "alternateName": "LegalPDFTools",
             "url": "https://www.legalbates.com/",
             "applicationCategory": "BusinessApplication",
@@ -148,7 +160,7 @@
             "softwareVersion": "2.6",
             "isAccessibleForFree": true,
             "keywords": "bates number, bates numbering pdf, bate stamp, bates stamp pdf online free, batch bates numbering pdf, in browser bates numbering, bates numbering without uploading",
-            "description": "Add sequential Bates numbers and bate stamps to PDFs directly in your browser with custom prefixes, 3-8 digit zero-padding, 300-DPI permanent redaction, and zero server uploads.",
+            "description": "Free online PDF redactor and Bates stamping tool running locally in your browser. Add sequential Bates numbers, permanent redactions, and strip metadata.",
             "image": {
               "@id": "https://www.legalbates.com/#primaryimage"
             },
@@ -173,26 +185,6 @@
             },
             "publisher": {
               "@id": "https://www.legalbates.com/#organization"
-            }
-          },
-          {
-            "@type": "Product",
-            "@id": "https://www.legalbates.com/#product",
-            "name": "Bates Stamp & Permanently Redact PDFs",
-            "description": "Client-side browser PDF workspace for sequential Bates numbering, 300-DPI raster redaction, and XMP metadata sanitization.",
-            "category": "Legal Document Processing Software",
-            "image": "https://www.legalbates.com/assets/seo/bates-before-after.svg",
-            "brand": {
-              "@id": "https://www.legalbates.com/#organization"
-            },
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "USD",
-              "availability": "https://schema.org/InStock",
-              "seller": {
-                "@id": "https://www.legalbates.com/#organization"
-              }
             }
           },
           {

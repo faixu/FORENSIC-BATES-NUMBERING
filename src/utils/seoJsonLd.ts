@@ -5,12 +5,11 @@
  * Reusable Schema.org JSON-LD builder generating valid rich-snippet & GEO/AEO graphs:
  * - Organization (LegalBates / LegalPDFTools canonical publisher entity with verified sameAs & email)
  * - WebSite (canonical site entity)
- * - SoftwareApplication & Product (BusinessApplication, numeric price: 0, InStock Offer, featureList)
+ * - SoftwareApplication & WebApplication (BusinessApplication, price: "0", InStock Offer, featureList; no e-commerce Product node)
  * - ImageObject (for route-specific before/after comparison SVG visuals)
  * - Person author attribution (on core legal tools and practice guides)
  * - BreadcrumbList & Article (for /guides/* routes)
- * Note: Deprecated HowTo (Sept 2023) and retired FAQPage (May 2026) JSON-LD nodes are intentionally omitted;
- * visible Q&A sections remain rendered in semantic HTML for users and AI citation systems.
+ * - HowTo & FAQPage structured data synchronized with visible page steps and FAQs
  */
 
 export interface SeoFaqItem {
@@ -330,18 +329,6 @@ export function buildAsymmetricJsonLdGraph(
       });
     }
     graph.push(softwareApplicationNode);
-    graph.push({
-      '@type': 'Product',
-      '@id': `${canonicalUrl}#product`,
-      name: options.h1,
-      description: options.description,
-      category: options.schemaSubCategory || 'Legal Document Processing Software',
-      image: absoluteImageUrl,
-      brand: {
-        '@id': 'https://www.legalbates.com/#organization',
-      },
-      offers: freeOffer,
-    });
   }
 
   // HowTo structured workflow steps for client-side execution & verification

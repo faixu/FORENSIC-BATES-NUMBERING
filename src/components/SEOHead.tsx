@@ -67,10 +67,20 @@ export const SEOHead: React.FC<SEOHeadProps> = ({ route }) => {
     }
     canonicalEl.href = canonicalHref;
 
-    // Synchronize route-specific JSON-LD structured data
-    const existingScript = document.getElementById('dynamic-route-jsonld');
-    const scriptEl =
-      (existingScript as HTMLScriptElement | null) || document.createElement('script');
+    // Synchronize route-specific JSON-LD structured data without duplicating fallback script tags
+    const allJsonLdScripts = Array.from(
+      document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]')
+    );
+    const existingScript =
+      (document.getElementById('dynamic-route-jsonld') as HTMLScriptElement | null) ||
+      allJsonLdScripts[0] ||
+      null;
+    for (const s of allJsonLdScripts) {
+      if (s !== existingScript) {
+        s.remove();
+      }
+    }
+    const scriptEl = existingScript || document.createElement('script');
     scriptEl.id = 'dynamic-route-jsonld';
     scriptEl.type = 'application/ld+json';
     scriptEl.textContent = jsonLdString;
