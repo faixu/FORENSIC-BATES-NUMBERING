@@ -128,6 +128,7 @@ const VALID_SPA_PATHS = new Set([
   '/guides/bates-numbering-machine-history',
   '/guides/adobe-acrobat-redaction-bates-alternative',
   '/guides/how-to-check-if-pdf-is-properly-redacted',
+  '/guides/malformed-pdf-structure',
   '/tools/redact-medical-records-pdf',
   '/about',
   '/privacy',

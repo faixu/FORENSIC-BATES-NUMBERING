@@ -112,6 +112,12 @@ export interface RouteSeoPageDefinition {
   subtitle: string;
   primaryKeyword: string;
   secondaryKeywords: string[];
+  whenToUse?: string;
+  uniqueWorkflowExample?: {
+    title: string;
+    scenario: string;
+    steps: string;
+  };
   introParagraphs: string[];
   primaryActionLabel: string;
   primaryActionRoute: string;
@@ -1640,18 +1646,164 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
       },
     ],
   },
+  {
+    id: 'malformed-pdf-structure',
+    slug: 'malformed-pdf-structure',
+    categoryBadge: 'PDF Forensic Recovery • Structural Repair Guide',
+    title: 'Malformed PDF Structure: Causes, Fixes, and Safe Repair Steps',
+    seoTitle: 'Malformed PDF Structure: Causes & Safe Repair | LegalBates',
+    metaDescription:
+      'Learn what causes a malformed PDF structure (corrupted xref tables, missing %%EOF markers, broken streams) and how to repair PDFs safely in your browser.',
+    primaryKeyword: 'malformed pdf structure',
+    secondaryKeywords: [
+      'how to fix malformed pdf structure',
+      'corrupted pdf xref table repair',
+      'missing eof marker pdf error',
+      'court efiling malformed pdf rejection',
+    ],
+    summary:
+      'Diagnose why Adobe Acrobat, Chrome, and federal CM/ECF portals reject documents with a malformed PDF structure—from corrupted cross-reference (xref) tables and missing %%EOF markers to broken object streams—and learn how to fix a malformed PDF structure locally in your browser with zero server uploads.',
+    readingTime: '9 min read',
+    topCallout: {
+      eyebrow: '100% Local PDF Structural Recovery',
+      description:
+        'Need to fix a malformed PDF structure right now? Rebuild corrupted xref byte-offset tables, missing %%EOF trailers, and broken object streams directly in your browser memory without uploading confidential files.',
+      ctaLabel: 'Repair Malformed PDF Locally',
+      ctaRoute: '/repair-pdf',
+      trustLine: 'Runs 100% client-side via pdf-lib & pdfjs-dist • Zero server uploads • Up to 50 MB',
+    },
+    primaryToolLink: {
+      anchorText: 'Repair Malformed PDF Locally (/repair-pdf)',
+      route: '/repair-pdf',
+    },
+    secondaryLinks: [
+      {
+        anchorText: 'Sanitize PDF Metadata & XMP (/sanitize-pdf-metadata)',
+        route: '/sanitize-pdf-metadata',
+      },
+      {
+        anchorText: 'Convert to Archival PDF/A-1b (/pdf-to-pdfa)',
+        route: '/pdf-to-pdfa',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. Common Causes of a Malformed PDF Structure (xref Tables, %%EOF & Object Streams)',
+        paragraphs: [
+          'A PDF document is not a flat sequential text file—it is a binary directed object graph governed by ISO 32000. At the end of every valid PDF sits a cross-reference table (xref) or cross-reference stream alongside a trailer dictionary and a terminating %%EOF marker. The xref table records the exact byte offset of every indirect object (N 0 obj) inside the file so PDF parsers can jump directly to page trees, font descriptors, and content streams without scanning from byte zero.',
+          'When a multifunction scanner aborts mid-write, an email gateway truncates attachment bytes, or a legacy e-discovery export appends incremental updates with miscalculated byte offsets, the xref table points to invalid byte addresses or the final %%EOF marker is cut off. Strict PDF parsers—especially federal CM/ECF and state court e-filing validators—immediately reject the upload with a "Malformed PDF structure" or "Invalid cross-reference table" error.',
+        ],
+        table: {
+          caption: 'Breakdown of Common Malformed PDF Structure Causes and Diagnostic Symptoms',
+          headers: [
+            'Structural Failure Type',
+            'Root Technical Cause',
+            'Typical Error in Acrobat / Chrome / E-Filing',
+            'Client-Side Recovery Mechanism',
+          ],
+          rows: [
+            [
+              'Corrupted Cross-Reference (xref) Table',
+              'Byte offsets in the xref section no longer match actual N 0 obj positions after partial edits or CRLF line-ending conversion',
+              'Acrobat: "There was an error opening this document. The file is damaged and could not be repaired."',
+              'Full linear byte scan locates all N 0 obj headers and reconstructs a clean xref index from scratch',
+            ],
+            [
+              'Missing or Truncated %%EOF Marker',
+              'Interrupted network download, cloud sync cutoff, or scanner buffer timeout drops the trailer dictionary and %%EOF token',
+              'CM/ECF & Court Portals: "PDF validation failed: missing %%EOF trailer or incomplete file stream."',
+              'Re-serializes complete object tree via pdf-lib and writes a canonical trailer + %%EOF termination',
+            ],
+            [
+              'Broken /ObjStm or FlateDecode Streams',
+              'Mismatched /Length keys or unclosed stream/endstream operators inside compressed object streams',
+              'Chrome PDFium: "Failed to load PDF document" or blank gray pages mid-document',
+              'Extracts survivable page nodes via tolerant pdfjs-dist parser and rebuilds clean uncompressed object references',
+            ],
+            [
+              'Incomplete Scanner or Fax Gateway Export',
+              'Network scanner writes page images before flushing the root /Catalog or /Pages count dictionary',
+              'Acrobat / Preview: "Expected a dict object" or "Root object is missing or invalid"',
+              'Reconstructs a fresh /Catalog and /Pages hierarchy wrapping all recovered page streams',
+            ],
+          ],
+        },
+      },
+      {
+        heading: '2. Step-by-Step Client-Side Recovery Workflow Using /repair-pdf',
+        paragraphs: [
+          'Uploading a damaged court exhibit, medical chart, or financial closing binder to a random cloud "PDF repair" website exposes privileged client records to external servers. Because structural PDF recovery only requires scanning the file’s byte buffer and re-indexing its object tree, the entire repair workflow can execute 100% locally inside your browser tab.',
+          'Follow these four steps to fix a malformed PDF structure locally using LegalBates’s zero-upload Repair PDF engine:',
+        ],
+        checklist: [
+          'Step 1 — Load the Damaged PDF Locally (/repair-pdf): Open the Repair PDF tool and drop your corrupted file into the browser workspace. The file is read into a local ArrayBuffer with zero bytes transmitted over the network.',
+          'Step 2 — Run Tolerant Object & Stream Discovery: LegalBates inspects the %PDF-1.x header, scans for surviving N 0 obj blocks and page streams via pdfjs-dist and pdf-lib permissive parsing, and logs whether the xref table or %%EOF trailer was missing.',
+          'Step 3 — Reconstruct the PDF Object Tree & xref Table: Click "Repair & Download PDF". LegalBates allocates a fresh PDFDocument catalog, copies or re-renders every recoverable page, recalculates exact byte offsets, and writes a compliant xref table and %%EOF marker.',
+          'Step 4 — Verify Page Count, Searchability & Metadata Cleanliness: Open the repaired output to confirm all pages render cleanly without warnings, then run PDF to PDF/A (/pdf-to-pdfa) or Sanitize PDF Metadata (/sanitize-pdf-metadata) before court e-filing.',
+        ],
+        inlineLinks: [
+          {
+            label: 'Launch Repair PDF Tool (/repair-pdf)',
+            route: '/repair-pdf',
+            context: 'Rebuild broken xref tables, missing %%EOF markers, and damaged PDF streams locally.',
+          },
+          {
+            label: 'Convert Repaired File to Archival PDF/A (/pdf-to-pdfa)',
+            route: '/pdf-to-pdfa',
+            context: 'Standardize repaired court exhibits into ISO-compliant PDF/A-1b for CM/ECF filing.',
+          },
+        ],
+      },
+      {
+        heading: '3. How to Prevent Malformed PDF Rejections on Court E-Filing Portals',
+        paragraphs: [
+          'Federal CM/ECF, PACER, and state e-filing gateways run automated structural linters (such as JHOVE or qpdf pre-flight checks) that reject PDFs with orphan objects, multiple unmerged incremental trailers, or non-standard XMP packets—even if the file opens visually in Chrome.',
+          'To eliminate last-minute filing rejections, always pass scanned productions or multi-source exhibit packets through a clean client-side save pass (/repair-pdf or /sanitize-pdf-metadata) before applying final sequential Bates numbers.',
+        ],
+        checklist: [
+          'Confirm the file begins with "%PDF-1." within the first 8 bytes and ends with "%%EOF" on the final line.',
+          'Flatten incremental revision appendages into a single clean cross-reference table via /repair-pdf.',
+          'Strip malformed third-party /PieceInfo dictionaries and broken XMP XML streams via /sanitize-pdf-metadata.',
+        ],
+      },
+    ],
+    keyTakeaway:
+      'Most "Malformed PDF structure" errors stem from corrupted xref byte-offset tables or truncated %%EOF trailers rather than lost page content—and can be repaired 100% locally in your browser via /repair-pdf without uploading confidential documents.',
+    faqs: [
+      {
+        question: 'Why does Adobe Acrobat say "The file is damaged and could not be repaired" when Chrome opens it?',
+        answer:
+          'Adobe Acrobat enforces strict ISO 32000 cross-reference (xref) offset validation and rejects files with shifted byte offsets or malformed /PieceInfo dictionaries, whereas Chrome’s PDFium engine falls back to a linear object scan. Running the file through /repair-pdf rebuilds a strict xref table that satisfies Adobe Acrobat.',
+      },
+      {
+        question: 'What does a "Malformed PDF structure" rejection mean on CM/ECF or state court e-filing portals?',
+        answer:
+          'Court e-filing portals run automated structural validators that verify the %PDF header, xref byte offsets, stream lengths, and terminating %%EOF marker. If a scanner or desktop editor wrote an incomplete incremental trailer, the portal rejects the file until its object tree is re-serialized.',
+      },
+      {
+        question: 'Why does Chrome show "Failed to load PDF document" on a downloaded or scanned PDF?',
+        answer:
+          'Chrome displays "Failed to load PDF document" when the PDF file was truncated mid-transfer (missing the root /Catalog or /Pages dictionary and %%EOF marker) or when the file header does not start with valid %PDF magic bytes.',
+      },
+      {
+        question: 'Can I fix a malformed PDF structure without uploading confidential legal or medical files to a server?',
+        answer:
+          'Yes. LegalBates’s Repair PDF tool (/repair-pdf) parses surviving page objects and reconstructs a clean xref table and %%EOF trailer 100% locally inside your browser RAM using pdf-lib and pdfjs-dist with zero server uploads.',
+      },
+    ],
+  },
 ];
 
 const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
   '/': {
     route: '/',
-    title: 'LegalBates — Free Online PDF Redactor & Bates Stamping Tool',
+    title: 'Free Online PDF Redactor & Bates Stamping Tool | LegalBates',
     description:
       'Free online PDF redactor and Bates stamping tool running locally in your browser. Add sequential Bates numbers, permanent redactions, and strip metadata.',
     h1: 'Free Online PDF Redactor & Bates Stamping Tool',
     heroBadge: 'Built for Paralegals, Litigators & Privacy-Conscious Legal Teams',
     subtitle:
-      'Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser—files never leave your device.',
+      'Bates stamping adds sequential identifiers to every page of a legal PDF. Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser—files never leave your device.',
     primaryKeyword: 'pdf redactor and bates stamping tool',
     secondaryKeywords: [
       'redact pdf online free',
@@ -1662,14 +1814,14 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'permanent pdf redaction',
     ],
     introParagraphs: [
-      'LegalBates (LegalPDFTools) gives paralegals, litigators, and privacy-conscious legal teams a client-side browser workspace to permanently redact sensitive PDFs, apply sequential Bates numbers with custom prefixes and 3–8 digit zero-padding, and strip hidden Document Info and XMP metadata streams.',
+      'Bates stamping adds sequential identifiers to every page of a legal PDF. LegalBates (LegalPDFTools) gives paralegals, litigators, and privacy-conscious legal teams a client-side browser workspace for Bates stamping, permanent 300-DPI PDF redaction, court exhibit merging, and hidden Document Info and XMP metadata removal.',
       'Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser via pdf-lib, pdfjs-dist, and HTML5 Canvas—files never leave your device. Because redacted pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable; if you need selectable text afterward, re-run OCR using our OCR PDF tool (/ocr-pdf).',
     ],
     primaryActionLabel: 'Stamp & Download PDF',
     primaryActionRoute: '/bates-stamp-pdf',
     examples: [
       {
-        label: 'Court Exhibit Bate Stamp',
+        label: 'Court Exhibit Bates Stamp',
         codeSample: 'EXHIBIT-A-0001 .. EXHIBIT-A-0048',
         useCase: 'Top-right Times-Roman 11pt Bates numbering for motion appendices & trial exhibits.',
       },
@@ -1686,16 +1838,34 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     ],
     contextualLinks: [
       {
+        roleLabel: 'Priority Redaction Tool',
+        anchorText: 'Permanent PDF redaction',
+        route: '/redact-pdf',
+        description: 'Flatten pages into 300-DPI burn-in images and destroy hidden text layers locally.',
+      },
+      {
+        roleLabel: 'Priority Exhibit Tool',
+        anchorText: 'Merge court exhibits',
+        route: '/merge-court-exhibits',
+        description: 'Combine multiple exhibit PDFs with US Letter separator slip-sheets and bookmarks.',
+      },
+      {
+        roleLabel: 'Priority Discovery Tool',
+        anchorText: 'Privilege watermark PDF',
+        route: '/privilege-watermark-pdf',
+        description: 'Stamp CONFIDENTIAL or ATTORNEYS’ EYES ONLY protective-order headers across every page.',
+      },
+      {
+        roleLabel: 'Priority Bates Tool',
+        anchorText: 'Bates stamp PDF',
+        route: '/bates-stamp-pdf',
+        description: 'Apply sequential Bates numbers, custom prefixes, and 3–8 digit zero-padding offline.',
+      },
+      {
         roleLabel: 'Step-by-Step Guide',
         anchorText: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules)',
         route: '/guides/how-to-add-bates-numbers-to-pdf',
         description: 'Learn what Bates numbering is, standard legal prefix/padding rules (DEF-000001, EXH-A-001), and 4-step browser stamping.',
-      },
-      {
-        roleLabel: 'Adobe Alternative Guide',
-        anchorText: 'Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper',
-        route: '/guides/bates-numbering-without-adobe-acrobat',
-        description: 'Compare Adobe Acrobat Pro vs. LegalBates and batch Bates stamp PDFs on Windows, Mac, or Chromebook without Adobe.',
       },
       {
         roleLabel: 'Redaction Guide',
@@ -1708,7 +1878,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       {
         question: 'How does zero-upload browser Bates stamping protect client confidentiality?',
         answer:
-          'LegalBates executes PDF parsing, Bates numbering, bate stamping, and 300-DPI raster redaction directly inside your browser memory using WebAssembly and HTML5 Canvas. Confidential court exhibits, discovery productions, and medical records are never stored on external servers.',
+          'LegalBates executes PDF parsing, Bates numbering, Bates stamping, and 300-DPI raster redaction directly inside your browser memory using WebAssembly and HTML5 Canvas. Confidential court exhibits, discovery productions, and medical records are never stored on external servers.',
       },
       {
         question: 'Why is high-DPI raster flattening required for permanent PDF redaction?',
@@ -1814,9 +1984,9 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     description:
       'Redact PDF free online with permanent burn-in flattening locally in your browser via pdfjs-dist and pdf-lib. Strip XMP metadata with zero file uploads.',
     h1: 'Redact PDF Free Online — Permanent Client-Side PDF Redactor',
-    heroBadge: 'Permanent Burn-In Raster Redaction · pdfjs-dist + pdf-lib Local Engine',
+    heroBadge: 'General 300-DPI Raster PDF Redaction · All-Purpose Local Engine',
     subtitle:
-      'Redact PDF free online directly in your browser with zero server uploads. Flatten pages into irreversible burn-in raster PDFs and strip Document Info and XMP metadata so underlying text cannot be copy-pasted.',
+      'General-purpose permanent 300-DPI raster PDF redactor running locally in your browser. Combine multi-category pattern scanning, freehand blackout boxes, and full-page bitmap flattening across contracts, discovery exhibits, and mixed files.',
     primaryKeyword: 'redact pdf',
     secondaryKeywords: [
       'redact pdf free',
@@ -1826,74 +1996,96 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'permanent pdf redaction',
       'client side pdf redaction',
     ],
+    whenToUse:
+      'Use /redact-pdf when you need a general-purpose, full-document 300-DPI raster PDF redactor that combines multi-category regex scanning, custom keyword lists, and manual freehand blackout boxes across mixed litigation contracts, transcripts, or discovery packets. If you specifically need targeted text-stream vs. black-box comparison (/redact-text-in-pdf), FRCP Rule 5.2 court SSN/financial redaction (/redact-ssn-pii-pdf), or 18-identifier HIPAA medical chart de-identification (/hipaa-compliant-pdf-redaction), choose those specialized workspaces.',
+    uniqueWorkflowExample: {
+      title: 'General Commercial Litigation Contract & Board Minutes Redaction',
+      scenario:
+        'A commercial litigation paralegal needs to redact proprietary pricing tables, M&A valuation figures, and executive signatures across a 40-page board packet before producing it under a protective order.',
+      steps:
+        'Load the board packet into /redact-pdf → enter custom keywords ("Project Titan", "$14,500,000") and draw manual bounding boxes over pricing tables and signature blocks → export a 300-DPI raster-flattened PDF with zero underlying vector text streams.',
+    },
     introParagraphs: [
-      'When you redact PDF documents in a basic editor by drawing a black rectangle over sensitive words, the underlying text stream remains selectable, searchable, and trivially copy-pasted. LegalBates lets you redact PDF free online 100% locally in your browser using pdfjs-dist and pdf-lib—rasterizing redacted pages onto an HTML5 Canvas, burning solid #000000 black pixels into the page bitmap, and rebuilding a clean PDF with zero underlying text layer.',
-      'Combine one-click automated scanning for US Social Security numbers, emails, phone numbers, financial accounts, and HIPAA Safe Harbor identifiers with manual click-and-drag blackout boxes while stripping /Author, /Creator, /Producer, timestamps, and XMP metadata. Note: Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf). Always verify redacted files before filing.',
+      'When you redact a PDF document in a general litigation or corporate workflow—covering M&A deal terms, trade-secret formulas, witness signatures, or sealed exhibit tables—you need an all-in-one workspace that handles both searchable text and visual diagrams. LegalBates’s general /redact-pdf workspace rasterizes every redacted page at 300 DPI onto an offline HTML5 Canvas via pdfjs-dist, burns solid #000000 pixels directly into the bitmap, and reconstructs a clean PDF via pdf-lib with zero underlying text layer.',
+      'Unlike specialized single-preset pages, /redact-pdf lets you switch freely between custom comma-separated keywords, regular expressions, and drag-to-redact visual bounding boxes while automatically purging /Author, /Creator, /Producer, and XMP XML metadata on export. Because raster flattening converts pages into high-DPI images to guarantee zero text recovery, you can optionally restore searchable text on unredacted paragraphs afterward using our local OCR PDF tool (/ocr-pdf).',
     ],
     primaryActionLabel: 'Redact PDF & Export Flattened File',
     primaryActionRoute: '/redact-pdf',
     examples: [
       {
-        label: 'FRCP Rule 5.2 Privacy Workflow',
-        codeSample: 'SSN: [BURNED-IN #000000] · DOB: [REDACTED]',
-        useCase: 'Helps teams redact Social Security numbers, taxpayer IDs, and birth dates before court e-filing.',
+        label: 'Trade-Secret & M&A Pricing Redaction',
+        codeSample: 'Valuation Table: [300-DPI RASTER BURN-IN #000000]',
+        useCase: 'Draws manual blackout boxes over multi-column financial tables and proprietary formulas.',
       },
       {
-        label: 'HIPAA Safe Harbor Medical Charts',
-        codeSample: 'MRN: [REDACTED] · Patient: [REDACTED]',
-        useCase: 'Detects and raster-flattens HIPAA PHI identifiers locally with zero server transmission.',
+        label: 'Custom Keyword & Regex Batch Scan',
+        codeSample: 'Keywords: "Project Falcon, Acme Holdings" → 18 Matches',
+        useCase: 'Finds and stages blackout boxes across all occurrences of confidential deal code names.',
       },
       {
-        label: 'Financial & Wire Ledger Redaction',
-        codeSample: 'ABA: [REDACTED] · Account: [REDACTED]',
-        useCase: 'Burns out routing numbers, SWIFT codes, and account numbers from discovery exhibits.',
+        label: 'Signature & Handwritten Margin Masking',
+        codeSample: 'Page 12 Signature Block → Flattened Bitmap Output',
+        useCase: 'Masks wet-ink signatures, notary stamps, and marginalia on scanned PDFs.',
       },
     ],
     contextualLinks: [
       {
+        roleLabel: 'Text Layer vs. Black Box',
+        anchorText: 'destroy selectable PDF text layers instead of drawing cosmetic black boxes',
+        route: '/redact-text-in-pdf',
+        description: 'Focus specifically on removing selectable UTF-8 text streams and avoiding reversible blur filters.',
+      },
+      {
+        roleLabel: 'FRCP Rule 5.2 Preset',
+        anchorText: 'court filing redaction for SSNs, taxpayer IDs, and financial accounts',
+        route: '/redact-ssn-pii-pdf',
+        description: 'Open the pre-configured FRCP Rule 5.2 privacy preset for federal and state court dockets.',
+      },
+      {
+        roleLabel: 'HIPAA Safe Harbor Preset',
+        anchorText: 'de-identify medical charts under HIPAA Safe Harbor (45 CFR § 164.514(b))',
+        route: '/hipaa-compliant-pdf-redaction',
+        description: 'Auto-scan all 18 Protected Health Information (PHI) identifiers in clinical PDFs offline.',
+      },
+      {
+        roleLabel: 'Deep XMP Sanitization',
+        anchorText: 'deep removal of XMP XML, /PieceInfo, and hidden revision streams',
+        route: '/sanitize-pdf-metadata',
+        description: 'Perform a deep catalog-level metadata audit without flattening page text.',
+      },
+      {
+        roleLabel: 'Fast Document Info Scrub',
+        anchorText: 'fast removal of Document Info keys (Author, Title, Creator, Producer, dates)',
+        route: '/strip-pdf-metadata',
+        description: 'Quickly clear standard PDF header properties prior to serving discovery.',
+      },
+      {
         roleLabel: 'Post-Redaction OCR',
         anchorText: 'OCR PDF Tool — Restore Selectable Text After Redaction',
         route: '/ocr-pdf',
-        description: 'Need selectable text after raster redaction? Re-run OCR on your flattened PDF locally.',
-      },
-      {
-        roleLabel: 'Verification Guide',
-        anchorText: 'How to Verify a PDF Is Permanently Redacted (4-Step Checklist)',
-        route: '/guides/how-to-check-if-pdf-is-properly-redacted',
-        description: 'Run Ctrl+A/Ctrl+F, metadata, annotation, and stream checks to prevent un-redaction leaks.',
-      },
-      {
-        roleLabel: 'Targeted Tool',
-        anchorText: 'Redact Text in PDF Permanently — Black Out SSNs & Sensitive Info',
-        route: '/redact-text-in-pdf',
-        description: 'Pre-configured SSN & PII pattern search and manual blackout workspace.',
+        description: 'Re-run client-side OCR on your flattened PDF when court rules require searchable text.',
       },
     ],
     faqs: [
       {
-        question: 'How do I redact a PDF free online so hidden text cannot be copied?',
+        question: 'How does general 300-DPI raster redaction (/redact-pdf) work inside the browser?',
         answer:
-          'Upload your file into LegalBates’s local browser workspace, mark sensitive words via automated SSN/PII scan or manual blackout boxes, and export. LegalBates uses pdfjs-dist to rasterize each redacted page onto an HTML5 Canvas, burns solid #000000 pixels directly into the image, and rebuilds a fresh text-free PDF via pdf-lib.',
+          'When you export from /redact-pdf, LegalBates renders each page onto a 300-DPI HTML5 Canvas via pdfjs-dist, composites opaque #000000 black pixels directly into the image buffer over every staged redaction box, discards the original vector /Contents text stream, and packages the flattened bitmaps into a fresh PDF via pdf-lib.',
       },
       {
-        question: 'Are my PDF documents uploaded to a cloud server when I redact PDF online here?',
+        question: 'Can I combine custom keyword lists with freehand drag-to-redact boxes in one pass?',
         answer:
-          'No. LegalBates executes 100% locally inside your browser RAM with zero server uploads and zero remote file retention. You can verify 0 bytes uploaded in your browser DevTools Network tab or even disconnect Wi-Fi after the page loads.',
+          'Yes. You can run automated pattern detection, type comma-separated case keywords or a custom regular expression, and draw manual bounding boxes over charts, signatures, or scanned images before flattening the entire document.',
       },
       {
-        question: 'Why does a redacted PDF become non-searchable, and how can I make it searchable again?',
+        question: 'Why does a 300-DPI raster-flattened PDF become non-searchable, and how do I re-enable OCR?',
         answer:
-          'Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf).',
+          'Replacing the vector text stream with a flattened 300-DPI image guarantees that zero hidden characters remain underneath redacted regions. If a court requires text-searchable filings, pass the exported file through our local OCR PDF tool (/ocr-pdf) so only visible unredacted text is indexed.',
       },
       {
-        question: 'Does LegalBates also strip hidden Document Info and XMP metadata on export?',
+        question: 'How do I choose between /redact-pdf, /redact-ssn-pii-pdf, and /hipaa-compliant-pdf-redaction?',
         answer:
-          'Yes. Metadata sanitization is enabled by default on /redact-pdf, automatically clearing /Author, /Creator, /Producer, /Title, /Subject, /Keywords, timestamps, XMP /Metadata XML streams, and /PieceInfo.',
-      },
-      {
-        question: 'How do I verify that my redacted PDF cannot be un-redacted before filing?',
-        answer:
-          'Always verify redacted files before filing: open the downloaded PDF, press Ctrl+A / Ctrl+C and paste into Notepad, and press Ctrl+F to search for any redacted phrase. Because the underlying text stream is removed during flattening, both tests return zero matches.',
+          'Use /redact-pdf for general mixed-document redaction (contracts, board minutes, custom keywords, and visual tables). Use /redact-ssn-pii-pdf when preparing FRCP Rule 5.2 court filings focused on SSNs and financial accounts, and use /hipaa-compliant-pdf-redaction when de-identifying medical records across the 18 HIPAA Safe Harbor PHI categories.',
       },
     ],
     schemaCategory: 'PDF Redaction & PII Removal Software',
@@ -1905,9 +2097,9 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     description:
       'Redact text in a PDF permanently in your browser. Black out SSNs, EINs, bank accounts, and addresses with raster burn-in pixels and zero file uploads.',
     h1: 'Redact Text in PDF Permanently — Black Out SSNs & Sensitive Info',
-    heroBadge: 'SSN & PII Text Blackout · Permanent Burn-In Raster Engine',
+    heroBadge: 'Destroying Selectable Text Layers vs. Cosmetic Black Boxes',
     subtitle:
-      'Search and permanently black out Social Security numbers, EINs, account numbers, and home addresses locally in your browser using pdfjs-dist and pdf-lib. Irreversible burn-in pixels—never reversible blur.',
+      'Eliminate selectable UTF-8/ASCII text streams underneath redacted words instead of drawing removable black annotation rectangles or reversible Gaussian blurs.',
     primaryKeyword: 'redact text in pdf',
     secondaryKeywords: [
       'redact text',
@@ -1916,74 +2108,96 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'blurring text in pdf',
       'black out ssn in pdf',
     ],
+    whenToUse:
+      'Use /redact-text-in-pdf when your primary goal is destroying selectable PDF text streams and replacing unsafe cosmetic black annotation boxes, highlighter masks, or reversible blur filters that leave hidden text copy-pasteable via Ctrl+A or pdftotext. For court-specific FRCP Rule 5.2 filings use /redact-ssn-pii-pdf, for HIPAA clinical charts use /hipaa-compliant-pdf-redaction, and for general multi-category document redaction use /redact-pdf.',
+    uniqueWorkflowExample: {
+      title: 'Fixing a "Black-Boxed" Deposition Transcript Before Public Release',
+      scenario:
+        'An attorney receives a PDF transcript where a colleague drew black rectangles in macOS Preview over witness home addresses and bank balances—leaving the underlying text still selectable with a cursor.',
+      steps:
+        'Open the transcript in /redact-text-in-pdf → search and select the exposed text strings underneath the cosmetic boxes → export with burn-in raster replacement so Ctrl+A and Ctrl+F extract zero characters.',
+    },
     introParagraphs: [
-      'When preparing court filings under FRCP Rule 5.2, sharing tax returns, or sanitizing HR and banking packets, blurring or pixelating text in a PDF is unsafe: deterministic blur filters can be mathematically reversed on 9-digit SSNs and account numbers, and marker overlays leave underlying text selectable.',
-      'LegalBates opens pre-configured for SSN/PII text search and manual blackout boxes directly in your browser. Powered locally by pdfjs-dist and pdf-lib, redacted pages are flattened into solid #000000 burn-in raster bitmaps with Document Info and XMP metadata stripped and zero bytes uploaded to any server.',
+      'The most common PDF redaction failure occurs when a user draws a black rectangle annotation (/Square) or dark highlighter stroke over text in a standard PDF viewer, or applies a Gaussian blur / pixelation filter. In the PDF object model, visual annotations sit on a separate layer above the page’s /Contents text operators (BT ... Tj ... ET), meaning anyone who presses Ctrl+A, copies and pastes into Notepad, or runs pdftotext recovers the hidden text verbatim.',
+      'This /redact-text-in-pdf workspace is engineered specifically to destroy selectable PDF text layers and replace them with irreversible solid #000000 burn-in pixels. Unlike blurring or pixelation—which can be mathematically reversed on fixed-width character glyphs using de-convolution tools like Depix—LegalBates obliterates the underlying character codes completely in local browser memory.',
     ],
     primaryActionLabel: 'Black Out Text & Export Flattened PDF',
     primaryActionRoute: '/redact-text-in-pdf',
     examples: [
       {
-        label: 'Social Security & Taxpayer IDs',
-        codeSample: 'SSN: [BLACKED OUT #000000] · EIN: [REDACTED]',
-        useCase: 'Automated pattern scan + permanent raster burn-in for W-2s, 1040s, and Rule 5.2 filings.',
+        label: 'Cosmetic Annotation vs. Text-Layer Destruction',
+        codeSample: 'BT (Confidential Salary) Tj ET → [STREAM REMOVED]',
+        useCase: 'Replaces selectable vector font glyphs with flat #000000 pixels so Ctrl+A copies nothing.',
       },
       {
-        label: 'Home Addresses & Personal Contact Info',
-        codeSample: 'Address: [MANUAL BLACKOUT] · Phone: [REDACTED]',
-        useCase: 'Draw opaque blackout rectangles over witness addresses, dates of birth, and personal emails.',
+        label: 'Irreversible Solid Blackout vs. Reversible Blur',
+        codeSample: 'Pixel Value: RGB(0, 0, 0) · Zero Entropy Remaining',
+        useCase: 'Prevents Depix and linear-deblurring reconstruction of fixed-format numbers and names.',
       },
       {
-        label: 'Financial & Bank Statements',
-        codeSample: 'Routing: [REDACTED] · Account: [REDACTED]',
-        useCase: 'Irreversible pixel replacement removes account digits and metadata without cloud uploads.',
+        label: 'Copy-Paste & pdftotext Audit Proof',
+        codeSample: 'Ctrl+A / Ctrl+F / pdftotext → 0 Matches',
+        useCase: 'Passes forensic text-extraction checks before public docket or FOIA release.',
       },
     ],
     contextualLinks: [
       {
+        roleLabel: 'General 300-DPI Redactor',
+        anchorText: 'general permanent 300-DPI raster PDF redaction',
+        route: '/redact-pdf',
+        description: 'Open the full multi-category PDF redaction workspace for contracts and discovery packets.',
+      },
+      {
+        roleLabel: 'FRCP Rule 5.2 Court PII',
+        anchorText: 'court filing redaction for SSNs, financial accounts, and FRCP Rule 5.2 PII',
+        route: '/redact-ssn-pii-pdf',
+        description: 'Use the pre-configured FRCP Rule 5.2 workspace for SSNs, taxpayer IDs, and birthdates.',
+      },
+      {
+        roleLabel: 'HIPAA Safe Harbor PHI',
+        anchorText: 'de-identifying medical charts under HIPAA Safe Harbor (45 CFR § 164.514(b))',
+        route: '/hipaa-compliant-pdf-redaction',
+        description: 'De-identify clinical records across all 18 HIPAA Safe Harbor PHI categories.',
+      },
+      {
+        roleLabel: 'Fast Document Info Scrub',
+        anchorText: 'fast removal of Document Info keys (Author, Title, Creator, Producer, dates)',
+        route: '/strip-pdf-metadata',
+        description: 'Strip Author, Title, Creator, Producer, and timestamps after redacting text.',
+      },
+      {
+        roleLabel: 'Deep Catalog Sanitizer',
+        anchorText: 'deep removal of XMP XML, /PieceInfo, and hidden revision streams',
+        route: '/sanitize-pdf-metadata',
+        description: 'Purge embedded XMP XML packets and private editor dictionaries.',
+      },
+      {
         roleLabel: 'Forensic Checklist',
         anchorText: 'How to Verify a PDF Is Permanently Redacted (Prevent Leaks)',
         route: '/guides/how-to-check-if-pdf-is-properly-redacted',
-        description: 'Confirm zero selectable text, zero XMP metadata, and zero removable overlays before sharing.',
-      },
-      {
-        roleLabel: 'Full Redactor',
-        anchorText: 'Free Online PDF Redactor — Permanent Client-Side PDF Redaction',
-        route: '/redact-pdf',
-        description: 'Open the full redaction and metadata sanitization workspace.',
-      },
-      {
-        roleLabel: 'Discovery Stamping',
-        anchorText: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
-        route: '/bates-numbering',
-        description: 'Apply sequential PLTF-000001 discovery Bates numbers after redacting sensitive text.',
+        description: 'Run the 4-step Ctrl+A, Ctrl+F, annotation, and XMP verification test.',
       },
     ],
     faqs: [
       {
-        question: 'Why is blurring or pixelating text in a PDF unsafe for SSNs and account numbers?',
+        question: 'Why does text still copy-paste when I draw a black box over it in a regular PDF editor?',
         answer:
-          'Gaussian blur and pixelation compute reversible mathematical averages of surrounding pixels while preserving character widths. Tools such as Depix can reconstruct fixed-format numbers like SSNs, and image-blur overlays often leave the underlying PDF text stream selectable.',
+          'Standard rectangle and highlight tools append a visual /Annot object on top of the page without modifying the underlying /Contents text stream. The character codes remain stored in the PDF and are immediately extracted by cursor selection, Ctrl+F, or screen readers.',
       },
       {
-        question: 'How does LegalBates permanently black out text in a PDF?',
+        question: 'Why is blurring or pixelating text in a PDF unsafe compared to solid #000000 blackout?',
         answer:
-          'LegalBates renders redacted pages locally onto an HTML5 Canvas via pdfjs-dist, overwrites every pixel inside your blackout zones with solid #000000 black, discards the original vector text layer, and rebuilds a clean PDF via pdf-lib with metadata stripped.',
+          'Gaussian blur and mosaic pixelation redistribute existing pixel values deterministically. Algorithmic de-pixelation tools (such as Depix) match blurred blocks against known font kerning tables to recover the original letters and digits, whereas solid #000000 replacement destroys all pixel information.',
       },
       {
-        question: 'Can LegalBates automatically find Social Security numbers, emails, and phone numbers in my PDF?',
+        question: 'How does /redact-text-in-pdf differ from /redact-ssn-pii-pdf?',
         answer:
-          'Yes. The workspace is pre-configured with SSN and PII pattern detection so you can scan every page in one click, review detected matches, and draw additional manual blackout boxes over addresses, names, or handwritten notes.',
+          'Use /redact-text-in-pdf whenever you need to search and destroy arbitrary selectable text strings or fix unsafe cosmetic black-box overlays in any document. Use /redact-ssn-pii-pdf when you specifically want automated FRCP Rule 5.2 pattern detection for Social Security numbers, tax IDs, and financial accounts.',
       },
       {
-        question: 'Is it safe to redact tax returns or bank statements here without uploading them?',
+        question: 'How can I prove that the selectable text layer under my blackouts is gone?',
         answer:
-          'Yes. Every byte of your PDF stays strictly inside your local browser memory—LegalBates transmits zero document files to remote servers and retains nothing when you close the tab.',
-      },
-      {
-        question: 'Does blacking out text also remove hidden document author and XMP metadata?',
-        answer:
-          'Yes. LegalBates automatically strips Document Info fields (/Author, /Creator, /Producer, /Title, /Subject, /Keywords, timestamps) along with XMP /Metadata XML and /PieceInfo streams on export.',
+          'Open the exported PDF, press Ctrl+A followed by Ctrl+C, and paste into a plain-text editor like Notepad—or search for a redacted word with Ctrl+F. Because the text layer was replaced with a flattened bitmap, zero redacted characters can be selected or found.',
       },
     ],
     schemaCategory: 'Permanent PDF Text Redaction & PII Blackout Utility',
@@ -2085,9 +2299,9 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     description:
       'Strip hidden PDF metadata locally in your browser using pdf-lib. Inspect and purge Author, Creator, Producer, timestamps, PieceInfo, and XMP streams.',
     h1: 'Strip PDF Metadata, Author Info & XMP Streams Locally',
-    heroBadge: 'Forensic Metadata Removal · Document Info + XMP Purge via pdf-lib',
+    heroBadge: 'Fast Document Info Key Removal · Author, Title, Creator, Producer & Dates',
     subtitle:
-      'Inspect and permanently strip hidden /Author, /Creator, /Producer, /Title, timestamps, /PieceInfo, and Adobe XMP XML metadata packets locally in your browser with zero uploads.',
+      'Fast one-click removal of the 8 standard PDF Document Info keys (/Author, /Title, /Subject, /Keywords, /Creator, /Producer, /CreationDate, /ModDate) locally in your browser.',
     primaryKeyword: 'strip pdf metadata',
     secondaryKeywords: [
       'strip metadata from pdf',
@@ -2096,74 +2310,96 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'pdf metadata scrubber browser',
       'purge pdf author creator producer',
     ],
+    whenToUse:
+      'Use /strip-pdf-metadata when you want fast, one-click removal of standard Document Info dictionary keys (Author, Title, Subject, Keywords, Creator, Producer, CreationDate, and ModDate) exposed in File → Properties before emailing or e-filing a brief. If you need deep forensic catalog sanitization—inspecting and purging embedded Adobe XMP XML packets, /PieceInfo application state, and incremental revision history—use /sanitize-pdf-metadata instead.',
+    uniqueWorkflowExample: {
+      title: 'Fast Pre-Email Document Properties Cleanup on an Appellate Brief',
+      scenario:
+        'A senior associate exports a motion brief from Microsoft Word and notices File → Properties (Ctrl+D) still shows the summer associate’s username in /Author and an internal draft filename in /Title.',
+      steps:
+        'Drop the brief into /strip-pdf-metadata → review the 8 populated Document Info fields (/Author, /Title, /Creator, /Producer, timestamps) → click "Strip Metadata & Download Clean PDF" to blank all header properties in under 2 seconds.',
+    },
     introParagraphs: [
-      'PDF files exported from Microsoft Word, Adobe Acrobat, or office scanners routinely carry invisible Document Info dictionaries and Adobe XMP XML catalog streams containing associate usernames, draft titles, file paths, and revision timestamps. Stripping PDF metadata before court e-filing or FRCP Rule 34 discovery production protects internal drafting history without altering visible page layout.',
-      'LegalBates executes forensic metadata inspection and sanitization 100% locally in your browser using pdf-lib—clearing all 8 standard Document Info keys and deleting catalog /Metadata and /PieceInfo objects while preserving sharp vector typography, bookmarks, and searchable text.',
+      'Whenever you export a brief, contract, or declaration from Microsoft Word, Google Docs, or LibreOffice, the PDF generator populates the legacy Document Info dictionary (/Info) with eight standard header keys: /Author, /Title, /Subject, /Keywords, /Creator, /Producer, /CreationDate, and /ModDate. Anyone who opens your file and presses Ctrl+D (Document Properties) immediately sees who wrote the draft, which software template generated it, and when work began.',
+      'This /strip-pdf-metadata utility focuses on fast, frictionless Document Info key removal in local browser RAM via pdf-lib—blanking all eight header properties and resetting creation/modification dates in a single click while keeping vector typography, hyperlinks, and bookmarks intact.',
     ],
     primaryActionLabel: 'Strip Metadata & Download Clean PDF',
     primaryActionRoute: '/strip-pdf-metadata',
     examples: [
       {
-        label: 'Document Info Dictionary Scrub',
-        codeSample: '/Author: "" · /Creator: "" · /Producer: "" · /Title: ""',
-        useCase: 'Clears legacy PDF header metadata fields and resets creation and modification timestamps.',
+        label: 'Author & Draft Title Key Wipe',
+        codeSample: '/Author: "J.Associate" → "" · /Title: "Draft_v4_Privileged.docx" → ""',
+        useCase: 'Erases associate usernames and internal Word draft filenames from File → Properties.',
       },
       {
-        label: 'Adobe XMP XML Stream Deletion',
-        codeSample: 'catalog.delete(/Metadata) · catalog.delete(/PieceInfo)',
-        useCase: 'Removes embedded Dublin Core XML packets and private desktop application editing data.',
+        label: 'Creator & Producer Software Reset',
+        codeSample: '/Creator: "Microsoft Word" → "" · /Producer: "macOS Quartz" → ""',
+        useCase: 'Removes operating system and authoring software build strings from the PDF header.',
       },
       {
-        label: 'Post-Export Zero-Field Verification',
-        codeSample: 'Exposed Fields: 0 · XMP XML Stream: Absent',
-        useCase: 'Re-parses exported bytes locally so paralegals verify cleanliness before serving files.',
+        label: 'CreationDate & ModDate Neutralization',
+        codeSample: '/CreationDate & /ModDate → Normalized / Cleared',
+        useCase: 'Prevents opposing counsel from reconstructing internal drafting timelines.',
       },
     ],
     contextualLinks: [
       {
-        roleLabel: 'Previous Workflow Step',
-        anchorText: 'Free Bates Numbering & Stamping Tool for PDFs',
-        route: '/bates-numbering',
-        description: 'Apply sequential PLTF-000001 discovery Bates numbers before final metadata sanitization.',
+        roleLabel: 'Deep Forensic Sanitizer',
+        anchorText: 'deep removal of XMP XML, /PieceInfo, and hidden revision streams',
+        route: '/sanitize-pdf-metadata',
+        description: 'Need deeper catalog inspection? Delete embedded Adobe XMP XML packets and /PieceInfo dictionaries.',
       },
       {
-        roleLabel: 'Companion Redactor',
-        anchorText: 'Free Online PDF Redactor — Permanent Burn-In',
+        roleLabel: 'General 300-DPI Redactor',
+        anchorText: 'general permanent 300-DPI raster PDF redaction',
         route: '/redact-pdf',
-        description: 'Burn permanent raster redactions and purge hidden text streams alongside XMP removal.',
+        description: 'Burn permanent raster redactions over visible text in addition to stripping metadata.',
+      },
+      {
+        roleLabel: 'Text Layer Blackout',
+        anchorText: 'destroy selectable PDF text layers instead of drawing cosmetic black boxes',
+        route: '/redact-text-in-pdf',
+        description: 'Permanently remove selectable text streams underneath blacked-out words.',
+      },
+      {
+        roleLabel: 'FRCP Rule 5.2 Preset',
+        anchorText: 'court filing redaction for SSNs, financial accounts, and FRCP Rule 5.2 PII',
+        route: '/redact-ssn-pii-pdf',
+        description: 'Auto-detect and flatten SSNs, tax IDs, and account numbers prior to court e-filing.',
+      },
+      {
+        roleLabel: 'HIPAA Safe Harbor Preset',
+        anchorText: 'de-identifying medical charts under HIPAA Safe Harbor (45 CFR § 164.514(b))',
+        route: '/hipaa-compliant-pdf-redaction',
+        description: 'De-identify medical PDFs and purge EHR export metadata locally.',
       },
       {
         roleLabel: 'Practice Guide',
         anchorText: 'PDF Metadata Removal Before Discovery Production',
         route: '/guides/pdf-metadata-removal-before-discovery-production',
-        description: 'Learn which hidden PDF dictionaries leak drafting metadata and how to audit outputs.',
+        description: 'Learn how Document Info keys and XMP catalog streams differ in litigation discovery.',
       },
     ],
     faqs: [
       {
-        question: 'What hidden metadata fields are removed when I strip PDF metadata here?',
+        question: 'Which 8 Document Info keys are cleared by /strip-pdf-metadata?',
         answer:
-          'LegalBates clears /Author, /Title, /Subject, /Keywords, /Creator, /Producer, /CreationDate, and /ModDate from the Document Info dictionary, and deletes embedded XMP /Metadata XML streams and /PieceInfo application dictionaries via pdf-lib.',
+          'This tool targets the eight standard PDF Document Info keys visible in Ctrl+D / Document Properties: /Author, /Title, /Subject, /Keywords, /Creator, /Producer, /CreationDate, and /ModDate (while also clearing standard catalog metadata pointers on export).',
       },
       {
-        question: 'Does stripping PDF metadata change fonts, page margins, or searchable OCR text?',
+        question: 'When should I use /strip-pdf-metadata versus /sanitize-pdf-metadata?',
         answer:
-          'No. Metadata sanitization modifies only non-visual PDF catalog and info dictionaries while keeping every visible page, vector font, Bates stamp, and searchable text layer completely untouched.',
+          'Use /strip-pdf-metadata for fast everyday Document Info property removal (Author, Title, Creator, Producer, dates) before emailing or filing a PDF. Use /sanitize-pdf-metadata when producing discovery exhibits that require a full forensic audit and deep deletion of XMP XML catalog packets (/Metadata), /PieceInfo editor dictionaries, and incremental save history.',
       },
       {
-        question: 'Why is removing XMP metadata just as important as clearing the Author property?',
+        question: 'Does stripping Document Info keys alter my PDF fonts, margins, or bookmarks?',
         answer:
-          'Many desktop property editors clear only the legacy Document Info /Author key while leaving duplicate author names, document UUIDs, and software edit history inside the XMP XML catalog packet. LegalBates purges both layers simultaneously.',
+          'No. Clearing Document Info keys only modifies the non-visual /Info header dictionary via pdf-lib, preserving 100% of your visible page layout, vector fonts, clickable bookmarks, and searchable text.',
       },
       {
-        question: 'Are my confidential court filings uploaded to a server during metadata removal?',
+        question: 'Are my PDFs uploaded to any server when I strip Document Info properties?',
         answer:
-          'Never. All metadata inspection, dictionary clearing, and clean PDF serialization run 100% locally inside your browser RAM using pdf-lib with zero server uploads and zero file retention.',
-      },
-      {
-        question: 'Can I verify that zero metadata remains after downloading the cleaned PDF?',
-        answer:
-          'Yes. LegalBates immediately audits the sanitized output in browser memory and you can double-check Document Properties (Ctrl+D / Cmd+D) in Adobe Reader or Chrome to confirm every field is blank.',
+          'Never. Every byte is read and rewritten strictly inside your local browser memory using pdf-lib with zero server uploads.',
       },
     ],
     schemaCategory: 'PDF Metadata Removal & Forensic Sanitization Software',
@@ -2423,9 +2659,9 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     description:
       'Remove PDF metadata online free without uploading. Strip hidden XMP packets, author fields, timestamps, and PieceInfo to sanitize discovery filings.',
     h1: 'Strip Hidden Metadata, XMP & Revision History from PDFs',
-    heroBadge: 'Forensic PDF Hygiene • Document Info & XMP Stream Purge',
+    heroBadge: 'Deep Forensic Catalog Sanitization • XMP XML, /PieceInfo & Revision Streams',
     subtitle:
-      'Inspect and permanently remove hidden Author, Creator, Producer, CreationDate, ModDate, and XMP XML catalog streams before discovery production or court e-filing.',
+      'Deep forensic removal of embedded Adobe XMP XML catalog streams (/Metadata), application-private /PieceInfo dictionaries, and hidden incremental revision artifacts before discovery production.',
     primaryKeyword: 'remove pdf metadata',
     secondaryKeywords: [
       'strip pdf metadata online',
@@ -2434,30 +2670,68 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'remove pdf author and comments',
       'sanitize pdf for legal discovery',
     ],
+    whenToUse:
+      'Use /sanitize-pdf-metadata when preparing FRCP Rule 34 discovery productions or sensitive regulatory responses that require deep catalog-level purging of embedded XMP XML packets (/Metadata), private desktop editor dictionaries (/PieceInfo), and incremental revision history. If you only need a quick one-click scrub of standard Document Info header properties (Author, Title, Creator, Producer, dates), use /strip-pdf-metadata instead.',
+    uniqueWorkflowExample: {
+      title: 'Forensic Pre-Production Sanitization of an Acrobat-Edited Contract Packet',
+      scenario:
+        'An e-discovery specialist prepares 15 PDF contracts edited in Adobe InDesign and Acrobat Pro, where clearing standard Document Properties still left behind Dublin Core XMP XML author GUIDs and /PieceInfo layer states.',
+      steps:
+        'Load the contract PDF into /sanitize-pdf-metadata → inspect the live forensic catalog audit showing active XMP /Metadata and /PieceInfo streams → execute deep catalog sanitization to re-serialize a clean single-trailer PDF object tree with 0 exposed streams.',
+    },
     introParagraphs: [
-      'Before serving discovery productions or filing briefs on public court dockets, legal teams must verify that hidden document properties do not expose associate author names, internal file paths, revision timestamps, or software build telemetry.',
-      'Our Metadata & XMP Sanitization tool inspects your PDF live in the browser, flags every exposed Document Info field and XMP XML stream, and exports a clean, forensically sanitized PDF with 0 exposed metadata fields.',
+      'Clearing basic file properties in a desktop viewer is not enough for forensic e-discovery hygiene: Adobe Acrobat, InDesign, Illustrator, and enterprise DMS plugins store duplicate author identities, persistent DocumentID/InstanceID GUIDs, edit-session histories, and proprietary layer state inside the root catalog’s /Metadata XMP XML stream and /PieceInfo application dictionaries.',
+      'This /sanitize-pdf-metadata workspace performs deep catalog-level sanitization locally via pdf-lib—deleting /Metadata XML streams, stripping /PieceInfo dictionaries, collapsing incremental save trailers into a clean object tree, and verifying zero surviving metadata vectors before you serve opposing counsel.',
     ],
     primaryActionLabel: 'Sanitize Metadata & Download PDF',
     primaryActionRoute: '/sanitize-pdf-metadata',
     examples: [
       {
-        label: 'Document Info Dictionary Purge',
-        codeSample: '/Author: "" • /Creator: "" • /Producer: ""',
-        useCase: 'Clears all 8 standard Document Info fields and resets creation timestamps.',
+        label: 'XMP XML Catalog Stream Deletion',
+        codeSample: 'catalog.delete(/Metadata) → Dublin Core & xmpMM GUIDs Purged',
+        useCase: 'Removes embedded XML packets storing DocumentID, InstanceID, and revision history.',
       },
       {
-        label: 'XMP XML Catalog Stream Removal',
-        codeSample: 'catalog.delete(/Metadata) • catalog.delete(/PieceInfo)',
-        useCase: 'Deletes embedded XML packets and private application editing dictionaries.',
+        label: 'Private /PieceInfo Application Dictionary Purge',
+        codeSample: 'catalog.delete(/PieceInfo) · page.delete(/PieceInfo)',
+        useCase: 'Strips hidden Adobe Acrobat, InDesign, and Illustrator private editor state dictionaries.',
+      },
+      {
+        label: 'Clean Single-Trailer Object Re-Serialization',
+        codeSample: 'Re-serialized xref table · 0 Incremental Appendages',
+        useCase: 'Eliminates orphaned objects and prior incremental save blocks while keeping vector text sharp.',
       },
     ],
     contextualLinks: [
       {
-        roleLabel: 'Related Workflow',
-        anchorText: 'Discovery Production Bates Numbering',
-        route: '/discovery-productions',
-        description: 'Combine metadata stripping with continuous 7-digit PROD- batch Bates numbering.',
+        roleLabel: 'Fast Header Key Scrub',
+        anchorText: 'fast removal of Document Info keys (Author, Title, Creator, Producer, dates)',
+        route: '/strip-pdf-metadata',
+        description: 'Need a quick one-click wipe of standard Document Info properties? Open /strip-pdf-metadata.',
+      },
+      {
+        roleLabel: 'General 300-DPI Redactor',
+        anchorText: 'general permanent 300-DPI raster PDF redaction',
+        route: '/redact-pdf',
+        description: 'Combine deep XMP sanitization with 300-DPI raster-flattened visual redaction.',
+      },
+      {
+        roleLabel: 'Text Layer Blackout',
+        anchorText: 'destroy selectable PDF text layers instead of drawing cosmetic black boxes',
+        route: '/redact-text-in-pdf',
+        description: 'Remove selectable UTF-8 text layers underneath redacted lines.',
+      },
+      {
+        roleLabel: 'FRCP Rule 5.2 Court PII',
+        anchorText: 'court filing redaction for SSNs, financial accounts, and FRCP Rule 5.2 PII',
+        route: '/redact-ssn-pii-pdf',
+        description: 'Redact Social Security numbers and financial accounts under FRCP Rule 5.2.',
+      },
+      {
+        roleLabel: 'HIPAA Safe Harbor PHI',
+        anchorText: 'de-identifying medical charts under HIPAA Safe Harbor (45 CFR § 164.514(b))',
+        route: '/hipaa-compliant-pdf-redaction',
+        description: 'De-identify medical records across all 18 HIPAA Safe Harbor PHI identifiers.',
       },
       {
         roleLabel: 'Relevant Guide',
@@ -2465,33 +2739,27 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         route: '/guides/pdf-metadata-removal-before-discovery-production',
         description: 'Read our forensic guide on hidden PDF dictionaries and XMP catalog streams.',
       },
-      {
-        roleLabel: 'Main Tool',
-        anchorText: 'permanently redact sensitive PDF text',
-        route: '/redact-pdf',
-        description: 'Pair metadata removal with 300-DPI raster-flattened PII and PHI redaction.',
-      },
     ],
     faqs: [
       {
-        question: 'What is the difference between PDF Document Info and XMP metadata?',
+        question: 'How does /sanitize-pdf-metadata differ from /strip-pdf-metadata?',
         answer:
-          'Document Info is the legacy key-value dictionary (/Author, /Title, /Creator, /Producer), while XMP (Extensible Metadata Platform) is an XML stream embedded in the PDF catalog that stores detailed editing history. LegalBates purges both.',
+          'While /strip-pdf-metadata focuses on fast removal of the 8 standard Document Info keys (Author, Title, Creator, Producer, dates), /sanitize-pdf-metadata performs deep forensic sanitization of embedded Adobe XMP XML catalog streams (/Metadata), private /PieceInfo application dictionaries, and incremental revision history.',
       },
       {
-        question: 'Does stripping PDF metadata alter visible text or page layout?',
+        question: 'What is stored inside a PDF’s XMP XML stream and /PieceInfo dictionary?',
         answer:
-          'No. Metadata sanitization only removes hidden dictionary keys and catalog XML streams while preserving 100% of your visible page typography and vector graphics.',
+          'The XMP /Metadata stream stores extensible XML packets including Dublin Core author arrays, xmpMM DocumentID/InstanceID tracking GUIDs, and timestamped save histories. /PieceInfo stores private application state from Adobe Acrobat, Illustrator, or InDesign that can leak internal template paths and layer names.',
       },
       {
-        question: 'Does this tool also delete private /PieceInfo editing dictionaries?',
+        question: 'Does deep metadata sanitization alter visible text, vector fonts, or Bates stamps?',
         answer:
-          'Yes. LegalBates deletes both the root catalog /Metadata XMP packet and /PieceInfo application-private dictionaries left behind by desktop PDF editors.',
+          'No. Deep catalog sanitization deletes non-visual metadata streams and re-serializes a clean PDF object tree while keeping visible text, vector typography, and Bates numbers 100% crisp and searchable.',
       },
       {
-        question: 'Can I audit which metadata fields exist before and after scrubbing?',
+        question: 'Can I audit which metadata streams exist before and after sanitization?',
         answer:
-          'Yes. Dropping a PDF into the local workspace immediately lists every populated Document Info field and detects XMP streams, then verifies 0 exposed fields after export.',
+          'Yes. Loading a PDF into /sanitize-pdf-metadata immediately displays a live forensic readout of every populated Document Info key and XMP stream, then re-audits the exported bytes to confirm 0 exposed fields.',
       },
     ],
     schemaCategory: 'PDF Metadata Removal & Forensic Sanitization Tool',
@@ -3206,16 +3474,34 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     ],
     contextualLinks: [
       {
-        roleLabel: 'Featured Tool',
-        anchorText: 'Bates stamp a PDF',
+        roleLabel: 'Priority Tool',
+        anchorText: 'Permanent PDF redaction',
+        route: '/redact-pdf',
+        description: 'Flatten SSN, financial PII, and HIPAA PHI redactions at 300 DPI.',
+      },
+      {
+        roleLabel: 'Priority Tool',
+        anchorText: 'Merge court exhibits',
+        route: '/merge-court-exhibits',
+        description: 'Combine court exhibits with auto-generated US Letter slip-sheets and bookmarks.',
+      },
+      {
+        roleLabel: 'Priority Tool',
+        anchorText: 'Privilege watermark PDF',
+        route: '/privilege-watermark-pdf',
+        description: 'Stamp CONFIDENTIAL and ATTORNEYS’ EYES ONLY protective-order headers locally.',
+      },
+      {
+        roleLabel: 'Priority Tool',
+        anchorText: 'Bates stamp PDF',
         route: '/bates-stamp-pdf',
         description: 'Apply sequential Bates numbers and custom prefixes to court exhibits and productions.',
       },
       {
-        roleLabel: 'Featured Tool',
-        anchorText: 'permanently redact sensitive PDF text',
-        route: '/redact-pdf',
-        description: 'Flatten SSN, financial PII, and HIPAA PHI redactions at 300 DPI.',
+        roleLabel: 'Troubleshooting Guide',
+        anchorText: 'fix a malformed PDF structure',
+        route: '/guides/malformed-pdf-structure',
+        description: 'Diagnose corrupted xref tables, missing %%EOF markers, and broken object streams.',
       },
       {
         roleLabel: 'Featured Tool',
@@ -3927,11 +4213,13 @@ export function getProofAndTrustForRoute(rawRoute: string): ProofAndTrustProfile
           'Open File → Properties (or re-open in the LegalBates Metadata Inspector) to confirm Author, Title, Creator, Producer, and XMP XML catalog streams are completely blank.',
       },
     ],
-    authorName: 'LegalBates Engineering Team',
-    authorRole: 'Built for Paralegals, Litigators & Privacy-Conscious Legal Teams',
+    authorName:
+      'Written & Reviewed by Faisal Hassan Dar, Lead Legal PDF Systems Engineer — LegalBates Editorial Team',
+    authorRole:
+      'Specializing in client-side pdf-lib / pdfjs-dist browser architecture, FRCP Rule 5.2, and HIPAA Safe Harbor formatting',
     authorBio:
-      'Maintained by browser PDF workflow engineers focused on client-side Bates numbering, raster-flattened redaction, and metadata sanitization using pdfjs-dist and pdf-lib.',
-    authorReviewedDate: 'Reviewed & verified December 9, 2026',
+      'LegalBates provides local PDF processing software and technical workflow documentation—it does not constitute legal advice.',
+    authorReviewedDate: 'Last Reviewed: December 10, 2026',
     primarySources: [
       {
         label: 'Federal Rule of Civil Procedure 5.2 — Privacy Protection for Filings Made with the Court',
@@ -3975,6 +4263,19 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
   if (isHighIntentPresetRoute(cleanRoute)) {
     const preset = HIGH_INTENT_PRESETS[cleanRoute];
     const siblingPresets = HIGH_INTENT_PRESET_ROUTES.filter((r) => r !== cleanRoute).slice(0, 2);
+    const presetCrossLinks = preset.clusterCrossLinks
+      ? preset.clusterCrossLinks.map((cl, idx) => ({
+          roleLabel: idx === 0 ? 'Related Cluster Tool' : 'Sister Workflow',
+          anchorText: cl.anchorText,
+          route: cl.route,
+          description: cl.description,
+        }))
+      : siblingPresets.map((r, idx) => ({
+          roleLabel: idx === 0 ? 'Related Preset' : 'Companion Workflow',
+          anchorText: HIGH_INTENT_PRESETS[r].h1.replace(/\s*\([^)]*\)\s*$/, '').trim(),
+          route: r,
+          description: HIGH_INTENT_PRESETS[r].description,
+        }));
     return {
       route: cleanRoute,
       title: preset.title,
@@ -3984,6 +4285,8 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
       subtitle: preset.subtitle,
       primaryKeyword: preset.primaryKeyword,
       secondaryKeywords: preset.secondaryKeywords,
+      whenToUse: preset.whenToUse,
+      uniqueWorkflowExample: preset.uniqueWorkflowExample,
       introParagraphs: [
         preset.description,
         preset.workflowSections[0]?.paragraphs[0] || preset.subtitle,
@@ -3996,12 +4299,7 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
         useCase: preset.workflowSections[idx]?.heading || preset.presetBanner,
       })),
       contextualLinks: [
-        ...siblingPresets.map((r, idx) => ({
-          roleLabel: idx === 0 ? 'Related Preset' : 'Companion Workflow',
-          anchorText: HIGH_INTENT_PRESETS[r].h1.replace(/\s*\([^)]*\)\s*$/, '').trim(),
-          route: r,
-          description: HIGH_INTENT_PRESETS[r].description,
-        })),
+        ...presetCrossLinks,
         {
           roleLabel: 'Technical Architecture',
           anchorText: 'How Client-Side PDF Redaction Works',
@@ -4192,7 +4490,15 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
   if (pdfImgSeo) {
     const related = getContextualRelatedToolsForRoute(cleanRoute);
     const guideLink: ContextualServiceInternalLink =
-      cleanRoute.includes('redact') || cleanRoute.includes('protect') || cleanRoute.includes('unlock')
+      cleanRoute === '/repair-pdf'
+        ? {
+            roleLabel: 'Troubleshooting Guide',
+            anchorText: 'fix a malformed PDF structure',
+            route: '/guides/malformed-pdf-structure',
+            description:
+              'Step-by-step guide to diagnosing corrupted xref tables, missing %%EOF markers, and broken object streams.',
+          }
+        : cleanRoute.includes('redact') || cleanRoute.includes('protect') || cleanRoute.includes('unlock')
         ? {
             roleLabel: 'Relevant Guide',
             anchorText: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide)',
@@ -4441,8 +4747,8 @@ export function buildRouteJsonLdGraph(rawRoute: string): Record<string, unknown>
         author: {
           '@type': 'Person',
           '@id': 'https://www.legalbates.com/#lead-engineer',
-          name: 'Faizan',
-          jobTitle: 'Founder & Lead Legal PDF Engineer',
+          name: 'Faisal Hassan Dar',
+          jobTitle: 'Lead Legal PDF Systems Engineer — LegalBates Editorial Team',
           url: 'https://www.legalbates.com/about',
         },
         publisher: {
@@ -4761,7 +5067,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             </div>
           </div>
         </section>`
-    : isStandaloneGuidePage
+    : isStandaloneGuidePage || def.route === '/guides'
     ? `<section aria-label="Editorial Credentials and Primary Regulatory Sources" class="mt-10 p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-4 text-xs text-slate-600">
           <div>
             <h2 class="text-base font-bold text-slate-900">Primary Regulatory &amp; Practice References</h2>
@@ -4776,7 +5082,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           </div>
           <div class="pt-3 border-t border-slate-200">
             <p class="font-bold text-slate-900">${escapeHtml(proof.authorName)} — ${escapeHtml(proof.authorRole)}</p>
-            <p class="mt-1">${escapeHtml(proof.authorBio)} (<time datetime="2026-12-10">${escapeHtml(proof.authorReviewedDate)}</time>). This guide provides technical workflow documentation and is not legal advice. <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates</a></p>
+            <p class="mt-1">${escapeHtml(proof.authorBio)} (<time datetime="2026-12-10">${escapeHtml(proof.authorReviewedDate)}</time>). <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates</a></p>
           </div>
         </section>`
     : `<section aria-label="Local Browser Architecture, Supported Limits, and Verification" class="mt-10 p-6 bg-white rounded-2xl border border-slate-200 space-y-4">
@@ -4926,10 +5232,28 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
         </section>`
       : '';
 
+  const whenToUseHtml = def.whenToUse
+    ? `<div data-testid="when-to-use-callout" class="p-5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5 text-left">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-700">When to use this page</div>
+            <p class="text-sm text-slate-900 leading-relaxed">${escapeHtml(def.whenToUse)}</p>
+          </div>`
+    : '';
+
+  const uniqueWorkflowExampleHtml = def.uniqueWorkflowExample
+    ? `<div data-testid="unique-workflow-example" class="p-5 rounded-xl bg-white border border-slate-200 space-y-2 text-left">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-600">Unique Practitioner Workflow Example</div>
+            <h3 class="text-base font-bold text-slate-900">${escapeHtml(def.uniqueWorkflowExample.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed"><strong>Scenario:</strong> ${escapeHtml(def.uniqueWorkflowExample.scenario)}</p>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed"><strong>Steps:</strong> ${escapeHtml(def.uniqueWorkflowExample.steps)}</p>
+          </div>`
+    : '';
+
   const serviceOverviewHtml = matchedGuide
     ? ''
-    : `<section id="workspace" aria-label="Service Overview" class="max-w-4xl mx-auto space-y-3 text-sm text-slate-700 leading-relaxed">
+    : `<section id="workspace" aria-label="Service Overview" class="max-w-4xl mx-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+          ${whenToUseHtml}
           ${def.introParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n          ')}
+          ${uniqueWorkflowExampleHtml}
           <div class="pt-2">
             <a href="${escapeHtml(def.primaryActionRoute)}" class="inline-block px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg">${escapeHtml(def.primaryActionLabel)}</a>
           </div>

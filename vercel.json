@@ -268,6 +268,7 @@
     { "source": "/guides/bates-numbering-machine-history", "destination": "/guides/bates-numbering-machine-history/index.html" },
     { "source": "/guides/adobe-acrobat-redaction-bates-alternative", "destination": "/guides/adobe-acrobat-redaction-bates-alternative/index.html" },
     { "source": "/guides/how-to-check-if-pdf-is-properly-redacted", "destination": "/guides/how-to-check-if-pdf-is-properly-redacted/index.html" },
+    { "source": "/guides/malformed-pdf-structure", "destination": "/guides/malformed-pdf-structure/index.html" },
     { "source": "/tools/redact-medical-records-pdf", "destination": "/tools/redact-medical-records-pdf/index.html" },
     { "source": "/about", "destination": "/about/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },

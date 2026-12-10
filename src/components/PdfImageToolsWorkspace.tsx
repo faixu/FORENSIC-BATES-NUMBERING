@@ -3484,6 +3484,34 @@ export const PdfImageToolsWorkspace: React.FC<PdfImageToolsWorkspaceProps> = ({
         </div>
       )}
 
+      {route === '/repair-pdf' && (
+        <div
+          data-testid="repair-pdf-malformed-guide-callout"
+          className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-slate-700 space-y-1.5"
+        >
+          <div className="font-bold text-[#0F172A]">
+            Troubleshooting Xref &amp; %%EOF Errors
+          </div>
+          <p className="leading-relaxed">
+            Encountering Adobe Acrobat, Chrome, or CM/ECF rejection errors? Read our full practitioner guide on how to{' '}
+            <a
+              href="/guides/malformed-pdf-structure"
+              onClick={(e) => {
+                if (onNavigateToRoute) {
+                  e.preventDefault();
+                  onNavigateToRoute('/guides/malformed-pdf-structure');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              className="font-semibold text-[#2563EB] underline hover:text-blue-800"
+            >
+              fix a malformed PDF structure
+            </a>{' '}
+            locally without uploading files.
+          </p>
+        </div>
+      )}
+
       {/* /pdf-to-jpg */}
       {route === '/pdf-to-jpg' && (
         <div className="space-y-3">

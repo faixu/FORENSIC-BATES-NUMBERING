@@ -2364,18 +2364,72 @@ export default function App() {
                     <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
                       {currentRoutePath === '/' ? (
                         <>
-                          Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge &amp; Exhibit Stickers) run locally in your browser—files never leave your device.
+                          Bates stamping adds sequential identifiers to every page of a legal PDF. Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge &amp; Exhibit Stickers) run locally in your browser—files never leave your device.
                         </>
                       ) : (
                         activeRouteSeo.subtitle
                       )}
                     </p>
+                    {currentRoutePath === '/' && (
+                      <div
+                        data-testid="homepage-priority-tool-links"
+                        className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs sm:text-sm"
+                      >
+                        <a
+                          href="/redact-pdf"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToPath('/redact-pdf');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
+                        >
+                          Permanent PDF redaction
+                        </a>
+                        <span aria-hidden="true" className="text-slate-300">·</span>
+                        <a
+                          href="/merge-court-exhibits"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToPath('/merge-court-exhibits');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
+                        >
+                          Merge court exhibits
+                        </a>
+                        <span aria-hidden="true" className="text-slate-300">·</span>
+                        <a
+                          href="/privilege-watermark-pdf"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToPath('/privilege-watermark-pdf');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
+                        >
+                          Privilege watermark PDF
+                        </a>
+                        <span aria-hidden="true" className="text-slate-300">·</span>
+                        <a
+                          href="/bates-stamp-pdf"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateToPath('/bates-stamp-pdf');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
+                        >
+                          Bates stamp PDF
+                        </a>
+                      </div>
+                    )}
                     {(currentRoutePath === '/' ||
                       currentRoutePath === '/bates-stamp-pdf' ||
                       currentRoutePath === '/redact-pdf' ||
                       currentRoutePath === '/hipaa-compliant-pdf-redaction' ||
                       currentRoutePath === '/hipaa-medical-records') && (
-                      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
+                      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
                         <a
                           href="/guides/bates-numbering-best-practices"
                           onClick={(e) => {
@@ -3520,6 +3574,7 @@ export default function App() {
                   { label: 'How to Permanently Redact SSNs & PHI', route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf' },
                   { label: 'PDF Metadata Removal Before Discovery', route: '/guides/pdf-metadata-removal-before-discovery-production' },
                   { label: 'How Client-Side PDF Redaction Works', route: '/guides/how-client-side-redaction-works' },
+                  { label: 'Malformed PDF Structure: Causes & Safe Repair', route: '/guides/malformed-pdf-structure' },
                   { label: 'LegalBates vs. Smallpdf & Sejda', route: '/compare/legalbates-vs-smallpdf-sejda' },
                   { label: 'Adobe Acrobat Bates Stamping Alternative', route: '/compare/adobe-acrobat-bates-stamping-alternative' },
                   { label: 'LegalBates vs. Xodo PDF Redaction', route: '/compare/legalbates-vs-xodo-pdf-redaction' },

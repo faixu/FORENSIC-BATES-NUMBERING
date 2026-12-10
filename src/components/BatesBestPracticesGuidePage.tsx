@@ -691,6 +691,33 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
           ))}
         </div>
       </section>
+
+      {/* 6. Editorial Authorship & Review Attribution */}
+      <section
+        aria-label="Editorial Authorship and Review Attribution"
+        data-testid="bates-guide-editorial-authorship"
+        className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div className="space-y-1">
+          <div className="text-xs sm:text-sm font-bold text-[#0F172A]">
+            Written &amp; Reviewed by Faisal Hassan Dar, Lead Legal PDF Systems Engineer — LegalBates Editorial Team
+          </div>
+          <p className="text-xs text-slate-600 font-medium">
+            Specializing in client-side <code className="font-mono text-[#0F172A]">pdf-lib</code> / <code className="font-mono text-[#0F172A]">pdfjs-dist</code> browser architecture, FRCP Rule 5.2, and HIPAA Safe Harbor formatting · <strong className="text-[#0F172A]">Last Reviewed: December 10, 2026</strong>
+          </p>
+          <p className="text-xs text-slate-500">
+            LegalBates provides local PDF processing software and technical workflow documentation—it does not constitute legal advice.
+          </p>
+        </div>
+        <a
+          href="/about"
+          onClick={(e) => handleNav(e, '/about')}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors shrink-0 self-start sm:self-center whitespace-nowrap"
+        >
+          <span>Editorial Standards</span>
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </a>
+      </section>
     </article>
   );
 };

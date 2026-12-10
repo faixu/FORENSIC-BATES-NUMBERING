@@ -46,6 +46,17 @@ export interface HighIntentPresetConfig {
   batesOverrides: Partial<BatesConfig>;
   presetBanner: string;
   presetSummaryChips: string[];
+  whenToUse?: string;
+  uniqueWorkflowExample?: {
+    title: string;
+    scenario: string;
+    steps: string;
+  };
+  clusterCrossLinks?: Array<{
+    anchorText: string;
+    route: string;
+    description: string;
+  }>;
   workflowSections: PresetEditorialSection[];
   faqs: Array<{ question: string; answer: string }>;
 }
@@ -231,6 +242,37 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
       'Text Layer Destroyed',
       '100% Offline Capable',
     ],
+    whenToUse:
+      'Use /redact-ssn-pii-pdf when preparing civil court filings under Federal Rule of Civil Procedure 5.2 that must mask Social Security numbers, taxpayer IDs, financial account digits, birthdates, and minor names before public CM/ECF docketing. Unlike general-purpose redaction or medical chart workflows, this preset opens with FRCP Rule 5.2 regex detectors pre-selected so paralegals can audit tax returns, W-2s, and financial affidavits offline.',
+    uniqueWorkflowExample: {
+      title: 'FRCP Rule 5.2 Redaction on a Family Law Financial Affidavit & Form 1040 Exhibit',
+      scenario:
+        'A family law paralegal must attach a 14-page Joint Form 1040 tax return and three Chase bank statements to a publicly docketed support motion while masking full SSNs, dependent minor names, and checking account numbers.',
+      steps:
+        'Drop the tax return PDF into /redact-ssn-pii-pdf, run the pre-enabled FRCP 5.2 SSN/PII regex detector to stage 9-digit SSNs and account numbers automatically, draw manual blackout boxes over minor children’s full names, and export the raster-flattened PDF with zero searchable SSN digits remaining.',
+    },
+    clusterCrossLinks: [
+      {
+        anchorText: 'Permanent PDF redaction',
+        route: '/redact-pdf',
+        description: 'General-purpose 300-DPI raster redaction for commercial contracts, trade secrets, and mixed discovery.',
+      },
+      {
+        anchorText: 'Redact text in PDF permanently',
+        route: '/redact-text-in-pdf',
+        description: 'Destroy selectable vector text streams and replace reversible blur filters with solid #000000 pixels.',
+      },
+      {
+        anchorText: 'HIPAA compliant PDF redaction',
+        route: '/hipaa-compliant-pdf-redaction',
+        description: 'De-identify hospital charts and clinical records across all 18 HIPAA Safe Harbor PHI categories.',
+      },
+      {
+        anchorText: 'Sanitize PDF metadata & XMP streams',
+        route: '/sanitize-pdf-metadata',
+        description: 'Deep forensic scrub of XMP XML packets, /PieceInfo dictionaries, and hidden revision streams.',
+      },
+    ],
     workflowSections: [
       {
         heading: 'Why Drawing a Black Box in a Standard PDF Editor Fails FRCP 5.2',
@@ -316,6 +358,37 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
       'No BAA Cloud Exposure',
       'MRN / DOB / Patient Detection',
       'Permanent Raster Flattening',
+    ],
+    whenToUse:
+      'Use /hipaa-compliant-pdf-redaction when de-identifying hospital charts, EHR exports, IME reports, or clinical billing ledgers under the HIPAA Safe Harbor standard (45 CFR § 164.514(b)(2)). While /redact-ssn-pii-pdf focuses on FRCP Rule 5.2 court filing identifiers, this healthcare preset specifically targets the 18 PHI categories—including Medical Record Numbers (MRNs), treatment dates, beneficiary IDs, and device serials—entirely offline with zero ePHI transmission.',
+    uniqueWorkflowExample: {
+      title: 'De-Identifying a 45-Page Epic EHR Discharge Summary for an Expert Medical Reviewer',
+      scenario:
+        'A medical malpractice defense team needs to share a 45-page hospital discharge summary and radiology report with an outside physician consultant after removing all 18 HIPAA Safe Harbor identifiers.',
+      steps:
+        'Load the EHR export into /hipaa-compliant-pdf-redaction, trigger the 18-identifier Safe Harbor scan to flag MRNs, admission/discharge dates, and Medicare beneficiary IDs, draw manual boxes over wrist-band barcodes and header patient names, and export a 300-DPI flattened PDF with EHR XMP metadata purged.',
+    },
+    clusterCrossLinks: [
+      {
+        anchorText: 'Redact SSN and FRCP 5.2 PII in PDF',
+        route: '/redact-ssn-pii-pdf',
+        description: 'Court-filing preset for Social Security numbers, taxpayer IDs, and financial accounts under FRCP Rule 5.2.',
+      },
+      {
+        anchorText: 'Permanent PDF redaction',
+        route: '/redact-pdf',
+        description: 'Core 300-DPI raster redaction workspace for general litigation and discovery documents.',
+      },
+      {
+        anchorText: 'Redact text in PDF permanently',
+        route: '/redact-text-in-pdf',
+        description: 'Compare cosmetic black boxes and reversible blurs against permanent text-layer destruction.',
+      },
+      {
+        anchorText: 'Strip PDF Document Info metadata',
+        route: '/strip-pdf-metadata',
+        description: 'Fast removal of /Author, /Title, /Creator, /Producer, and timestamps from clean PDFs.',
+      },
     ],
     workflowSections: [
       {

@@ -1119,6 +1119,77 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
       {/* 0. Contextual Next Step in Workflow Pipeline */}
       <WorkflowNextStepBanner currentRoute={route} onNavigateToRoute={onNavigateToRoute} />
 
+      {/* 0b. "When to use this page" Callout Box & Unique Practitioner Workflow Example */}
+      {(seoDef.whenToUse || seoDef.uniqueWorkflowExample) && (
+        <section
+          aria-label="When to Use This Page and Unique Workflow Example"
+          data-testid="topic-cluster-differentiation-box"
+          className="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-2xs space-y-5"
+        >
+          {seoDef.whenToUse && (
+            <div
+              data-testid="when-to-use-callout"
+              className="p-5 rounded-xl bg-blue-50/60 border border-blue-200 space-y-1.5"
+            >
+              <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                When to use this page
+              </div>
+              <p className="text-sm sm:text-base text-[#0F172A] leading-relaxed">
+                {seoDef.whenToUse}
+              </p>
+            </div>
+          )}
+
+          {seoDef.uniqueWorkflowExample && (
+            <div
+              data-testid="unique-workflow-example"
+              className="p-5 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0] space-y-2"
+            >
+              <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                Practitioner Workflow Example
+              </div>
+              <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
+                {seoDef.uniqueWorkflowExample.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+                <strong className="text-[#0F172A]">Scenario:</strong>{' '}
+                {seoDef.uniqueWorkflowExample.scenario}
+              </p>
+              <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+                <strong className="text-[#0F172A]">Execution Steps:</strong>{' '}
+                {seoDef.uniqueWorkflowExample.steps}
+              </p>
+            </div>
+          )}
+
+          {seoDef.contextualLinks.length > 0 && (
+            <div className="pt-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2.5">
+                Compare Related Redaction &amp; Metadata Cluster Tools
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {seoDef.contextualLinks.map((cl) => (
+                  <a
+                    key={cl.route + cl.anchorText}
+                    href={cl.route}
+                    onClick={(e) => navigate(e, cl.route)}
+                    className="group p-3.5 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0] hover:border-[#2563EB] transition-colors flex flex-col justify-between gap-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-[#2563EB] group-hover:underline">
+                        {cl.anchorText}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#2563EB] shrink-0" aria-hidden="true" />
+                    </div>
+                    <p className="text-xs text-[#475569] leading-snug">{cl.description}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* 1. Step-by-Step HowTo Section */}
       <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 shadow-2xs">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">

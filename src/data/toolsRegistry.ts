@@ -51,7 +51,7 @@ export interface RouteSeoKeywordEntry {
 export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   '/': {
     route: '/',
-    title: 'LegalBates — Free Online PDF Redactor & Bates Stamping Tool',
+    title: 'Free Online PDF Redactor & Bates Stamping Tool | LegalBates',
     h1: 'Free Online PDF Redactor & Bates Stamping Tool',
     primaryKeyword: 'pdf redactor and bates stamping tool',
     secondaryKeywords: [
@@ -722,7 +722,7 @@ export function getWorkflowHandoffForRoute(route: string): WorkflowHandoffLink {
 export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
   const cleanRoute = route.replace(/\/+$/, '').toLowerCase() || '/';
   const homeCrumb: BreadcrumbItem = {
-    label: 'LegalBates Home',
+    label: 'Home',
     route: '/',
   };
 
@@ -740,7 +740,7 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
     return [
       homeCrumb,
       {
-        label: entry.category,
+        label: entry.category || 'Legal Tools',
         route: categoryHubRoute,
       },
       {
@@ -786,19 +786,19 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
       label: 'Client-Side Bates Stamping vs. Cloud E-Discovery',
     },
     '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits': {
-      category: { label: 'Legal PDF Practice Guides', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'How to Bates Stamp a PDF for Court Exhibits',
     },
     '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf': {
-      category: { label: 'Legal PDF Practice Guides', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'How to Permanently Redact SSNs and PHI in a PDF',
     },
     '/guides/pdf-metadata-removal-before-discovery-production': {
-      category: { label: 'Legal PDF Practice Guides', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'PDF Metadata Removal Before Discovery Production',
     },
     '/guides/how-client-side-redaction-works': {
-      category: { label: 'Legal PDF Practice Guides', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'How Client-Side PDF Redaction Works',
     },
     '/guides/bates-numbering-best-practices': {
@@ -806,97 +806,102 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
       label: 'Bates numbering best practices',
     },
     '/guides/bates-number-examples': {
-      category: { label: 'Litigation & Bates Guides', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'Bates Numbering Examples & Formatting Guide',
     },
     '/guides/bates-numbering-machine-history': {
-      category: { label: 'Litigation & Bates Guides', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'History of the Bates Numbering Machine (1891 to Digital)',
     },
     '/guides/adobe-acrobat-redaction-bates-alternative': {
-      category: { label: 'Litigation & Bates Guides', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'Free Browser Alternative to Adobe Acrobat Pro',
     },
     '/guides/how-to-check-if-pdf-is-properly-redacted': {
-      category: { label: 'Litigation & Bates Guides', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'How to Verify a PDF Is Permanently Redacted',
     },
+    '/guides/malformed-pdf-structure': {
+      category: { label: 'Guides', route: '/guides' },
+      label: 'Malformed PDF Structure: Causes, Fixes, and Safe Repair Steps',
+    },
     '/bates-numbering': {
-      category: { label: 'Core PDF Tools', route: '/bates-numbering' },
+      category: { label: 'Legal Tools', route: '/bates-numbering' },
       label: 'Free Bates Numbering & Bates Stamping Tool',
     },
     '/redact-text-in-pdf': {
-      category: { label: 'Core PDF Tools', route: '/redact-pdf' },
+      category: { label: 'Legal Tools', route: '/redact-pdf' },
       label: 'Redact Text in PDF Permanently (SSNs & PII)',
     },
     '/strip-pdf-metadata': {
-      category: { label: 'Core PDF Tools', route: '/strip-pdf-metadata' },
+      category: { label: 'Legal Tools', route: '/strip-pdf-metadata' },
       label: 'Strip PDF Metadata & XMP Data',
     },
     '/exhibit-sticker-pdf': {
-      category: { label: 'Court & Discovery Tools', route: '/merge-court-exhibits' },
+      category: { label: 'Legal Tools', route: '/merge-court-exhibits' },
       label: 'PDF Exhibit Sticker & Court Stamp Tool',
     },
     '/tools/redact-medical-records-pdf': {
-      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      category: { label: 'Legal Tools', route: '/redact-pdf' },
       label: 'Redact medical records in PDF',
     },
     '/bates-stamp-court-exhibits': {
-      category: { label: 'Discovery & Redaction', route: '/bates-stamp-pdf' },
+      category: { label: 'Legal Tools', route: '/bates-stamp-pdf' },
       label: 'Bates Stamp Court Exhibits (EXH-0001)',
     },
     '/redact-ssn-pii-pdf': {
-      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      category: { label: 'Legal Tools', route: '/redact-pdf' },
       label: 'Permanent SSN & PII Redaction (Offline)',
     },
     '/hipaa-compliant-pdf-redaction': {
-      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      category: { label: 'Legal Tools', route: '/redact-pdf' },
       label: 'HIPAA Safe Harbor PDF Redaction',
     },
     '/remove-pdf-metadata-before-filing': {
-      category: { label: 'Discovery & Redaction', route: '/sanitize-pdf-metadata' },
+      category: { label: 'Legal Tools', route: '/sanitize-pdf-metadata' },
       label: 'Remove PDF Metadata Before Filing',
     },
     '/compare/legalbates-vs-smallpdf-sejda': {
-      category: { label: 'Privacy Comparisons', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'LegalBates vs. Smallpdf & Sejda',
     },
     '/compare/adobe-acrobat-bates-stamping-alternative': {
-      category: { label: 'Privacy Comparisons', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'Adobe Acrobat Bates Stamping Alternative',
     },
     '/compare/legalbates-vs-xodo-pdf-redaction': {
-      category: { label: 'Privacy Comparisons', route: '/guides' },
+      category: { label: 'Guides', route: '/guides' },
       label: 'LegalBates vs. Xodo PDF Redaction',
     },
     '/court-exhibits': {
-      category: { label: 'Court Filing & Exhibits', route: '/merge-court-exhibits' },
+      category: { label: 'Legal Tools', route: '/merge-court-exhibits' },
       label: 'Court Exhibit PDF Preparation',
     },
     '/discovery-productions': {
-      category: { label: 'Discovery & Redaction', route: '/bates-stamp-pdf' },
+      category: { label: 'Legal Tools', route: '/bates-stamp-pdf' },
       label: 'Discovery Production Bates Numbering',
     },
     '/redact-ssn-pii': {
-      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      category: { label: 'Legal Tools', route: '/redact-pdf' },
       label: 'Redact SSN and PII',
     },
     '/confidential-stamps': {
-      category: { label: 'Discovery & Redaction', route: '/privilege-watermark-pdf' },
+      category: { label: 'Legal Tools', route: '/privilege-watermark-pdf' },
       label: 'Confidential Stamps & Protective Orders',
     },
     '/financial-redaction': {
-      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      category: { label: 'Legal Tools', route: '/redact-pdf' },
       label: 'Financial PDF Redaction',
     },
     '/hipaa-medical-records': {
-      category: { label: 'Discovery & Redaction', route: '/redact-pdf' },
+      category: { label: 'Legal Tools', route: '/redact-pdf' },
       label: 'HIPAA Medical Records Redaction',
     },
     '/about': { label: 'About LegalBates' },
     '/privacy': { label: 'Privacy Policy' },
     '/terms': { label: 'Terms of Use' },
     '/contact': { label: 'Contact Support' },
+    '/sitemap': { label: 'HTML Sitemap' },
   };
 
   if (SPECIAL_BREADCRUMB_LABELS[cleanRoute]) {
@@ -909,10 +914,13 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
   return [
     homeCrumb,
     {
-      label: cleanRoute
-        .replace(/^\//, '')
-        .replace(/-/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase()),
+      label:
+        cleanRoute
+          .replace(/^\//, '')
+          .replace(/\//g, ' ')
+          .replace(/-/g, ' ')
+          .replace(/\b\w/g, (c) => c.toUpperCase())
+          .trim() || 'Legal Tools',
       route: cleanRoute,
     },
   ];
@@ -920,21 +928,27 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
 
 /**
  * Builds a Schema.org BreadcrumbList JSON-LD object for the given route.
+ * Guarantees every ListItem has a non-empty `name` and full canonical `https://www.legalbates.com/...` `item` URL.
  */
 export function buildBreadcrumbJsonLdForRoute(route: string): Record<string, unknown> {
-  const crumbs = getBreadcrumbsForRoute(route);
+  const cleanRoute = route.replace(/\/+$/, '').toLowerCase() || '/';
+  const crumbs = getBreadcrumbsForRoute(cleanRoute);
   return {
     '@type': 'BreadcrumbList',
-    '@id': `https://www.legalbates.com${route === '/' ? '' : route}#breadcrumb`,
-    itemListElement: crumbs.map((crumb, idx) => ({
-      '@type': 'ListItem',
-      position: idx + 1,
-      name: crumb.label,
-      item:
-        crumb.route === '/'
-          ? 'https://www.legalbates.com/'
-          : `https://www.legalbates.com${crumb.route}`,
-    })),
+    '@id': `https://www.legalbates.com${cleanRoute === '/' ? '/' : cleanRoute}#breadcrumb`,
+    itemListElement: crumbs.map((crumb, idx) => {
+      const crumbPath = (crumb.route || '/').replace(/\/+$/, '').toLowerCase() || '/';
+      const safeName = (crumb.label || (crumbPath === '/' ? 'Home' : 'Legal Tools')).trim();
+      return {
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: safeName,
+        item:
+          crumbPath === '/'
+            ? 'https://www.legalbates.com/'
+            : `https://www.legalbates.com${crumbPath}`,
+      };
+    }),
   };
 }
 

@@ -299,6 +299,75 @@ export const HighIntentPresetWorkflowSection: React.FC<
         </div>
       </div>
 
+      {/* "When to use this page" Callout Box & Unique Workflow Example */}
+      {(preset.whenToUse || preset.uniqueWorkflowExample) && (
+        <div
+          data-testid="preset-cluster-differentiation-box"
+          className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5 shadow-2xs"
+        >
+          {preset.whenToUse && (
+            <div
+              data-testid="when-to-use-callout"
+              className="p-5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5"
+            >
+              <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                When to use this page
+              </div>
+              <p className="text-sm sm:text-base text-[#0F172A] leading-relaxed">
+                {preset.whenToUse}
+              </p>
+            </div>
+          )}
+
+          {preset.uniqueWorkflowExample && (
+            <div
+              data-testid="unique-workflow-example"
+              className="p-5 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2"
+            >
+              <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                Practitioner Workflow Example
+              </div>
+              <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
+                {preset.uniqueWorkflowExample.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong className="text-[#0F172A]">Scenario:</strong>{' '}
+                {preset.uniqueWorkflowExample.scenario}
+              </p>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <strong className="text-[#0F172A]">Execution Steps:</strong>{' '}
+                {preset.uniqueWorkflowExample.steps}
+              </p>
+            </div>
+          )}
+
+          {preset.clusterCrossLinks && preset.clusterCrossLinks.length > 0 && (
+            <div className="pt-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+                Compare Sister Redaction &amp; Metadata Cluster Workflows
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {preset.clusterCrossLinks.map((cl) => (
+                  <a
+                    key={cl.route}
+                    href={cl.route}
+                    className="group p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#2563EB] transition-colors flex flex-col justify-between gap-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-[#2563EB] group-hover:underline">
+                        {cl.anchorText}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#2563EB] shrink-0" aria-hidden="true" />
+                    </div>
+                    <p className="text-xs text-slate-600 leading-snug">{cl.description}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 500-700 Word Scannable Legal Workflow Editorial */}
       <div className="space-y-5">
         {preset.workflowSections.map((sec) => (

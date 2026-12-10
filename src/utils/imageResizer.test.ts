@@ -167,7 +167,7 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
   const exactChecks: Array<{ route: string; title: string; h1: string; primaryKeyword: string }> = [
     {
       route: '/',
-      title: 'LegalBates — Free Online PDF Redactor & Bates Stamping Tool',
+      title: 'Free Online PDF Redactor & Bates Stamping Tool | LegalBates',
       h1: 'Free Online PDF Redactor & Bates Stamping Tool',
       primaryKeyword: 'pdf redactor and bates stamping tool',
     },
@@ -274,10 +274,11 @@ test('seoRoutesRegistry and toolsRegistry enforce the 44-route non-cannibalizing
     assert.equal(cluster.h1, check.h1);
   }
 
-  // Guides Hub + 12 standalone guide article routes (including /guides/bates-numbering-machine-history)
-  assert.equal(GUIDE_HUB_ARTICLES.length, 12);
-  assert.equal(GUIDE_ARTICLE_ROUTES.length, 12);
+  // Guides Hub + 13 standalone guide article routes (including /guides/bates-numbering-machine-history & /guides/malformed-pdf-structure)
+  assert.equal(GUIDE_HUB_ARTICLES.length, 13);
+  assert.equal(GUIDE_ARTICLE_ROUTES.length, 13);
   assert.ok(GUIDE_ARTICLE_ROUTES.includes('/guides/bates-numbering-machine-history'));
+  assert.ok(GUIDE_ARTICLE_ROUTES.includes('/guides/malformed-pdf-structure'));
   const cloudCompareDef = getRouteSeoPageDefinition('/guides/client-side-bates-stamping-vs-cloud-ediscovery');
   assert.equal(
     cloudCompareDef.title,
@@ -986,6 +987,131 @@ test('URL structure best practices: IETF STD 66 lowercase hyphenated paths, zero
   assert.ok(custom404.includes('href="/guides/bates-numbering-best-practices"'), '404.html should link to popular guides');
   assert.ok(custom404.includes('mailto:contact@legalbates.com'), '404.html should provide a broken-link report option');
 });
+
+test('December 2026 7-point SEO & content audit verification', async () => {
+  const {
+    ALL_PUBLISHED_SITEMAP_ROUTES,
+    buildRouteJsonLdGraph,
+    getProofAndTrustForRoute,
+    getRouteIndexability,
+    getRouteSeoPageDefinition,
+    renderStaticRouteHtml,
+  } = await import('../data/seoRoutesRegistry');
+
+  const mockTemplate = `<!doctype html><html><head><title>Default</title><meta name="description" content="Default" /><link rel="canonical" id="canonical-url-link" href="https://www.legalbates.com/" /><meta property="og:title" content="Default" /><meta property="og:description" content="Default" /><meta property="og:url" id="og-url-meta" content="https://www.legalbates.com/" /><meta name="twitter:title" content="Default" /><meta name="twitter:description" content="Default" /><script type="application/ld+json">{}</script></head><body><div id="root"><header></header><main></main><footer></footer></div></body></html>`;
+
+  // 1. Homepage title, meta description & exact intent sentence
+  const homeDef = getRouteSeoPageDefinition('/');
+  assert.equal(homeDef.title, 'Free Online PDF Redactor & Bates Stamping Tool | LegalBates');
+  assert.equal(
+    homeDef.description,
+    'Free online PDF redactor and Bates stamping tool running locally in your browser. Add sequential Bates numbers, permanent redactions, and strip metadata.'
+  );
+  assert.ok(
+    homeDef.introParagraphs[0].includes('Bates stamping adds sequential identifiers to every page of a legal PDF.'),
+    'Homepage intro must include exact Bates stamping intent sentence'
+  );
+
+  // 2. Priority internal links on / and /guides
+  const priorityAnchors = [
+    { route: '/redact-pdf', anchorText: 'Permanent PDF redaction' },
+    { route: '/merge-court-exhibits', anchorText: 'Merge court exhibits' },
+    { route: '/privilege-watermark-pdf', anchorText: 'Privilege watermark PDF' },
+    { route: '/bates-stamp-pdf', anchorText: 'Bates stamp PDF' },
+  ];
+  for (const hubRoute of ['/', '/guides']) {
+    const hubDef = getRouteSeoPageDefinition(hubRoute);
+    for (const p of priorityAnchors) {
+      assert.ok(
+        hubDef.contextualLinks.some((cl) => cl.route === p.route && cl.anchorText === p.anchorText),
+        `Expected priority link "${p.anchorText}" -> "${p.route}" on ${hubRoute}`
+      );
+    }
+  }
+
+  // 3. New guide /guides/malformed-pdf-structure + exact anchor text "fix a malformed PDF structure" on /repair-pdf and /guides
+  assert.ok(ALL_PUBLISHED_SITEMAP_ROUTES.includes('/guides/malformed-pdf-structure'));
+  const malformedDef = getRouteSeoPageDefinition('/guides/malformed-pdf-structure');
+  assert.equal(malformedDef.h1, 'Malformed PDF Structure: Causes, Fixes, and Safe Repair Steps');
+  assert.ok(malformedDef.faqs.length >= 4, 'Expected >= 4 FAQs on /guides/malformed-pdf-structure');
+  for (const sourceRoute of ['/repair-pdf', '/guides']) {
+    const sourceDef = getRouteSeoPageDefinition(sourceRoute);
+    assert.ok(
+      sourceDef.contextualLinks.some(
+        (cl) => cl.route === '/guides/malformed-pdf-structure' && cl.anchorText === 'fix a malformed PDF structure'
+      ),
+      `Expected internal link "fix a malformed PDF structure" -> "/guides/malformed-pdf-structure" on ${sourceRoute}`
+    );
+  }
+
+  // 4. Redaction & metadata 6-route topic cluster differentiation (whenToUse + uniqueWorkflowExample)
+  const clusterRoutes = [
+    '/redact-pdf',
+    '/redact-text-in-pdf',
+    '/redact-ssn-pii-pdf',
+    '/hipaa-compliant-pdf-redaction',
+    '/sanitize-pdf-metadata',
+    '/strip-pdf-metadata',
+  ];
+  const seenWhenToUse = new Set<string>();
+  const seenWorkflowTitles = new Set<string>();
+  for (const cr of clusterRoutes) {
+    const def = getRouteSeoPageDefinition(cr);
+    assert.ok(def.whenToUse && def.whenToUse.length > 80, `Expected non-empty 2-sentence whenToUse on ${cr}`);
+    assert.ok(
+      def.uniqueWorkflowExample && def.uniqueWorkflowExample.title.length > 20,
+      `Expected uniqueWorkflowExample on ${cr}`
+    );
+    assert.ok(!seenWhenToUse.has(def.whenToUse), `Duplicate whenToUse on ${cr}`);
+    assert.ok(!seenWorkflowTitles.has(def.uniqueWorkflowExample.title), `Duplicate workflow example on ${cr}`);
+    seenWhenToUse.add(def.whenToUse);
+    seenWorkflowTitles.add(def.uniqueWorkflowExample.title);
+
+    const staticHtml = renderStaticRouteHtml(cr, mockTemplate);
+    assert.ok(staticHtml.includes('When to use this page'), `Expected "When to use this page" callout in static HTML for ${cr}`);
+  }
+
+  // 5. Zero unnamed BreadcrumbList items across all published routes + www canonicals
+  for (const r of ALL_PUBLISHED_SITEMAP_ROUTES) {
+    const idxInfo = getRouteIndexability(r);
+    assert.ok(
+      idxInfo.canonicalUrl.startsWith('https://www.legalbates.com/'),
+      `Expected https://www.legalbates.com/ canonical on ${r}, got ${idxInfo.canonicalUrl}`
+    );
+    const graphObj = buildRouteJsonLdGraph(r);
+    const graphNodes = graphObj['@graph'] as Array<Record<string, unknown>>;
+    const breadcrumbNodes = graphNodes.filter((n) => n['@type'] === 'BreadcrumbList');
+    assert.ok(breadcrumbNodes.length >= 1, `Expected BreadcrumbList node on ${r}`);
+    for (const bc of breadcrumbNodes) {
+      const elements = bc['itemListElement'] as Array<Record<string, unknown>>;
+      assert.ok(Array.isArray(elements) && elements.length >= 1, `Expected non-empty itemListElement on ${r}`);
+      for (const item of elements) {
+        assert.equal(item['@type'], 'ListItem');
+        assert.ok(
+          typeof item['name'] === 'string' && item['name'].trim().length > 0,
+          `Found unnamed BreadcrumbList ListItem on ${r}`
+        );
+        assert.ok(
+          typeof item['item'] === 'string' && (item['item'] as string).startsWith('https://www.legalbates.com/'),
+          `Expected canonical https://www.legalbates.com/... item URL on ${r}`
+        );
+      }
+    }
+  }
+
+  // 6. Named editorial authorship & review attribution on /guides and /guides/*
+  const proofGuide = getProofAndTrustForRoute('/guides/malformed-pdf-structure');
+  assert.equal(
+    proofGuide.authorName,
+    'Written & Reviewed by Faisal Hassan Dar, Lead Legal PDF Systems Engineer — LegalBates Editorial Team'
+  );
+  assert.equal(proofGuide.authorReviewedDate, 'Last Reviewed: December 10, 2026');
+  assert.equal(
+    proofGuide.authorBio,
+    'LegalBates provides local PDF processing software and technical workflow documentation—it does not constitute legal advice.'
+  );
+});
+
 
 
 

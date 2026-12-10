@@ -150,7 +150,7 @@ Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile brow
 - https://www.legalbates.com/resize-pdf
 - https://www.legalbates.com/images-to-pdf
 
-### Legal Practice Guides & Dedicated Tools (15 Routes)
+### Legal Practice Guides & Dedicated Tools (16 Routes)
 - https://www.legalbates.com/guides
 - https://www.legalbates.com/guides/bates-numbering-best-practices
 - https://www.legalbates.com/guides/bates-number-examples
@@ -165,6 +165,7 @@ Yes. LegalBates runs natively on desktop (macOS, Windows, Linux) and mobile brow
 - https://www.legalbates.com/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf
 - https://www.legalbates.com/guides/pdf-metadata-removal-before-discovery-production
 - https://www.legalbates.com/guides/how-client-side-redaction-works
+- https://www.legalbates.com/guides/malformed-pdf-structure
 - https://www.legalbates.com/tools/redact-medical-records-pdf
 
 ### Company & Legal Pages (5 Routes)

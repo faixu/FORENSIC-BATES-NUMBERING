@@ -46,8 +46,10 @@ export interface BuildAsymmetricJsonLdOptions {
 export const LEGALBATES_AUTHOR_PERSON_SCHEMA: Record<string, unknown> = {
   '@type': 'Person',
   '@id': 'https://www.legalbates.com/#lead-engineer',
-  name: 'Faizan',
-  jobTitle: 'Founder & Lead Legal PDF Engineer',
+  name: 'Faisal Hassan Dar',
+  jobTitle: 'Lead Legal PDF Systems Engineer — LegalBates Editorial Team',
+  description:
+    'Specializing in client-side pdf-lib / pdfjs-dist browser architecture, FRCP Rule 5.2, and HIPAA Safe Harbor formatting.',
   url: 'https://www.legalbates.com/about',
   sameAs: [
     'https://github.com/faixu',
@@ -159,18 +161,32 @@ export function buildAsymmetricJsonLdGraph(
     LEGALBATES_WEBSITE_SCHEMA,
   ];
 
-  if (options.breadcrumbItems && options.breadcrumbItems.length > 0) {
-    graph.push({
-      '@type': 'BreadcrumbList',
-      '@id': `${canonicalUrl}#breadcrumb`,
-      itemListElement: options.breadcrumbItems.map((b, idx) => ({
+  const resolvedBreadcrumbItems =
+    options.breadcrumbItems && options.breadcrumbItems.length > 0
+      ? options.breadcrumbItems
+      : [{ name: 'Home', item: 'https://www.legalbates.com/' }];
+
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalUrl}#breadcrumb`,
+    itemListElement: resolvedBreadcrumbItems.map((b, idx) => {
+      const fallbackName =
+        idx === 0 ? 'Home' : (options.h1 || options.title || 'Legal Tools').trim();
+      const safeName = (b.name || fallbackName).trim() || fallbackName;
+      const rawItem = (b.item || canonicalUrl).trim();
+      const safeItem = rawItem.startsWith('https://www.legalbates.com')
+        ? rawItem
+        : rawItem.startsWith('/')
+        ? `https://www.legalbates.com${rawItem}`
+        : canonicalUrl;
+      return {
         '@type': 'ListItem',
         position: idx + 1,
-        name: b.name,
-        item: b.item,
-      })),
-    });
-  }
+        name: safeName,
+        item: safeItem,
+      };
+    }),
+  });
 
   const cleanRoute = (options.route || '/').replace(/\/+$/, '').toLowerCase() || '/';
   const isInformationalRoute =

@@ -382,6 +382,86 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           {seoDef.subtitle}
         </p>
 
+        {/* Priority Core Tool Links + Malformed PDF Troubleshooting Link */}
+        <div
+          data-testid="guides-hub-priority-tool-links"
+          className="mt-5 p-4 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm"
+        >
+          <span className="font-semibold text-slate-500">Priority Tools:</span>
+          <a
+            href="/redact-pdf"
+            onClick={(e) => navigateInternalLink(e, '/redact-pdf', onNavigateToRoute)}
+            className="font-semibold text-[#2563EB] hover:underline"
+          >
+            Permanent PDF redaction
+          </a>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <a
+            href="/merge-court-exhibits"
+            onClick={(e) => navigateInternalLink(e, '/merge-court-exhibits', onNavigateToRoute)}
+            className="font-semibold text-[#2563EB] hover:underline"
+          >
+            Merge court exhibits
+          </a>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <a
+            href="/privilege-watermark-pdf"
+            onClick={(e) => navigateInternalLink(e, '/privilege-watermark-pdf', onNavigateToRoute)}
+            className="font-semibold text-[#2563EB] hover:underline"
+          >
+            Privilege watermark PDF
+          </a>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <a
+            href="/bates-stamp-pdf"
+            onClick={(e) => navigateInternalLink(e, '/bates-stamp-pdf', onNavigateToRoute)}
+            className="font-semibold text-[#2563EB] hover:underline"
+          >
+            Bates stamp PDF
+          </a>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <a
+            href="/guides/malformed-pdf-structure"
+            onClick={(e) =>
+              navigateInternalLink(e, '/guides/malformed-pdf-structure', onNavigateToRoute)
+            }
+            className="font-semibold text-[#2563EB] hover:underline"
+          >
+            fix a malformed PDF structure
+          </a>
+        </div>
+
+        {/* Named Editorial Authorship & Review Attribution Block on /guides */}
+        <div
+          data-testid="guides-hub-editorial-authorship"
+          className="mt-4 p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
+              <Award className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-xs sm:text-sm font-bold text-[#0F172A]">
+                Written &amp; Reviewed by Faisal Hassan Dar, Lead Legal PDF Systems Engineer — LegalBates Editorial Team
+              </div>
+              <p className="text-xs text-[#475569]">
+                Specializing in client-side <code className="font-mono text-[#0F172A]">pdf-lib</code> / <code className="font-mono text-[#0F172A]">pdfjs-dist</code> browser architecture, FRCP Rule 5.2, and HIPAA Safe Harbor formatting · <strong className="text-[#0F172A]">Last Reviewed: December 10, 2026</strong>
+              </p>
+              <p className="text-[11px] text-[#64748B]">
+                LegalBates provides local PDF processing software and technical workflow documentation—it does not constitute legal advice.
+              </p>
+            </div>
+          </div>
+          <a
+            href="/about"
+            onClick={(e) => navigateInternalLink(e, '/about', onNavigateToRoute)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shrink-0 self-start sm:self-center whitespace-nowrap"
+          >
+            <span>Editorial Standards</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
         {/* Prominent Editorial Cards Linking to All Standalone Guide Pages */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
           <a
@@ -810,17 +890,23 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
             ))}
           </ul>
         </div>
-        <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div
+          data-testid="guide-article-editorial-authorship"
+          className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
               <Award className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
             </div>
-            <div>
-              <div className="text-xs font-semibold text-[#0F172A]">
-                {proof.authorName} — <span className="font-medium text-[#64748B]">{proof.authorRole}</span>
+            <div className="space-y-1">
+              <div className="text-xs sm:text-sm font-bold text-[#0F172A]">
+                {proof.authorName}
               </div>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                {proof.authorBio} ({proof.authorReviewedDate}). This guide provides technical workflow documentation and is not legal advice.
+              <p className="text-xs text-[#475569] font-medium">
+                {proof.authorRole} · <strong className="text-[#0F172A]">{proof.authorReviewedDate}</strong>
+              </p>
+              <p className="text-xs text-[#64748B] leading-relaxed">
+                {proof.authorBio}
               </p>
             </div>
           </div>
@@ -1005,11 +1091,47 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
           </a>
         </div>
 
+        {def.whenToUse && (
+          <div
+            data-testid="when-to-use-callout"
+            className="mb-5 p-5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5"
+          >
+            <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+              When to use this page
+            </div>
+            <p className="text-sm sm:text-base text-[#0F172A] leading-relaxed">
+              {def.whenToUse}
+            </p>
+          </div>
+        )}
+
         <div className="space-y-3 text-sm text-[#334155] leading-relaxed">
           {def.introParagraphs.map((paragraph, idx) => (
             <p key={idx}>{paragraph}</p>
           ))}
         </div>
+
+        {def.uniqueWorkflowExample && (
+          <div
+            data-testid="unique-workflow-example"
+            className="mt-5 p-5 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2"
+          >
+            <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+              Practitioner Workflow Example
+            </div>
+            <h3 className="text-base font-bold text-[#0F172A]">
+              {def.uniqueWorkflowExample.title}
+            </h3>
+            <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+              <strong className="text-[#0F172A]">Scenario:</strong>{' '}
+              {def.uniqueWorkflowExample.scenario}
+            </p>
+            <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+              <strong className="text-[#0F172A]">Execution Steps:</strong>{' '}
+              {def.uniqueWorkflowExample.steps}
+            </p>
+          </div>
+        )}
 
         {/* 2. Practical Examples & Formatting Specifications */}
         {def.examples.length > 0 && (
