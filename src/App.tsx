@@ -594,17 +594,7 @@ export default function App() {
       '/hipaa-medical-records': 'hipaa-medical',
     };
 
-    if (path === '/privacy') {
-      setInfoModal('privacy');
-    } else if (path === '/terms') {
-      setInfoModal('terms');
-    } else if (path === '/about') {
-      setInfoModal('about');
-    } else if (path === '/contact') {
-      setInfoModal('contact');
-    } else {
-      applyRouteWorkspaceConfig(path, batesConfig);
-    }
+    applyRouteWorkspaceConfig(path, batesConfig);
 
     const initialRedactionCategory: RedactionCategory = isHighIntentPresetRoute(path)
       ? HIGH_INTENT_PRESETS[path].redactionCategory
@@ -1633,7 +1623,27 @@ export default function App() {
               )}
             </div>
 
-            {/* 3. Guides Topical Hub (/guides) */}
+            {/* 3. Image Tools (/evidence-photo-prep) */}
+            <a
+              href="/evidence-photo-prep"
+              onClick={(e) => {
+                e.preventDefault();
+                setToolsMenuOpen(false);
+                setPdfImageMenuOpen(false);
+                navigateToPath('/evidence-photo-prep');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-current={isEvidencePhotoPrepRoute ? 'page' : undefined}
+              className={`transition-colors whitespace-nowrap shrink-0 py-1 ${
+                isEvidencePhotoPrepRoute
+                  ? 'text-[#2563EB] font-semibold underline decoration-[#2563EB] decoration-2 underline-offset-8'
+                  : 'text-[#0F172A] hover:text-blue-600'
+              }`}
+            >
+              Image Tools
+            </a>
+
+            {/* 4. Guides Topical Hub (/guides) */}
             <a
               href="/guides"
               onClick={(e) => {
@@ -1657,12 +1667,14 @@ export default function App() {
 
           {/* Right Links: Privacy, Terms, About + Blue Contact CTA Link + Mobile Drawer Toggle */}
           <div className="flex items-center gap-4 sm:gap-6 shrink-0">
-            <div className="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600">
+            <div className="hidden sm:flex items-center gap-5 text-sm font-medium text-slate-600">
               <a
                 href="/privacy"
                 onClick={(e) => {
                   e.preventDefault();
-                  setInfoModal('privacy');
+                  setInfoModal(null);
+                  navigateToPath('/privacy');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
               >
@@ -1672,7 +1684,9 @@ export default function App() {
                 href="/terms"
                 onClick={(e) => {
                   e.preventDefault();
-                  setInfoModal('terms');
+                  setInfoModal(null);
+                  navigateToPath('/terms');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
               >
@@ -1682,11 +1696,25 @@ export default function App() {
                 href="/about"
                 onClick={(e) => {
                   e.preventDefault();
-                  setInfoModal('about');
+                  setInfoModal(null);
+                  navigateToPath('/about');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
               >
                 About
+              </a>
+              <a
+                href="/sitemap"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setInfoModal(null);
+                  navigateToPath('/sitemap');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
+              >
+                Sitemap
               </a>
             </div>
 
@@ -1696,7 +1724,9 @@ export default function App() {
               href="/contact"
               onClick={(e) => {
                 e.preventDefault();
-                setInfoModal('contact');
+                setInfoModal(null);
+                navigateToPath('/contact');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="hidden sm:inline-flex px-5 py-2 text-sm font-semibold text-white bg-[#2563EB] rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
             >
@@ -2072,11 +2102,24 @@ export default function App() {
                 Guides
               </a>
               <a
+                href="/sitemap"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  navigateToPath('/sitemap');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              >
+                Sitemap
+              </a>
+              <a
                 href="/privacy"
                 onClick={(e) => {
                   e.preventDefault();
                   setMobileMenuOpen(false);
-                  setInfoModal('privacy');
+                  setInfoModal(null);
+                  navigateToPath('/privacy');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               >
                 Privacy
@@ -2086,7 +2129,9 @@ export default function App() {
                 onClick={(e) => {
                   e.preventDefault();
                   setMobileMenuOpen(false);
-                  setInfoModal('terms');
+                  setInfoModal(null);
+                  navigateToPath('/terms');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               >
                 Terms
@@ -2096,7 +2141,9 @@ export default function App() {
                 onClick={(e) => {
                   e.preventDefault();
                   setMobileMenuOpen(false);
-                  setInfoModal('about');
+                  setInfoModal(null);
+                  navigateToPath('/about');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               >
                 About
@@ -2106,7 +2153,9 @@ export default function App() {
                 onClick={(e) => {
                   e.preventDefault();
                   setMobileMenuOpen(false);
-                  setInfoModal('contact');
+                  setInfoModal(null);
+                  navigateToPath('/contact');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="text-[#2563EB]"
               >
@@ -2140,6 +2189,37 @@ export default function App() {
           </>
         ) : currentRoutePath === '/sitemap' ? (
           <HtmlSitemapPage onNavigateToRoute={navigateToPath} />
+        ) : currentRoutePath === '/about' ||
+          currentRoutePath === '/privacy' ||
+          currentRoutePath === '/terms' ||
+          currentRoutePath === '/contact' ? (
+          <>
+            <ToolBreadcrumbs route={currentRoutePath} onNavigate={navigateToPath} />
+            {(() => {
+              const policySeo = getRouteSeoPageDefinition(currentRoutePath);
+              return (
+                <section className="text-center max-w-4xl mx-auto mb-8">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-semibold mb-3">
+                    <span>{policySeo.heroBadge}</span>
+                  </div>
+                  <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
+                    {policySeo.h1}
+                  </h1>
+                  <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
+                    {policySeo.subtitle}
+                  </p>
+                </section>
+              );
+            })()}
+            <ServiceRouteSeoSection
+              route={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+            <RelatedLegalWorkflowsHub
+              currentRoute={currentRoutePath}
+              onNavigateToRoute={navigateToPath}
+            />
+          </>
         ) : currentRoutePath === '/guides' ? (
           <>
             <GuidesTopicalHubView onNavigateToRoute={navigateToPath} />
@@ -3528,7 +3608,9 @@ export default function App() {
                 href="/about"
                 onClick={(e) => {
                   e.preventDefault();
-                  setInfoModal('about');
+                  setInfoModal(null);
+                  navigateToPath('/about');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="text-slate-600 hover:text-[#2563EB] transition-colors"
               >
@@ -3538,27 +3620,33 @@ export default function App() {
                 href="/privacy"
                 onClick={(e) => {
                   e.preventDefault();
-                  setInfoModal('privacy');
+                  setInfoModal(null);
+                  navigateToPath('/privacy');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="text-slate-600 hover:text-[#2563EB] transition-colors"
               >
-                Privacy
+                Privacy Policy
               </a>
               <a
                 href="/terms"
                 onClick={(e) => {
                   e.preventDefault();
-                  setInfoModal('terms');
+                  setInfoModal(null);
+                  navigateToPath('/terms');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="text-slate-600 hover:text-[#2563EB] transition-colors"
               >
-                Terms
+                Terms of Use
               </a>
               <a
                 href="/contact"
                 onClick={(e) => {
                   e.preventDefault();
-                  setInfoModal('contact');
+                  setInfoModal(null);
+                  navigateToPath('/contact');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 className="text-slate-600 hover:text-[#2563EB] transition-colors"
               >

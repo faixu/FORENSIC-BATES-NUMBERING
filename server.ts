@@ -477,6 +477,15 @@ async function startServer() {
     const reqPath = req.path;
     const normalizedPath = reqPath.length > 1 ? reqPath.replace(/\/+$/, '').toLowerCase() : '/';
 
+    const aliasTargets: Record<string, string> = {
+      '/remove-pdf-metadata': '/sanitize-pdf-metadata',
+      '/hipaa-pdf-redaction': '/hipaa-compliant-pdf-redaction',
+    };
+    if (aliasTargets[normalizedPath]) {
+      res.redirect(301, aliasTargets[normalizedPath]);
+      return;
+    }
+
     // 1. Serve Markdown representation when agent sends Accept: text/markdown on homepage or valid SPA pages
     const acceptHeader = (req.headers.accept || '').toLowerCase();
     if (

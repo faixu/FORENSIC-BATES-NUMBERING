@@ -4224,7 +4224,8 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
       secondaryKeywords: pdfImgSeo.secondaryKeywords,
       introParagraphs: [
         pdfImgSeo.metaDescription,
-        `Process your files 100% locally inside your browser using LegalBates’ zero-upload WebAssembly and HTML5 Canvas engine. Step 1: ${pdfImgSeo.howItWorks[0].description} Step 2: ${pdfImgSeo.howItWorks[1].description} Step 3: ${pdfImgSeo.howItWorks[2].description}`,
+        `${pdfImgSeo.dropdownTitle} (${cleanRoute}) executes 100% locally inside your web browser using pdf-lib, pdfjs-dist, WebAssembly, and HTML5 Canvas. Unlike cloud-based document portals that upload client files to third-party servers, your files are parsed inside a local 50 MB ArrayBuffer sandbox—preserving attorney-client privilege and HIPAA confidentiality with zero remote retention.`,
+        `Three-Step Practitioner Workflow for ${pdfImgSeo.dropdownTitle}: Step 1 (${pdfImgSeo.howItWorks[0].title}): ${pdfImgSeo.howItWorks[0].description} Step 2 (${pdfImgSeo.howItWorks[1].title}): ${pdfImgSeo.howItWorks[1].description} Step 3 (${pdfImgSeo.howItWorks[2].title}): ${pdfImgSeo.howItWorks[2].description}`,
       ],
       primaryActionLabel: pdfImgSeo.howItWorks[2]?.title || 'Process & Download File',
       primaryActionRoute: cleanRoute,
@@ -4256,6 +4257,17 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
   const imageToolDef = getImageToolDefinition(cleanRoute);
   if (imageToolDef) {
     const siblingTools = IMAGE_TOOLS_DEFINITIONS.filter((t) => t.route !== cleanRoute).slice(0, 3);
+    const enrichedImageFaqs: RouteFaqItem[] = [
+      ...imageToolDef.faqs,
+      {
+        question: `Does ${imageToolDef.navLabel} (${cleanRoute}) remove hidden camera EXIF and GPS metadata?`,
+        answer: `Yes. Because ${imageToolDef.navLabel} re-renders pixel buffers through a clean local HTML5 Canvas context, embedded camera EXIF tags, device serial numbers, and GPS coordinates are stripped automatically from the exported image.`,
+      },
+      {
+        question: `What image formats and file size limits does ${imageToolDef.navLabel} support?`,
+        answer: `${imageToolDef.navLabel} supports standard JPG, PNG, and WebP images up to 50 MB per browser session, with multi-image batch export packaged locally as a single ZIP archive without uploading bytes to any external server.`,
+      },
+    ];
     return {
       route: cleanRoute,
       title: imageToolDef.title,
@@ -4267,7 +4279,8 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
       secondaryKeywords: imageToolDef.secondaryKeywords,
       introParagraphs: [
         imageToolDef.description,
-        'Every edit runs 100% client-side inside your browser using HTML5 Canvas and Web APIs so your images never leave your device.',
+        `${imageToolDef.navLabel} (${cleanRoute}) runs 100% client-side inside your browser using HTML5 Canvas and typed ArrayBuffer memory. Source photographs and evidentiary exhibits never leave your workstation, and re-rendering on canvas automatically purges hidden camera EXIF and GPS location metadata.`,
+        `Supported Workflow & Limits: Drop single or batch JPG, PNG, or WebP files up to 50 MB total into the workspace, preview live dimension or pixel adjustments on canvas, and export individual images or a bundled ZIP archive immediately with zero cloud uploads.`,
       ],
       primaryActionLabel: imageToolDef.primaryActionLabel,
       primaryActionRoute: cleanRoute,
@@ -4278,7 +4291,7 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
         route: sibling.route,
         description: sibling.shortDesc,
       })),
-      faqs: imageToolDef.faqs,
+      faqs: enrichedImageFaqs,
       schemaCategory: `Client-Side Image Tools — ${imageToolDef.category}`,
     };
   }
@@ -4766,7 +4779,17 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             <p class="mt-1">${escapeHtml(proof.authorBio)} (<time datetime="2026-12-10">${escapeHtml(proof.authorReviewedDate)}</time>). This guide provides technical workflow documentation and is not legal advice. <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates</a></p>
           </div>
         </section>`
-    : '';
+    : `<section aria-label="Local Browser Architecture, Supported Limits, and Verification" class="mt-10 p-6 bg-white rounded-2xl border border-slate-200 space-y-4">
+          <h2 class="text-xl font-bold text-slate-900">Client-Side Security Architecture &amp; Supported Limits (${escapeHtml(def.h1)})</h2>
+          <p class="text-sm text-slate-700">${escapeHtml(proof.sizeLimitSummary)}</p>
+          <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+            ${proof.supportedFormats.map((fmt) => `<li>${escapeHtml(fmt)}</li>`).join('')}
+          </ul>
+          <div class="pt-3 border-t border-slate-100 text-xs text-slate-600">
+            <p class="font-bold text-slate-900">${escapeHtml(proof.authorName)} — ${escapeHtml(proof.authorRole)}</p>
+            <p class="mt-1">${escapeHtml(proof.authorBio)} (${escapeHtml(proof.authorReviewedDate)}). <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates &amp; Engineering Standards</a></p>
+          </div>
+        </section>`;
 
   const examplesHtml =
     def.examples.length > 0 && !matchedGuide
@@ -4932,11 +4955,13 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           <nav aria-label="Primary Navigation" class="flex items-center gap-6 text-sm font-medium text-slate-700">
             <a href="/bates-stamp-pdf">Legal Tools</a>
             <a href="/merge-pdf">PDF Tools</a>
+            <a href="/evidence-photo-prep">Image Tools</a>
             <a href="/redact-pdf">Permanent PDF Redaction</a>
             <a href="/ocr-pdf">OCR PDF</a>
             <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
             <a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a>
             <a href="/guides">Guides</a>
+            <a href="/sitemap">HTML Sitemap</a>
             <a href="/about">About</a>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>

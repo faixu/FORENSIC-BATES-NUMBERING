@@ -1,11 +1,14 @@
-# LegalBates (https://www.legalbates.com) - Search, AdsBot & AI Crawler Policy (RFC 9309 Compliant)
+# LegalBates (https://www.legalbates.com) - Search, AdSense (Mediapartners-Google), AdsBot & AI Crawler Policy (RFC 9309 Compliant)
 
+User-agent: Mediapartners-Google
 User-agent: Googlebot
 User-agent: Google-Extended
 User-agent: AdsBot-Google
 User-agent: AdsBot-Google-Mobile
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+Allow: /ads.txt
+Allow: /assets/
 Disallow: /api/
 Disallow: /*?*sessionid=
 Disallow: /*?*sid=

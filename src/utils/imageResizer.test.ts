@@ -518,14 +518,15 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
     renderStaticRouteHtml,
   } = await import('../data/seoRoutesRegistry');
 
-  // 1. Validate robots.txt allows all required search & AI crawlers and stays RFC 9309 clean
+  // 1. Validate robots.txt allows all required search, AdSense (Mediapartners-Google), & AI crawlers and stays RFC 9309 clean
   const robotsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/robots.txt'), 'utf-8');
-  for (const bot of ['Googlebot', 'Google-Extended', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot']) {
+  for (const bot of ['Mediapartners-Google', 'Googlebot', 'Google-Extended', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot']) {
     assert.ok(
       robotsTxt.includes(`User-agent: ${bot}`),
       `Expected explicit User-agent allow block for ${bot} in public/robots.txt`
     );
   }
+  assert.ok(robotsTxt.includes('Allow: /ads.txt'), 'Expected explicit Allow: /ads.txt in public/robots.txt');
   const contentSignalMatches = robotsTxt.match(/Content-Signal: search=yes, ai-input=yes, ai-train=no/g) || [];
   assert.equal(
     contentSignalMatches.length,
@@ -673,6 +674,10 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
       def.title.length <= 60,
       `Title exceeds 60 chars (${def.title.length}) on ${route}: ${def.title}`
     );
+    assert.ok(
+      def.faqs.length >= 4,
+      `Route ${route} must have at least 4 unique FAQs, got ${def.faqs.length}`
+    );
     if (route !== '/' && !hiddenConsumerSet.has(route)) {
       assert.ok(
         homeHtml.includes(`href="${route}"`),
@@ -807,11 +812,22 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
     );
   }
 
-  // Verify index.html moves GTM/AdSense/Clarity out of <head>, has no hardcoded canonical in static shell, and preloads hero SVG
+  // Verify index.html keeps GTM/Clarity deferred, includes unmodified AdSense snippet in <head>, has no hardcoded canonical in static shell, and preloads hero SVG
   const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
   const headSection = indexHtml.slice(0, indexHtml.indexOf('</head>'));
   assert.ok(!headSection.includes('googletagmanager.com/gtm.js'), 'GTM script must not block inside <head>');
-  assert.ok(!headSection.includes('adsbygoogle.js'), 'AdSense script must not block inside <head>');
+  assert.ok(
+    headSection.includes(
+      '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1411723901337472" crossorigin="anonymous"></script>'
+    ),
+    'Expected exact unmodified Google AdSense snippet (ca-pub-1411723901337472) in index.html <head>'
+  );
+  const adsTxtContent = fs.readFileSync(path.resolve(process.cwd(), 'public/ads.txt'), 'utf-8').trim();
+  assert.equal(
+    adsTxtContent,
+    'google.com, pub-1411723901337472, DIRECT, f08c47fec0942fa0',
+    'Expected exact Google AdSense publisher record in public/ads.txt'
+  );
   assert.ok(!headSection.includes('clarity.ms/tag/'), 'Clarity script must not block inside <head>');
   assert.ok(!headSection.includes('rel="canonical"'), 'Static shell index.html must not contain a hardcoded canonical tag');
   assert.ok(headSection.includes('<title>LegalBates (LegalPDFTools)</title>'), 'Static shell index.html must use generic fallback title');

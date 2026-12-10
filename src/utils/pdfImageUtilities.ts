@@ -62,6 +62,43 @@ function makeSeoEntry(
     metaDescription: string;
   }
 ): PdfImageToolSeoConfig {
+  const isImageUtility =
+    route === '/jpg-to-pdf' ||
+    route === '/images-to-pdf' ||
+    route === '/scan-to-pdf' ||
+    route === '/image-resizer' ||
+    route === '/png-to-jpg';
+  const isOfficeInput =
+    route === '/word-to-pdf' ||
+    route === '/powerpoint-to-pdf' ||
+    route === '/excel-to-pdf' ||
+    route === '/html-to-pdf';
+  const isConversionOutput = category === 'CONVERT FROM PDF';
+
+  const step1Title = isImageUtility
+    ? `Select Source Images for ${dropdownTitle}`
+    : isOfficeInput
+    ? `Load Source Document or Markup for ${dropdownTitle}`
+    : `Load PDF Into Local Browser Memory (${dropdownTitle})`;
+
+  const step1Desc = isImageUtility
+    ? `Drop JPG, PNG, or WebP evidence photos (up to 50 MB total) directly into the ${dropdownTitle} workspace. Files stay inside your browser's local HTML5 Canvas memory.`
+    : isOfficeInput
+    ? `Select your document or paste structured text into the ${dropdownTitle} workspace. Parsing runs locally in browser RAM without uploading files to external conversion servers.`
+    : `Drag and drop one or more PDF files up to 50 MB into the ${dropdownTitle} workspace. pdfjs-dist and pdf-lib parse the document tree strictly inside your local browser tab.`;
+
+  const step3Title = isConversionOutput
+    ? `Export Converted File from ${dropdownTitle}`
+    : isImageUtility
+    ? `Download EXIF-Sanitized Output from ${dropdownTitle}`
+    : `Export Sanitized PDF from ${dropdownTitle}`;
+
+  const step3Desc = isConversionOutput
+    ? `Compile your extracted output locally in WebAssembly / HTML5 Canvas and download the converted file immediately with zero cloud retention.`
+    : isImageUtility
+    ? `Render the final canvas buffer with hidden camera EXIF and GPS coordinates stripped, then download your court-ready image or PDF package.`
+    : `Rebuild the PDF locally via pdf-lib with Document Info and XMP metadata streams sanitized, then save the finished file directly to your device.`;
+
   return {
     route,
     category,
@@ -77,9 +114,8 @@ function makeSeoEntry(
     howItWorks: [
       {
         step: 'Step 01',
-        title: 'Load File Locally (Zero Upload)',
-        description:
-          'Drag and drop your file up to 50MB directly into browser memory. Nothing is transmitted to any remote server.',
+        title: step1Title,
+        description: step1Desc,
       },
       {
         step: 'Step 02',
@@ -88,9 +124,8 @@ function makeSeoEntry(
       },
       {
         step: 'Step 03',
-        title: 'Process & Download Immediately',
-        description:
-          'Execute the transformation in WebAssembly / HTML5 Canvas and download your output file with stripped metadata.',
+        title: step3Title,
+        description: step3Desc,
       },
     ],
     faqs: [
@@ -99,9 +134,18 @@ function makeSeoEntry(
         answer: faq1A,
       },
       {
-        question: `Are my files uploaded to a server when using ${dropdownTitle}?`,
-        answer:
-          'No. Every operation runs 100% inside your web browser using WebAssembly and HTML5 Canvas, ensuring strict client confidentiality and zero server retention.',
+        question: `How does ${dropdownTitle} (${route}) process files without uploading them to a cloud server?`,
+        answer: `${dropdownTitle} executes inside your browser tab's sandboxed WebAssembly and HTML5 Canvas runtime using pdf-lib and pdfjs-dist. Your source bytes are read into a local ArrayBuffer and never transmitted over the network.`,
+      },
+      {
+        question: `What is the maximum file size and page capacity supported by ${dropdownTitle}?`,
+        answer: `${dropdownTitle} supports individual files and multi-file batches up to 50 MB per browser session. This 50 MB threshold ensures fast, crash-free local RAM execution across standard Windows, macOS, and Linux workstations.`,
+      },
+      {
+        question: `Does ${dropdownTitle} strip hidden metadata or preserve court e-filing compatibility?`,
+        answer: isImageUtility
+          ? `Yes. When rendering output via HTML5 Canvas, ${dropdownTitle} strips embedded camera EXIF tags, device serial numbers, and GPS coordinates so evidence exhibits remain clean before court e-filing.`
+          : `Yes. ${dropdownTitle} produces standard-compliant output and purges hidden Document Info (/Author, /Creator, /Producer) and XMP metadata streams on PDF exports so internal revision history is not leaked in court filings.`,
       },
     ],
   };
