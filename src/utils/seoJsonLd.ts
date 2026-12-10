@@ -253,8 +253,14 @@ export function buildAsymmetricJsonLdGraph(
     width: 1200,
     height: 630,
     caption: options.articleImageAlt || `${options.h1} — technical workflow diagram`,
+    license: 'https://www.legalbates.com/terms',
+    acquireLicensePage: 'https://www.legalbates.com/contact',
+    creditText: 'LegalBates (LegalPDFTools)',
+    copyrightNotice: '© 2026 LegalBates (LegalPDFTools). All rights reserved.',
     creator: {
+      '@type': 'Organization',
       '@id': 'https://www.legalbates.com/#organization',
+      name: 'LegalBates',
     },
   });
 
@@ -275,8 +281,8 @@ export function buildAsymmetricJsonLdGraph(
       image: {
         '@id': `${canonicalUrl}#primaryimage`,
       },
-      datePublished: '2026-12-07',
-      dateModified: '2026-12-10',
+      datePublished: '2026-12-07T00:00:00+00:00',
+      dateModified: '2026-12-10T00:00:00+00:00',
       author: {
         '@id': 'https://www.legalbates.com/#lead-engineer',
       },

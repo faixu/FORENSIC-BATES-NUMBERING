@@ -609,7 +609,17 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% route parity in ll
       !graph.some((n) => n['@type'] === 'Product'),
       `Expected no e-commerce Product schema on ${keyRoute}`
     );
-    assert.ok(graph.some((n) => n['@type'] === 'ImageObject'), `Expected ImageObject schema on ${keyRoute}`);
+    assert.ok(
+      graph.some(
+        (n) =>
+          n['@type'] === 'ImageObject' &&
+          typeof n['license'] === 'string' &&
+          typeof n['acquireLicensePage'] === 'string' &&
+          typeof n['creditText'] === 'string' &&
+          typeof n['copyrightNotice'] === 'string'
+      ),
+      `Expected ImageObject schema with license, acquireLicensePage, creditText, and copyrightNotice on ${keyRoute}`
+    );
     assert.ok(graph.some((n) => n['@type'] === 'Person'), `Expected Person author schema on ${keyRoute}`);
     assert.ok(
       graph.some((n) => n['@type'] === 'HowTo') && graph.some((n) => n['@type'] === 'FAQPage'),
