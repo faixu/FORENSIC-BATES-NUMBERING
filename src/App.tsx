@@ -28,7 +28,6 @@ import {
   Scale,
   ScanSearch,
   Scissors,
-  Search,
   Settings,
   ShieldAlert,
   Sparkles,
@@ -82,16 +81,8 @@ import {
   type SpecializedToolRoute,
 } from './components/CourtFilingToolWorkspace';
 import { EvidencePhotoPrepWorkspace } from './components/EvidencePhotoPrepWorkspace';
-import { PdfImageToolsWorkspace } from './components/PdfImageToolsWorkspace';
 import {
-  filterMegaMenuCategories,
-  MEGA_MENU_CATEGORIES,
-  PDF_IMAGE_TOOL_ROUTES,
-  PDF_IMAGE_TOOLS_SEO_REGISTRY,
-  type MegaMenuCategoryTitle,
-  type PdfImageToolRoute,
-} from './utils/pdfImageUtilities';
-import {
+  ALL_PUBLISHED_SITEMAP_ROUTES,
   getGuideArticleByRoute,
   getRouteSeoPageDefinition,
 } from './data/seoRoutesRegistry';
@@ -101,12 +92,6 @@ import {
   ServiceRouteSeoSection,
 } from './components/ServiceSeoAndGuidesHub';
 import { ToolBreadcrumbs } from './components/InternalLinkingSection';
-import {
-  IMAGE_TOOL_ROUTES,
-  isImageToolRoute,
-  type ImageToolRoute,
-} from './data/imageToolsRegistry';
-import { ImageToolsWorkspaceRouter } from './components/image-tools/ImageToolsWorkspaceRouter';
 import { SEOHead } from './components/SEOHead';
 import { HtmlSitemapPage } from './components/HtmlSitemapPage';
 import { ZeroUploadProofBadge } from './components/ZeroUploadProofBadge';
@@ -171,7 +156,6 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlsRef = useRef<string[]>([]);
   const toolsDropdownRef = useRef<HTMLDivElement | null>(null);
-  const pdfImageDropdownRef = useRef<HTMLDivElement | null>(null);
 
   const [toolMode, setToolMode] = useState<WorkspaceToolMode>('bates');
   const [enableBatesNumbering, setEnableBatesNumbering] = useState<boolean>(true);
@@ -180,17 +164,13 @@ export default function App() {
   const [batesConfig, setBatesConfig] = useState<BatesConfig>(INITIAL_SCREENSHOT_BATES_CONFIG);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
-  const [pdfImageMenuOpen, setPdfImageMenuOpen] = useState<boolean>(false);
-  const [megaMenuSearchQuery, setMegaMenuSearchQuery] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [mobileToolsAccordionOpen, setMobileToolsAccordionOpen] = useState<boolean>(true);
-  const [mobilePdfImageAccordionOpen, setMobilePdfImageAccordionOpen] = useState<boolean>(false);
-  const [mobileExpandedCategory, setMobileExpandedCategory] =
-    useState<MegaMenuCategoryTitle | 'ALL'>('ALL');
   const [infoModal, setInfoModal] = useState<'privacy' | 'terms' | 'about' | 'contact' | null>(null);
   const [currentRoutePath, setCurrentRoutePath] = useState<string>(() => {
     if (typeof window === 'undefined') return '/';
-    return window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+    const clean = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+    return ALL_PUBLISHED_SITEMAP_ROUTES.includes(clean) ? clean : '/';
   });
   const activeGuideArticle = getGuideArticleByRoute(currentRoutePath);
   const isBatesBestPracticesRoute =
@@ -207,14 +187,6 @@ export default function App() {
     currentRoutePath === '/normalize-pdf-margins'
       ? (currentRoutePath as SpecializedToolRoute)
       : null;
-  const pdfImageToolRoute: PdfImageToolRoute | null = PDF_IMAGE_TOOL_ROUTES.includes(
-    currentRoutePath as PdfImageToolRoute
-  )
-    ? (currentRoutePath as PdfImageToolRoute)
-    : null;
-  const imageToolRoute: ImageToolRoute | null = isImageToolRoute(currentRoutePath)
-    ? (currentRoutePath as ImageToolRoute)
-    : null;
   const comparisonRoute: ComparisonRoute | null = isComparisonRoute(currentRoutePath)
     ? currentRoutePath
     : null;
@@ -546,12 +518,11 @@ export default function App() {
     [hydrateActiveDocument, navigateToPath]
   );
 
-  // Escape-key closing and click-outside dismissal for Unified Tools & PDF/Image Tools Dropdowns
+  // Escape-key closing and click-outside dismissal for Legal Tools Dropdown
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setToolsMenuOpen(false);
-        setPdfImageMenuOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -561,12 +532,6 @@ export default function App() {
         !toolsDropdownRef.current.contains(e.target as Node)
       ) {
         setToolsMenuOpen(false);
-      }
-      if (
-        pdfImageDropdownRef.current &&
-        !pdfImageDropdownRef.current.contains(e.target as Node)
-      ) {
-        setPdfImageMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -579,7 +544,8 @@ export default function App() {
 
   useEffect(() => {
     const rawInitialPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-    const path = rawInitialPath === '/index.html' || !rawInitialPath ? '/' : rawInitialPath;
+    const candidatePath = rawInitialPath === '/index.html' || !rawInitialPath ? '/' : rawInitialPath;
+    const path = ALL_PUBLISHED_SITEMAP_ROUTES.includes(candidatePath) ? candidatePath : '/';
     if (window.location.pathname !== path && window.history?.replaceState) {
       window.history.replaceState({}, '', path + window.location.hash);
     }
@@ -605,7 +571,11 @@ export default function App() {
     handleLoadSamplePdf(initialRedactionCategory);
 
     const handlePopState = () => {
-      const nextPath = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+      const rawNext = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+      const nextPath = ALL_PUBLISHED_SITEMAP_ROUTES.includes(rawNext) ? rawNext : '/';
+      if (nextPath !== rawNext && window.history?.replaceState) {
+        window.history.replaceState({}, '', nextPath);
+      }
       applyRouteSeoMetadata(nextPath);
       applyRouteWorkspaceConfig(nextPath, INITIAL_SCREENSHOT_BATES_CONFIG);
     };
@@ -1013,7 +983,6 @@ export default function App() {
     <div
       className="min-h-screen flex flex-col bg-[#F9F9F8] text-[#0F172A]"
       onDragOver={(e) => {
-        if (imageToolRoute) return;
         e.preventDefault();
         setIsDragOver(true);
       }}
@@ -1023,7 +992,6 @@ export default function App() {
         }
       }}
       onDrop={(e) => {
-        if (imageToolRoute) return;
         e.preventDefault();
         setIsDragOver(false);
         handleFilesSelected(e.dataTransfer.files);
@@ -1046,7 +1014,7 @@ export default function App() {
       {/* Top Navigation Bar — Nordic Editorial Design System */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-100">
         <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
-          {/* Left Brand: Blue Scales Icon + LegalPDFTools */}
+          {/* Left Brand: Blue Scales Icon + LegalBates */}
           <a
             href="/"
             onClick={(e) => {
@@ -1063,12 +1031,12 @@ export default function App() {
               <Scale className="w-4 h-4 stroke-[2.2]" />
             </span>
             <span>
-              <span className="text-[#0F172A]">LegalPDF</span>
-              <span className="text-[#2563EB]">Tools</span>
+              <span className="text-[#0F172A]">Legal</span>
+              <span className="text-[#2563EB]">Bates</span>
             </span>
           </a>
 
-          {/* Center Navigation: Legal Tools ▾, PDF Tools ▾, Image Tools ▾, and Guides */}
+          {/* Center Navigation: Legal Tools ▾ and Guides */}
           <nav
             aria-label="Primary Navigation"
             className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-[#0F172A]"
@@ -1078,7 +1046,6 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setToolsMenuOpen((v) => !v);
-                  setPdfImageMenuOpen(false);
                 }}
                 aria-expanded={toolsMenuOpen}
                 aria-controls="unified-tools-dropdown"
@@ -1522,134 +1489,12 @@ export default function App() {
               )}
             </div>
 
-            {/* Second Top-Level Header Dropdown: Categorized PDF Tools ▾ Mega-Dropdown */}
-            <div ref={pdfImageDropdownRef} className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setPdfImageMenuOpen((v) => !v);
-                  setToolsMenuOpen(false);
-                }}
-                aria-expanded={pdfImageMenuOpen}
-                aria-controls="pdf-image-tools-dropdown"
-                className="inline-flex items-center gap-1 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md transition-colors whitespace-nowrap shrink-0 py-1 px-1.5"
-              >
-                <span>PDF Tools</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-slate-500 transition-transform ${
-                    pdfImageMenuOpen ? 'rotate-180 text-[#2563EB]' : ''
-                  }`}
-                />
-              </button>
-
-              {pdfImageMenuOpen && (
-                <div
-                  id="pdf-image-tools-dropdown"
-                  role="menu"
-                  aria-label="PDF Tools Mega-Menu"
-                  className="fixed left-1/2 -translate-x-1/2 top-[62px] w-[920px] max-w-[95vw] max-h-[82vh] overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 p-5 bg-white rounded-xl border border-slate-200 shadow-xl z-50"
-                >
-                  {/* Top Quick-Filter Search Bar */}
-                  <div className="col-span-1 sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                    <div className="relative flex-1 min-w-[240px]">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="search"
-                        value={megaMenuSearchQuery}
-                        onChange={(e) => setMegaMenuSearchQuery(e.target.value)}
-                        placeholder="Filter 30+ PDF tools (e.g., Merge, Compress, OCR, Word, Sign, Compare)..."
-                        aria-label="Filter 30+ PDF tools"
-                        data-testid="mega-menu-search-input"
-                        className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:bg-white"
-                      />
-                    </div>
-                    <span className="text-[11px] font-semibold text-slate-500">
-                      100% Client-Side Browser Engine • Zero Server Uploads
-                    </span>
-                  </div>
-
-                  {/* 6 Categorized Groups */}
-                  {filterMegaMenuCategories(megaMenuSearchQuery).map((group) => (
-                    <div key={group.category} className="space-y-1">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5 px-2.5">
-                        {group.category}
-                      </div>
-                      {group.items.map((item) => {
-                        const isActive = currentRoutePath === item.route;
-                        return (
-                          <a
-                            key={item.route}
-                            href={item.route}
-                            role="menuitem"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setPdfImageMenuOpen(false);
-                              setMegaMenuSearchQuery('');
-                              navigateToPath(item.route);
-                              if (item.route === '/redact-pdf') {
-                                setToolMode('redact');
-                                setEnableRedactionMode(true);
-                              }
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
-                            className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                              isActive
-                                ? 'bg-blue-50/80 text-[#2563EB] ring-1 ring-[#2563EB]/25'
-                                : 'text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#2563EB]'
-                            }`}
-                          >
-                            <span className="w-6 h-6 rounded-md bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                              <FileText className="w-3.5 h-3.5" />
-                            </span>
-                            <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                            {isActive && (
-                              <span
-                                aria-label="Active tool"
-                                className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                              />
-                            )}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  ))}
-
-                  {filterMegaMenuCategories(megaMenuSearchQuery).length === 0 && (
-                    <div className="col-span-1 sm:col-span-2 lg:col-span-3 py-6 text-center text-xs text-slate-500">
-                      No PDF or Image tools matched &ldquo;{megaMenuSearchQuery}&rdquo;.
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* 3. Image Tools (/evidence-photo-prep) */}
-            <a
-              href="/evidence-photo-prep"
-              onClick={(e) => {
-                e.preventDefault();
-                setToolsMenuOpen(false);
-                setPdfImageMenuOpen(false);
-                navigateToPath('/evidence-photo-prep');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              aria-current={isEvidencePhotoPrepRoute ? 'page' : undefined}
-              className={`transition-colors whitespace-nowrap shrink-0 py-1 ${
-                isEvidencePhotoPrepRoute
-                  ? 'text-[#2563EB] font-semibold underline decoration-[#2563EB] decoration-2 underline-offset-8'
-                  : 'text-[#0F172A] hover:text-blue-600'
-              }`}
-            >
-              Image Tools
-            </a>
-
-            {/* 4. Guides Topical Hub (/guides) */}
+            {/* Guides Topical Hub (/guides) */}
             <a
               href="/guides"
               onClick={(e) => {
                 e.preventDefault();
                 setToolsMenuOpen(false);
-                setPdfImageMenuOpen(false);
                 navigateToPath('/guides');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -1999,95 +1844,6 @@ export default function App() {
               )}
             </div>
 
-            {/* Mobile Collapsible Section: PDF Tools */}
-            <div className="pt-2 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => setMobilePdfImageAccordionOpen((v) => !v)}
-                aria-expanded={mobilePdfImageAccordionOpen}
-                aria-controls="mobile-pdf-image-accordion-list"
-                className="w-full flex items-center justify-between px-2 py-2 text-sm font-bold text-[#0F172A] rounded-lg hover:bg-[#F8FAFC]"
-              >
-                <span>PDF Tools</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-slate-500 transition-transform ${
-                    mobilePdfImageAccordionOpen ? 'rotate-180 text-[#2563EB]' : ''
-                  }`}
-                />
-              </button>
-
-              {mobilePdfImageAccordionOpen && (
-                <div
-                  id="mobile-pdf-image-accordion-list"
-                  className="mt-2 space-y-3 pl-1"
-                >
-                  <div className="px-2">
-                    <input
-                      type="search"
-                      value={megaMenuSearchQuery}
-                      onChange={(e) => setMegaMenuSearchQuery(e.target.value)}
-                      placeholder="Filter 30+ PDF tools..."
-                      aria-label="Filter PDF tools on mobile"
-                      className="w-full px-3 py-2 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs text-[#0F172A]"
-                    />
-                  </div>
-
-                  {filterMegaMenuCategories(megaMenuSearchQuery).map((group) => {
-                    const isCatOpen =
-                      mobileExpandedCategory === 'ALL' ||
-                      mobileExpandedCategory === group.category ||
-                      Boolean(megaMenuSearchQuery.trim());
-                    return (
-                      <div key={group.category} className="space-y-1">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setMobileExpandedCategory((prev) =>
-                              prev === group.category ? 'ALL' : group.category
-                            )
-                          }
-                          className="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-[#0F172A]"
-                        >
-                          <span>{group.category}</span>
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 transition-transform ${
-                              isCatOpen ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-                        {isCatOpen && (
-                          <div className="space-y-0.5">
-                            {group.items.map((item) => (
-                              <a
-                                key={item.route}
-                                href={item.route}
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  setMobileMenuOpen(false);
-                                  setMegaMenuSearchQuery('');
-                                  navigateToPath(item.route);
-                                  if (item.route === '/redact-pdf') {
-                                    setToolMode('redact');
-                                    setEnableRedactionMode(true);
-                                  }
-                                }}
-                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[#F8FAFC] text-xs font-semibold text-[#0F172A] hover:text-[#2563EB]"
-                              >
-                                <span className="w-6 h-6 rounded-md bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                                  <FileText className="w-3.5 h-3.5" />
-                                </span>
-                                <span className="truncate">{item.label}</span>
-                              </a>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-700 px-2">
               <a
                 href="/guides"
@@ -2293,43 +2049,6 @@ export default function App() {
                 />
               </>
             )}
-          </>
-        ) : imageToolRoute ? (
-          <>
-            <ImageToolsWorkspaceRouter
-              route={imageToolRoute}
-              onNavigateToRoute={navigateToPath}
-            />
-            <div className="mt-6">
-              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
-            </div>
-            <ServiceRouteSeoSection
-              route={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-            <RelatedLegalWorkflowsHub
-              currentRoute={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-          </>
-        ) : pdfImageToolRoute ? (
-          <>
-            <PdfImageToolsWorkspace
-              route={pdfImageToolRoute}
-              onAppendAuditLog={appendAuditLog}
-              onNavigateToRoute={navigateToPath}
-            />
-            <div className="mt-6">
-              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
-            </div>
-            <ServiceRouteSeoSection
-              route={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-            <RelatedLegalWorkflowsHub
-              currentRoute={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
           </>
         ) : (
           <>
@@ -3108,19 +2827,19 @@ export default function App() {
 
                     <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5 text-xs text-slate-600 leading-relaxed">
                       <span className="font-semibold text-[#0F172A]">Raster Redaction Note: </span>
-                      Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our{' '}
+                      Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable by design. Always verify exported files before filing using our{' '}
                       <a
-                        href="/ocr-pdf"
+                        href="/guides/how-to-check-if-pdf-is-properly-redacted"
                         onClick={(e) => {
                           e.preventDefault();
-                          navigateToPath('/ocr-pdf');
+                          navigateToPath('/guides/how-to-check-if-pdf-is-properly-redacted');
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
                         className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
                       >
-                        OCR PDF tool
+                        4-Step Redaction Verification Checklist
                       </a>
-                      . Always verify redacted files before filing.
+                      .
                     </div>
 
                     {/* Staged Redaction Matches List */}
@@ -3366,7 +3085,7 @@ export default function App() {
               <h3 className="text-lg font-bold text-slate-900">
                 {infoModal === 'privacy' && 'Privacy Policy & Zero-Upload Security Guarantee'}
                 {infoModal === 'terms' && 'Terms of Use & Practitioner Verification Standards'}
-                {infoModal === 'about' && 'About LegalPDFTools / LegalBates'}
+                {infoModal === 'about' && 'About LegalBates'}
                 {infoModal === 'contact' && 'Contact LegalBates Support & Engineering'}
               </h3>
               <button
@@ -3408,7 +3127,7 @@ export default function App() {
               )}
               {infoModal === 'about' && (
                 <p>
-                  LegalPDFTools (LegalBates) is an attorney-grade browser-native PDF utility built for court exhibits, discovery productions, HIPAA Safe Harbor de-identification, and permanent 300-DPI flattened redaction with open-source transparency at{' '}
+                  LegalBates is an attorney-grade, browser-native legal PDF utility built exclusively for e-discovery, court exhibits, Bates numbering, HIPAA Safe Harbor de-identification, and permanent 300-DPI flattened redaction with open-source transparency at{' '}
                   <a
                     href="https://github.com/faixu/legal-pdf-tools"
                     target="_blank"
@@ -3479,10 +3198,10 @@ export default function App() {
       <footer className="border-t border-[#E2E8F0] bg-white pt-10 pb-8 px-6">
         <div className="max-w-[1380px] mx-auto text-xs text-slate-600">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-8">
-            {/* Column 1: Core PDF Tools */}
+            {/* Column 1: Core Legal Tools */}
             <div>
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#0F172A] mb-3">
-                Core PDF Tools
+                Core Legal Tools
               </h2>
               <ul className="space-y-2">
                 {[
@@ -3490,7 +3209,6 @@ export default function App() {
                   { label: 'Bates Stamp PDF Online', route: '/bates-stamp-pdf' },
                   { label: 'Redact PDF Free Online (Permanent Burn-In)', route: '/redact-pdf' },
                   { label: 'Redact Text in PDF Permanently (SSNs & PII)', route: '/redact-text-in-pdf' },
-                  { label: 'OCR PDF (Restore Searchable Text After Redaction)', route: '/ocr-pdf' },
                   { label: 'Strip PDF Metadata & XMP Data', route: '/strip-pdf-metadata' },
                   { label: 'PDF Metadata & XMP Sanitizer', route: '/sanitize-pdf-metadata' },
                   { label: 'Redact medical records in PDF', route: '/tools/redact-medical-records-pdf' },
@@ -3597,55 +3315,12 @@ export default function App() {
             </div>
           </div>
 
-          {/* Quiet Secondary PDF Utilities Strip */}
-          <div className="pt-5 pb-5 border-t border-[#E2E8F0] text-[11px] text-[#64748B] leading-relaxed">
-            <span className="font-semibold uppercase tracking-wider text-[#0F172A] mr-2">
-              Additional PDF Utilities:
-            </span>
-            {[
-              { label: 'Redact SSN & PII', route: '/redact-ssn-pii' },
-              { label: 'Financial Redaction', route: '/financial-redaction' },
-              { label: 'HIPAA Medical Records', route: '/hipaa-medical-records' },
-              { label: 'LegalBates vs. Xodo PDF', route: '/compare/legalbates-vs-xodo-pdf-redaction' },
-              ...PDF_IMAGE_TOOL_ROUTES.filter(
-                (r) => r !== '/image-resizer' && r !== '/png-to-jpg'
-              ).map((r) => ({
-                label: PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle,
-                route: r,
-              })),
-            ]
-              .filter(
-                (item, index, list) =>
-                  list.findIndex((candidate) => candidate.route === item.route) === index
-              )
-              .map((item, idx, arr) => (
-              <React.Fragment key={item.route}>
-                <a
-                  href={item.route}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateToPath(item.route);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="hover:text-[#2563EB] transition-colors"
-                >
-                  {item.label}
-                </a>
-                {idx < arr.length - 1 && (
-                  <span className="mx-1.5 text-slate-300" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-              </React.Fragment>
-            ))}
-          </div>
-
           {/* Bottom Brand & Company Bar */}
           <div className="pt-6 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="text-[#475569]">
               <span className="font-semibold text-[#0F172A]">LegalBates</span>
               <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
-              <span>Core PDF tools run locally in your browser (pdfjs-dist + pdf-lib)</span>
+              <span>Client-side legal e-discovery &amp; court-filing tools (pdfjs-dist + pdf-lib)</span>
             </div>
             <div className="flex flex-wrap items-center gap-5">
               <a

@@ -43,10 +43,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Legal PDF Tools: Bates Stamping and Permanent Redaction',
+          name: 'LegalBates: Bates Stamping, Permanent Redaction & Legal Filing Tools',
           short_name: 'LegalBates',
           description:
-            'Stamp Bates numbers, permanently redact sensitive PDF content, and sanitize metadata in your browser with zero server retention.',
+            'Stamp Bates numbers, permanently redact sensitive legal PDFs, assemble court exhibits, and sanitize metadata locally in your browser with zero server retention.',
           theme_color: '#1D4ED8',
           background_color: '#F9F9F8',
           display: 'standalone',
@@ -82,9 +82,9 @@ export default defineConfig(() => {
           navigateFallback: 'index.html',
           navigateFallbackAllowlist: [
             /^\/$/,
-            /^\/(bates-stamp-pdf|bates-numbering|redact-pdf|redact-text-in-pdf|strip-pdf-metadata|exhibit-sticker-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|bates-stamp-court-exhibits|redact-ssn-pii-pdf|hipaa-compliant-pdf-redaction|remove-pdf-metadata-before-filing|merge-pdf|split-pdf|remove-pdf-pages|extract-pdf-pages|organize-pdf|scan-to-pdf|compress-pdf|repair-pdf|ocr-pdf|jpg-to-pdf|word-to-pdf|powerpoint-to-pdf|excel-to-pdf|html-to-pdf|pdf-to-jpg|pdf-to-word|pdf-to-powerpoint|pdf-to-excel|pdf-to-pdfa|pdf-to-markdown|rotate-pdf|add-page-numbers-pdf|watermark-pdf|crop-pdf|edit-pdf|pdf-forms|sign-pdf|unlock-pdf|protect-pdf|compare-pdf|translate-pdf|resize-pdf|image-resizer|png-to-jpg|images-to-pdf|compress-image|upscale-image|remove-background|meme-generator|photo-editor|resize-image|crop-image|rotate-image|convert-to-jpg|convert-from-jpg|html-to-image|watermark-image|blur-face|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact|sitemap)\/?$/i,
+            /^\/(bates-stamp-pdf|bates-numbering|redact-pdf|redact-text-in-pdf|strip-pdf-metadata|exhibit-sticker-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|bates-stamp-court-exhibits|redact-ssn-pii-pdf|hipaa-compliant-pdf-redaction|remove-pdf-metadata-before-filing|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact|sitemap)\/?$/i,
             /^\/compare\/(legalbates-vs-smallpdf-sejda|adobe-acrobat-bates-stamping-alternative|legalbates-vs-xodo-pdf-redaction)\/?$/i,
-            /^\/guides\/(bates-numbering-best-practices|bates-number-examples|bates-numbering-machine-history|adobe-acrobat-redaction-bates-alternative|how-to-check-if-pdf-is-properly-redacted|how-to-add-bates-numbers-to-pdf|bates-numbering-without-adobe-acrobat|why-black-boxes-fail-pdf-redaction|client-side-bates-stamping-vs-cloud-ediscovery|how-to-bates-stamp-a-pdf-for-court-exhibits|how-to-permanently-redact-ssns-and-phi-in-a-pdf|pdf-metadata-removal-before-discovery-production|how-client-side-redaction-works)\/?$/i,
+            /^\/guides\/(bates-numbering-best-practices|bates-number-examples|bates-numbering-machine-history|adobe-acrobat-redaction-bates-alternative|how-to-check-if-pdf-is-properly-redacted|how-to-add-bates-numbers-to-pdf|bates-numbering-without-adobe-acrobat|why-black-boxes-fail-pdf-redaction|client-side-bates-stamping-vs-cloud-ediscovery|how-to-bates-stamp-a-pdf-for-court-exhibits|how-to-permanently-redact-ssns-and-phi-in-a-pdf|pdf-metadata-removal-before-discovery-production|how-client-side-redaction-works|malformed-pdf-structure)\/?$/i,
             /^\/tools\/redact-medical-records-pdf\/?$/i,
           ],
           navigateFallbackDenylist: [
@@ -215,7 +215,6 @@ export default defineConfig(() => {
               route === '/bates-stamp-pdf' ||
               route === '/redact-pdf' ||
               route === '/redact-text-in-pdf' ||
-              route === '/ocr-pdf' ||
               route === '/strip-pdf-metadata' ||
               route === '/exhibit-sticker-pdf'
             ) {
@@ -230,7 +229,6 @@ export default defineConfig(() => {
               route === '/bates-stamp-pdf' ||
               route === '/redact-pdf' ||
               route === '/redact-text-in-pdf' ||
-              route === '/ocr-pdf' ||
               route === '/strip-pdf-metadata' ||
               route === '/exhibit-sticker-pdf' ||
               route === '/sanitize-pdf-metadata' ||

@@ -1,6 +1,6 @@
-# Free Online PDF Redactor & Bates Stamping Tool — LegalBates (LegalPDFTools)
+# Free Online PDF Redactor & Bates Stamping Tool — LegalBates
 
-> Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser—files never leave your device.
+> Core legal PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser—files never leave your device.
 
 LegalBates (`https://www.legalbates.com/`) is a client-side legal PDF processing platform built for paralegals, litigators, and privacy-conscious legal teams for sequential Bates numbering, 300-DPI raster-flattened permanent redaction, automated SSN/PII/HIPAA Safe Harbor pattern detection, and Document Info / XMP metadata sanitization.
 
@@ -18,7 +18,7 @@ LegalBates (`https://www.legalbates.com/`) is a client-side legal PDF processing
      - **SSN & PII**: US Social Security Numbers, 12-digit Aadhaar IDs, email addresses, and phone numbers.
      - **Financial PII**: Bank account numbers, 9-digit ABA routing numbers, SWIFT/BIC codes, IBAN strings, and payment card digits.
      - **HIPAA Safe Harbor 18 PHI Identifiers**: Medical Record Numbers (MRNs), patient name headers, dates of birth/admission, health plan beneficiary IDs, and contact details.
-   - High-DPI raster page flattening that permanently destroys underlying text layers so redacted text cannot be copy-pasted or extracted. Because pages are flattened into high-DPI images, redacted PDFs become non-searchable—re-run OCR via `/ocr-pdf` if selectable text is needed afterward. Always verify redacted files before filing.
+   - High-DPI raster page flattening that permanently destroys underlying text layers so redacted text cannot be copy-pasted or extracted. Because pages are flattened into high-DPI images, redacted PDFs intentionally become non-searchable. Always verify redacted files before filing via our [4-step verification checklist](https://www.legalbates.com/guides/how-to-check-if-pdf-is-properly-redacted).
 
 3. **Metadata & XMP Sanitization** (`/sanitize-pdf-metadata` & `/strip-pdf-metadata`)
    - Purges the PDF Document Info dictionary (`Title`, `Author`, `Subject`, `Keywords`, `Creator`, `Producer`, `CreationDate`, `ModDate`).
@@ -40,7 +40,7 @@ LegalBates (`https://www.legalbates.com/`) is a client-side legal PDF processing
 
 ## Company, Legal & Contact Information
 
-- **Organization**: LegalBates (LegalPDFTools)
+- **Organization**: LegalBates
 - **Website**: [https://www.legalbates.com/](https://www.legalbates.com/)
 - **Email**: [contact@legalbates.com](mailto:contact@legalbates.com)
 - **Telephone**: +91 6006580370

@@ -4,20 +4,10 @@
  */
 
 import {
-  PDF_IMAGE_TOOL_ROUTES,
-  PDF_IMAGE_TOOLS_SEO_REGISTRY,
-  type PdfImageToolRoute,
-} from '../utils/pdfImageUtilities';
-import {
   buildBreadcrumbJsonLdForRoute,
   getBreadcrumbsForRoute,
   getContextualRelatedToolsForRoute,
 } from './toolsRegistry';
-import {
-  getImageToolDefinition,
-  IMAGE_TOOL_ROUTES,
-  IMAGE_TOOLS_DEFINITIONS,
-} from './imageToolsRegistry';
 import {
   COMPARISON_PAGES,
   COMPARISON_ROUTES,
@@ -455,13 +445,13 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
         heading: 'How to Permanently Redact a PDF So Text Cannot Be Copied',
         paragraphs: [
           'To help teams comply with redaction requirements under FRCP Rule 5.2, GDPR, and HIPAA, burn opaque black boxes directly into a high-resolution rasterized page image, discard the vector text stream, and purge hidden XMP metadata before exporting—and always verify redacted files before filing:',
-          'Important Raster Trade-Off: Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf).',
+          'Important Raster Trade-Off: Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs intentionally become non-searchable—ensuring zero hidden text characters remain underneath redacted coordinates.',
         ],
         checklist: [
           'Step 1 — Load Your PDF Locally in /redact-pdf: Drop your court filing, financial ledger, or medical chart (up to 50MB) into browser memory with zero network uploads.',
           'Step 2 — Run Automated PII / HIPAA Scans & Manual Boxes: Stage automated regex matches for SSNs, bank accounts, and HIPAA 18 identifiers, then drag manual boxes over signatures, marginalia, or headers.',
           'Step 3 — Export with 300-DPI Raster Flattening & XMP Purge: LegalBates renders each redacted page onto an offscreen 300-DPI canvas, burns solid black pixels over every zone, removes the text layer, and strips Document Info and XMP XML metadata.',
-          'Step 4 — Run the 3-Point Verification Test (and Optional OCR): Open the exported PDF, test Ctrl+A copy-paste into Notepad, search (Ctrl+F) for the redacted SSN or name, and check File → Properties. If your court requires searchable text on the remaining unredacted content, re-run OCR via /ocr-pdf.',
+          'Step 4 — Run the 3-Point Verification Test: Open the exported PDF, test Ctrl+A copy-paste into Notepad, search (Ctrl+F) for the redacted SSN or name, and check File → Properties to confirm zero text or metadata leakage.',
         ],
         inlineLinks: [
           {
@@ -470,9 +460,9 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
             context: 'Auto-scan PII & HIPAA PHI and flatten pages at 300 DPI locally.',
           },
           {
-            label: 'OCR PDF Tool (Re-Add Searchable Text After Redaction)',
-            route: '/ocr-pdf',
-            context: 'Need selectable text after redaction? Re-run OCR on your flattened PDF locally.',
+            label: 'How to Verify a PDF Is Permanently Redacted',
+            route: '/guides/how-to-check-if-pdf-is-properly-redacted',
+            context: 'Follow the 4-step Ctrl+A/Ctrl+F, metadata, and annotation verification checklist.',
           },
           {
             label: 'Remove PDF Metadata & Hidden XMP Data',
@@ -945,7 +935,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
           'LegalBates reduces both text-layer leakage and cloud upload exposure by performing destructive raster-flattening inside your browser’s local JavaScript/WebAssembly memory sandbox so files never leave your device. Always verify redacted files before filing.',
           'Stage 1 — Local Rasterization via pdfjs-dist: When you export a redacted PDF, LegalBates decodes each redacted page locally using pdfjs-dist and paints it onto an offscreen HTML5 <canvas> element at high print resolution (200–300 DPI). This converts vector fonts, vector graphics, and embedded tables into a pure bitmap pixel grid.',
           'Stage 2 — Destructive Pixel-Buffer Masking: Each redaction rectangle (whether triggered by automated FRCP Rule 5.2 / HIPAA regex detection or manually drawn on the canvas) is filled with solid opaque #000000 pixels directly into the HTML5 Canvas 2D framebuffer, permanently overwriting the RGB values where sensitive characters used to exist.',
-          'Stage 3 — Clean PDF Reconstruction via pdf-lib & Metadata Purge: LegalBates encodes the flattened canvas image and builds a brand-new PDF page using pdf-lib. Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf). Finally, LegalBates clears the legacy /Info dictionary (/Author, /Creator, /Producer, /Title) and removes embedded /Metadata XMP XML streams.',
+          'Stage 3 — Clean PDF Reconstruction via pdf-lib & Metadata Purge: LegalBates encodes the flattened canvas image and builds a brand-new PDF page using pdf-lib. Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs intentionally become non-searchable—guaranteeing zero residual text recovery. Finally, LegalBates clears the legacy /Info dictionary (/Author, /Creator, /Producer, /Title) and removes embedded /Metadata XMP XML streams.',
         ],
         inlineLinks: [
           {
@@ -954,9 +944,9 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
             context: 'Raster-flattens Social Security Numbers and FRCP Rule 5.2 identifiers locally at 200–300 DPI.',
           },
           {
-            label: 'OCR PDF Tool (Restore Searchable Text After Redaction)',
-            route: '/ocr-pdf',
-            context: 'Need selectable text after redaction? Re-run OCR on your flattened PDF locally.',
+            label: 'How to Verify a PDF Is Permanently Redacted',
+            route: '/guides/how-to-check-if-pdf-is-properly-redacted',
+            context: 'Confirm zero hidden text, annotations, or metadata survive redaction before filing.',
           },
           {
             label: 'Redact Medical Records in PDF',
@@ -1459,7 +1449,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
       {
         heading: '4. How LegalBates Prevents Un-Redaction Leaks Structurally',
         paragraphs: [
-          'LegalBates is engineered so that reversible black-box overlays cannot be exported by accident. Running 100% locally in your browser via pdfjs-dist and pdf-lib, our redaction workspace renders each affected page onto an offscreen HTML5 Canvas at high print resolution, overwrites every pixel inside your redaction boxes with solid #000000 black, and assembles a completely fresh PDF document from those flattened bitmaps. Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf).',
+          'LegalBates is engineered so that reversible black-box overlays cannot be exported by accident. Running 100% locally in your browser via pdfjs-dist and pdf-lib, our redaction workspace renders each affected page onto an offscreen HTML5 Canvas at high print resolution, overwrites every pixel inside your redaction boxes with solid #000000 black, and assembles a completely fresh PDF document from those flattened bitmaps. Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs intentionally become non-searchable so zero hidden characters can be extracted.',
           'Because a brand-new PDF container is written from scratch by pdf-lib, legacy incremental save histories, hidden vector text streams, removable annotation boxes, and embedded Adobe XMP metadata packets are left behind—helping teams comply with redaction requirements under FRCP Rule 5.2, GDPR, and HIPAA, while always verifying redacted files before filing.',
         ],
         inlineLinks: [
@@ -1469,9 +1459,9 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
             context: 'Convert unsafe documents into permanent burn-in raster PDFs locally in your browser.',
           },
           {
-            label: 'Re-Run OCR After Redaction (/ocr-pdf)',
-            route: '/ocr-pdf',
-            context: 'Need selectable text after redaction? Restore searchability on unredacted areas locally.',
+            label: 'Bates Stamp Redacted Production (/bates-stamp-pdf)',
+            route: '/bates-stamp-pdf',
+            context: 'Apply sequential discovery Bates numbers after verifying your permanent redactions.',
           },
           {
             label: 'Black Out SSNs & Sensitive Text in /redact-text-in-pdf',
@@ -1495,9 +1485,9 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
           'No. LegalBates does not export removable black annotation boxes. It rasterizes redacted pages onto an HTML5 Canvas via pdfjs-dist, burns solid #000000 pixels permanently into the image buffer, and builds a clean new PDF via pdf-lib with no underlying text stream.',
       },
       {
-        question: 'Why does my redacted PDF become non-searchable, and how do I restore searchability?',
+        question: 'Why does a permanently redacted PDF become non-searchable?',
         answer:
-          'Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf).',
+          'Flattening redacted pages into high-DPI raster images is a deliberate security guarantee: removing the underlying vector text stream ensures zero hidden characters remain recoverable behind black boxes via Ctrl+F, copy-paste, or PDF parsers.',
       },
       {
         question: 'Does blurring or pixelating sensitive text in a PDF count as permanent redaction?',
@@ -1665,25 +1655,25 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
       'Diagnose why Adobe Acrobat, Chrome, and federal CM/ECF portals reject documents with a malformed PDF structure—from corrupted cross-reference (xref) tables and missing %%EOF markers to broken object streams—and learn how to fix a malformed PDF structure locally in your browser with zero server uploads.',
     readingTime: '9 min read',
     topCallout: {
-      eyebrow: '100% Local PDF Structural Recovery',
+      eyebrow: '100% Local PDF Structural Re-Serialization',
       description:
-        'Need to fix a malformed PDF structure right now? Rebuild corrupted xref byte-offset tables, missing %%EOF trailers, and broken object streams directly in your browser memory without uploading confidential files.',
-      ctaLabel: 'Repair Malformed PDF Locally',
-      ctaRoute: '/repair-pdf',
+        'Need to fix a malformed PDF structure before court e-filing? Re-serialize corrupted xref byte-offset tables, incremental trailer appendages, and broken XMP streams directly in your browser memory via LegalBates’s local metadata sanitizer without uploading confidential files.',
+      ctaLabel: 'Sanitize & Rebuild PDF Locally',
+      ctaRoute: '/sanitize-pdf-metadata',
       trustLine: 'Runs 100% client-side via pdf-lib & pdfjs-dist • Zero server uploads • Up to 50 MB',
     },
     primaryToolLink: {
-      anchorText: 'Repair Malformed PDF Locally (/repair-pdf)',
-      route: '/repair-pdf',
+      anchorText: 'Sanitize & Rebuild PDF Locally (/sanitize-pdf-metadata)',
+      route: '/sanitize-pdf-metadata',
     },
     secondaryLinks: [
       {
-        anchorText: 'Sanitize PDF Metadata & XMP (/sanitize-pdf-metadata)',
-        route: '/sanitize-pdf-metadata',
+        anchorText: 'Bates Stamp PDF Locally (/bates-stamp-pdf)',
+        route: '/bates-stamp-pdf',
       },
       {
-        anchorText: 'Convert to Archival PDF/A-1b (/pdf-to-pdfa)',
-        route: '/pdf-to-pdfa',
+        anchorText: 'Normalize PDF Margins for E-Filing (/normalize-pdf-margins)',
+        route: '/normalize-pdf-margins',
       },
     ],
     sections: [
@@ -1730,27 +1720,27 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
         },
       },
       {
-        heading: '2. Step-by-Step Client-Side Recovery Workflow Using /repair-pdf',
+        heading: '2. Step-by-Step Client-Side Recovery Workflow Using /sanitize-pdf-metadata',
         paragraphs: [
-          'Uploading a damaged court exhibit, medical chart, or financial closing binder to a random cloud "PDF repair" website exposes privileged client records to external servers. Because structural PDF recovery only requires scanning the file’s byte buffer and re-indexing its object tree, the entire repair workflow can execute 100% locally inside your browser tab.',
-          'Follow these four steps to fix a malformed PDF structure locally using LegalBates’s zero-upload Repair PDF engine:',
+          'Uploading a damaged court exhibit, medical chart, or financial closing binder to a random cloud "PDF repair" website exposes privileged client records to external servers. Because structural PDF re-serialization only requires parsing surviving page objects and re-indexing the object tree, the entire recovery workflow can execute 100% locally inside your browser tab.',
+          'Follow these four steps to fix a malformed PDF structure locally using LegalBates’s zero-upload client-side pdf-lib sanitizer and court-filing engine:',
         ],
         checklist: [
-          'Step 1 — Load the Damaged PDF Locally (/repair-pdf): Open the Repair PDF tool and drop your corrupted file into the browser workspace. The file is read into a local ArrayBuffer with zero bytes transmitted over the network.',
-          'Step 2 — Run Tolerant Object & Stream Discovery: LegalBates inspects the %PDF-1.x header, scans for surviving N 0 obj blocks and page streams via pdfjs-dist and pdf-lib permissive parsing, and logs whether the xref table or %%EOF trailer was missing.',
-          'Step 3 — Reconstruct the PDF Object Tree & xref Table: Click "Repair & Download PDF". LegalBates allocates a fresh PDFDocument catalog, copies or re-renders every recoverable page, recalculates exact byte offsets, and writes a compliant xref table and %%EOF marker.',
-          'Step 4 — Verify Page Count, Searchability & Metadata Cleanliness: Open the repaired output to confirm all pages render cleanly without warnings, then run PDF to PDF/A (/pdf-to-pdfa) or Sanitize PDF Metadata (/sanitize-pdf-metadata) before court e-filing.',
+          'Step 1 — Load the Damaged PDF Locally (/sanitize-pdf-metadata): Open the PDF Metadata Sanitizer and drop your file into the browser workspace. The file is read into a local ArrayBuffer with zero bytes transmitted over the network.',
+          'Step 2 — Parse Surviving Page Objects & Strip Broken Dictionaries: LegalBates inspects the %PDF-1.x header, strips malformed /PieceInfo dictionaries and broken XMP XML streams, and reads surviving page trees via permissive local parsing.',
+          'Step 3 — Re-Serialize a Clean Object Tree, xref Table & %%EOF Trailer: Export the sanitized PDF so pdf-lib allocates a clean single-trailer document with freshly calculated xref byte offsets and a valid terminating %%EOF marker.',
+          'Step 4 — Verify Page Count & Standardize Margins for E-Filing: Open the rebuilt output to confirm all pages render cleanly without warnings, then standardize page boxes via /normalize-pdf-margins or apply Bates numbers via /bates-stamp-pdf before court e-filing.',
         ],
         inlineLinks: [
           {
-            label: 'Launch Repair PDF Tool (/repair-pdf)',
-            route: '/repair-pdf',
-            context: 'Rebuild broken xref tables, missing %%EOF markers, and damaged PDF streams locally.',
+            label: 'Launch PDF Metadata Sanitizer (/sanitize-pdf-metadata)',
+            route: '/sanitize-pdf-metadata',
+            context: 'Re-serialize broken xref trailers, strip malformed /PieceInfo dictionaries, and clean XMP streams locally.',
           },
           {
-            label: 'Convert Repaired File to Archival PDF/A (/pdf-to-pdfa)',
-            route: '/pdf-to-pdfa',
-            context: 'Standardize repaired court exhibits into ISO-compliant PDF/A-1b for CM/ECF filing.',
+            label: 'Normalize PDF Margins for CM/ECF (/normalize-pdf-margins)',
+            route: '/normalize-pdf-margins',
+            context: 'Standardize recovered court exhibits onto uniform US Letter pages with safe Bates margins.',
           },
         ],
       },
@@ -1758,22 +1748,22 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
         heading: '3. How to Prevent Malformed PDF Rejections on Court E-Filing Portals',
         paragraphs: [
           'Federal CM/ECF, PACER, and state e-filing gateways run automated structural linters (such as JHOVE or qpdf pre-flight checks) that reject PDFs with orphan objects, multiple unmerged incremental trailers, or non-standard XMP packets—even if the file opens visually in Chrome.',
-          'To eliminate last-minute filing rejections, always pass scanned productions or multi-source exhibit packets through a clean client-side save pass (/repair-pdf or /sanitize-pdf-metadata) before applying final sequential Bates numbers.',
+          'To eliminate last-minute filing rejections, always pass scanned productions or multi-source exhibit packets through a clean client-side re-serialization pass (/sanitize-pdf-metadata or /normalize-pdf-margins) before applying final sequential Bates numbers.',
         ],
         checklist: [
           'Confirm the file begins with "%PDF-1." within the first 8 bytes and ends with "%%EOF" on the final line.',
-          'Flatten incremental revision appendages into a single clean cross-reference table via /repair-pdf.',
-          'Strip malformed third-party /PieceInfo dictionaries and broken XMP XML streams via /sanitize-pdf-metadata.',
+          'Flatten incremental revision appendages into a single clean cross-reference table via /sanitize-pdf-metadata.',
+          'Strip malformed third-party /PieceInfo dictionaries and broken XMP XML streams before CM/ECF upload.',
         ],
       },
     ],
     keyTakeaway:
-      'Most "Malformed PDF structure" errors stem from corrupted xref byte-offset tables or truncated %%EOF trailers rather than lost page content—and can be repaired 100% locally in your browser via /repair-pdf without uploading confidential documents.',
+      'Most "Malformed PDF structure" errors stem from corrupted xref byte-offset tables, incremental save trailers, or malformed XMP dictionaries rather than lost page content—and can be re-serialized 100% locally in your browser via /sanitize-pdf-metadata without uploading confidential documents.',
     faqs: [
       {
         question: 'Why does Adobe Acrobat say "The file is damaged and could not be repaired" when Chrome opens it?',
         answer:
-          'Adobe Acrobat enforces strict ISO 32000 cross-reference (xref) offset validation and rejects files with shifted byte offsets or malformed /PieceInfo dictionaries, whereas Chrome’s PDFium engine falls back to a linear object scan. Running the file through /repair-pdf rebuilds a strict xref table that satisfies Adobe Acrobat.',
+          'Adobe Acrobat enforces strict ISO 32000 cross-reference (xref) offset validation and rejects files with shifted byte offsets or malformed /PieceInfo dictionaries, whereas Chrome’s PDFium engine falls back to a linear object scan. Re-serializing the file locally via /sanitize-pdf-metadata writes a clean single-trailer xref table that satisfies Adobe Acrobat.',
       },
       {
         question: 'What does a "Malformed PDF structure" rejection mean on CM/ECF or state court e-filing portals?',
@@ -1788,7 +1778,7 @@ export const GUIDE_HUB_ARTICLES: GuideArticleDefinition[] = [
       {
         question: 'Can I fix a malformed PDF structure without uploading confidential legal or medical files to a server?',
         answer:
-          'Yes. LegalBates’s Repair PDF tool (/repair-pdf) parses surviving page objects and reconstructs a clean xref table and %%EOF trailer 100% locally inside your browser RAM using pdf-lib and pdfjs-dist with zero server uploads.',
+          'Yes. LegalBates’s local PDF Metadata Sanitizer (/sanitize-pdf-metadata) and court-filing tools parse surviving page objects and re-serialize a clean single-trailer xref table and %%EOF marker 100% locally inside your browser RAM using pdf-lib with zero server uploads.',
       },
     ],
   },
@@ -1814,8 +1804,8 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'permanent pdf redaction',
     ],
     introParagraphs: [
-      'Bates stamping adds sequential identifiers to every page of a legal PDF. LegalBates (LegalPDFTools) gives paralegals, litigators, and privacy-conscious legal teams a client-side browser workspace for Bates stamping, permanent 300-DPI PDF redaction, court exhibit merging, and hidden Document Info and XMP metadata removal.',
-      'Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser via pdf-lib, pdfjs-dist, and HTML5 Canvas—files never leave your device. Because redacted pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable; if you need selectable text afterward, re-run OCR using our OCR PDF tool (/ocr-pdf).',
+      'Bates stamping adds sequential identifiers to every page of a legal PDF. LegalBates gives paralegals, litigators, and privacy-conscious legal teams a client-side browser workspace for Bates stamping, permanent 300-DPI PDF redaction, court exhibit merging, and hidden Document Info and XMP metadata removal.',
+      'Core legal PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser via pdf-lib, pdfjs-dist, and HTML5 Canvas—files never leave your device. Because redacted pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs intentionally become non-searchable so hidden text cannot be copied or extracted.',
     ],
     primaryActionLabel: 'Stamp & Download PDF',
     primaryActionRoute: '/bates-stamp-pdf',
@@ -2007,7 +1997,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     },
     introParagraphs: [
       'When you redact a PDF document in a general litigation or corporate workflow—covering M&A deal terms, trade-secret formulas, witness signatures, or sealed exhibit tables—you need an all-in-one workspace that handles both searchable text and visual diagrams. LegalBates’s general /redact-pdf workspace rasterizes every redacted page at 300 DPI onto an offline HTML5 Canvas via pdfjs-dist, burns solid #000000 pixels directly into the bitmap, and reconstructs a clean PDF via pdf-lib with zero underlying text layer.',
-      'Unlike specialized single-preset pages, /redact-pdf lets you switch freely between custom comma-separated keywords, regular expressions, and drag-to-redact visual bounding boxes while automatically purging /Author, /Creator, /Producer, and XMP XML metadata on export. Because raster flattening converts pages into high-DPI images to guarantee zero text recovery, you can optionally restore searchable text on unredacted paragraphs afterward using our local OCR PDF tool (/ocr-pdf).',
+      'Unlike specialized single-preset pages, /redact-pdf lets you switch freely between custom comma-separated keywords, regular expressions, and drag-to-redact visual bounding boxes while automatically purging /Author, /Creator, /Producer, and XMP XML metadata on export. Because raster flattening converts pages into high-DPI images to guarantee zero text recovery, redacted PDFs intentionally become non-searchable so underlying text can never be selected or copied.',
     ],
     primaryActionLabel: 'Redact PDF & Export Flattened File',
     primaryActionRoute: '/redact-pdf',
@@ -2060,10 +2050,10 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         description: 'Quickly clear standard PDF header properties prior to serving discovery.',
       },
       {
-        roleLabel: 'Post-Redaction OCR',
-        anchorText: 'OCR PDF Tool — Restore Selectable Text After Redaction',
-        route: '/ocr-pdf',
-        description: 'Re-run client-side OCR on your flattened PDF when court rules require searchable text.',
+        roleLabel: 'Verification Guide',
+        anchorText: 'How to Verify a PDF Is Permanently Redacted',
+        route: '/guides/how-to-check-if-pdf-is-properly-redacted',
+        description: 'Run the 4-step Ctrl+A/Ctrl+F, metadata, and annotation audit before e-filing.',
       },
     ],
     faqs: [
@@ -2078,9 +2068,9 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
           'Yes. You can run automated pattern detection, type comma-separated case keywords or a custom regular expression, and draw manual bounding boxes over charts, signatures, or scanned images before flattening the entire document.',
       },
       {
-        question: 'Why does a 300-DPI raster-flattened PDF become non-searchable, and how do I re-enable OCR?',
+        question: 'Why does a 300-DPI raster-flattened PDF become non-searchable?',
         answer:
-          'Replacing the vector text stream with a flattened 300-DPI image guarantees that zero hidden characters remain underneath redacted regions. If a court requires text-searchable filings, pass the exported file through our local OCR PDF tool (/ocr-pdf) so only visible unredacted text is indexed.',
+          'Replacing the vector text stream with a flattened 300-DPI bitmap image guarantees that zero hidden characters remain underneath redacted regions, preventing copy-paste or Ctrl+F un-redaction leaks before filing.',
       },
       {
         question: 'How do I choose between /redact-pdf, /redact-ssn-pii-pdf, and /hipaa-compliant-pdf-redaction?',
@@ -2739,6 +2729,12 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         route: '/guides/pdf-metadata-removal-before-discovery-production',
         description: 'Read our forensic guide on hidden PDF dictionaries and XMP catalog streams.',
       },
+      {
+        roleLabel: 'Troubleshooting Guide',
+        anchorText: 'fix a malformed PDF structure',
+        route: '/guides/malformed-pdf-structure',
+        description: 'Diagnose corrupted xref tables, missing %%EOF markers, and broken streams before CM/ECF upload.',
+      },
     ],
     faqs: [
       {
@@ -3172,9 +3168,9 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     contextualLinks: [
       {
         roleLabel: 'Related Workflow',
-        anchorText: 'Image Resizer & Compressor',
-        route: '/image-resizer',
-        description: 'Batch resize JPG, PNG, and WebP images by exact pixel dimensions or target KB.',
+        anchorText: 'Court Exhibit Merger & Slip-Sheets',
+        route: '/merge-court-exhibits',
+        description: 'Combine formatted photo exhibits with separator slip-sheets and continuous Bates numbers.',
       },
       {
         roleLabel: 'Relevant Guide',
@@ -3544,10 +3540,10 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     heroBadge: 'Built for Paralegals, Litigators & Privacy-Conscious Legal Teams',
     subtitle:
       'Built for paralegals, litigators, and privacy-conscious legal teams who need browser-native PDF tools without uploading confidential client files to external servers.',
-    primaryKeyword: 'about legalbates legalpdftools',
+    primaryKeyword: 'about legalbates',
     secondaryKeywords: ['zero upload browser legal pdf architecture', 'client side wasm ediscovery tools'],
     introParagraphs: [
-      'LegalBates (LegalPDFTools) was engineered around a strict zero-server-retention guarantee: every PDF Bates stamp, 300-DPI raster redaction, exhibit slip-sheet merge, and XMP metadata purge runs directly inside your browser’s sandboxed WebAssembly and HTML5 Canvas memory.',
+      'LegalBates was engineered around a strict zero-server-retention guarantee: every PDF Bates stamp, 300-DPI raster redaction, exhibit slip-sheet merge, and XMP metadata purge runs directly inside your browser’s sandboxed WebAssembly and HTML5 Canvas memory.',
       'Because your documents never leave your device, law firms, corporate legal departments, and healthcare organizations can process privileged discovery, financial schedules, and HIPAA-regulated records without third-party cloud exposure.',
       'Every formatting preset, redaction scanner, and compliance guide is tested against automated verification checks and anchored to primary regulatory texts—including Federal Rule of Civil Procedure 5.2, HHS HIPAA Safe Harbor (45 CFR § 164.514(b)), and ABA Model Rule 1.6—with clear disclosures of technical boundaries and human-review requirements.',
     ],
@@ -3615,7 +3611,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'local browser document processing gdpr ccpa',
     ],
     introParagraphs: [
-      '1. Zero-Upload Document Processing Architecture: When you drag, drop, or select a PDF or image file inside LegalBates (LegalPDFTools), the file is read directly into your browser tab’s volatile local ArrayBuffer memory via the browser File API. All sequential Bates numbering, 300-DPI HTML5 Canvas raster redaction, exhibit merging, margin normalization, and Document Info/XMP metadata stripping execute locally on your workstation using client-side JavaScript and WebAssembly modules (pdf-lib and pdfjs-dist). Your confidential court exhibits, discovery productions, financial statements, and medical records are never transmitted to LegalBates servers, cloud buckets, or third-party AI training pipelines.',
+      '1. Zero-Upload Document Processing Architecture: When you drag, drop, or select a PDF or evidence photograph inside LegalBates, the file is read directly into your browser tab’s volatile local ArrayBuffer memory via the browser File API. All sequential Bates numbering, 300-DPI HTML5 Canvas raster redaction, exhibit merging, margin normalization, and Document Info/XMP metadata stripping execute locally on your workstation using client-side JavaScript and WebAssembly modules (pdf-lib and pdfjs-dist). Your confidential court exhibits, discovery productions, financial statements, and medical records are never transmitted to LegalBates servers, cloud buckets, or third-party AI training pipelines.',
       '2. Volatile Memory Lifecycle & Local Downloads: During processing, temporary in-memory Blob URLs are generated exclusively within your browser origin so you can preview rendered pages and save the stamped or redacted PDF directly to your local disk. Every Blob URL is revoked automatically when you clear the workspace, load a replacement document, or close the browser tab. LegalBates does not maintain user accounts, login credentials, server-side document databases, or automated file backups, ensuring that no copy of your source or exported file exists outside your own device.',
       '3. Independent Technical Verification (Network & Airplane Mode Audit): Legal professionals handling sensitive materials under ABA Model Rule 1.6(c), FRCP Rule 5.2, or HIPAA Safe Harbor workflows can verify our zero-upload guarantee directly. Open your browser DevTools Network inspector prior to loading a PDF—or disconnect Wi-Fi completely after the application loads—and execute Bates stamping, raster redaction, and metadata sanitization to observe zero outbound file-payload transmissions.',
       '4. GDPR, CCPA/CPRA & Data Processor Posture: Because LegalBates never receives, transmits, stores, or processes user document contents on remote infrastructure, LegalBates does not act as a cloud data processor or business associate for the PDFs you edit locally in your browser. Under the EU General Data Protection Regulation (GDPR Article 28) and the California Consumer Privacy Act (CCPA/CPRA), document contents remain exclusively under your organization’s local custody and control. No Business Associate Agreement (BAA) is required to run client-side browser computations where zero Protected Health Information leaves your machine; however, covered entities remain responsible for workstation security and local regulatory compliance.',
@@ -3676,7 +3672,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     description:
       'Review permitted commercial and litigation use, practitioner verification duties, 50MB file limits, warranty disclaimers, and client-side tool terms.',
     h1: 'Terms of Use & Practitioner Verification Standards',
-    heroBadge: 'Terms of Service • LegalPDFTools • Effective December 9, 2026',
+    heroBadge: 'Terms of Service • LegalBates • Effective December 9, 2026',
     subtitle:
       'Binding terms governing access to browser-native Bates stamping, 300-DPI PDF redaction, exhibit merging, and metadata sanitization utilities.',
     primaryKeyword: 'legalbates terms of use',
@@ -3686,11 +3682,11 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'litigation software disclaimer bates redaction',
     ],
     introParagraphs: [
-      '1. Acceptance of Terms & Permitted Commercial Use: By accessing or using LegalBates (LegalPDFTools) at https://www.legalbates.com/, you agree to these Terms of Use. LegalBates is provided free of charge for personal, academic, government, healthcare administrative, and commercial law firm or eDiscovery workflows without account registration, seat licenses, or per-page fees. You may use the software to prepare court exhibits, discovery productions, privilege stamps, and redacted document sets provided your use complies with applicable court rules, privacy statutes, and professional conduct obligations.',
+      '1. Acceptance of Terms & Permitted Commercial Use: By accessing or using LegalBates at https://www.legalbates.com/, you agree to these Terms of Use. LegalBates is provided free of charge for personal, academic, government, healthcare administrative, and commercial law firm or eDiscovery workflows without account registration, seat licenses, or per-page fees. You may use the software to prepare court exhibits, discovery productions, privilege stamps, and redacted document sets provided your use complies with applicable court rules, privacy statutes, and professional conduct obligations.',
       '2. Not Legal Advice or Representation: LegalBates supplies technical document-formatting utilities—not legal advice, compliance certification, or attorney-client representation. Workflow presets such as Court Exhibits, Discovery Productions, FRCP Rule 5.2 PII scanning, and HIPAA Safe Harbor 18 pattern detection are operational aids designed to accelerate manual review. Using any preset or reading any practice guide on this site does not establish an attorney-client relationship or guarantee compliance with a specific judge’s standing order or regulatory audit.',
       '3. Mandatory Practitioner Verification Obligation: Filing attorneys, paralegals, litigation support managers, and healthcare privacy officers retain sole professional responsibility for inspecting every exported PDF prior to CM/ECF e-filing, opposing-counsel production, or public release. Automated regex and pattern detectors cannot catch handwritten notes, scanned image text without OCR, non-standard date formats, or context-dependent identifiers. Before serving or filing any document, you must manually verify: (a) continuous Bates numbering without gaps, overlaps, or obscured body text; (b) visual and Ctrl+F / Ctrl+A verification that every redacted zone is fully masked and non-selectable; and (c) Document Info and XMP metadata cleanliness.',
       '4. Technical Operating Limits & Prohibited Conduct: To preserve local browser stability across standard desktop workstations, individual PDF inputs are capped at 50 MB per file. Extremely dense multi-hundred-page scans rasterized at 300 DPI may consume substantial device RAM; users should maintain clean backup copies of all original source files prior to processing. You agree not to scrape, reverse-engineer for malicious redistribution, overload server routes with automated denial-of-service traffic, or misrepresent LegalBates outputs as officially certified by any court or regulatory agency.',
-      '5. Intellectual Property, Open Architecture & Third-Party Libraries: The LegalBates user interface, workflow presets, documentation, and original editorial guides remain the property of LegalBates (LegalPDFTools). Client-side PDF execution relies on open-source libraries including pdf-lib and pdfjs-dist under their respective permissive licenses. You retain 100% ownership and copyright over all documents you process locally.',
+      '5. Intellectual Property, Open Architecture & Third-Party Libraries: The LegalBates user interface, workflow presets, documentation, and original editorial guides remain the property of LegalBates. Client-side PDF execution relies on open-source libraries including pdf-lib and pdfjs-dist under their respective permissive licenses. You retain 100% ownership and copyright over all documents you process locally.',
       '6. Disclaimer of Warranties, Limitation of Liability & Updates: LegalBates is provided strictly on an “AS IS” and “AS AVAILABLE” basis without express or implied warranties of merchantability, fitness for a particular legal purpose, uninterrupted availability, or error-free automated detection. To the maximum extent permitted by applicable law, LegalBates and its contributors shall not be liable for any indirect, incidental, special, consequential, or punitive damages—including missed filing deadlines, inadvertent disclosure of unredacted text, court sanctions, or data loss—arising from use of or inability to use the tools. We may update these Terms periodically; continued use after the effective date constitutes acceptance. Questions regarding these Terms may be directed to contact@legalbates.com.',
     ],
     primaryActionLabel: 'Return to Bates Stamp PDF Tool',
@@ -3752,7 +3748,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
       'Connect directly with the LegalBates engineering team at contact@legalbates.com or +91 6006580370 for court formatting presets, technical bug reports, or responsible security disclosures.',
     primaryKeyword: 'contact legalbates support',
     secondaryKeywords: [
-      'legalpdftools technical support email',
+      'legalbates technical support email',
       'custom bates numbering preset request',
       'legalbates security disclosure contact',
     ],
@@ -3814,21 +3810,21 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
 
   '/sitemap': {
     route: '/sitemap',
-    title: 'HTML Sitemap — All Legal, PDF & Image Tools | LegalBates',
+    title: 'HTML Sitemap — All Legal Filing & Bates Tools | LegalBates',
     description:
       'Complete categorized HTML directory of all LegalBates client-side Bates numbering, permanent PDF redaction, metadata sanitization, and exhibit tools.',
-    h1: 'All Legal, PDF & Image Tools — HTML Sitemap',
-    heroBadge: 'Complete Categorized Directory • 85 Local Browser Routes',
+    h1: 'All Legal Document & e-Discovery Tools — HTML Sitemap',
+    heroBadge: 'Complete Categorized Directory • 47 Legal Browser Routes',
     subtitle:
-      'Browse every Bates stamping workflow, 300-DPI redaction tool, metadata sanitizer, PDF utility, image editor, comparison page, and practice guide on LegalBates.',
-    primaryKeyword: 'legalbates html sitemap all pdf tools',
+      'Browse every Bates stamping workflow, 300-DPI permanent redaction tool, metadata sanitizer, court exhibit utility, vendor comparison, and legal practice guide on LegalBates.',
+    primaryKeyword: 'legalbates html sitemap all legal tools',
     secondaryKeywords: [
       'all legal pdf tools directory',
-      'client side pdf utilities index',
+      'client side ediscovery utilities index',
       'bates stamping and redaction tools list',
     ],
     introParagraphs: [
-      'Use this categorized HTML directory to jump directly to any LegalBates legal workflow, PDF utility, image tool, vendor comparison, or litigation practice guide.',
+      'Use this categorized HTML directory to jump directly to any LegalBates legal workflow, court-filing tool, e-discovery preset, vendor comparison, or litigation practice guide.',
       'Every utility executes locally inside your browser via pdf-lib, pdfjs-dist, and HTML5 Canvas so confidential exhibits, filings, and medical charts stay on your workstation.',
     ],
     primaryActionLabel: 'Open Bates & Redaction Workspace',
@@ -4483,130 +4479,11 @@ export function getRouteSeoPageDefinition(rawRoute: string): RouteSeoPageDefinit
     };
   }
 
-  const pdfImgSeo = (
-    PDF_IMAGE_TOOLS_SEO_REGISTRY as Record<string, (typeof PDF_IMAGE_TOOLS_SEO_REGISTRY)[PdfImageToolRoute] | undefined>
-  )[cleanRoute];
-
-  if (pdfImgSeo) {
-    const related = getContextualRelatedToolsForRoute(cleanRoute);
-    const guideLink: ContextualServiceInternalLink =
-      cleanRoute === '/repair-pdf'
-        ? {
-            roleLabel: 'Troubleshooting Guide',
-            anchorText: 'fix a malformed PDF structure',
-            route: '/guides/malformed-pdf-structure',
-            description:
-              'Step-by-step guide to diagnosing corrupted xref tables, missing %%EOF markers, and broken object streams.',
-          }
-        : cleanRoute.includes('redact') || cleanRoute.includes('protect') || cleanRoute.includes('unlock')
-        ? {
-            roleLabel: 'Relevant Guide',
-            anchorText: 'Why Black Boxes Fail in PDF Redaction (FRCP 5.2 & 300 DPI Guide)',
-            route: '/guides/why-black-boxes-fail-pdf-redaction',
-            description: 'Learn forensic PDF privacy and 300-DPI redaction best practices.',
-          }
-        : cleanRoute.includes('split') || cleanRoute.includes('compress') || cleanRoute.includes('pdfa')
-        ? {
-            roleLabel: 'Relevant Guide',
-            anchorText: 'PDF Metadata Removal Before Discovery Production',
-            route: '/guides/pdf-metadata-removal-before-discovery-production',
-            description: 'Ensure discovery productions are sanitized of hidden author and XMP metadata.',
-          }
-        : {
-            roleLabel: 'Relevant Guide',
-            anchorText: 'How to Add Bates Numbers to a PDF (Step-by-Step Guide & Rules)',
-            route: '/guides/how-to-add-bates-numbers-to-pdf',
-            description: 'Learn Bates numbering rules, prefixes, zero-padding, and zero-upload stamping.',
-          };
-
-    return {
-      route: cleanRoute,
-      title: pdfImgSeo.metaTitle,
-      description: pdfImgSeo.metaDescription,
-      h1: pdfImgSeo.h1,
-      heroBadge: `${pdfImgSeo.heroBadge} • 100% Client-Side Browser Engine`,
-      subtitle: pdfImgSeo.subtitle,
-      primaryKeyword: pdfImgSeo.primaryKeyword,
-      secondaryKeywords: pdfImgSeo.secondaryKeywords,
-      introParagraphs: [
-        pdfImgSeo.metaDescription,
-        `${pdfImgSeo.dropdownTitle} (${cleanRoute}) executes 100% locally inside your web browser using pdf-lib, pdfjs-dist, WebAssembly, and HTML5 Canvas. Unlike cloud-based document portals that upload client files to third-party servers, your files are parsed inside a local 50 MB ArrayBuffer sandbox—preserving attorney-client privilege and HIPAA confidentiality with zero remote retention.`,
-        `Three-Step Practitioner Workflow for ${pdfImgSeo.dropdownTitle}: Step 1 (${pdfImgSeo.howItWorks[0].title}): ${pdfImgSeo.howItWorks[0].description} Step 2 (${pdfImgSeo.howItWorks[1].title}): ${pdfImgSeo.howItWorks[1].description} Step 3 (${pdfImgSeo.howItWorks[2].title}): ${pdfImgSeo.howItWorks[2].description}`,
-      ],
-      primaryActionLabel: pdfImgSeo.howItWorks[2]?.title || 'Process & Download File',
-      primaryActionRoute: cleanRoute,
-      examples: pdfImgSeo.howItWorks.map((step, idx) => ({
-        label: `Step 0${idx + 1}: ${step.title}`,
-        codeSample: `${pdfImgSeo.dropdownTitle} — Local Browser Execution`,
-        useCase: step.description,
-      })),
-      contextualLinks: [
-        {
-          roleLabel: 'Related Workflow',
-          anchorText: related[0]?.label || 'Bates Stamp PDF',
-          route: related[0]?.route || '/bates-stamp-pdf',
-          description: related[0]?.subtext || 'Sequential Bates prefixes & page stamps.',
-        },
-        guideLink,
-        {
-          roleLabel: 'Main Legal Tool',
-          anchorText: 'Bates stamp a PDF',
-          route: '/bates-stamp-pdf',
-          description: 'Apply sequential Bates numbers and court exhibit prefixes locally.',
-        },
-      ],
-      faqs: pdfImgSeo.faqs,
-      schemaCategory: pdfImgSeo.heroBadge,
-    };
-  }
-
-  const imageToolDef = getImageToolDefinition(cleanRoute);
-  if (imageToolDef) {
-    const siblingTools = IMAGE_TOOLS_DEFINITIONS.filter((t) => t.route !== cleanRoute).slice(0, 3);
-    const enrichedImageFaqs: RouteFaqItem[] = [
-      ...imageToolDef.faqs,
-      {
-        question: `Does ${imageToolDef.navLabel} (${cleanRoute}) remove hidden camera EXIF and GPS metadata?`,
-        answer: `Yes. Because ${imageToolDef.navLabel} re-renders pixel buffers through a clean local HTML5 Canvas context, embedded camera EXIF tags, device serial numbers, and GPS coordinates are stripped automatically from the exported image.`,
-      },
-      {
-        question: `What image formats and file size limits does ${imageToolDef.navLabel} support?`,
-        answer: `${imageToolDef.navLabel} supports standard JPG, PNG, and WebP images up to 50 MB per browser session, with multi-image batch export packaged locally as a single ZIP archive without uploading bytes to any external server.`,
-      },
-    ];
-    return {
-      route: cleanRoute,
-      title: imageToolDef.title,
-      description: imageToolDef.description,
-      h1: imageToolDef.h1,
-      heroBadge: `Image Tools • ${imageToolDef.category} • 100% Local Browser Processing`,
-      subtitle: imageToolDef.subtitle,
-      primaryKeyword: imageToolDef.primaryKeyword,
-      secondaryKeywords: imageToolDef.secondaryKeywords,
-      introParagraphs: [
-        imageToolDef.description,
-        `${imageToolDef.navLabel} (${cleanRoute}) runs 100% client-side inside your browser using HTML5 Canvas and typed ArrayBuffer memory. Source photographs and evidentiary exhibits never leave your workstation, and re-rendering on canvas automatically purges hidden camera EXIF and GPS location metadata.`,
-        `Supported Workflow & Limits: Drop single or batch JPG, PNG, or WebP files up to 50 MB total into the workspace, preview live dimension or pixel adjustments on canvas, and export individual images or a bundled ZIP archive immediately with zero cloud uploads.`,
-      ],
-      primaryActionLabel: imageToolDef.primaryActionLabel,
-      primaryActionRoute: cleanRoute,
-      examples: imageToolDef.examples,
-      contextualLinks: siblingTools.map((sibling, idx) => ({
-        roleLabel: idx === 0 ? 'Related Image Tool' : idx === 1 ? 'Next Workflow' : 'Image Suite',
-        anchorText: sibling.navLabel,
-        route: sibling.route,
-        description: sibling.shortDesc,
-      })),
-      faqs: enrichedImageFaqs,
-      schemaCategory: `Client-Side Image Tools — ${imageToolDef.category}`,
-    };
-  }
-
   return SPECIFIC_ROUTE_SEO_DEFINITIONS['/'];
 }
 
 /**
- * Complete list of all published routes prerendered at build time (including standalone guide article URLs).
+ * Complete list of all published routes prerendered at build time (strictly legal tools, presets, guides, comparisons, and standard pages).
  */
 export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/',
@@ -4624,8 +4501,6 @@ export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/normalize-pdf-margins',
   ...HIGH_INTENT_PRESET_ROUTES,
   ...COMPARISON_ROUTES,
-  ...PDF_IMAGE_TOOL_ROUTES,
-  ...IMAGE_TOOL_ROUTES,
   '/court-exhibits',
   '/discovery-productions',
   '/redact-ssn-pii',
@@ -4652,9 +4527,6 @@ export const CONSOLIDATED_CANONICAL_MAP: Record<string, string> = {};
 
 /**
  * Focused, non-cannibalizing canonical legal & guide routes included in sitemap.xml (index, follow).
- * Thin/off-brand overlapping image tools (/meme-generator, /compress-image, /upscale-image, etc.)
- * and secondary general-purpose utilities remain live for users with meta robots="noindex, follow"
- * so they never dilute legal topical authority or bloat the XML sitemap.
  */
 export const INDEXABLE_CANONICAL_SITEMAP_ROUTES: string[] = Array.from(
   new Set(ALL_PUBLISHED_SITEMAP_ROUTES)
@@ -5274,14 +5146,11 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
       <header class="bg-white border-b border-slate-100">
         <div class="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
           <a href="/" class="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight">
-            <span>LegalPDFTools (LegalBates)</span>
+            <span>LegalBates</span>
           </a>
           <nav aria-label="Primary Navigation" class="flex items-center gap-6 text-sm font-medium text-slate-700">
             <a href="/bates-stamp-pdf">Legal Tools</a>
-            <a href="/merge-pdf">PDF Tools</a>
-            <a href="/evidence-photo-prep">Image Tools</a>
             <a href="/redact-pdf">Permanent PDF Redaction</a>
-            <a href="/ocr-pdf">OCR PDF</a>
             <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
             <a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a>
             <a href="/guides">Guides</a>
@@ -5315,13 +5184,12 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
         <div class="max-w-[1380px] mx-auto space-y-8">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-900 mb-3">Core PDF Tools</h2>
+              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-900 mb-3">Core Legal Tools</h2>
               <ul class="space-y-2">
                 <li><a href="/bates-numbering">Free Bates Numbering &amp; Bates Stamping Tool</a></li>
                 <li><a href="/bates-stamp-pdf">Bates Stamp PDF Online</a></li>
                 <li><a href="/redact-pdf">Redact PDF Free Online (Permanent Burn-In)</a></li>
                 <li><a href="/redact-text-in-pdf">Redact Text in PDF Permanently (SSNs &amp; PII)</a></li>
-                <li><a href="/ocr-pdf">OCR PDF (Restore Searchable Text After Redaction)</a></li>
                 <li><a href="/strip-pdf-metadata">Strip PDF Metadata &amp; XMP Data</a></li>
                 <li><a href="/sanitize-pdf-metadata">PDF Metadata &amp; XMP Sanitizer</a></li>
                 <li><a href="/tools/redact-medical-records-pdf">Redact medical records in PDF</a></li>
@@ -5381,17 +5249,8 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
               </ul>
             </div>
           </div>
-          <div class="pt-5 border-t border-slate-100 text-[11px] text-slate-500">
-            <span class="font-semibold uppercase tracking-wider text-slate-400 mr-2">Additional Client-Side PDF Utilities:</span>
-            ${PDF_IMAGE_TOOL_ROUTES.filter((r) => r !== '/image-resizer' && r !== '/png-to-jpg').map(
-              (r) =>
-                `<a href="${escapeHtml(r)}" class="mr-3 hover:text-blue-600">${escapeHtml(
-                  PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle
-                )}</a>`
-            ).join(' ')}
-          </div>
           <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-            <span>LegalBates · Core PDF tools run locally in your browser (pdfjs-dist + pdf-lib)</span>
+            <span>LegalBates · Client-side legal e-discovery &amp; court-filing tools (pdfjs-dist + pdf-lib)</span>
             <nav aria-label="Footer Legal and Company Links" class="flex flex-wrap items-center gap-4">
               <a href="/sitemap">HTML Sitemap</a>
               <a href="/llms.txt">llms.txt</a>

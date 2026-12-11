@@ -2,13 +2,12 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Clean, light-mode HTML Sitemap & All Legal/PDF/Image Tools Directory (/sitemap).
- * Ensures every indexable route in sitemap.xml is reachable in <= 2 clicks with zero orphan pages.
+ * Clean, light-mode HTML Sitemap & All Legal Tools Directory (/sitemap).
+ * Ensures every indexable legal route in sitemap.xml is reachable in <= 2 clicks with zero orphan pages.
  */
 
 import React from 'react';
-import { ArrowRight, BookOpen, FileText, Layers, Scale, ShieldCheck } from 'lucide-react';
-import { PDF_IMAGE_TOOLS_SEO_REGISTRY, type PdfImageToolRoute } from '../utils/pdfImageUtilities';
+import { ArrowRight, BookOpen, FileText, Scale, ShieldCheck } from 'lucide-react';
 import { GUIDE_HUB_ARTICLES } from '../data/seoRoutesRegistry';
 
 interface HtmlSitemapPageProps {
@@ -25,54 +24,16 @@ interface DirectoryGroup {
   id: string;
   title: string;
   description: string;
-  icon: 'scale' | 'shield' | 'layers' | 'file' | 'book';
+  icon: 'scale' | 'shield' | 'file' | 'book';
   links: DirectoryLink[];
 }
-
-const PDF_ORGANIZE_AND_CONVERT_ROUTES: PdfImageToolRoute[] = [
-  '/merge-pdf',
-  '/split-pdf',
-  '/remove-pdf-pages',
-  '/extract-pdf-pages',
-  '/organize-pdf',
-  '/scan-to-pdf',
-  '/compress-pdf',
-  '/repair-pdf',
-  '/ocr-pdf',
-  '/jpg-to-pdf',
-  '/word-to-pdf',
-  '/powerpoint-to-pdf',
-  '/excel-to-pdf',
-  '/html-to-pdf',
-  '/pdf-to-jpg',
-  '/pdf-to-word',
-  '/pdf-to-powerpoint',
-  '/pdf-to-excel',
-  '/pdf-to-pdfa',
-  '/pdf-to-markdown',
-  '/resize-pdf',
-  '/images-to-pdf',
-];
-
-const PDF_EDIT_AND_SECURITY_ROUTES: PdfImageToolRoute[] = [
-  '/rotate-pdf',
-  '/add-page-numbers-pdf',
-  '/watermark-pdf',
-  '/crop-pdf',
-  '/edit-pdf',
-  '/pdf-forms',
-  '/sign-pdf',
-  '/unlock-pdf',
-  '/protect-pdf',
-  '/compare-pdf',
-  '/translate-pdf',
-];
 
 export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
   {
     id: 'bates-and-core-legal',
     title: 'Bates Numbering & Core Legal Tools',
-    description: 'Discovery-ready sequential numbering, permanent raster redaction, exhibit assembly, and metadata scrubbing executed locally in your browser.',
+    description:
+      'Discovery-ready sequential numbering, permanent 300-DPI raster redaction, court exhibit assembly, and metadata scrubbing executed locally in your browser.',
     icon: 'scale',
     links: [
       { label: 'LegalBates Home Workspace', route: '/' },
@@ -88,19 +49,19 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
       { label: 'Split Discovery PDF by Bates Range', route: '/split-discovery-pdf' },
       { label: 'Normalize PDF Margins (US Letter)', route: '/normalize-pdf-margins' },
       { label: 'Evidence Photo Prep & EXIF Stripper', route: '/evidence-photo-prep' },
-      { label: 'OCR PDF (Make Redacted & Scanned PDFs Searchable)', route: '/ocr-pdf' },
     ],
   },
   {
     id: 'presets-and-workflows',
     title: 'Redaction, HIPAA & Litigation Presets',
-    description: 'Pre-configured practice workflows for court exhibits, Rule 34 productions, SSN/PII, and healthcare compliance.',
+    description:
+      'Pre-configured practice workflows for court exhibits, Rule 34 productions, SSN/PII, financial redaction, and healthcare compliance.',
     icon: 'shield',
     links: [
       { label: 'Bates Stamp Court Exhibits (EXH-0001)', route: '/bates-stamp-court-exhibits' },
       { label: 'Permanent SSN & PII Redaction (Offline)', route: '/redact-ssn-pii-pdf' },
       { label: 'HIPAA Safe Harbor PDF Redaction Preset', route: '/hipaa-compliant-pdf-redaction' },
-      { label: 'Redact medical records in PDF', route: '/tools/redact-medical-records-pdf' },
+      { label: 'Redact Medical Records in PDF', route: '/tools/redact-medical-records-pdf' },
       { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
       { label: 'Court Exhibits Practice Workflow', route: '/court-exhibits' },
       { label: 'Discovery Productions Batch Workflow', route: '/discovery-productions' },
@@ -111,40 +72,36 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
     ],
   },
   {
-    id: 'pdf-organize-convert',
-    title: 'PDF Organization, Optimization & Conversion',
-    description: 'Combine, split, compress, OCR, and convert office documents or scans locally without cloud uploads.',
-    icon: 'layers',
-    links: PDF_ORGANIZE_AND_CONVERT_ROUTES.map((r) => ({
-      label: PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle,
-      route: r,
-    })),
-  },
-  {
-    id: 'pdf-edit-security',
-    title: 'PDF Editing, Signing & Security',
-    description: 'Annotate, sign, flatten forms, protect, compare, and inspect PDFs directly inside browser memory.',
-    icon: 'file',
-    links: PDF_EDIT_AND_SECURITY_ROUTES.map((r) => ({
-      label: PDF_IMAGE_TOOLS_SEO_REGISTRY[r].dropdownTitle,
-      route: r,
-    })),
-  },
-  {
     id: 'guides-and-comparisons',
-    title: 'Practice Guides, Comparisons & Policies',
-    description: 'Technical guides on FRCP 5.2, ABA Model Rule 1.6 confidentiality, vendor comparisons, and legal policies.',
+    title: 'Practice Guides & Legal Comparisons',
+    description:
+      'Technical guides on FRCP Rule 34, FRCP Rule 5.2, ABA Model Rule 1.6 confidentiality, HIPAA Safe Harbor, and legal software comparisons.',
     icon: 'book',
     links: [
       { label: 'All Legal PDF Practice Guides', route: '/guides' },
-      { label: 'Bates numbering best practices', route: '/guides/bates-numbering-best-practices' },
+      { label: 'Bates Numbering Best Practices', route: '/guides/bates-numbering-best-practices' },
       ...GUIDE_HUB_ARTICLES.map((art) => ({
         label: art.title,
         route: `/guides/${art.slug}`,
       })),
       { label: 'LegalBates vs. Smallpdf & Sejda', route: '/compare/legalbates-vs-smallpdf-sejda' },
-      { label: 'Adobe Acrobat Bates Stamping Alternative', route: '/compare/adobe-acrobat-bates-stamping-alternative' },
-      { label: 'LegalBates vs. Xodo PDF Redaction', route: '/compare/legalbates-vs-xodo-pdf-redaction' },
+      {
+        label: 'Adobe Acrobat Bates Stamping Alternative',
+        route: '/compare/adobe-acrobat-bates-stamping-alternative',
+      },
+      {
+        label: 'LegalBates vs. Xodo PDF Redaction',
+        route: '/compare/legalbates-vs-xodo-pdf-redaction',
+      },
+    ],
+  },
+  {
+    id: 'policies-and-resources',
+    title: 'Policies, Trust & Technical Index',
+    description:
+      'Architecture documentation, zero-upload privacy commitments, terms of use, support contacts, and machine-readable indexes.',
+    icon: 'file',
+    links: [
       { label: 'About LegalBates', route: '/about' },
       { label: 'Privacy Policy', route: '/privacy' },
       { label: 'Terms of Use', route: '/terms' },
@@ -162,8 +119,6 @@ function renderGroupIcon(icon: DirectoryGroup['icon']) {
       return <Scale className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
     case 'shield':
       return <ShieldCheck className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
-    case 'layers':
-      return <Layers className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
     case 'file':
       return <FileText className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
     case 'book':
@@ -172,10 +127,7 @@ function renderGroupIcon(icon: DirectoryGroup['icon']) {
 }
 
 export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({ onNavigateToRoute }) => {
-  const handleLinkClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    link: DirectoryLink
-  ) => {
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, link: DirectoryLink) => {
     if (link.external) return;
     e.preventDefault();
     onNavigateToRoute(link.route);
@@ -193,12 +145,12 @@ export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({ onNavigateToRo
           Complete Legal Site Directory
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
-          All Legal &amp; PDF Tools — HTML Sitemap
+          All Legal e-Discovery &amp; Filing Tools — HTML Sitemap
         </h1>
         <p className="text-sm sm:text-base text-[#475569] mt-3 leading-relaxed">
-          Browse every client-side Bates numbering utility, permanent raster redaction workflow,
-          metadata sanitizer, OCR PDF tool, vendor comparison, and legal practice guide on
-          LegalBates.
+          Browse every client-side Bates numbering utility, permanent 300-DPI raster redaction
+          workflow, metadata sanitizer, exhibit builder, vendor comparison, and legal practice guide
+          on LegalBates.
         </p>
       </div>
 

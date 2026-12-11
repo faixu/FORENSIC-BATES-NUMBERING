@@ -53,7 +53,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({ route }) => {
     upsertMetaTag('property', 'og:title', seoDef.title);
     upsertMetaTag('property', 'og:description', seoDef.description);
     upsertMetaTag('property', 'og:url', canonicalHref);
-    upsertMetaTag('property', 'og:site_name', 'LegalBates (LegalPDFTools)');
+    upsertMetaTag('property', 'og:site_name', 'LegalBates');
     upsertMetaTag('name', 'twitter:card', 'summary_large_image');
     upsertMetaTag('name', 'twitter:title', seoDef.title);
     upsertMetaTag('name', 'twitter:description', seoDef.description);

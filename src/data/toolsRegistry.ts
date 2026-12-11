@@ -3,17 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  isPdfImageToolRoute,
-  MEGA_MENU_CATEGORIES,
-  PDF_IMAGE_TOOL_ROUTES,
-  PDF_IMAGE_TOOLS_SEO_REGISTRY,
-  type MegaMenuCategoryGroup,
-  type PdfImageToolRoute,
-  type PdfImageToolSeoConfig,
-} from '../utils/pdfImageUtilities';
-import { getImageToolDefinition } from './imageToolsRegistry';
-
 export interface RelatedToolLink {
   label: string;
   route: string;
@@ -46,7 +35,7 @@ export interface RouteSeoKeywordEntry {
 }
 
 /**
- * Authoritative 48-route non-cannibalizing SEO keyword-to-route registry.
+ * Authoritative non-cannibalizing SEO keyword-to-route registry for LegalBates legal tools & guides.
  */
 export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   '/': {
@@ -234,56 +223,6 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
       'hipaa safe harbor 18 identifiers pdf',
     ],
   },
-  ...Object.fromEntries(
-    (
-      [
-        '/image-resizer',
-        '/merge-pdf',
-        '/split-pdf',
-        '/remove-pdf-pages',
-        '/extract-pdf-pages',
-        '/organize-pdf',
-        '/scan-to-pdf',
-        '/compress-pdf',
-        '/repair-pdf',
-        '/ocr-pdf',
-        '/jpg-to-pdf',
-        '/word-to-pdf',
-        '/powerpoint-to-pdf',
-        '/excel-to-pdf',
-        '/html-to-pdf',
-        '/pdf-to-jpg',
-        '/pdf-to-word',
-        '/pdf-to-powerpoint',
-        '/pdf-to-excel',
-        '/pdf-to-pdfa',
-        '/pdf-to-markdown',
-        '/rotate-pdf',
-        '/add-page-numbers-pdf',
-        '/watermark-pdf',
-        '/crop-pdf',
-        '/edit-pdf',
-        '/pdf-forms',
-        '/sign-pdf',
-        '/unlock-pdf',
-        '/protect-pdf',
-        '/compare-pdf',
-        '/translate-pdf',
-      ] as PdfImageToolRoute[]
-    ).map((route) => {
-      const seo = PDF_IMAGE_TOOLS_SEO_REGISTRY[route];
-      return [
-        route,
-        {
-          route,
-          title: seo.metaTitle,
-          h1: seo.h1,
-          primaryKeyword: seo.primaryKeyword,
-          secondaryKeywords: seo.secondaryKeywords,
-        },
-      ];
-    })
-  ),
 };
 
 export function getSeoKeywordClusterForRoute(route: string): RouteSeoKeywordEntry | undefined {
@@ -354,35 +293,8 @@ export const CORE_LEGAL_TOOL_LINKS: RelatedToolLink[] = [
   },
 ];
 
-export const IMAGE_RESIZER_RELATED_TOOLS: RelatedToolLink[] = [
-  {
-    label: 'JPG / PNG to PDF',
-    route: '/jpg-to-pdf',
-    subtext: 'Convert resized JPG, PNG, and WebP images into a formatted US Letter or A4 PDF',
-    category: 'Convert to PDF',
-  },
-  {
-    label: 'PNG to JPG / WebP Converter',
-    route: '/png-to-jpg',
-    subtext: 'Batch convert transparent PNGs to JPG or WebP with custom background fill',
-    category: 'Convert from PDF & Images',
-  },
-  {
-    label: 'Evidence Photo Prep & EXIF Stripper',
-    route: '/evidence-photo-prep',
-    subtext: 'Build court photo exhibit PDFs with captions, Bates margins & stripped GPS tags',
-    category: 'Court Filing & Exhibits',
-  },
-  {
-    label: 'Compress PDF',
-    route: '/compress-pdf',
-    subtext: 'Reduce oversized PDF file sizes at 120, 180, or 250 DPI for court e-filing',
-    category: 'Optimize & Repair',
-  },
-];
-
 /**
- * Full categorized internal link directory covering all Legal, PDF, and Image tools.
+ * Full categorized internal link directory covering LegalBates e-discovery & court-filing tools.
  */
 export const FULL_INTERNAL_LINK_DIRECTORY: CategorizedInternalDirectoryGroup[] = [
   {
@@ -395,39 +307,6 @@ export const FULL_INTERNAL_LINK_DIRECTORY: CategorizedInternalDirectoryGroup[] =
     hubRoute: '/merge-court-exhibits',
     items: CORE_LEGAL_TOOL_LINKS.filter((t) => t.category === 'Court Filing & Exhibits'),
   },
-  ...MEGA_MENU_CATEGORIES.map((group) => ({
-    category: group.category,
-    hubRoute: group.items[0]?.route || '/',
-    items: group.items.map((item) => {
-      const seo = (
-        PDF_IMAGE_TOOLS_SEO_REGISTRY as Record<string, PdfImageToolSeoConfig | undefined>
-      )[item.route];
-      return {
-        label: item.label,
-        route: item.route,
-        subtext:
-          seo?.dropdownSubtext ||
-          seo?.subtitle ||
-          '300 DPI flattened PII & HIPAA redaction',
-        category: group.category,
-      };
-    }),
-  })),
-  {
-    category: 'PAGE SIZING & IMAGE-TO-PDF',
-    hubRoute: '/resize-pdf',
-    items: (['/resize-pdf', '/images-to-pdf'] as PdfImageToolRoute[]).map(
-      (route) => {
-        const seo = PDF_IMAGE_TOOLS_SEO_REGISTRY[route];
-        return {
-          label: seo.dropdownTitle,
-          route,
-          subtext: seo.dropdownSubtext,
-          category: 'Page Sizing & Image-to-PDF',
-        };
-      }
-    ),
-  },
 ];
 
 const ALL_TOOLS_FLAT_MAP: Map<string, RelatedToolLink> = (() => {
@@ -437,17 +316,6 @@ const ALL_TOOLS_FLAT_MAP: Map<string, RelatedToolLink> = (() => {
       if (!map.has(item.route)) {
         map.set(item.route, item);
       }
-    }
-  }
-  for (const route of ['/image-resizer', '/png-to-jpg'] as PdfImageToolRoute[]) {
-    if (!map.has(route)) {
-      const seo = PDF_IMAGE_TOOLS_SEO_REGISTRY[route];
-      map.set(route, {
-        label: seo.dropdownTitle,
-        route,
-        subtext: seo.dropdownSubtext,
-        category: 'Image Utilities',
-      });
     }
   }
   return map;
@@ -513,58 +381,23 @@ const CURATED_RELATED_ROUTES_BY_PATH: Record<string, string[]> = {
     '/normalize-pdf-margins',
   ],
   '/split-discovery-pdf': [
-    '/split-pdf',
-    '/extract-pdf-pages',
     '/merge-court-exhibits',
     '/bates-stamp-pdf',
+    '/normalize-pdf-margins',
+    '/sanitize-pdf-metadata',
   ],
   '/normalize-pdf-margins': [
-    '/resize-pdf',
-    '/crop-pdf',
     '/bates-stamp-pdf',
     '/merge-court-exhibits',
+    '/exhibit-sticker-pdf',
+    '/sanitize-pdf-metadata',
   ],
   '/evidence-photo-prep': [
-    '/jpg-to-pdf',
     '/bates-stamp-pdf',
     '/sanitize-pdf-metadata',
     '/merge-court-exhibits',
+    '/exhibit-sticker-pdf',
   ],
-  '/image-resizer': ['/jpg-to-pdf', '/png-to-jpg', '/evidence-photo-prep', '/compress-pdf'],
-  '/merge-pdf': ['/merge-court-exhibits', '/split-pdf', '/organize-pdf', '/compress-pdf'],
-  '/split-pdf': ['/split-discovery-pdf', '/extract-pdf-pages', '/remove-pdf-pages', '/merge-pdf'],
-  '/remove-pdf-pages': ['/extract-pdf-pages', '/organize-pdf', '/split-pdf', '/crop-pdf'],
-  '/extract-pdf-pages': ['/split-pdf', '/remove-pdf-pages', '/organize-pdf', '/merge-pdf'],
-  '/organize-pdf': ['/rotate-pdf', '/merge-pdf', '/remove-pdf-pages', '/add-page-numbers-pdf'],
-  '/scan-to-pdf': ['/ocr-pdf', '/evidence-photo-prep', '/compress-pdf', '/bates-stamp-pdf'],
-  '/compress-pdf': ['/resize-pdf', '/normalize-pdf-margins', '/pdf-to-pdfa', '/bates-stamp-pdf'],
-  '/resize-pdf': ['/normalize-pdf-margins', '/compress-pdf', '/crop-pdf', '/bates-stamp-pdf'],
-  '/repair-pdf': ['/pdf-to-pdfa', '/unlock-pdf', '/compress-pdf', '/sanitize-pdf-metadata'],
-  '/ocr-pdf': ['/redact-pdf', '/scan-to-pdf', '/pdf-to-word', '/bates-numbering'],
-  '/jpg-to-pdf': ['/images-to-pdf', '/evidence-photo-prep', '/bates-stamp-pdf', '/merge-court-exhibits'],
-  '/images-to-pdf': ['/jpg-to-pdf', '/evidence-photo-prep', '/bates-stamp-pdf', '/merge-court-exhibits'],
-  '/png-to-jpg': ['/image-resizer', '/jpg-to-pdf', '/pdf-to-jpg', '/evidence-photo-prep'],
-  '/word-to-pdf': ['/pdf-to-word', '/merge-pdf', '/sign-pdf', '/pdf-to-pdfa'],
-  '/powerpoint-to-pdf': ['/pdf-to-powerpoint', '/compress-pdf', '/merge-pdf', '/watermark-pdf'],
-  '/excel-to-pdf': ['/pdf-to-excel', '/normalize-pdf-margins', '/bates-stamp-pdf', '/protect-pdf'],
-  '/html-to-pdf': ['/pdf-to-markdown', '/word-to-pdf', '/crop-pdf', '/pdf-to-pdfa'],
-  '/pdf-to-jpg': ['/jpg-to-pdf', '/extract-pdf-pages', '/evidence-photo-prep', '/bates-stamp-pdf'],
-  '/pdf-to-word': ['/word-to-pdf', '/ocr-pdf', '/pdf-to-markdown', '/edit-pdf'],
-  '/pdf-to-powerpoint': ['/powerpoint-to-pdf', '/pdf-to-jpg', '/extract-pdf-pages', '/compress-pdf'],
-  '/pdf-to-excel': ['/excel-to-pdf', '/ocr-pdf', '/pdf-to-markdown', '/extract-pdf-pages'],
-  '/pdf-to-pdfa': ['/repair-pdf', '/sanitize-pdf-metadata', '/compress-pdf', '/bates-stamp-pdf'],
-  '/pdf-to-markdown': ['/html-to-pdf', '/pdf-to-word', '/ocr-pdf', '/compare-pdf'],
-  '/rotate-pdf': ['/organize-pdf', '/normalize-pdf-margins', '/crop-pdf', '/merge-pdf'],
-  '/add-page-numbers-pdf': ['/bates-stamp-pdf', '/merge-court-exhibits', '/watermark-pdf', '/organize-pdf'],
-  '/watermark-pdf': ['/privilege-watermark-pdf', '/bates-stamp-pdf', '/protect-pdf', '/sign-pdf'],
-  '/crop-pdf': ['/normalize-pdf-margins', '/resize-pdf', '/remove-pdf-pages', '/bates-stamp-pdf'],
-  '/edit-pdf': ['/pdf-forms', '/sign-pdf', '/redact-pdf', '/watermark-pdf'],
-  '/pdf-forms': ['/sign-pdf', '/edit-pdf', '/protect-pdf', '/sanitize-pdf-metadata'],
-  '/sign-pdf': ['/pdf-forms', '/protect-pdf', '/bates-stamp-pdf', '/pdf-to-pdfa'],
-  '/unlock-pdf': ['/protect-pdf', '/repair-pdf', '/sanitize-pdf-metadata', '/bates-stamp-pdf'],
-  '/protect-pdf': ['/redact-pdf', '/sanitize-pdf-metadata', '/privilege-watermark-pdf', '/sign-pdf'],
-  '/compare-pdf': ['/pdf-to-word', '/redact-pdf', '/merge-court-exhibits', '/bates-numbering'],
-  '/translate-pdf': ['/pdf-to-word', '/ocr-pdf', '/word-to-pdf', '/compare-pdf'],
   '/bates-stamp-court-exhibits': ['/merge-court-exhibits', '/redact-pdf', '/sanitize-pdf-metadata', '/normalize-pdf-margins'],
   '/redact-ssn-pii-pdf': ['/sanitize-pdf-metadata', '/bates-stamp-pdf', '/privilege-watermark-pdf', '/merge-court-exhibits'],
   '/hipaa-compliant-pdf-redaction': ['/sanitize-pdf-metadata', '/redact-pdf', '/bates-stamp-pdf', '/privilege-watermark-pdf'],
@@ -576,9 +409,6 @@ const CURATED_RELATED_ROUTES_BY_PATH: Record<string, string[]> = {
  */
 export function getContextualRelatedToolsForRoute(route: string): RelatedToolLink[] {
   const cleanRoute = route.replace(/\/+$/, '').toLowerCase() || '/';
-  if (cleanRoute === '/image-resizer') {
-    return IMAGE_RESIZER_RELATED_TOOLS;
-  }
 
   const targetPaths = CURATED_RELATED_ROUTES_BY_PATH[cleanRoute] || [
     '/bates-stamp-pdf',
@@ -618,54 +448,6 @@ export function getContextualRelatedToolsForRoute(route: string): RelatedToolLin
 export function getWorkflowHandoffForRoute(route: string): WorkflowHandoffLink {
   const cleanRoute = route.replace(/\/+$/, '').toLowerCase() || '/';
   const handoffByRoute: Record<string, WorkflowHandoffLink> = {
-    '/image-resizer': {
-      label: 'Need a PDF? Open JPG / PNG to PDF Converter →',
-      route: '/jpg-to-pdf',
-    },
-    '/jpg-to-pdf': {
-      label: 'Need Exact Pixel Resize? Open Image Resizer →',
-      route: '/image-resizer',
-    },
-    '/images-to-pdf': {
-      label: 'Need Exact Pixel Resize? Open Image Resizer →',
-      route: '/image-resizer',
-    },
-    '/png-to-jpg': {
-      label: 'Need Pixel Scaling & KB Cap? Open Image Resizer →',
-      route: '/image-resizer',
-    },
-    '/scan-to-pdf': {
-      label: 'Need Searchable Text Layer? Open OCR PDF →',
-      route: '/ocr-pdf',
-    },
-    '/merge-pdf': {
-      label: 'Need Divider Slip-Sheets & TOC? Open Court Exhibit Merger →',
-      route: '/merge-court-exhibits',
-    },
-    '/split-pdf': {
-      label: 'Splitting eDiscovery Volumes? Open Bates Production Splitter →',
-      route: '/split-discovery-pdf',
-    },
-    '/compress-pdf': {
-      label: 'Need US Letter Safe Margins? Open Page Margin Normalizer →',
-      route: '/normalize-pdf-margins',
-    },
-    '/resize-pdf': {
-      label: 'Need Court Bates Margins? Open Page Margin Normalizer →',
-      route: '/normalize-pdf-margins',
-    },
-    '/add-page-numbers-pdf': {
-      label: 'Need Legal Bates Prefixes? Open Bates Numbering Suite →',
-      route: '/bates-stamp-pdf',
-    },
-    '/watermark-pdf': {
-      label: 'Need Protective Order Banners? Open Privilege Stamp Tool →',
-      route: '/privilege-watermark-pdf',
-    },
-    '/ocr-pdf': {
-      label: 'Need Permanent PII/HIPAA Redaction? Open 300-DPI Redactor →',
-      route: '/redact-pdf',
-    },
     '/exhibit-sticker-pdf': {
       label: 'Next Step: Merge Court Exhibits with Slip-Sheets →',
       route: '/merge-court-exhibits',
@@ -694,13 +476,25 @@ export function getWorkflowHandoffForRoute(route: string): WorkflowHandoffLink {
       label: 'Next Step: Stamp Privilege & Confidentiality Banners →',
       route: '/privilege-watermark-pdf',
     },
+    '/sanitize-pdf-metadata': {
+      label: 'Next Step: Apply Sequential Bates Numbering →',
+      route: '/bates-stamp-pdf',
+    },
     '/privilege-watermark-pdf': {
       label: 'Next Step: Strip Hidden PDF Metadata Before Filing →',
       route: '/strip-pdf-metadata',
     },
-    '/protect-pdf': {
-      label: 'Need Hidden XMP & Author Scrubbing? Open Metadata Stripper →',
-      route: '/strip-pdf-metadata',
+    '/split-discovery-pdf': {
+      label: 'Next Step: Apply Sequential Bates Numbering →',
+      route: '/bates-stamp-pdf',
+    },
+    '/normalize-pdf-margins': {
+      label: 'Next Step: Apply Sequential Bates Numbering →',
+      route: '/bates-stamp-pdf',
+    },
+    '/evidence-photo-prep': {
+      label: 'Next Step: Merge Court Exhibits with Slip-Sheets →',
+      route: '/merge-court-exhibits',
     },
   };
 
@@ -745,21 +539,6 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
       },
       {
         label: entry.label,
-        route: cleanRoute,
-      },
-    ];
-  }
-
-  const imageTool = getImageToolDefinition(cleanRoute);
-  if (imageTool) {
-    return [
-      homeCrumb,
-      {
-        label: `Image Tools (${imageTool.category})`,
-        route: '/compress-image',
-      },
-      {
-        label: imageTool.navLabel,
         route: cleanRoute,
       },
     ];
@@ -951,13 +730,3 @@ export function buildBreadcrumbJsonLdForRoute(route: string): Record<string, unk
     }),
   };
 }
-
-export {
-  isPdfImageToolRoute,
-  MEGA_MENU_CATEGORIES,
-  PDF_IMAGE_TOOL_ROUTES,
-  PDF_IMAGE_TOOLS_SEO_REGISTRY,
-  type MegaMenuCategoryGroup,
-  type PdfImageToolRoute,
-  type PdfImageToolSeoConfig,
-};

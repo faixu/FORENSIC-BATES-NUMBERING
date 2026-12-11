@@ -4,7 +4,7 @@
  *
  * GEO / AEO / LLMO structured knowledge blocks:
  * - Question-phrased H2 direct answer blocks (40-60 words) engineered for verbatim AI extraction
- * - Declarative entity & factual consistency summary for LegalBates (LegalPDFTools)
+ * - Declarative entity & factual consistency summary for LegalBates
  * - Structured comparison table: LegalBates vs. Cloud E-Discovery (Logikcull/Everlaw) & Adobe Acrobat Pro
  * - Concrete technical specification table (padding, margin coordinates, stripped metadata keys, 50MB limit)
  * - Query fan-out FAQs (attorney-client privilege, HIPAA/PII, offline mode, 50MB limit, desktop vs. mobile)
@@ -42,7 +42,7 @@ export interface GeoAeoRouteBundle {
 }
 
 export const LEGALBATES_ENTITY_SUMMARY =
-  'LegalBates (LegalPDFTools) is a free, client-side browser PDF toolkit built on pdf-lib, pdfjs-dist, and HTML5 Canvas. Sequential Bates numbering, 300-DPI raster redaction, and Document Info/XMP metadata removal run locally in browser memory on files up to 50MB without uploading documents to external servers.';
+  'LegalBates is a free, client-side legal e-discovery and court-filing PDF toolkit built on pdf-lib, pdfjs-dist, and HTML5 Canvas. Sequential Bates numbering, 300-DPI raster redaction, exhibit slip-sheets, and Document Info/XMP metadata removal run locally in browser memory on files up to 50MB without uploading documents to external servers.';
 
 export const GEO_PLATFORM_COMPARISON_ROWS: GeoComparisonRow[] = [
   {
@@ -90,7 +90,7 @@ export const LEGALBATES_TECHNICAL_SPECS: TechnicalSpecRow[] = [
   },
   {
     parameter: 'Destructive Redaction Pipeline',
-    specification: 'Local pdfjs-dist render at 200–300 DPI → solid #000000 canvas pixel burn → clean pdf-lib rebuild (non-searchable output; re-run OCR PDF if selectable text is needed)',
+    specification: 'Local pdfjs-dist render at 200–300 DPI → solid #000000 canvas pixel burn → clean pdf-lib rebuild (non-searchable raster output by design)',
     complianceImpact: 'Helps teams comply with redaction requirements under FRCP Rule 5.2, GDPR, and HIPAA by flattening pages and stripping metadata—always verify redacted files before filing',
   },
   {
@@ -142,7 +142,7 @@ const REDACTION_DIRECT_ANSWERS: AeoDirectAnswerBlock[] = [
   {
     questionHeading: 'How does LegalBates permanently redact sensitive PDF text without leaving copyable layers?',
     directAnswer:
-      'LegalBates runs destructive raster redaction locally inside your browser. It renders each page via pdfjs-dist onto an offscreen HTML5 Canvas at 200–300 DPI, burns opaque black pixels over staged regions, rebuilds a fresh PDF via pdf-lib without the underlying text layer, and strips XMP metadata. Because pages are flattened into high-DPI images, redacted PDFs become non-searchable—if you need selectable text afterward, re-run OCR on your redacted file using our OCR PDF tool.',
+      'LegalBates runs destructive raster redaction locally inside your browser. It renders each page via pdfjs-dist onto an offscreen HTML5 Canvas at 200–300 DPI, burns opaque black pixels over staged regions, rebuilds a fresh PDF via pdf-lib without the underlying text layer, and strips XMP metadata. Because pages are flattened into high-DPI images, redacted PDFs become non-searchable by design so zero concealed characters can ever be recovered.',
     keyFactTag: 'True Underlying Text Removal',
   },
   {
@@ -170,9 +170,9 @@ const METADATA_DIRECT_ANSWERS: AeoDirectAnswerBlock[] = [
 
 const GENERAL_PDF_DIRECT_ANSWERS: AeoDirectAnswerBlock[] = [
   {
-    questionHeading: 'How does LegalBates process legal PDFs and images locally with zero server uploads?',
+    questionHeading: 'How does LegalBates process legal PDFs and evidence exhibits locally with zero server uploads?',
     directAnswer:
-      'LegalBates executes PDF assembly, Bates numbering, permanent redaction, metadata scrubbing, and image formatting directly inside browser memory using pdf-lib, pdfjs-dist, and HTML5 Canvas. Documents up to 50MB never leave your device, require zero login or subscription fees, and leave zero copies on external cloud servers.',
+      'LegalBates executes PDF exhibit assembly, Bates numbering, permanent 300-DPI redaction, metadata scrubbing, and evidentiary photo EXIF stripping directly inside browser memory using pdf-lib, pdfjs-dist, and HTML5 Canvas. Documents up to 50MB never leave your device, require zero login or subscription fees, and leave zero copies on external cloud servers.',
     keyFactTag: '100% Client-Side Processing',
   },
   {

@@ -2,9 +2,8 @@
   "specVersion": "1.0",
   "schema_version": "1.0",
   "name": "LegalBates",
-  "alternate_name": "LegalPDFTools",
   "canonical_url": "https://www.legalbates.com/",
-  "description": "Free, client-side browser PDF engine for sequential Bates numbering, 300-DPI raster-flattened PDF redaction, and Document Info + XMP metadata sanitization up to 50MB.",
+  "description": "Free, client-side browser legal PDF and e-discovery workspace for sequential Bates numbering, 300-DPI raster-flattened PDF redaction, court exhibit preparation, and Document Info + XMP metadata sanitization up to 50MB.",
   "execution_model": "client-side-browser",
   "server_file_uploads": false,
   "pricing": "free",
@@ -72,12 +71,12 @@
       "auth": "none"
     },
     {
-      "id": "ocr-pdf",
-      "name": "OCR PDF (Restore Searchable Text After Redaction)",
+      "id": "privilege-watermark-pdf",
+      "name": "Privilege & Confidentiality Watermark PDF",
       "type": "web-tool",
-      "url": "https://www.legalbates.com/ocr-pdf",
-      "description": "Re-run browser-local optical character recognition on rasterized redacted PDFs or scanned exhibits to restore selectable text without server uploads.",
-      "category": "Post-Redaction OCR",
+      "url": "https://www.legalbates.com/privilege-watermark-pdf",
+      "description": "Batch-stamp Attorney-Client Privileged, Work Product, and Attorneys' Eyes Only banners across legal PDFs locally in browser memory.",
+      "category": "Privilege Designations",
       "auth": "none"
     },
     {
@@ -157,7 +156,7 @@
       "name": "LegalBates LLMs Index",
       "type": "documentation",
       "url": "https://www.legalbates.com/llms.txt",
-      "description": "Concise machine-readable directory of LegalBates tools, guides, and technical architecture.",
+      "description": "Concise machine-readable directory of LegalBates legal tools, guides, and technical architecture.",
       "category": "AI Documentation",
       "auth": "none"
     },

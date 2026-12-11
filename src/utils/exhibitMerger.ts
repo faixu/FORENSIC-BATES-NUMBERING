@@ -530,7 +530,7 @@ function drawExhibitIndexCoverPages(
 
     // Footer note
     page.drawText(
-      `Generated Locally in Browser by LegalBates (LegalPDFTools) • Zero Server Retention • Index Page ${
+      `Generated Locally in Browser by LegalBates • Zero Server Retention • Index Page ${
         pageIdx + 1
       } of ${totalIndexPages}`,
       {

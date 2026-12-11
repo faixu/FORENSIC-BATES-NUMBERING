@@ -385,10 +385,10 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
         ],
       },
       {
-        heading: 'Raster Redaction Trade-Off: Non-Searchable Output & Post-Redaction OCR',
+        heading: 'Raster Redaction Trade-Off: Non-Searchable Output by Design',
         paragraphs: [
           'Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. That architectural trade-off is intentional: removing the original character stream and font tables ensures zero concealed text remains hidden beneath a redaction box.',
-          'Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf). Running local browser OCR after flattening generates a clean text layer only for the remaining visible words—never for the burned-in black redaction zones.',
+          'For court e-filing and discovery productions, non-searchable rasterized pages guarantee that opposing counsel or third parties cannot copy-paste, Ctrl+F search, or programmatically extract hidden text from redacted regions.',
         ],
       },
       {
@@ -406,11 +406,6 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
     ],
     relatedGuides: [
       {
-        route: '/ocr-pdf',
-        anchorText: 'OCR PDF — Restore Searchable Text After Redaction',
-        summary: 'Re-run local browser OCR on your flattened redacted PDF if you need selectable, searchable text.',
-      },
-      {
         route: '/guides/how-to-check-if-pdf-is-properly-redacted',
         anchorText: 'How to Verify a PDF Is Permanently Redacted (4-Step Checklist)',
         summary: 'Run the 4-step verification protocol before e-filing or serving discovery.',
@@ -419,6 +414,11 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
         route: '/strip-pdf-metadata',
         anchorText: 'Strip PDF Metadata & XMP Data Locally',
         summary: 'Purge hidden /Author, /Creator, timestamps, and Adobe XMP packets from legal PDFs.',
+      },
+      {
+        route: '/bates-stamp-pdf',
+        anchorText: 'Bates Stamp Redacted Discovery PDFs',
+        summary: 'Apply sequential Bates numbering to your permanently redacted production before service.',
       },
     ],
   },
@@ -488,7 +488,7 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
         heading: 'How Permanent Client-Side Burn-In Helps Prevent Un-Redaction Leaks',
         paragraphs: [
           'LegalBates helps teams comply with redaction requirements under FRCP Rule 5.2, GDPR, and HIPAA by flattening pages and stripping metadata—always verify redacted files before filing. When you export a redacted PDF, LegalBates renders each affected page to pixels on an offscreen HTML5 Canvas, replaces every pixel inside your blackout zones with solid #000000 RGB(0,0,0), and writes a clean new PDF document with zero leftover text operators, zero hidden form fields, and zero XMP metadata.',
-          'Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool (/ocr-pdf). Under Federal Rule of Civil Procedure 5.2, court filings generally require redacting Social Security numbers and taxpayer IDs (leaving at most the last four digits), birth dates (year only), minor names (initials only), and financial account numbers (last four digits). Always perform a manual human review of every page after automated pattern matching.',
+          'Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable by design. Under Federal Rule of Civil Procedure 5.2, court filings generally require redacting Social Security numbers and taxpayer IDs (leaving at most the last four digits), birth dates (year only), minor names (initials only), and financial account numbers (last four digits). Always perform a manual human review of every page after automated pattern matching.',
         ],
         bullets: [
           'Zero server uploads: sensitive SSNs, tax forms, and bank statements stay strictly inside your local browser RAM.',
@@ -1335,22 +1335,22 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
             </div>
           </div>
 
-          {/* Raster Redaction Trade-Off Disclosure & Contextual OCR Link */}
+          {/* Raster Redaction Trade-Off Disclosure & Verification Checklist Link */}
           <div className="mt-5 p-4 sm:p-5 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[#0F172A]">
                 Technical Trade-Off: Flattened Redacted PDFs Are Non-Searchable
               </p>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable. Need selectable text after redaction? Re-run OCR on your redacted file using our OCR PDF tool.
+                Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable by design. Always run a quick Ctrl+A and Ctrl+F audit before filing.
               </p>
             </div>
             <a
-              href="/ocr-pdf"
-              onClick={(e) => navigate(e, '/ocr-pdf')}
+              href="/guides/how-to-check-if-pdf-is-properly-redacted"
+              onClick={(e) => navigate(e, '/guides/how-to-check-if-pdf-is-properly-redacted')}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-white border border-[#E2E8F0] text-xs font-semibold text-[#2563EB] hover:border-[#2563EB] hover:bg-blue-50/40 transition-colors shrink-0 whitespace-nowrap"
             >
-              <span>Open OCR PDF Tool</span>
+              <span>Redaction Verification Checklist</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>

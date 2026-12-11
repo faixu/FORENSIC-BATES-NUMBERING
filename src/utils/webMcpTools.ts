@@ -4,7 +4,7 @@
  *
  * WebMCP (navigator.modelContext) tool registration for in-browser AI agents.
  * Exposes structured, client-side LegalBates capabilities on page load:
- * - legalbates_list_tools: discover local PDF, redaction, image, and guide routes
+ * - legalbates_list_tools: discover local legal PDF, redaction, court-filing, and guide routes
  * - legalbates_preview_bates_sequence: calculate sequential zero-padded Bates labels
  * - legalbates_get_bates_best_practices: retrieve FRCP 34 Bates formatting rules
  * - legalbates_navigate_to_tool: navigate the SPA directly to a LegalBates route
@@ -80,25 +80,28 @@ const CORE_TOOL_CATALOG = [
       'Standardize mixed scan page dimensions to US Letter with 32pt-36pt safe margins before applying Bates stamps.',
   },
   {
-    name: 'Merge PDF',
-    category: 'pdf',
-    route: '/merge-pdf',
-    url: 'https://www.legalbates.com/merge-pdf',
-    description: 'Combine multiple PDF documents locally in browser memory with zero uploads.',
+    name: 'Privilege & Confidentiality Stamps',
+    category: 'legal',
+    route: '/privilege-watermark-pdf',
+    url: 'https://www.legalbates.com/privilege-watermark-pdf',
+    description:
+      'Apply CONFIDENTIAL, ATTORNEYS EYES ONLY, and court protective order legends across discovery PDFs locally.',
   },
   {
-    name: 'Compress PDF',
-    category: 'pdf',
-    route: '/compress-pdf',
-    url: 'https://www.legalbates.com/compress-pdf',
-    description: 'Reduce PDF file size locally for CM/ECF court e-filing and email limits.',
+    name: 'Split Discovery PDF by Bates Range',
+    category: 'legal',
+    route: '/split-discovery-pdf',
+    url: 'https://www.legalbates.com/split-discovery-pdf',
+    description:
+      'Split large multi-document discovery productions into individual exhibit PDFs locally in browser memory.',
   },
   {
-    name: 'OCR PDF (Local Searchable Text Layer)',
-    category: 'pdf',
-    route: '/ocr-pdf',
-    url: 'https://www.legalbates.com/ocr-pdf',
-    description: 'Run local browser OCR on scanned or raster-redacted PDFs to restore selectable text without uploading files.',
+    name: 'Evidence Photo Prep & EXIF Stripper',
+    category: 'legal',
+    route: '/evidence-photo-prep',
+    url: 'https://www.legalbates.com/evidence-photo-prep',
+    description:
+      'Strip GPS/EXIF metadata from evidentiary photographs and compile Bates-ready exhibit sheets locally.',
   },
   {
     name: 'Bates Numbering Best Practices Guide',
@@ -165,13 +168,13 @@ export function createLegalBatesWebMcpTools(): WebMcpToolDefinition[] {
     {
       name: 'legalbates_list_tools',
       description:
-        'List LegalBates 100% client-side, zero-upload browser PDF, redaction, image, and legal guide tools with canonical URLs.',
+        'List LegalBates 100% client-side, zero-upload browser legal e-discovery, Bates stamping, redaction, court-filing, and practice guide tools with canonical URLs.',
       inputSchema: {
         type: 'object',
         properties: {
           category: {
             type: 'string',
-            enum: ['all', 'legal', 'pdf', 'image', 'guides'],
+            enum: ['all', 'legal', 'guides'],
             description: 'Optional category filter (defaults to "all").',
           },
         },

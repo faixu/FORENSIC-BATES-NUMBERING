@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Reusable Schema.org JSON-LD builder generating valid rich-snippet & GEO/AEO graphs:
- * - Organization (LegalBates / LegalPDFTools canonical publisher entity with verified sameAs & email)
+ * - Organization (LegalBates canonical publisher entity with verified sameAs & email)
  * - WebSite (canonical site entity)
  * - SoftwareApplication & WebApplication (BusinessApplication, price: "0", InStock Offer, featureList; no e-commerce Product node)
  * - ImageObject (for route-specific before/after comparison SVG visuals)
@@ -64,10 +64,9 @@ export const LEGALBATES_WEBSITE_SCHEMA: Record<string, unknown> = {
   '@id': 'https://www.legalbates.com/#website',
   url: 'https://www.legalbates.com/',
   name: 'LegalBates',
-  alternateName: 'LegalPDFTools',
   inLanguage: 'en-US',
   description:
-    'Client-side browser PDF tools for sequential Bates numbering, 300-DPI raster redaction, and metadata sanitization without remote server uploads.',
+    'Client-side browser legal PDF tools for sequential Bates numbering, 300-DPI raster redaction, court exhibits, and metadata sanitization without remote server uploads.',
   publisher: {
     '@id': 'https://www.legalbates.com/#organization',
   },
@@ -77,7 +76,6 @@ export const LEGALBATES_ORGANIZATION_SCHEMA: Record<string, unknown> = {
   '@type': 'Organization',
   '@id': 'https://www.legalbates.com/#organization',
   name: 'LegalBates',
-  alternateName: 'LegalPDFTools',
   url: 'https://www.legalbates.com/',
   logo: 'https://www.legalbates.com/favicon.svg',
   image: 'https://www.legalbates.com/assets/aistudio/bates_494dd382.png',
@@ -214,7 +212,6 @@ export function buildAsymmetricJsonLdGraph(
     '@type': 'SoftwareApplication',
     '@id': `${canonicalUrl}#software`,
     name: options.isGuideArticle ? 'LegalBates — Client-Side PDF Bates & Redaction Suite' : options.title,
-    alternateName: 'LegalPDFTools',
     headline: options.h1,
     url: options.isGuideArticle ? 'https://www.legalbates.com/' : canonicalUrl,
     inLanguage: 'en-US',
@@ -255,8 +252,8 @@ export function buildAsymmetricJsonLdGraph(
     caption: options.articleImageAlt || `${options.h1} — technical workflow diagram`,
     license: 'https://www.legalbates.com/terms',
     acquireLicensePage: 'https://www.legalbates.com/contact',
-    creditText: 'LegalBates (LegalPDFTools)',
-    copyrightNotice: '© 2026 LegalBates (LegalPDFTools). All rights reserved.',
+    creditText: 'LegalBates',
+    copyrightNotice: '© 2026 LegalBates. All rights reserved.',
     creator: {
       '@type': 'Organization',
       '@id': 'https://www.legalbates.com/#organization',

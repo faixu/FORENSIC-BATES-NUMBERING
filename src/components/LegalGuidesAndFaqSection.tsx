@@ -206,14 +206,6 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
                 >
                   Metadata &amp; XMP Sanitization
                 </a>
-                , or convert to archival{' '}
-                <a
-                  href="/pdf-to-pdfa"
-                  onClick={(e) => handleInternalLinkClick(e, '/pdf-to-pdfa')}
-                  className="font-semibold text-[#2563EB] hover:underline"
-                >
-                  PDF/A
-                </a>
                 .
               </p>
             </div>
@@ -317,7 +309,8 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
                 </div>
                 <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
                   See why cosmetic black boxes leave SSNs and HIPAA 18 identifiers copy-pasteable
-                  and how 300-DPI raster flattening removes hidden text permanently (producing non-searchable PDFs—re-run OCR via our OCR PDF tool if selectable text is needed).
+                  and how 300-DPI raster flattening removes hidden text permanently (producing
+                  non-searchable rasterized PDFs for maximum FRCP 5.2 security).
                 </p>
               </div>
               <span className="text-xs font-semibold text-[#2563EB] group-hover:underline">
