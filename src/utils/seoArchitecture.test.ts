@@ -952,10 +952,13 @@ test('SEO Audit Priority Fixes 1-6: sitemap reconciliation, Guides/Home demand c
       `Expected 308 redirect ${exp.source} -> ${exp.destination} in vercel.json`
     );
   }
-  for (const secondaryRoute of ['/redaction-qc', '/efiling-validate', '/ocr-verify', '/privilege-log']) {
-    const idx = getRouteIndexability(secondaryRoute);
-    assert.equal(idx.indexable, false, `${secondaryRoute} should remain noindex so it does not compete with canonical sitemap pages`);
-    assert.equal(idx.robotsContent, 'noindex, follow');
+  for (const removedRoute of ['/redaction-qc', '/efiling-validate', '/ocr-verify', '/privilege-log']) {
+    const idx = getRouteIndexability(removedRoute);
+    assert.equal(idx.indexable, false, `${removedRoute} must not be indexable after removal`);
+    assert.ok(
+      !vercelConfig.rewrites.some((r: { source?: string }) => r.source === removedRoute),
+      `${removedRoute} must not have a live rewrite in vercel.json`
+    );
   }
 
   // Fix 2: /guides featured best-practices link & "What are Bates-stamped documents?" + Homepage Bates FAQ
