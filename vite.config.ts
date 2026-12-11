@@ -84,7 +84,7 @@ export default defineConfig(() => {
           navigateFallback: 'index.html',
           navigateFallbackAllowlist: [
             /^\/$/,
-            /^\/(bates-stamp-pdf|bates-numbering|redact-pdf|redact-text-in-pdf|strip-pdf-metadata|exhibit-sticker-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|bates-stamp-court-exhibits|redact-ssn-pii-pdf|hipaa-compliant-pdf-redaction|remove-pdf-metadata-before-filing|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact|sitemap)\/?$/i,
+            /^\/(bates-stamp-pdf|bates-numbering|redact-pdf|redact-text-in-pdf|strip-pdf-metadata|exhibit-sticker-pdf|sanitize-pdf-metadata|privilege-watermark-pdf|merge-court-exhibits|evidence-photo-prep|split-discovery-pdf|normalize-pdf-margins|bates-stamp-court-exhibits|redact-ssn-pii-pdf|hipaa-compliant-pdf-redaction|remove-pdf-metadata-before-filing|court-exhibits|discovery-productions|redact-ssn-pii|confidential-stamps|financial-redaction|hipaa-medical-records|guides|about|privacy|terms|contact|sitemap|tools)\/?$/i,
             /^\/compare\/(legalbates-vs-smallpdf-sejda|adobe-acrobat-bates-stamping-alternative|legalbates-vs-xodo-pdf-redaction)\/?$/i,
             /^\/guides\/(bates-numbering-best-practices|bates-number-examples|bates-numbering-machine-history|adobe-acrobat-redaction-bates-alternative|how-to-check-if-pdf-is-properly-redacted|how-to-add-bates-numbers-to-pdf|bates-numbering-without-adobe-acrobat|why-black-boxes-fail-pdf-redaction|client-side-bates-stamping-vs-cloud-ediscovery|how-to-bates-stamp-a-pdf-for-court-exhibits|how-to-permanently-redact-ssns-and-phi-in-a-pdf|pdf-metadata-removal-before-discovery-production|how-client-side-redaction-works|malformed-pdf-structure)\/?$/i,
             /^\/tools\/redact-medical-records-pdf\/?$/i,
@@ -339,6 +339,7 @@ export default defineConfig(() => {
           const redirectsLines =
             [
               ...retiredStaticRedirects,
+              '/tools /sitemap/index.html 200',
               ...prerenderRoutes
                 .filter((r) => r !== '/')
                 .map((r) => `${r} ${r}/index.html 200`),

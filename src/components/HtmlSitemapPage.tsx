@@ -106,7 +106,9 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
       { label: 'Privacy Policy', route: '/privacy' },
       { label: 'Terms of Use', route: '/terms' },
       { label: 'Contact Support', route: '/contact' },
+      { label: 'HTML Sitemap (/sitemap)', route: '/sitemap' },
       { label: 'XML Sitemap (/sitemap.xml)', route: '/sitemap.xml', external: true },
+      { label: 'Agentic Resource Discovery (ARD)', route: '/.well-known/ard.json', external: true },
       { label: 'AI Index (/llms.txt)', route: '/llms.txt', external: true },
       { label: 'Full Technical Reference (/llms-full.txt)', route: '/llms-full.txt', external: true },
     ],
@@ -116,13 +118,13 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
 function renderGroupIcon(icon: DirectoryGroup['icon']) {
   switch (icon) {
     case 'scale':
-      return <Scale className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
+      return <Scale className="w-4 h-4 text-blue-700" aria-hidden="true" />;
     case 'shield':
-      return <ShieldCheck className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
+      return <ShieldCheck className="w-4 h-4 text-blue-700" aria-hidden="true" />;
     case 'file':
-      return <FileText className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
+      return <FileText className="w-4 h-4 text-blue-700" aria-hidden="true" />;
     case 'book':
-      return <BookOpen className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />;
+      return <BookOpen className="w-4 h-4 text-blue-700" aria-hidden="true" />;
   }
 }
 
@@ -141,13 +143,13 @@ export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({ onNavigateToRo
       className="space-y-10"
     >
       <div className="text-center max-w-3xl mx-auto">
-        <span className="inline-block text-xs font-semibold uppercase tracking-wider text-[#2563EB] mb-2">
+        <span className="inline-block font-mono text-xs font-medium uppercase tracking-wider text-blue-700 mb-2">
           Complete Legal Site Directory
         </span>
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
-          All Legal e-Discovery &amp; Filing Tools — HTML Sitemap
+        <h1 className="text-3xl sm:text-4xl font-semibold text-zinc-950 tracking-tight">
+          All Legal eDiscovery &amp; Filing Tools — HTML Sitemap
         </h1>
-        <p className="text-sm sm:text-base text-[#475569] mt-3 leading-relaxed">
+        <p className="text-sm sm:text-base text-zinc-600 mt-3 leading-relaxed">
           Browse every client-side Bates numbering utility, permanent 300-DPI raster redaction
           workflow, metadata sanitizer, exhibit builder, vendor comparison, and legal practice guide
           on LegalBates.
@@ -158,24 +160,26 @@ export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({ onNavigateToRo
         {ALL_SITEMAP_DIRECTORY_GROUPS.map((group) => (
           <div
             key={group.id}
-            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col"
+            className="bg-white rounded-xl border border-zinc-200 p-6 flex flex-col"
           >
-            <div className="flex items-center gap-2">
-              {renderGroupIcon(group.icon)}
-              <h2 className="text-lg font-bold text-[#0F172A]">{group.title}</h2>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
+                {renderGroupIcon(group.icon)}
+              </span>
+              <h2 className="text-lg font-semibold text-zinc-950 tracking-tight">{group.title}</h2>
             </div>
-            <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">{group.description}</p>
+            <p className="text-xs text-zinc-600 mt-2 leading-relaxed">{group.description}</p>
 
-            <ul className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
+            <ul className="mt-4 pt-4 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
               {group.links.map((link) => (
                 <li key={link.route}>
                   <a
                     href={link.route}
                     onClick={(e) => handleLinkClick(e, link)}
-                    className="group inline-flex items-center gap-1.5 font-medium text-slate-700 hover:text-[#2563EB] transition-colors"
+                    className="group inline-flex items-center gap-1.5 font-medium text-zinc-700 hover:text-blue-700 transition-colors"
                   >
                     <ArrowRight
-                      className="w-3 h-3 text-slate-300 group-hover:text-[#2563EB] shrink-0 transition-colors"
+                      className="w-3 h-3 text-zinc-500 group-hover:text-blue-700 shrink-0 transition-colors"
                       aria-hidden="true"
                     />
                     <span className="group-hover:underline">{link.label}</span>
