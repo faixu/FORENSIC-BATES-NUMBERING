@@ -40,7 +40,7 @@ import {
   ToolBreadcrumbs,
 } from './InternalLinkingSection';
 import { BatesFormatPreviewer } from './BatesFormatPreviewer';
-import { WorkflowNextStepBanner } from './HighIntentToolLandingSection';
+import { WorkflowNextStepBanner } from './WorkflowNextStepBanner';
 
 function navigateInternalLink(
   e: React.MouseEvent<HTMLAnchorElement>,

@@ -709,6 +709,20 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
     headSection.includes('rel="preload" id="hero-lcp-preload" as="image" href="/assets/seo/bates-before-after.svg" fetchpriority="high"')
   );
   assert.ok(headSection.includes('&display=swap'));
+  assert.ok(
+    headSection.includes('rel="preload"') &&
+      headSection.includes('as="style"') &&
+      headSection.includes("onload=\"this.onload=null;this.rel='stylesheet'\""),
+    'Google Fonts should load non-blockingly via rel="preload" as="style" to protect mobile FCP/LCP'
+  );
+  assert.ok(
+    !/<script\s+defer\s*>/i.test(indexHtml),
+    'Inline <script> elements without a src attribute must not have a defer attribute (W3C HTML spec)'
+  );
+  assert.ok(
+    !headSection.includes('href="/site.webmanifest"'),
+    'index.html should not include a duplicate static manifest link when VitePWA injects manifest.webmanifest'
+  );
 
   const vercelConfig = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8'));
   for (const host of ['legalbates.com', 'forensicbates.vercel.app', 'legalbates.vercel.app']) {

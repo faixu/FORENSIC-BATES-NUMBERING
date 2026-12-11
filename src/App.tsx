@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Camera,
@@ -72,15 +72,7 @@ import { CommonWorkflowsSection } from './components/CommonWorkflowsSection';
 import { LegalGuidesAndFaqSection } from './components/LegalGuidesAndFaqSection';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import {
-  EXHIBIT_MERGER_FAQ_ITEMS,
-  ExhibitMergerWorkspace,
-} from './components/ExhibitMergerWorkspace';
-import {
-  CourtFilingToolWorkspace,
-  type SpecializedToolRoute,
-} from './components/CourtFilingToolWorkspace';
-import { EvidencePhotoPrepWorkspace } from './components/EvidencePhotoPrepWorkspace';
+import type { SpecializedToolRoute } from './components/CourtFilingToolWorkspace';
 import {
   ALL_PUBLISHED_SITEMAP_ROUTES,
   getGuideArticleByRoute,
@@ -94,23 +86,12 @@ import {
 } from './components/ServiceSeoAndGuidesHub';
 import { ToolBreadcrumbs } from './components/InternalLinkingSection';
 import { SEOHead } from './components/SEOHead';
-import { HtmlSitemapPage } from './components/HtmlSitemapPage';
 import { ZeroUploadProofBadge } from './components/ZeroUploadProofBadge';
-import { ComparisonLandingPage } from './components/ComparisonLandingPage';
-import { BatesBestPracticesGuidePage } from './components/BatesBestPracticesGuidePage';
-import {
-  MedicalRecordsRedactionHero,
-  MedicalRecordsRedactionLandingSection,
-} from './components/MedicalRecordsRedactionSection';
 import {
   HighIntentPresetWorkflowSection,
   RelatedLegalWorkflowsHub,
 } from './components/RelatedLegalWorkflowsHub';
-import {
-  HighIntentToolLandingSection,
-  isHighIntentToolRoute,
-  type HighIntentToolRoute,
-} from './components/HighIntentToolLandingSection';
+import type { HighIntentToolRoute } from './components/HighIntentToolLandingSection';
 import {
   HIGH_INTENT_PRESETS,
   isComparisonRoute,
@@ -118,6 +99,66 @@ import {
   type ComparisonRoute,
   type HighIntentPresetRoute,
 } from './data/asymmetricSeoData';
+
+const ExhibitMergerWorkspace = lazy(() =>
+  import('./components/ExhibitMergerWorkspace').then((m) => ({
+    default: m.ExhibitMergerWorkspace,
+  }))
+);
+const CourtFilingToolWorkspace = lazy(() =>
+  import('./components/CourtFilingToolWorkspace').then((m) => ({
+    default: m.CourtFilingToolWorkspace,
+  }))
+);
+const EvidencePhotoPrepWorkspace = lazy(() =>
+  import('./components/EvidencePhotoPrepWorkspace').then((m) => ({
+    default: m.EvidencePhotoPrepWorkspace,
+  }))
+);
+const HtmlSitemapPage = lazy(() =>
+  import('./components/HtmlSitemapPage').then((m) => ({
+    default: m.HtmlSitemapPage,
+  }))
+);
+const ComparisonLandingPage = lazy(() =>
+  import('./components/ComparisonLandingPage').then((m) => ({
+    default: m.ComparisonLandingPage,
+  }))
+);
+const BatesBestPracticesGuidePage = lazy(() =>
+  import('./components/BatesBestPracticesGuidePage').then((m) => ({
+    default: m.BatesBestPracticesGuidePage,
+  }))
+);
+const MedicalRecordsRedactionHero = lazy(() =>
+  import('./components/MedicalRecordsRedactionSection').then((m) => ({
+    default: m.MedicalRecordsRedactionHero,
+  }))
+);
+const MedicalRecordsRedactionLandingSection = lazy(() =>
+  import('./components/MedicalRecordsRedactionSection').then((m) => ({
+    default: m.MedicalRecordsRedactionLandingSection,
+  }))
+);
+const HighIntentToolLandingSection = lazy(() =>
+  import('./components/HighIntentToolLandingSection').then((m) => ({
+    default: m.HighIntentToolLandingSection,
+  }))
+);
+
+const HIGH_INTENT_TOOL_ROUTES: readonly HighIntentToolRoute[] = [
+  '/redact-pdf',
+  '/redact-text-in-pdf',
+  '/bates-numbering',
+  '/strip-pdf-metadata',
+  '/exhibit-sticker-pdf',
+  '/merge-court-exhibits',
+  '/privilege-watermark-pdf',
+];
+
+function isHighIntentToolRoute(route: string): route is HighIntentToolRoute {
+  return (HIGH_INTENT_TOOL_ROUTES as readonly string[]).includes(route);
+}
 
 interface LoadedDocumentItem {
   id: string;
@@ -552,24 +593,10 @@ export default function App() {
     }
     applyRouteSeoMetadata(path);
 
-    const presetMap: Record<string, WorkflowPresetId> = {
-      '/court-exhibits': 'court-exhibits',
-      '/discovery-productions': 'discovery-productions',
-      '/redact-ssn-pii': 'redact-ssn-pii',
-      '/confidential-stamps': 'confidential-stamps',
-      '/financial-redaction': 'financial-redaction',
-      '/hipaa-medical-records': 'hipaa-medical',
-    };
-
     applyRouteWorkspaceConfig(path, batesConfig);
 
-    const initialRedactionCategory: RedactionCategory = isHighIntentPresetRoute(path)
-      ? HIGH_INTENT_PRESETS[path].redactionCategory
-      : presetMap[path]
-      ? applyWorkflowPreset(presetMap[path], batesConfig).redactionCategory
-      : 'ssn_pii';
-
-    handleLoadSamplePdf(initialRedactionCategory);
+    // Keep pdf-lib, pdfjs-dist, and the 1.27MB PDF worker strictly on-demand until
+    // the user uploads a PDF, clicks "Load Sample PDF", or activates a workflow preset.
 
     const handlePopState = () => {
       const rawNext = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
@@ -1925,6 +1952,13 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
+        <Suspense
+          fallback={
+            <div className="min-h-[420px] flex items-center justify-center text-sm text-slate-500">
+              Loading legal PDF workspace…
+            </div>
+          }
+        >
         {isBatesBestPracticesRoute ? (
           <>
             <BatesBestPracticesGuidePage onNavigateToRoute={navigateToPath} />
@@ -3093,6 +3127,7 @@ export default function App() {
         )}
           </>
         )}
+        </Suspense>
       </main>
 
       {/* Info Modal for Privacy / Terms / About / Contact */}
@@ -3342,7 +3377,7 @@ export default function App() {
             <div className="text-[#475569]">
               <span className="font-semibold text-[#0F172A]">LegalBates</span>
               <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
-              <span>Client-side legal e-discovery &amp; court-filing tools (pdfjs-dist + pdf-lib)</span>
+              <span>2026</span>
             </div>
             <div className="flex flex-wrap items-center gap-5">
               <a
@@ -3410,6 +3445,59 @@ export default function App() {
               >
                 contact@legalbates.com
               </a>
+              <div
+                aria-label="LegalBates Social Media Profiles"
+                className="flex items-center gap-2 sm:pl-3 sm:border-l sm:border-[#E2E8F0]"
+              >
+                <a
+                  href="https://www.instagram.com/legalpdftools/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LegalBates on Instagram"
+                  title="Instagram"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E2E8F0] bg-[#F9F9F8] text-[#475569] hover:text-[#E1306C] hover:border-[#E1306C]/40 hover:bg-white transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-4 h-4 fill-current"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.linkedin.com/company/legal-pdf-tools"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LegalBates on LinkedIn"
+                  title="LinkedIn"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E2E8F0] bg-[#F9F9F8] text-[#475569] hover:text-[#0A66C2] hover:border-[#0A66C2]/40 hover:bg-white transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-4 h-4 fill-current"
+                    aria-hidden="true"
+                  >
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.facebook.com/profile.php?id=61597376314108"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LegalBates on Facebook"
+                  title="Facebook"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E2E8F0] bg-[#F9F9F8] text-[#475569] hover:text-[#1877F2] hover:border-[#1877F2]/40 hover:bg-white transition-colors"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-4 h-4 fill-current"
+                    aria-hidden="true"
+                  >
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                  </svg>
+                </a>
+              </div>
             </div>
           </div>
         </div>

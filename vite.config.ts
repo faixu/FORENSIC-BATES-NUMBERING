@@ -18,6 +18,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        injectRegister: null,
         includeAssets: [
           'google272431db41c0e72c.html',
           'BingSiteAuth.xml',
