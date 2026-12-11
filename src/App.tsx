@@ -1096,7 +1096,7 @@ export default function App() {
                 >
                   {/* LEFT COLUMN: DISCOVERY & REDACTION */}
                   <div className="space-y-1">
-                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
                       DISCOVERY &amp; REDACTION
                     </div>
 
@@ -1139,7 +1139,7 @@ export default function App() {
                                 />
                               )}
                             </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                            <span className="block text-[11px] text-[#475569] mt-0.5">
                               Sequential Bates prefixes &amp; page stamps
                             </span>
                           </span>
@@ -1184,7 +1184,7 @@ export default function App() {
                                 />
                               )}
                             </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                            <span className="block text-[11px] text-[#475569] mt-0.5">
                               High-DPI flattened PII &amp; HIPAA redaction
                             </span>
                           </span>
@@ -1228,7 +1228,7 @@ export default function App() {
                                 />
                               )}
                             </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                            <span className="block text-[11px] text-[#475569] mt-0.5">
                               Strip hidden author, XMP &amp; form layers
                             </span>
                           </span>
@@ -1270,7 +1270,7 @@ export default function App() {
                                 />
                               )}
                             </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                            <span className="block text-[11px] text-[#475569] mt-0.5">
                               Batch protective order &amp; privilege banners
                             </span>
                           </span>
@@ -1281,7 +1281,7 @@ export default function App() {
 
                   {/* RIGHT COLUMN: COURT FILING & EXHIBITS */}
                   <div className="space-y-1">
-                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
                       COURT FILING &amp; EXHIBITS
                     </div>
 
@@ -1319,7 +1319,7 @@ export default function App() {
                                 />
                               )}
                             </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                            <span className="block text-[11px] text-[#475569] mt-0.5">
                               Combine exhibits with divider pages &amp; TOC
                             </span>
                           </span>
@@ -1361,7 +1361,7 @@ export default function App() {
                                 />
                               )}
                             </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                            <span className="block text-[11px] text-[#475569] mt-0.5">
                               Break large productions into single files
                             </span>
                           </span>
@@ -1403,7 +1403,7 @@ export default function App() {
                                 />
                               )}
                             </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                            <span className="block text-[11px] text-[#475569] mt-0.5">
                               Resize mixed scans to US Letter safely
                             </span>
                           </span>
@@ -1445,7 +1445,7 @@ export default function App() {
                                 />
                               )}
                             </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                            <span className="block text-[11px] text-[#475569] mt-0.5">
                               Strip GPS/EXIF &amp; build court photo exhibits
                             </span>
                           </span>
@@ -1505,7 +1505,7 @@ export default function App() {
                                 />
                               )}
                             </span>
-                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                            <span className="block text-[11px] text-[#475569] mt-0.5">
                               Ready-to-run discovery &amp; court presets
                             </span>
                           </span>
@@ -1649,7 +1649,7 @@ export default function App() {
                 >
                   {/* Mobile Group 1: DISCOVERY & REDACTION */}
                   <div className="space-y-1">
-                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
                       DISCOVERY &amp; REDACTION
                     </div>
                     <a
@@ -1671,7 +1671,7 @@ export default function App() {
                         <span className="block text-xs font-semibold text-[#0F172A]">
                           Bates Numbering &amp; Stamping
                         </span>
-                        <span className="block text-[11px] text-[#64748B]">
+                        <span className="block text-[11px] text-[#475569]">
                           Sequential Bates prefixes &amp; page stamps
                         </span>
                       </span>
@@ -1695,7 +1695,7 @@ export default function App() {
                         <span className="block text-xs font-semibold text-[#0F172A]">
                           Permanent PDF Redaction (300 DPI)
                         </span>
-                        <span className="block text-[11px] text-[#64748B]">
+                        <span className="block text-[11px] text-[#475569]">
                           High-DPI flattened PII &amp; HIPAA redaction
                         </span>
                       </span>
@@ -1718,7 +1718,7 @@ export default function App() {
                         <span className="block text-xs font-semibold text-[#0F172A]">
                           Metadata &amp; XMP Sanitization
                         </span>
-                        <span className="block text-[11px] text-[#64748B]">
+                        <span className="block text-[11px] text-[#475569]">
                           Strip hidden author, XMP &amp; form layers
                         </span>
                       </span>
@@ -1740,7 +1740,7 @@ export default function App() {
                         <span className="block text-xs font-semibold text-[#0F172A]">
                           Privilege &amp; Confidentiality Stamps
                         </span>
-                        <span className="block text-[11px] text-[#64748B]">
+                        <span className="block text-[11px] text-[#475569]">
                           Batch protective order &amp; privilege banners
                         </span>
                       </span>
@@ -1749,7 +1749,7 @@ export default function App() {
 
                   {/* Mobile Group 2: COURT FILING & EXHIBITS */}
                   <div className="space-y-1">
-                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
                       COURT FILING &amp; EXHIBITS
                     </div>
 
@@ -1769,7 +1769,7 @@ export default function App() {
                         <span className="block text-xs font-semibold text-[#0F172A]">
                           Exhibit Merger &amp; Slip-Sheets
                         </span>
-                        <span className="block text-[11px] text-[#64748B]">
+                        <span className="block text-[11px] text-[#475569]">
                           Combine exhibits with divider pages &amp; TOC
                         </span>
                       </span>
@@ -1791,7 +1791,7 @@ export default function App() {
                         <span className="block text-xs font-semibold text-[#0F172A]">
                           Split Production by Bates &amp; Bookmarks
                         </span>
-                        <span className="block text-[11px] text-[#64748B]">
+                        <span className="block text-[11px] text-[#475569]">
                           Break large productions into single files
                         </span>
                       </span>
@@ -1813,7 +1813,7 @@ export default function App() {
                         <span className="block text-xs font-semibold text-[#0F172A]">
                           Page Size &amp; Margin Normalizer
                         </span>
-                        <span className="block text-[11px] text-[#64748B]">
+                        <span className="block text-[11px] text-[#475569]">
                           Resize mixed scans to US Letter safely
                         </span>
                       </span>
@@ -1835,7 +1835,7 @@ export default function App() {
                         <span className="block text-xs font-semibold text-[#0F172A]">
                           Evidence Photo Prep &amp; EXIF Stripper
                         </span>
-                        <span className="block text-[11px] text-[#64748B]">
+                        <span className="block text-[11px] text-[#475569]">
                           Strip GPS/EXIF &amp; build court photo exhibits
                         </span>
                       </span>
@@ -1862,7 +1862,7 @@ export default function App() {
                         <span className="block text-xs font-semibold text-[#0F172A]">
                           Common Legal Practice Presets
                         </span>
-                        <span className="block text-[11px] text-[#64748B]">
+                        <span className="block text-[11px] text-[#475569]">
                           Ready-to-run discovery &amp; court presets
                         </span>
                       </span>
@@ -1954,7 +1954,7 @@ export default function App() {
       <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
         <Suspense
           fallback={
-            <div className="min-h-[420px] flex items-center justify-center text-sm text-slate-500">
+            <div className="min-h-[420px] flex items-center justify-center text-sm text-slate-600">
               Loading legal PDF workspace…
             </div>
           }
@@ -2197,7 +2197,7 @@ export default function App() {
                       currentRoutePath === '/redact-pdf' ||
                       currentRoutePath === '/hipaa-compliant-pdf-redaction' ||
                       currentRoutePath === '/hipaa-medical-records') && (
-                      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-slate-500">
+                      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
                         <a
                           href="/guides/bates-numbering-best-practices"
                           onClick={(e) => {
@@ -2312,7 +2312,7 @@ export default function App() {
                 <p className="text-lg font-medium text-slate-900">
                   Drag &amp; drop a PDF file here
                 </p>
-                <p className="text-sm text-slate-500 mt-1.5">
+                <p className="text-sm text-slate-600 mt-1.5">
                   Up to 50MB • No server upload • Processed locally
                 </p>
               </div>
@@ -2901,7 +2901,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setRedactionBoxes([])}
-                            className="text-xs text-slate-500 hover:text-red-700 font-medium"
+                            className="text-xs text-slate-600 hover:text-red-700 font-medium"
                           >
                             Clear All Boxes
                           </button>
@@ -2910,7 +2910,7 @@ export default function App() {
 
                       <div className="border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-44 overflow-y-auto bg-slate-50">
                         {redactionBoxes.length === 0 ? (
-                          <div className="p-3.5 text-center text-xs text-slate-500">
+                          <div className="p-3.5 text-center text-xs text-slate-600">
                             Click &ldquo;Scan PDF&rdquo; or drag across the preview canvas to draw a manual redaction box.
                           </div>
                         ) : (
@@ -2944,7 +2944,7 @@ export default function App() {
                                 <button
                                   type="button"
                                   onClick={() => setCurrentPage(box.page)}
-                                  className="font-mono text-[11px] text-slate-500 hover:text-slate-900 underline tabular-nums"
+                                  className="font-mono text-[11px] text-slate-600 hover:text-slate-900 underline tabular-nums"
                                 >
                                   Page {box.page}
                                 </button>
@@ -2954,7 +2954,7 @@ export default function App() {
                                     setRedactionBoxes((prev) => prev.filter((i) => i.id !== box.id))
                                   }
                                   aria-label={`Delete staged redaction ${box.matchedText}`}
-                                  className="text-slate-400 hover:text-red-700"
+                                  className="text-slate-600 hover:text-red-700"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -3029,7 +3029,7 @@ export default function App() {
                   type="button"
                   onClick={handleExportCurrentWorkflow}
                   disabled={!activeDoc || isProcessing}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-blue-800 disabled:opacity-40 transition-colors whitespace-nowrap"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-600 disabled:border disabled:border-slate-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                 >
                   {toolMode === 'metadata' ? (
                     <>
@@ -3149,7 +3149,7 @@ export default function App() {
                 type="button"
                 onClick={() => setInfoModal(null)}
                 aria-label="Close modal"
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                className="p-1 text-slate-600 hover:text-slate-900 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>

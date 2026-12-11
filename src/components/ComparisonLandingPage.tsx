@@ -62,7 +62,7 @@ export const ComparisonLandingPage: React.FC<ComparisonLandingPageProps> = ({
         <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
           {page.subtitle}
         </p>
-        <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+        <div className="inline-flex items-center gap-1.5 text-xs text-slate-600">
           <Calendar className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
           <span>
             Hands-on comparison verified{' '}
@@ -126,7 +126,7 @@ export const ComparisonLandingPage: React.FC<ComparisonLandingPageProps> = ({
               <tr className="border-b border-slate-200 bg-white">
                 <th
                   scope="col"
-                  className="py-3.5 px-5 font-semibold text-xs uppercase tracking-wider text-slate-500 w-[22%]"
+                  className="py-3.5 px-5 font-semibold text-xs uppercase tracking-wider text-slate-600 w-[22%]"
                 >
                   Evaluation Factor
                 </th>
@@ -194,7 +194,7 @@ export const ComparisonLandingPage: React.FC<ComparisonLandingPageProps> = ({
           </ul>
         </div>
         <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
             Honest Trade-Offs · {page.competitorName}
           </p>
           <h2 className="text-lg font-bold text-[#0F172A]">

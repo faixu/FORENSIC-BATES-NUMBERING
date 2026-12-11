@@ -211,7 +211,7 @@ export const WorkflowNextStepBanner: React.FC<WorkflowNextStepBannerProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] font-mono font-semibold">
-                    <span className={isRecommendedNext ? 'text-[#2563EB]' : 'text-[#64748B]'}>
+                    <span className={isRecommendedNext ? 'text-[#2563EB]' : 'text-[#475569]'}>
                       STEP {stage.stepNumber}
                     </span>
                     {isActive && <span className="text-[#0F172A]">CURRENT</span>}

@@ -671,7 +671,7 @@ export const EvidencePhotoPrepWorkspace: React.FC<EvidencePhotoPrepWorkspaceProp
             <p className="text-base font-semibold text-[#0F172A]">
               Drag &amp; drop JPG, PNG, or WebP evidence photos here
             </p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-600 mt-1">
               Up to 50MB combined • No server upload • Processed locally via HTML5 &lt;canvas&gt;
             </p>
           </button>
@@ -791,7 +791,7 @@ export const EvidencePhotoPrepWorkspace: React.FC<EvidencePhotoPrepWorkspaceProp
                                 {photo.fileName}
                               </span>
                             </div>
-                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 mt-0.5 font-mono">
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 mt-0.5 font-mono">
                               <span>
                                 Original: {photo.originalWidth} × {photo.originalHeight} px
                               </span>
@@ -975,7 +975,7 @@ export const EvidencePhotoPrepWorkspace: React.FC<EvidencePhotoPrepWorkspaceProp
                       <span className="block text-xs font-semibold text-[#0F172A]">
                         {option.title}
                       </span>
-                      <span className="block text-[11px] text-slate-500 mt-0.5">
+                      <span className="block text-[11px] text-slate-600 mt-0.5">
                         {option.sub}
                       </span>
                     </span>
@@ -1001,7 +1001,7 @@ export const EvidencePhotoPrepWorkspace: React.FC<EvidencePhotoPrepWorkspaceProp
                   <span>Strip all EXIF, GPS location, and camera device metadata</span>
                   <Lock className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
                 </span>
-                <span className="block text-[11px] font-normal text-slate-500 mt-0.5">
+                <span className="block text-[11px] font-normal text-slate-600 mt-0.5">
                   Enforced by default: every photo is redrawn through an HTML5 canvas and PDF
                   Catalog XMP streams are purged.
                 </span>
@@ -1016,7 +1016,7 @@ export const EvidencePhotoPrepWorkspace: React.FC<EvidencePhotoPrepWorkspaceProp
               disabled={isProcessing || isSendingToBates || photos.length === 0}
               onClick={handleProcessAndDownload}
               data-testid="evidence-photo-process-download-btn"
-              className="w-full py-3.5 px-5 rounded-xl bg-[#2563EB] hover:bg-blue-700 disabled:opacity-50 text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 px-5 rounded-xl bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-600 disabled:border disabled:border-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>

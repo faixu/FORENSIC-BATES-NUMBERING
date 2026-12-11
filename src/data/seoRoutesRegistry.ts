@@ -5343,17 +5343,17 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           <h3 class="text-sm font-bold text-slate-900">Recommended Next Steps</h3>
           <ul class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
             <li class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(path3.matchingTool.role)}</span>
+              <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.matchingTool.role)}</span>
               <a href="${escapeHtml(path3.matchingTool.route)}" class="font-bold text-blue-600 hover:underline mt-0.5 inline-block">${escapeHtml(path3.matchingTool.anchorText)}</a>
               <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.matchingTool.description)}</p>
             </li>
             <li class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(path3.checklistGuide.role)}</span>
+              <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.checklistGuide.role)}</span>
               <a href="${escapeHtml(path3.checklistGuide.route)}" class="font-bold text-blue-600 hover:underline mt-0.5 inline-block">${escapeHtml(path3.checklistGuide.anchorText)}</a>
               <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.checklistGuide.description)}</p>
             </li>
             <li class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(path3.nextWorkflow.role)}</span>
+              <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.nextWorkflow.role)}</span>
               <a href="${escapeHtml(path3.nextWorkflow.route)}" class="font-bold text-blue-600 hover:underline mt-0.5 inline-block">${escapeHtml(path3.nextWorkflow.anchorText)}</a>
               <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.nextWorkflow.description)}</p>
             </li>
@@ -5489,17 +5489,17 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             <h2 class="text-xl font-bold text-slate-900">Recommended Next Steps</h2>
             <ul class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <li class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(path3.matchingTool.role)}</span>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.matchingTool.role)}</span>
                 <a href="${escapeHtml(path3.matchingTool.route)}" class="font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(path3.matchingTool.anchorText)}</a>
                 <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.matchingTool.description)}</p>
               </li>
               <li class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(path3.checklistGuide.role)}</span>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.checklistGuide.role)}</span>
                 <a href="${escapeHtml(path3.checklistGuide.route)}" class="font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(path3.checklistGuide.anchorText)}</a>
                 <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.checklistGuide.description)}</p>
               </li>
               <li class="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(path3.nextWorkflow.role)}</span>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.nextWorkflow.role)}</span>
                 <a href="${escapeHtml(path3.nextWorkflow.route)}" class="font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(path3.nextWorkflow.anchorText)}</a>
                 <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.nextWorkflow.description)}</p>
               </li>
@@ -5639,7 +5639,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             ${def.contextualLinks
               .map(
                 (link) => `<li class="p-4 bg-white rounded-xl border border-slate-200">
-                  <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(link.roleLabel)}</span>
+                  <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(link.roleLabel)}</span>
                   <a href="${escapeHtml(link.route)}" class="text-base font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(link.anchorText)}</a>
                   <p class="text-xs text-slate-600 mt-1">${escapeHtml(link.description)}</p>
                 </li>`

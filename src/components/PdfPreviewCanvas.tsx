@@ -239,7 +239,7 @@ export const PdfPreviewCanvas: React.FC<PdfPreviewCanvasProps> = ({
             <p className="text-sm font-semibold text-slate-900 truncate" title={fileName || 'Interactive Bates Preview Sheet'}>
               {fileName || 'Interactive Live Stamp Preview (No PDF Uploaded Yet)'}
             </p>
-            <p className="text-xs text-slate-500 tabular-nums">
+            <p className="text-xs text-slate-600 tabular-nums">
               {pdfProxy ? (
                 <>
                   <span>{(fileSizeBytes / 1024).toFixed(1)} KB</span>
@@ -388,12 +388,12 @@ export const PdfPreviewCanvas: React.FC<PdfPreviewCanvasProps> = ({
               {liveBatesStamp}
             </div>
 
-            <div className="space-y-4 pt-6 opacity-75">
+            <div className="space-y-4 pt-6">
               <div className="border-b border-slate-200 pb-3">
                 <p className="text-[11px] font-bold tracking-wider uppercase text-slate-800">
                   United States District Court — Sample Exhibit Sheet
                 </p>
-                <p className="text-[10px] text-slate-500 mt-0.5">
+                <p className="text-[10px] text-slate-600 mt-0.5">
                   Live Margin &amp; Bates Format Preview · Changes Update Instantly
                 </p>
               </div>

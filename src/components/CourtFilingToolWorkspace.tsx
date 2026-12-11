@@ -466,7 +466,7 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
             >
               <Upload className="w-10 h-10 text-slate-400 stroke-[1.75] mb-3" />
               <p className="text-lg font-medium text-[#0F172A]">Drag &amp; drop a PDF file here</p>
-              <p className="text-sm text-slate-500 mt-1.5">
+              <p className="text-sm text-slate-600 mt-1.5">
                 Up to 50MB • No server upload • Processed locally
               </p>
             </div>
@@ -497,7 +497,7 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
                       <div className="p-3 bg-white border border-slate-200 rounded-lg font-mono text-center text-[#0F172A] font-semibold tracking-wide">
                         {resolvePrivilegeBannerText(privilegeOptions)}
                       </div>
-                      <div className="flex items-center justify-between text-slate-500">
+                      <div className="flex items-center justify-between text-slate-600">
                         <span>Placement: {privilegeOptions.placement}</span>
                         <span>
                           {privilegeOptions.includeBatesNumber
@@ -527,7 +527,7 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
                             <span className="font-mono font-semibold text-slate-900">
                               {seg.fileName}
                             </span>
-                            <span className="text-slate-500 font-mono">
+                            <span className="text-slate-600 font-mono">
                               {seg.startPage === seg.endPage
                                 ? `Page ${seg.startPage}`
                                 : `Pages ${seg.startPage}–${seg.endPage}`}{' '}
@@ -554,7 +554,7 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
                             className="px-3 py-1.5 flex items-center justify-between font-mono"
                           >
                             <span className="text-slate-800">Page {i + 1}</span>
-                            <span className="text-slate-500">
+                            <span className="text-slate-600">
                               {dim.width}×{dim.height} pt → Normalized with{' '}
                               {normalizeOptions.safeMarginPt}pt margin
                             </span>
@@ -1038,7 +1038,7 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
                 type="button"
                 onClick={handleExecuteTool}
                 disabled={!activeFile || isProcessing}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#2563EB] rounded-xl hover:bg-blue-700 disabled:opacity-40 transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#2563EB] rounded-xl hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-600 disabled:border disabled:border-slate-300 disabled:cursor-not-allowed transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>{heroMeta.cta}</span>

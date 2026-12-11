@@ -46,7 +46,7 @@ export const MedicalRecordsRedactionHero: React.FC<MedicalRecordsRedactionHeroPr
       data-testid="medical-records-redaction-hero"
       className="max-w-5xl mx-auto text-center space-y-5 mb-10 border-b border-slate-200 pb-9"
     >
-      <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-slate-500">
+      <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-slate-600">
         <span className="text-[#1D4ED8] font-semibold">HIPAA Safe Harbor Workflow</span>
         <span aria-hidden="true">·</span>
         <span>Client-Side Browser Execution</span>
@@ -87,7 +87,7 @@ export const MedicalRecordsRedactionHero: React.FC<MedicalRecordsRedactionHeroPr
         </a>
       </div>
 
-      <div className="pt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500">
+      <div className="pt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-600">
         <span className="inline-flex items-center gap-1.5">
           <Lock className="w-3.5 h-3.5 text-[#1D4ED8]" aria-hidden="true" />
           <span>Files stay on your device — 0 bytes transmitted</span>
@@ -234,30 +234,39 @@ export const MedicalRecordsRedactionLandingSection: React.FC<
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Visual Appearance */}
             <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-              <div className="text-xs font-semibold text-slate-500">
+              <div className="text-xs font-semibold text-slate-600">
                 Visual Appearance in PDF Viewer
               </div>
               <div className="space-y-2 text-xs text-slate-800 font-mono">
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-500 w-24 shrink-0">Patient Name:</span>
-                  <span className="inline-block bg-slate-950 text-slate-950 px-3 py-0.5 rounded-xs select-none">
-                    JANE M. DOE
+                  <span className="text-slate-600 w-24 shrink-0">Patient Name:</span>
+                  <span
+                    aria-label="Permanently redacted patient name"
+                    className="inline-block bg-slate-950 text-white px-3 py-0.5 rounded-xs select-none"
+                  >
+                    [REDACTED]
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-500 w-24 shrink-0">Date of Birth:</span>
-                  <span className="inline-block bg-slate-950 text-slate-950 px-3 py-0.5 rounded-xs select-none">
-                    04/19/1978
+                  <span className="text-slate-600 w-24 shrink-0">Date of Birth:</span>
+                  <span
+                    aria-label="Permanently redacted date of birth"
+                    className="inline-block bg-slate-950 text-white px-3 py-0.5 rounded-xs select-none"
+                  >
+                    [REDACTED]
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-500 w-24 shrink-0">SSN / MRN:</span>
-                  <span className="inline-block bg-slate-950 text-slate-950 px-3 py-0.5 rounded-xs select-none">
-                    123-45-6789
+                  <span className="text-slate-600 w-24 shrink-0">SSN / MRN:</span>
+                  <span
+                    aria-label="Permanently redacted SSN and MRN"
+                    className="inline-block bg-slate-950 text-white px-3 py-0.5 rounded-xs select-none"
+                  >
+                    [REDACTED]
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-500 w-24 shrink-0">Diagnosis:</span>
+                  <span className="text-slate-600 w-24 shrink-0">Diagnosis:</span>
                   <span>Lumbar disc herniation (L4-L5)</span>
                 </div>
               </div>
@@ -389,7 +398,7 @@ export const MedicalRecordsRedactionLandingSection: React.FC<
                 <h3 className="text-base font-bold text-[#0F172A]">{item.title}</h3>
               </div>
               <p className="text-sm text-slate-600 leading-relaxed">{item.detail}</p>
-              <div className="pt-2 border-t border-slate-100 text-xs font-medium text-slate-500">
+              <div className="pt-2 border-t border-slate-100 text-xs font-medium text-slate-600">
                 {item.targets}
               </div>
             </div>

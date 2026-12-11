@@ -193,7 +193,7 @@ export const BatesFormatPreviewer: React.FC<BatesFormatPreviewerProps> = ({
 
       {/* Litigation Preset Tabs */}
       <div className="mt-5">
-        <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-2">
+        <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#475569] mb-2">
           Quick Litigation Presets
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -213,7 +213,7 @@ export const BatesFormatPreviewer: React.FC<BatesFormatPreviewerProps> = ({
                 <div className="text-xs font-semibold leading-snug">{preset.label}</div>
                 <div
                   className={`font-mono text-[11px] tabular-nums mt-0.5 truncate ${
-                    isSelected ? 'text-slate-300' : 'text-[#64748B]'
+                    isSelected ? 'text-slate-200' : 'text-[#475569]'
                   }`}
                 >
                   {formatBatesLabel(
@@ -420,7 +420,7 @@ export const BatesFormatPreviewer: React.FC<BatesFormatPreviewerProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
               <div className="p-2.5 rounded-lg bg-white border border-[#E2E8F0]">
-                <div className="text-[10px] uppercase tracking-wider text-[#64748B] font-semibold">
+                <div className="text-[10px] uppercase tracking-wider text-[#475569] font-semibold">
                   Page 1
                 </div>
                 <div className="font-mono text-xs font-semibold text-[#0F172A] tabular-nums mt-0.5 break-all">
@@ -428,7 +428,7 @@ export const BatesFormatPreviewer: React.FC<BatesFormatPreviewerProps> = ({
                 </div>
               </div>
               <div className="p-2.5 rounded-lg bg-white border border-[#E2E8F0]">
-                <div className="text-[10px] uppercase tracking-wider text-[#64748B] font-semibold">
+                <div className="text-[10px] uppercase tracking-wider text-[#475569] font-semibold">
                   Page 2
                 </div>
                 <div className="font-mono text-xs font-semibold text-[#0F172A] tabular-nums mt-0.5 break-all">
@@ -436,7 +436,7 @@ export const BatesFormatPreviewer: React.FC<BatesFormatPreviewerProps> = ({
                 </div>
               </div>
               <div className="p-2.5 rounded-lg bg-white border border-[#E2E8F0]">
-                <div className="text-[10px] uppercase tracking-wider text-[#64748B] font-semibold">
+                <div className="text-[10px] uppercase tracking-wider text-[#475569] font-semibold">
                   Page 3
                 </div>
                 <div className="font-mono text-xs font-semibold text-[#0F172A] tabular-nums mt-0.5 break-all">
@@ -458,7 +458,7 @@ export const BatesFormatPreviewer: React.FC<BatesFormatPreviewerProps> = ({
         {/* Right Live Mock Legal Page Preview (5 cols) */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           <div className="p-4 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0]">
-            <div className="flex items-center justify-between text-[11px] font-medium text-[#64748B] mb-2.5">
+            <div className="flex items-center justify-between text-[11px] font-medium text-[#475569] mb-2.5">
               <span>US Letter (8.5&quot; × 11&quot;)</span>
               <span className="font-mono tabular-nums">32pt Margin</span>
             </div>

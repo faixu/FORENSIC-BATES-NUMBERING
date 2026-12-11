@@ -164,7 +164,7 @@ export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({ onNavigateToRo
               {renderGroupIcon(group.icon)}
               <h2 className="text-lg font-bold text-[#0F172A]">{group.title}</h2>
             </div>
-            <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">{group.description}</p>
+            <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">{group.description}</p>
 
             <ul className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
               {group.links.map((link) => (

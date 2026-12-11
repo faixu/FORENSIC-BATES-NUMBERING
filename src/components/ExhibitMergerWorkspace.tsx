@@ -526,7 +526,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
               <p className="text-lg font-medium text-slate-900">
                 Drag &amp; drop multiple PDFs here
               </p>
-              <p className="text-sm text-slate-500 mt-1.5">
+              <p className="text-sm text-slate-600 mt-1.5">
                 Up to 50MB total • No server upload • Processed locally
               </p>
             </div>
@@ -553,7 +553,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                         setQueue([]);
                         setStatusMessage('Cleared exhibit queue.');
                       }}
-                      className="text-xs font-medium text-slate-500 hover:text-red-700 px-2 py-1"
+                      className="text-xs font-medium text-slate-600 hover:text-red-700 px-2 py-1"
                     >
                       Clear All
                     </button>
@@ -566,7 +566,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                   <p className="text-sm font-medium text-slate-700">
                     No exhibit PDFs in queue yet.
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600">
                     Drop multiple PDF files above or load our 3-exhibit litigation sample packet to
                     preview slip-sheets and index generation.
                   </p>
@@ -641,7 +641,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                               onClick={() => handleMoveExhibit(idx, -1)}
                               disabled={idx === 0}
                               aria-label={`Move ${item.exhibitId} up`}
-                              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg disabled:opacity-30 transition-colors"
+                              className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg disabled:opacity-30 transition-colors"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
                             </button>
@@ -650,7 +650,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                               onClick={() => handleMoveExhibit(idx, 1)}
                               disabled={idx === queue.length - 1}
                               aria-label={`Move ${item.exhibitId} down`}
-                              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg disabled:opacity-30 transition-colors"
+                              className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-white rounded-lg disabled:opacity-30 transition-colors"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
                             </button>
@@ -658,7 +658,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                               type="button"
                               onClick={() => handleRemoveExhibit(item.id)}
                               aria-label={`Remove ${item.exhibitId}`}
-                              className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-white rounded-lg transition-colors"
+                              className="p-1.5 text-slate-600 hover:text-red-700 hover:bg-white rounded-lg transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -838,7 +838,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                       Enable Exhibit Slip-Sheets
                     </span>
                   </label>
-                  <p className="text-xs text-slate-500 mt-1 ml-7">
+                  <p className="text-xs text-slate-600 mt-1 ml-7">
                     Inserts a formatted US Letter (612×792 pt) separator cover sheet before each
                     exhibit in the merged packet.
                   </p>
@@ -997,7 +997,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                       Prepend Exhibit Index / Table of Contents Cover Page
                     </span>
                   </label>
-                  <p className="text-xs text-slate-500 mt-1 ml-7">
+                  <p className="text-xs text-slate-600 mt-1 ml-7">
                     Generates a formatted cover sheet at Page 1 listing Exhibit ID, Description,
                     Page Range, and Bates Range.
                   </p>
@@ -1189,7 +1189,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                       Generate Clickable PDF Bookmarks (Outlines)
                     </span>
                   </label>
-                  <p className="text-xs text-slate-500 mt-1 ml-7">
+                  <p className="text-xs text-slate-600 mt-1 ml-7">
                     Embeds a hierarchical PDF Outline tree pointing directly to each exhibit’s
                     starting page for court e-filing compliance.
                   </p>
@@ -1253,7 +1253,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                 type="button"
                 onClick={handleMergeAndDownloadPdf}
                 disabled={queue.length === 0 || isProcessing}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-blue-800 disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-600 disabled:border disabled:border-slate-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
               >
                 <Download className="w-4 h-4" />
                 <span>Merge &amp; Download Court PDF</span>
@@ -1263,7 +1263,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                 type="button"
                 onClick={handleDownloadCsvIndex}
                 disabled={queue.length === 0 || isProcessing}
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 disabled:opacity-40 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-600 disabled:border-slate-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
               >
                 <FileSpreadsheet className="w-4 h-4 text-[#1D4ED8]" />
                 <span>Download Exhibit Index (.CSV)</span>

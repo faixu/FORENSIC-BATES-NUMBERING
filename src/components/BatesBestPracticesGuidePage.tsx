@@ -194,7 +194,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
 
       {/* 1. Editorial Hero Header */}
       <header className="space-y-5 border-b border-slate-200 pb-10">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
           <span className="text-[#1D4ED8] font-semibold">Discovery Standards Guide</span>
           <span aria-hidden="true">·</span>
           <span>FRCP 34 &amp; Court Filing Conventions</span>
@@ -293,7 +293,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
           {CHECKLIST_SECTIONS.map((item) => (
             <div key={item.number} className="p-6 sm:p-8 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-4">
-                <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums">
+                <span className="font-mono text-xs font-semibold text-slate-600 tabular-nums">
                   {item.number}.
                 </span>
                 <div className="space-y-1.5 flex-1">
@@ -396,7 +396,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
                         {String(preset.sampleNumber).padStart(preset.defaultPadding, '0')}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                    <p className="text-[11px] text-slate-600 mt-1 leading-snug">
                       {preset.caption}
                     </p>
                   </button>
@@ -503,10 +503,10 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
               {/* Simulated Legal Filing Content */}
               <div className="space-y-4 pt-3 text-left">
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                     Exhibit A · Master Services Agreement
                   </div>
-                  <div className="text-[10px] font-mono text-slate-400">US Letter · 8.5×11 in</div>
+                  <div className="text-[10px] font-mono text-slate-600">US Letter · 8.5×11 in</div>
                 </div>
 
                 <div className="space-y-2.5 pt-1">
@@ -527,7 +527,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
                   </div>
                 </div>
 
-                <div className="pt-4 grid grid-cols-2 gap-4 text-[10px] text-slate-500 border-t border-slate-100">
+                <div className="pt-4 grid grid-cols-2 gap-4 text-[10px] text-slate-600 border-t border-slate-100">
                   <div>
                     <div className="font-semibold text-slate-700">Original Footer Zone</div>
                     <div className="mt-0.5">Page 1 of 14 · Agreement v3</div>
@@ -540,7 +540,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
               </div>
 
               {/* Native Center Footer (kept clear of Bates corner) */}
-              <div className="text-center text-[10px] text-slate-400 pb-6">
+              <div className="text-center text-[10px] text-slate-600 pb-6">
                 — Native Document Page 1 —
               </div>
 
@@ -562,7 +562,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
               )}
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-500">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
               <span>Font: 10pt Monospace / Helvetica</span>
               <span aria-hidden="true">·</span>
               <span>Offset: 36pt from edge</span>
@@ -583,7 +583,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-xs text-slate-500">
+              <tr className="border-b border-slate-200 text-xs text-slate-600">
                 <th scope="col" className="py-3 px-5 font-semibold">Matter / Production Type</th>
                 <th scope="col" className="py-3 px-5 font-semibold">Recommended Format</th>
                 <th scope="col" className="py-3 px-5 font-semibold">Padding</th>
@@ -753,7 +753,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
           <p className="text-xs text-slate-600 font-medium">
             Specializing in client-side <code className="font-mono text-[#0F172A]">pdf-lib</code> / <code className="font-mono text-[#0F172A]">pdfjs-dist</code> browser architecture, FRCP Rule 5.2, and HIPAA Safe Harbor formatting · <strong className="text-[#0F172A]">Last Reviewed: December 10, 2026</strong>
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             LegalBates provides local PDF processing software and technical workflow documentation—it does not constitute legal advice.
           </p>
         </div>

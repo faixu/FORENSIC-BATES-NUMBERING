@@ -63,10 +63,10 @@ export const ToolBreadcrumbs: React.FC<ToolBreadcrumbsProps> = ({ route, onNavig
 
       {/* Contextual Quick Internal Links in Breadcrumb Bar */}
       <div className="hidden md:flex items-center gap-2 text-[11px]">
-        <span className="text-slate-400 font-semibold uppercase tracking-wider">Related:</span>
+        <span className="text-slate-600 font-semibold uppercase tracking-wider">Related:</span>
         {relatedQuickLinks.map((item, i) => (
           <React.Fragment key={item.route}>
-            {i > 0 && <span className="text-slate-300">·</span>}
+            {i > 0 && <span aria-hidden="true" className="text-slate-400">·</span>}
             <a
               href={item.route}
               onClick={(e) => handleLinkClick(e, item.route)}
@@ -115,7 +115,7 @@ export const RelatedToolsInternalLinks: React.FC<RelatedToolsInternalLinksProps>
             <Compass className="w-4 h-4 text-[#2563EB]" />
             <h2 className="text-lg font-bold text-[#0F172A]">{heading}</h2>
           </div>
-          <span className="text-[11px] font-semibold text-slate-500">
+          <span className="text-[11px] font-semibold text-slate-600">
             100% Client-Side Workflow • Zero Server Uploads
           </span>
         </div>
@@ -161,7 +161,7 @@ export const RelatedToolsInternalLinks: React.FC<RelatedToolsInternalLinksProps>
         <div className="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {FULL_INTERNAL_LINK_DIRECTORY.map((group) => (
             <div key={group.category} className="space-y-1.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 {group.category}
               </div>
               <ul className="space-y-1">
@@ -179,7 +179,7 @@ export const RelatedToolsInternalLinks: React.FC<RelatedToolsInternalLinksProps>
                             : 'font-medium text-slate-700 hover:text-[#2563EB] hover:underline'
                         }`}
                       >
-                        <span className="text-slate-300">→</span>
+                        <span aria-hidden="true" className="text-slate-500">→</span>
                         <span>{tool.label}</span>
                       </a>
                     </li>

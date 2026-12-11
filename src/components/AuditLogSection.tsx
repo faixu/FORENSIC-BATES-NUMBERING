@@ -79,7 +79,7 @@ export const AuditLogSection: React.FC<AuditLogSectionProps> = ({
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
-          <p className="text-xs font-mono uppercase tracking-widest text-slate-500 mb-2">
+          <p className="text-xs font-mono uppercase tracking-widest text-slate-600 mb-2">
             03. Chain of Custody & Verification Ledger
           </p>
           <h2
@@ -103,14 +103,14 @@ export const AuditLogSection: React.FC<AuditLogSectionProps> = ({
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
             placeholder="Filter by filename or Bates range..."
-            className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900"
+            className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-slate-900"
           />
 
           <button
             type="button"
             onClick={handleExportCsv}
             disabled={entries.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-800 hover:bg-slate-50 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-800 hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>Export CSV</span>
@@ -120,7 +120,7 @@ export const AuditLogSection: React.FC<AuditLogSectionProps> = ({
             type="button"
             onClick={handleExportJson}
             disabled={entries.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-800 hover:bg-slate-50 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-800 hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export JSON</span>
@@ -141,7 +141,7 @@ export const AuditLogSection: React.FC<AuditLogSectionProps> = ({
 
       <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
         {filteredEntries.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">
+          <div className="p-8 text-center text-sm text-slate-600">
             No audit log records match the current filter. Execute a Bates stamp, redaction scan, or workflow preset to populate the chain-of-custody ledger.
           </div>
         ) : (
@@ -161,7 +161,7 @@ export const AuditLogSection: React.FC<AuditLogSectionProps> = ({
               <tbody className="divide-y divide-slate-200 text-xs text-slate-700">
                 {filteredEntries.map((entry) => (
                   <tr key={entry.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-3 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono tabular-nums text-slate-600 whitespace-nowrap">
                       {entry.timestamp}
                     </td>
                     <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">

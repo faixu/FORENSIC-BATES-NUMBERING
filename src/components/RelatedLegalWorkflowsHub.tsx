@@ -111,7 +111,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
             Related Legal Workflows &amp; Comparisons
           </h2>
         </div>
-        <span className="text-xs font-medium text-slate-500">
+        <span className="text-xs font-medium text-slate-600">
           100% Client-Side · Zero Server Uploads · Free Forever
         </span>
       </div>
@@ -119,7 +119,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Column 1: High-Intent Workflow Presets */}
         <div className="space-y-2.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
             <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
             <span>Pre-Configured Legal Presets</span>
           </div>
@@ -155,7 +155,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
 
         {/* Column 2: Privacy & Competitor Comparisons */}
         <div className="space-y-2.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
             <Scale className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
             <span>Privacy &amp; Tool Comparisons</span>
           </div>
@@ -191,7 +191,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
 
         {/* Column 3: Core Client-Side Legal Tools */}
         <div className="space-y-2.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
             <span>Legal Tools</span>
           </div>
@@ -226,7 +226,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
 
         {/* Column 4: Technical Architecture & Guides */}
         <div className="space-y-2.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
             <BookOpen className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
             <span>Technical Privacy Guides</span>
           </div>
@@ -343,7 +343,7 @@ export const HighIntentPresetWorkflowSection: React.FC<
 
           {preset.clusterCrossLinks && preset.clusterCrossLinks.length > 0 && (
             <div className="pt-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2.5">
                 Compare Sister Redaction &amp; Metadata Cluster Workflows
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

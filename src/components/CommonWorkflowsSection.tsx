@@ -41,7 +41,7 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
             Pre-configured tools for your specific practice area
           </p>
         </div>
-        <p className="text-xs text-slate-500 max-w-md">
+        <p className="text-xs text-slate-600 max-w-md">
           Select any workflow below to open its dedicated service page and configure Bates numbering typography or automated PII, financial, and HIPAA Safe Harbor bounding-box detection.
         </p>
       </div>
@@ -60,7 +60,7 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
               }`}
             >
               <div>
-                <div className="flex items-center justify-between text-xs text-slate-500 mb-3">
+                <div className="flex items-center justify-between text-xs text-slate-600 mb-3">
                   <span className="font-mono tabular-nums">
                     0{index + 1} · {preset.practiceArea}
                   </span>
@@ -92,7 +92,7 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
               </div>
 
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-600">
                   {preset.mode === 'bates' ? 'Bates Stamping Engine' : 'Permanent Redaction Engine'}
                 </span>
                 <a

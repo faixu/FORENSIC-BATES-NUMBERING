@@ -184,7 +184,7 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
             </ul>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+          <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
             <span>Max File / Session Limit: <strong className="text-[#0F172A]">50 MB</strong></span>
             <span>Output: <strong className="text-[#0F172A]">No Watermarks · No Daily Limits</strong></span>
             <span>Retention: <strong className="text-[#0F172A]">0 Bytes on Server</strong></span>
@@ -267,7 +267,7 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
                   <span>{src.label}</span>
                   <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
                 </a>
-                <div className="text-[11px] font-medium text-slate-500">{src.publisher}</div>
+                <div className="text-[11px] font-medium text-slate-600">{src.publisher}</div>
                 <p className="text-xs text-[#475569] leading-relaxed">{src.summary}</p>
               </li>
             ))}
@@ -289,7 +289,7 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
               <h3 className="text-sm sm:text-base font-bold text-[#0F172A] mt-0.5">
                 {proof.authorName}
               </h3>
-              <p className="text-xs text-[#64748B] font-medium">{proof.authorRole}</p>
+              <p className="text-xs text-[#475569] font-medium">{proof.authorRole}</p>
               <p className="text-xs text-[#475569] mt-1.5 leading-relaxed max-w-3xl">
                 {proof.authorBio}
               </p>
@@ -392,7 +392,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           data-testid="guides-hub-priority-tool-links"
           className="mt-5 p-4 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm"
         >
-          <span className="font-semibold text-slate-500">Priority Tools:</span>
+          <span className="font-semibold text-slate-600">Priority Tools:</span>
           <a
             href="/redact-pdf"
             onClick={(e) => navigateInternalLink(e, '/redact-pdf', onNavigateToRoute)}
@@ -541,7 +541,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
               <p className="text-xs text-[#475569]">
                 Specializing in client-side <code className="font-mono text-[#0F172A]">pdf-lib</code> / <code className="font-mono text-[#0F172A]">pdfjs-dist</code> browser architecture, FRCP Rule 5.2, and HIPAA Safe Harbor formatting · <strong className="text-[#0F172A]">Last Reviewed: December 10, 2026</strong>
               </p>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#475569]">
                 LegalBates provides local PDF processing software and technical workflow documentation—it does not constitute legal advice.
               </p>
             </div>
@@ -568,12 +568,12 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
             <div>
               <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
                 <span className="truncate">Discovery Standards · FRCP 34</span>
-                <span className="text-slate-400 shrink-0">8 min read</span>
+                <span className="text-slate-600 shrink-0">8 min read</span>
               </div>
               <h2 className="text-sm sm:text-base font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-2 transition-colors leading-snug">
                 Bates numbering best practices
               </h2>
-              <p className="text-xs text-[#64748B] mt-2 line-clamp-3 leading-relaxed">
+              <p className="text-xs text-[#475569] mt-2 line-clamp-3 leading-relaxed">
                 Formatting prefixes (SMITH-000001), 6-to-8 digit zero-padding rules, bottom-right safe margin placement, and Confidential / AEO legends with an interactive layout preview.
               </p>
             </div>
@@ -594,12 +594,12 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
                     <span className="truncate">{article.categoryBadge}</span>
-                    <span className="text-slate-400 shrink-0">{article.readingTime}</span>
+                    <span className="text-slate-600 shrink-0">{article.readingTime}</span>
                   </div>
                   <h2 className="text-sm sm:text-base font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-2 transition-colors leading-snug">
                     {article.title}
                   </h2>
-                  <p className="text-xs text-[#64748B] mt-2 line-clamp-3 leading-relaxed">
+                  <p className="text-xs text-[#475569] mt-2 line-clamp-3 leading-relaxed">
                     {article.summary}
                   </p>
                 </div>
@@ -710,7 +710,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
               </div>
 
               <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3 text-xs">
-                <span className="font-semibold uppercase tracking-wider text-slate-400">
+                <span className="font-semibold uppercase tracking-wider text-slate-600">
                   Matching Tools &amp; Workflows:
                 </span>
                 <a
@@ -779,10 +779,10 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
           <span>{article.categoryBadge}</span>
-          <span className="text-slate-300">•</span>
-          <span className="text-slate-500">{article.readingTime}</span>
-          <span className="text-slate-300">•</span>
-          <time dateTime="2026-12-10" className="text-slate-500 normal-case font-medium">
+          <span aria-hidden="true" className="text-slate-400">•</span>
+          <span className="text-slate-600">{article.readingTime}</span>
+          <span aria-hidden="true" className="text-slate-400">•</span>
+          <time dateTime="2026-12-10" className="text-slate-600 normal-case font-medium">
             Updated December 10, 2026
           </time>
         </div>
@@ -809,7 +809,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
               <p className="text-sm text-[#334155] leading-relaxed max-w-2xl">
                 {article.topCallout.description}
               </p>
-              <p className="text-xs font-medium text-[#64748B] pt-0.5">
+              <p className="text-xs font-medium text-[#475569] pt-0.5">
                 {article.topCallout.trustLine}
               </p>
             </div>
@@ -1017,7 +1017,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
                   <span>{src.label}</span>
                   <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
                 </a>
-                <div className="text-[11px] font-medium text-slate-500">{src.publisher}</div>
+                <div className="text-[11px] font-medium text-slate-600">{src.publisher}</div>
                 <p className="text-xs text-[#475569] leading-relaxed">{src.summary}</p>
               </li>
             ))}
@@ -1038,7 +1038,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
               <p className="text-xs text-[#475569] font-medium">
                 {proof.authorRole} · <strong className="text-[#0F172A]">{proof.authorReviewedDate}</strong>
               </p>
-              <p className="text-xs text-[#64748B] leading-relaxed">
+              <p className="text-xs text-[#475569] leading-relaxed">
                 {proof.authorBio}
               </p>
             </div>
@@ -1098,7 +1098,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
                   <h3 className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1">
                     {g.title}
                   </h3>
-                  <p className="text-xs text-[#64748B] mt-1.5 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-[#475569] mt-1.5 line-clamp-2 leading-relaxed">
                     {g.summary}
                   </p>
                 </div>
@@ -1270,7 +1270,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
         {/* 2. Practical Examples & Formatting Specifications */}
         {def.examples.length > 0 && (
           <div className="mt-6 pt-6 border-t border-slate-100">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-1.5">
               <FileBadge className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
               <span>Practical Examples &amp; Formatting Specifications</span>
             </h3>
@@ -1286,7 +1286,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
                       {ex.codeSample}
                     </code>
                   </div>
-                  <p className="text-xs text-[#64748B] mt-2.5 leading-relaxed">{ex.useCase}</p>
+                  <p className="text-xs text-[#475569] mt-2.5 leading-relaxed">{ex.useCase}</p>
                 </div>
               ))}
             </div>
@@ -1331,7 +1331,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+                  <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
                     {item.description}
                   </p>
                 </div>

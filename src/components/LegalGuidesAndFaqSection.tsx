@@ -251,12 +251,12 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
               <div>
                 <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
                   <span>Litigation Basics • Bates Guide</span>
-                  <span className="text-slate-400">6 min read</span>
+                  <span className="text-slate-600">6 min read</span>
                 </div>
                 <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1 transition-colors">
                   How to Add Bates Numbers to a PDF (Step-by-Step Guide &amp; Rules)
                 </div>
-                <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                   Learn what Bates numbering is, standard prefix and 5–8 digit zero-padding rules
                   (<code className="font-mono text-slate-700">DEF-000001</code>,{' '}
                   <code className="font-mono text-slate-700">EXH-A-001</code>), and 4-step zero-upload stamping.
@@ -277,12 +277,12 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
               <div>
                 <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
                   <span>Adobe Alternative • Batch</span>
-                  <span className="text-slate-400">5 min read</span>
+                  <span className="text-slate-600">5 min read</span>
                 </div>
                 <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1 transition-colors">
                   Adobe Bates Numbering Alternative: Free Browser PDF Bates Stamper
                 </div>
-                <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                   Compare Adobe Acrobat Pro vs. LegalBates and batch Bates stamp multiple PDFs on
                   Windows, Mac, or Chromebook without desktop software.
                 </p>
@@ -302,12 +302,12 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
               <div>
                 <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
                   <span>Document Privacy • FRCP 5.2</span>
-                  <span className="text-slate-400">6 min read</span>
+                  <span className="text-slate-600">6 min read</span>
                 </div>
                 <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1 transition-colors">
                   Why Black Boxes Fail in PDF Redaction (FRCP 5.2 &amp; 300 DPI Guide)
                 </div>
-                <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                   See why cosmetic black boxes leave SSNs and HIPAA 18 identifiers copy-pasteable
                   and how 300-DPI raster flattening removes hidden text permanently (producing
                   non-searchable rasterized PDFs for maximum FRCP 5.2 security).
@@ -328,12 +328,12 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
               <div>
                 <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]">
                   <span>Small Law Firms • E-Discovery</span>
-                  <span className="text-slate-400">7 min read</span>
+                  <span className="text-slate-600">7 min read</span>
                 </div>
                 <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-1 transition-colors">
                   Client-Side Bates Stamping vs. Cloud E-Discovery Software for Small Law Firms
                 </div>
-                <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
                   Compare zero-upload browser Bates stamping and 300-DPI redaction against cloud
                   platforms like Logikcull and Everlaw under ABA Rule 1.6.
                 </p>

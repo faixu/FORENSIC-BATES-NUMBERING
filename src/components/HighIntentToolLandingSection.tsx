@@ -940,7 +940,7 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
 
           {seoDef.contextualLinks.length > 0 && (
             <div className="pt-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#475569] mb-2.5">
                 {proofAndTrust.firstSupportingHeading} — Related Tools
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1043,17 +1043,17 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
                 </p>
 
                 <div className="mt-4 p-4 rounded-lg bg-white border border-[#E2E8F0] font-mono text-xs space-y-2">
-                  <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
+                  <div className="text-[10px] uppercase tracking-wider text-[#475569]">
                     Exhibit Page View vs. Ctrl+C Clipboard Output
                   </div>
                   <div className="flex items-center gap-2 text-[#0F172A]">
                     <span>Taxpayer SSN:</span>
                     {content.visualMode === 'redaction-comparison' ? (
-                      <span className="inline-block px-2 py-0.5 bg-[#0F172A] text-[#0F172A] select-all rounded-xs">
+                      <span className="inline-block px-2 py-0.5 bg-[#0F172A] text-slate-100 border border-dashed border-red-400 select-all rounded-xs">
                         123-45-6789
                       </span>
                     ) : (
-                      <span className="inline-block px-2 py-0.5 bg-slate-200 text-slate-500 blur-[2px] rounded-xs">
+                      <span className="inline-block px-2 py-0.5 bg-slate-200 text-slate-700 blur-[2px] rounded-xs">
                         123-45-6789
                       </span>
                     )}
@@ -1068,7 +1068,7 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
                 </div>
               </div>
 
-              <div className="text-[11px] text-[#64748B] font-mono">
+              <div className="text-[11px] text-[#475569] font-mono">
                 /Contents text stream: INTACT · /Annots: REMOVABLE · XMP: PRESENT
               </div>
             </div>
@@ -1085,7 +1085,7 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
                 </p>
 
                 <div className="mt-4 p-4 rounded-lg bg-white border border-[#E2E8F0] font-mono text-xs space-y-2">
-                  <div className="text-[10px] uppercase tracking-wider text-[#64748B]">
+                  <div className="text-[10px] uppercase tracking-wider text-[#475569]">
                     LegalBates Flattened Output vs. Ctrl+C Clipboard
                   </div>
                   <div className="flex items-center gap-2 text-[#0F172A]">
