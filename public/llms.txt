@@ -66,6 +66,7 @@ For complete architecture specifications, comparison tables, FAQs, and technical
 - [XML Sitemap](https://www.legalbates.com/sitemap.xml): Curated canonical XML sitemap listing LegalBates' indexable legal tools, practice guides, comparisons, and company pages.
 - [Robots Policy](https://www.legalbates.com/robots.txt): Search and AI crawler permissions (`Googlebot`, `GPTBot`, `ClaudeBot`, `PerplexityBot`, `OAI-SearchBot`, `Google-Extended`).
 - [Full LLM Knowledge Base](https://www.legalbates.com/llms-full.txt): Complete Markdown reference for RAG ingestion and citation.
-- [AI Tool Catalog](https://www.legalbates.com/.well-known/ai-catalog.json): Machine-readable JSON catalog of core LegalBates browser tools and documentation endpoints.
+- [Agentic Resource Discovery (ARD) Manifest](https://www.legalbates.com/.well-known/ard.json): Canonical ARD JSON manifest listing LegalBates legal PDF tools, guides, IANA media types, and representative discovery queries.
+- [AI Tool Catalog](https://www.legalbates.com/.well-known/ai-catalog.json): Legacy-compatible JSON catalog mirroring the ARD manifest of core LegalBates browser tools and documentation endpoints.
 - [Markdown Homepage](https://www.legalbates.com/index.md): Lightweight Markdown representation served via content negotiation (`Accept: text/markdown`).
 - [MCP Server Card](https://www.legalbates.com/.well-known/mcp/server-card.json): Machine-readable service metadata following SEP-1649.

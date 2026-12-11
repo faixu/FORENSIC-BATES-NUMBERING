@@ -82,7 +82,7 @@ const VALID_SPA_PATHS = new Set([
 ]);
 
 const AGENT_LINK_HEADER =
-  '</llms.txt>; rel="llms-txt"; type="text/plain", </llms-full.txt>; rel="llms-full-txt"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"';
+  '</llms.txt>; rel="llms-txt"; type="text/plain", </llms-full.txt>; rel="llms-full-txt"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </.well-known/ard.json>; rel="ard"; type="application/json", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"';
 
 // In-memory sliding-window rate limiter per client IP
 const rateLimitStore = new Map<string, number[]>();
@@ -237,7 +237,15 @@ async function startServer() {
     res.sendFile(cardPath);
   });
 
-  // AI Tool Catalog endpoint (/.well-known/ai-catalog.json)
+  // Agentic Resource Discovery (ARD) manifest endpoint (/.well-known/ard.json)
+  app.get('/.well-known/ard.json', (_req: Request, res: Response) => {
+    const ardPath = path.join(__dirname, 'public', '.well-known', 'ard.json');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.sendFile(ardPath);
+  });
+
+  // Legacy AI Tool Catalog endpoint (/.well-known/ai-catalog.json)
   app.get('/.well-known/ai-catalog.json', (_req: Request, res: Response) => {
     const catalogPath = path.join(__dirname, 'public', '.well-known', 'ai-catalog.json');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');

@@ -1,0 +1,336 @@
+{
+  "specVersion": "1.0",
+  "schema_version": "1.0",
+  "host": {
+    "identifier": "did:web:www.legalbates.com",
+    "displayName": "LegalBates",
+    "url": "https://www.legalbates.com/"
+  },
+  "name": "LegalBates",
+  "canonical_url": "https://www.legalbates.com/",
+  "description": "Free, client-side browser legal PDF and e-discovery workspace for sequential Bates numbering, 300-DPI raster-flattened PDF redaction, court exhibit preparation, and Document Info + XMP metadata sanitization up to 50MB.",
+  "execution_model": "client-side-browser",
+  "server_file_uploads": false,
+  "pricing": "free",
+  "max_file_size_mb": 50,
+  "resources": {
+    "ard_manifest": "https://www.legalbates.com/.well-known/ard.json",
+    "llms_txt": "https://www.legalbates.com/llms.txt",
+    "llms_full_txt": "https://www.legalbates.com/llms-full.txt",
+    "sitemap_xml": "https://www.legalbates.com/sitemap.xml",
+    "html_sitemap": "https://www.legalbates.com/sitemap",
+    "mcp_server_card": "https://www.legalbates.com/.well-known/mcp/server-card.json"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:legalbates.com:tools:bates-stamp-pdf",
+      "displayName": "Bates Stamp PDF",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/bates-stamp-pdf",
+      "description": "Sequential discovery Bates numbering with custom prefixes, 3-8 digit padding, 6 safe margin placements, and Chain-of-Custody certificates executed locally in the browser.",
+      "representativeQueries": [
+        "How do I Bates stamp a PDF online without uploading files?",
+        "Add sequential Bates numbers to discovery PDFs in the browser",
+        "Free PDF Bates stamper with custom prefix and zero padding",
+        "Batch Bates stamp multiple legal PDFs with chain of custody certificate"
+      ],
+      "category": "Legal Document Numbering",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:bates-numbering",
+      "displayName": "Free Bates Numbering & Bates Stamping Tool",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/bates-numbering",
+      "description": "Pre-configured PLTF-000001 sequential Bates numbering across single or multi-PDF discovery batches with 32pt safe margins and metadata scrubbing locally via pdf-lib.",
+      "representativeQueries": [
+        "Free Bates numbering tool for legal discovery PDFs",
+        "Apply PLTF-000001 sequential Bates numbers locally in browser",
+        "Bates numbering PDF without Adobe Acrobat or server uploads",
+        "Number multi-file Rule 34 discovery productions continuously"
+      ],
+      "category": "Legal Document Numbering",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:redact-pdf",
+      "displayName": "Free Online PDF Redactor (Permanent Burn-In)",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/redact-pdf",
+      "description": "Permanent client-side burn-in raster PDF redaction via pdfjs-dist and pdf-lib removing underlying text layers and XMP metadata with zero server uploads.",
+      "representativeQueries": [
+        "Permanently redact a PDF offline in the browser with no uploads",
+        "Free online PDF redactor that destroys hidden text layers",
+        "300-DPI burn-in PDF redaction for legal filings and FRCP 5.2",
+        "Black out confidential sections of a PDF so text cannot be copied"
+      ],
+      "category": "PII & HIPAA Redaction",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:redact-text-in-pdf",
+      "displayName": "Redact Text in PDF Permanently (SSNs & Sensitive Info)",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/redact-text-in-pdf",
+      "description": "Permanently black out SSNs, EINs, account numbers, and addresses via irreversible raster burn-in instead of reversible blur filters.",
+      "representativeQueries": [
+        "How to permanently redact Social Security numbers in a PDF",
+        "Auto-detect and black out SSNs, phone numbers, and emails in PDF",
+        "Redact bank account numbers and PII in legal PDFs without uploading",
+        "Permanently remove sensitive text from a court PDF before filing"
+      ],
+      "category": "SSN & PII Text Blackout",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:strip-pdf-metadata",
+      "displayName": "Strip PDF Metadata & XMP Data",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/strip-pdf-metadata",
+      "description": "Remove /Author, /Creator, /Producer, timestamps, Adobe XMP /Metadata packets, and /PieceInfo dictionaries locally via pdf-lib with zero uploads.",
+      "representativeQueries": [
+        "Strip hidden metadata and author name from a PDF locally",
+        "Remove Adobe XMP metadata XML and timestamps from legal PDF",
+        "Free browser tool to scrub PDF Document Info before e-filing",
+        "Clean hidden PieceInfo and revision metadata from a PDF file"
+      ],
+      "category": "Metadata Privacy",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:exhibit-sticker-pdf",
+      "displayName": "PDF Exhibit Sticker & Court Stamp Tool",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/exhibit-sticker-pdf",
+      "description": "Stamp sequential EXHIBIT A-0001 court labels in top-right or bottom safe margins locally via pdf-lib with zero server uploads.",
+      "representativeQueries": [
+        "Add electronic exhibit stickers to a PDF for court filing",
+        "Stamp EXHIBIT A-0001 labels on trial exhibit PDFs free",
+        "Free browser court exhibit stamp tool with safe margins",
+        "Label plaintiff and defendant exhibit PDFs without Adobe Acrobat"
+      ],
+      "category": "Court Exhibits",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:privilege-watermark-pdf",
+      "displayName": "Privilege & Confidentiality Watermark PDF",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/privilege-watermark-pdf",
+      "description": "Batch-stamp Attorney-Client Privileged, Work Product, and Attorneys' Eyes Only banners across legal PDFs locally in browser memory.",
+      "representativeQueries": [
+        "Add CONFIDENTIAL or ATTORNEYS EYES ONLY watermark to legal PDF",
+        "Stamp Attorney-Client Privileged banner on discovery documents",
+        "Apply protective order confidentiality legends to PDFs offline",
+        "Batch watermark work product PDFs locally in the browser"
+      ],
+      "category": "Privilege Designations",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:guides:bates-number-examples",
+      "displayName": "Bates Numbering Examples & Interactive Format Previewer",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/guides/bates-number-examples",
+      "description": "Interactive Bates Format Previewer and litigation reference table for PLTF-000001, DEF-000001-CONFIDENTIAL, multi-volume, exhibit, and subpoena numbering formats.",
+      "representativeQueries": [
+        "What are standard Bates numbering examples for plaintiff and defendant?",
+        "How many zero-padding digits should I use for Bates numbers?",
+        "Examples of Bates stamp formats for multi-volume discovery productions",
+        "Preview custom Bates numbering prefixes and suffixes interactively"
+      ],
+      "category": "Litigation Formatting Guide",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:guides:bates-numbering-machine-history",
+      "displayName": "History of the Bates Numbering Machine",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/guides/bates-numbering-machine-history",
+      "description": "Historical overview from Edwin G. Bates’s 1891 mechanical self-advancing Bates numbering machine to modern browser-based PDF Bates stamping.",
+      "representativeQueries": [
+        "Who invented the Bates numbering machine and when?",
+        "Why is it called Bates stamping in legal discovery?",
+        "History of mechanical Bates stamps to modern digital PDF e-discovery",
+        "Difference between Bate stamp and Bates numbering origin"
+      ],
+      "category": "Litigation History & Workflow Guide",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:guides:adobe-acrobat-alternative",
+      "displayName": "Free Browser Alternative to Adobe Acrobat Pro",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/guides/adobe-acrobat-redaction-bates-alternative",
+      "description": "Objective comparison of Adobe Acrobat Pro, Foxit PDF Editor Pro, Kofax/Tungsten Power PDF, and LegalBates client-side workflows.",
+      "representativeQueries": [
+        "Best free alternative to Adobe Acrobat Pro for Bates numbering",
+        "Compare Adobe Acrobat Pro vs Foxit vs LegalBates for PDF redaction",
+        "How to Bates stamp and redact legal PDFs without paying for Acrobat",
+        "Client-side browser PDF legal tools compared to desktop PDF editors"
+      ],
+      "category": "Software Comparison Guide",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:guides:verify-pdf-redaction",
+      "displayName": "How to Verify a PDF Is Permanently Redacted",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/guides/how-to-check-if-pdf-is-properly-redacted",
+      "description": "Actionable 4-step forensic verification checklist for Ctrl+A/Ctrl+F text tests, XMP metadata inspection, annotation/layer audits, and stream sanity checks.",
+      "representativeQueries": [
+        "How do I verify a PDF is permanently redacted before court filing?",
+        "Check if hidden text still exists under black redaction boxes in PDF",
+        "Forensic checklist to prevent failed PDF redaction leaks",
+        "Test PDF redaction with Ctrl+A, Ctrl+F, and XMP metadata inspection"
+      ],
+      "category": "Redaction Verification Guide",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:sanitize-pdf-metadata",
+      "displayName": "PDF Metadata & XMP Sanitizer",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/sanitize-pdf-metadata",
+      "description": "Strips Document Info keys (/Author, /Creator, /Producer, timestamps), XMP /Metadata XML streams, and /PieceInfo locally.",
+      "representativeQueries": [
+        "Sanitize PDF metadata and XMP streams before discovery production",
+        "Inspect and remove hidden PDF author and producer properties locally",
+        "Scrub confidential drafting metadata from court filing PDFs",
+        "Zero-upload PDF metadata cleaner for law firms"
+      ],
+      "category": "Metadata Privacy",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:merge-court-exhibits",
+      "displayName": "Court Exhibit Merger & Slip-Sheets",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/merge-court-exhibits",
+      "description": "Combines multiple court exhibits with automated separator slip-sheets, bookmarks, and continuous Bates numbering.",
+      "representativeQueries": [
+        "Merge court exhibit PDFs with automatic Exhibit A and B slip-sheets",
+        "Combine litigation exhibits into one PDF binder with bookmarks",
+        "Generate exhibit cover index and continuous Bates numbers in browser",
+        "Assemble US Letter court exhibit packet without uploading files"
+      ],
+      "category": "Court Exhibits",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:bates-stamp-court-exhibits",
+      "displayName": "Bates Stamp Court Exhibits Preset",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/bates-stamp-court-exhibits",
+      "description": "Pre-configured EXH- prefix, 4-digit padding, and bottom-right placement for trial exhibits.",
+      "representativeQueries": [
+        "Bates stamp court exhibits with EXH-0001 bottom-right preset",
+        "Format trial exhibit PDFs with 4-digit Bates numbering",
+        "Quick court exhibit Bates stamping preset in browser",
+        "Add sequential EXH- numbers to motion appendix PDFs"
+      ],
+      "category": "Workflow Preset",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:tools:redact-medical-records-pdf",
+      "displayName": "Redact Medical Records in PDF",
+      "type": "text/html",
+      "mediaType": "text/html",
+      "url": "https://www.legalbates.com/tools/redact-medical-records-pdf",
+      "description": "Local browser 300-DPI raster redaction aligned with HIPAA Safe Harbor 18 PHI identifier patterns with zero document uploads to LegalBates servers.",
+      "representativeQueries": [
+        "How to redact medical records in PDF for HIPAA Safe Harbor compliance",
+        "Remove patient names, MRNs, and dates of birth from medical PDFs offline",
+        "Zero-upload browser tool to de-identify 18 HIPAA PHI identifiers",
+        "Permanently black out protected health information in clinical PDFs"
+      ],
+      "category": "Healthcare Privacy Workflow",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:docs:llms-txt",
+      "displayName": "LegalBates LLMs Index",
+      "type": "text/plain",
+      "mediaType": "text/plain",
+      "url": "https://www.legalbates.com/llms.txt",
+      "description": "Concise machine-readable directory of LegalBates legal tools, guides, and technical architecture.",
+      "representativeQueries": [
+        "Get the llms.txt directory of all LegalBates PDF tools and guides",
+        "Machine-readable overview of LegalBates client-side legal PDF suite",
+        "Find LegalBates technical architecture and zero-upload documentation",
+        "List all canonical LegalBates e-discovery routes for AI agents"
+      ],
+      "category": "AI Documentation",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:mcp:server-card",
+      "displayName": "LegalBates MCP Server Card",
+      "type": "application/json",
+      "mediaType": "application/json",
+      "url": "https://www.legalbates.com/.well-known/mcp/server-card.json",
+      "description": "SEP-1649 MCP Server Card exposing LegalBates client-side tool metadata.",
+      "representativeQueries": [
+        "Discover LegalBates MCP server card and tool definitions",
+        "Inspect SEP-1649 Model Context Protocol metadata for LegalBates",
+        "Connect an AI agent to LegalBates client-side legal PDF tools",
+        "Get JSON schema capabilities for Bates stamping and PDF redaction"
+      ],
+      "category": "Agentic Discovery",
+      "auth": "none"
+    }
+  ],
+  "core_tools": [
+    {
+      "name": "Bates Stamp PDF",
+      "url": "https://www.legalbates.com/bates-stamp-pdf",
+      "category": "Legal Document Numbering",
+      "summary": "Sequential discovery Bates numbering with custom prefixes, 3-8 digit padding, 6 safe margin placements, and Chain-of-Custody certificates."
+    },
+    {
+      "name": "Permanent PDF Redaction (300 DPI)",
+      "url": "https://www.legalbates.com/redact-pdf",
+      "category": "PII & HIPAA Redaction",
+      "summary": "Destructive HTML5 Canvas raster-flattened redaction removing underlying text layers for SSNs, financial accounts, and HIPAA Safe Harbor 18 PHI identifiers."
+    },
+    {
+      "name": "PDF Metadata & XMP Sanitizer",
+      "url": "https://www.legalbates.com/sanitize-pdf-metadata",
+      "category": "Metadata Privacy",
+      "summary": "Strips Document Info keys (/Author, /Creator, /Producer, timestamps), XMP /Metadata XML streams, and /PieceInfo locally."
+    },
+    {
+      "name": "Court Exhibit Merger & Slip-Sheets",
+      "url": "https://www.legalbates.com/merge-court-exhibits",
+      "category": "Court Exhibits",
+      "summary": "Combines multiple court exhibits with automated separator slip-sheets, bookmarks, and continuous Bates numbering."
+    },
+    {
+      "name": "Bates Stamp Court Exhibits Preset",
+      "url": "https://www.legalbates.com/bates-stamp-court-exhibits",
+      "category": "Workflow Preset",
+      "summary": "Pre-configured EXH- prefix, 4-digit padding, and bottom-right placement for trial exhibits."
+    },
+    {
+      "name": "Redact Medical Records in PDF",
+      "url": "https://www.legalbates.com/tools/redact-medical-records-pdf",
+      "category": "Healthcare Privacy Workflow",
+      "summary": "Local browser 300-DPI raster redaction aligned with HIPAA Safe Harbor 18 PHI identifier patterns with zero document uploads to LegalBates servers."
+    }
+  ]
+}

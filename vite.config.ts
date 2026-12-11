@@ -28,6 +28,7 @@ export default defineConfig(() => {
           'index.md',
           '404.html',
           '.well-known/mcp/server-card.json',
+          '.well-known/ard.json',
           '.well-known/ai-catalog.json',
           'favicon.svg',
           'icon.svg',

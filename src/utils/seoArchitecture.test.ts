@@ -743,15 +743,80 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
   assert.ok(globalHeaders.some((h) => h.key === 'X-Frame-Options' && h.value === 'DENY'));
   assert.ok(globalHeaders.some((h) => h.key === 'Cache-Control' && h.value.includes('stale-while-revalidate=86400')));
 
+  const ardManifest = JSON.parse(
+    fs.readFileSync(path.resolve(process.cwd(), 'public/.well-known/ard.json'), 'utf-8')
+  );
   const aiCatalog = JSON.parse(
     fs.readFileSync(path.resolve(process.cwd(), 'public/.well-known/ai-catalog.json'), 'utf-8')
   );
-  assert.equal(aiCatalog.specVersion, '1.0');
-  assert.ok(Array.isArray(aiCatalog.entries) && aiCatalog.entries.length >= 6);
-  assert.equal(aiCatalog.canonical_url, 'https://www.legalbates.com/');
-  assert.equal(aiCatalog.resources.llms_txt, 'https://www.legalbates.com/llms.txt');
-  assert.ok(!JSON.stringify(aiCatalog).includes('LegalPDFTools'));
-  assert.ok(!JSON.stringify(aiCatalog).includes('/ocr-pdf'));
+  assert.ok(
+    headSection.includes('<link rel="ard" href="/.well-known/ard.json" type="application/json" />'),
+    'index.html must link the ARD manifest via <link rel="ard" href="/.well-known/ard.json" type="application/json" />'
+  );
+  assert.ok(
+    globalHeaders.some((h) => h.key === 'Link' && h.value.includes('</.well-known/ard.json>; rel="ard"; type="application/json"')),
+    'vercel.json global Link header must advertise /.well-known/ard.json'
+  );
+  assert.ok(
+    Array.isArray(vercelConfig.headers) &&
+      vercelConfig.headers.some((rule: { source?: string }) => rule.source === '/.well-known/ard.json'),
+    'vercel.json must configure explicit JSON and CORS headers for /.well-known/ard.json'
+  );
+  const serverTsSource = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf-8');
+  assert.ok(
+    serverTsSource.includes("app.get('/.well-known/ard.json'") &&
+      serverTsSource.includes('</.well-known/ard.json>; rel="ard"; type="application/json"'),
+    'server.ts must serve /.well-known/ard.json and include rel="ard" in AGENT_LINK_HEADER'
+  );
+
+  const ianaMediaTypePattern = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/;
+  const urnIdentifierPattern = /^urn:air:legalbates\.com:[a-z0-9-]+:[a-z0-9-]+$/;
+
+  for (const [label, manifest] of [
+    ['ard.json', ardManifest],
+    ['ai-catalog.json', aiCatalog],
+  ] as const) {
+    assert.equal(manifest.specVersion, '1.0', `${label} specVersion`);
+    assert.equal(manifest.host?.identifier, 'did:web:www.legalbates.com', `${label} host.identifier`);
+    assert.equal(manifest.canonical_url, 'https://www.legalbates.com/', `${label} canonical_url`);
+    assert.equal(manifest.resources.ard_manifest, 'https://www.legalbates.com/.well-known/ard.json', `${label} ard_manifest`);
+    assert.equal(manifest.resources.llms_txt, 'https://www.legalbates.com/llms.txt', `${label} llms_txt`);
+    assert.ok(Array.isArray(manifest.entries) && manifest.entries.length === 17, `${label} must have 17 ARD entries`);
+    assert.ok(!JSON.stringify(manifest).includes('LegalPDFTools'), `${label} must not reference legacy brand`);
+    assert.ok(!JSON.stringify(manifest).includes('/ocr-pdf'), `${label} must not reference removed /ocr-pdf route`);
+
+    const seenIdentifiers = new Set<string>();
+    manifest.entries.forEach((entry: Record<string, unknown>, idx: number) => {
+      assert.equal(typeof entry.identifier, 'string', `${label} entry[${idx}] missing identifier`);
+      assert.match(entry.identifier as string, urnIdentifierPattern, `${label} entry[${idx}] identifier must be a domain-anchored URN`);
+      assert.ok(!seenIdentifiers.has(entry.identifier as string), `${label} entry[${idx}] duplicate identifier ${entry.identifier}`);
+      seenIdentifiers.add(entry.identifier as string);
+
+      assert.ok(
+        typeof entry.displayName === 'string' && (entry.displayName as string).trim().length > 0,
+        `${label} entry[${idx}] missing displayName`
+      );
+      assert.equal(typeof entry.type, 'string', `${label} entry[${idx}] missing type`);
+      assert.match(entry.type as string, ianaMediaTypePattern, `${label} entry[${idx}] invalid IANA type: ${entry.type}`);
+      assert.equal(typeof entry.mediaType, 'string', `${label} entry[${idx}] missing mediaType`);
+      assert.match(entry.mediaType as string, ianaMediaTypePattern, `${label} entry[${idx}] invalid IANA mediaType: ${entry.mediaType}`);
+      assert.equal(entry.type, entry.mediaType, `${label} entry[${idx}] type and mediaType must match`);
+
+      assert.ok(
+        typeof entry.url === 'string' && (entry.url as string).startsWith('https://www.legalbates.com/'),
+        `${label} entry[${idx}] invalid url`
+      );
+      assert.equal('data' in entry, false, `${label} entry[${idx}] must not define data alongside url`);
+
+      assert.ok(
+        Array.isArray(entry.representativeQueries) &&
+          entry.representativeQueries.length >= 3 &&
+          entry.representativeQueries.length <= 5 &&
+          entry.representativeQueries.every((q) => typeof q === 'string' && q.trim().length > 8),
+        `${label} entry[${idx}] must include 3-5 non-empty representativeQueries`
+      );
+    });
+  }
 
   // 5. Validate WebMCP tool registration via navigator.modelContext.registerTool()
   const { registerLegalBatesWebMcpTools } = await import('./webMcpTools');
