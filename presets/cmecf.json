@@ -1,0 +1,24 @@
+{
+  "preset_name": "Federal CM/ECF Standard District Court",
+  "max_file_size_mb": 35,
+  "warn_file_size_mb": 25,
+  "allowed_page_size": {
+    "width_min": 612.0,
+    "width_max": 612.0,
+    "height_min": 792.0,
+    "height_max": 792.0,
+    "tolerance": 5.0,
+    "description": "Standard US Letter 8.5 x 11 inches (612 x 792 points)"
+  },
+  "font_embedding_required": true,
+  "prohibited_active_content": [
+    "JavaScript",
+    "AcroForm",
+    "EmbeddedFiles",
+    "LaunchActions",
+    "URI_Actions",
+    "XFA"
+  ],
+  "pdf_version_min": "1.4",
+  "pdfa_conformance_target": "PDF/A-1b"
+}

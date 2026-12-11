@@ -1064,7 +1064,7 @@ export default function App() {
                   id="unified-tools-dropdown"
                   role="menu"
                   aria-label="Legal Tools Menu"
-                  className="absolute left-0 mt-2 w-[560px] max-w-[92vw] grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-lg z-40"
+                  className="absolute left-0 mt-2 w-[840px] max-w-[96vw] grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-lg z-40"
                 >
                   {/* LEFT COLUMN: DISCOVERY & REDACTION */}
                   <div className="space-y-1">
@@ -1479,6 +1479,181 @@ export default function App() {
                             </span>
                             <span className="block text-[11px] text-[#64748B] mt-0.5">
                               Ready-to-run discovery &amp; court presets
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+                  </div>
+
+                  {/* THIRD COLUMN: ADVANCED E-DISCOVERY & QC */}
+                  <div className="space-y-1">
+                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      ADVANCED E-DISCOVERY &amp; QC
+                    </div>
+
+                    {/* Redaction QC Auditor */}
+                    {(() => {
+                      const isActive = currentRoutePath === '/redaction-qc';
+                      return (
+                        <a
+                          href="/redaction-qc"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/redaction-qc');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <ShieldAlert className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Redaction QC Auditor
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Audit burn-in &amp; detect residual PII
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* E-Filing Spec Validator */}
+                    {(() => {
+                      const isActive = currentRoutePath === '/efiling-validate';
+                      return (
+                        <a
+                          href="/efiling-validate"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/efiling-validate');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <FileCheck2 className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                E-Filing Spec Validator
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              CM/ECF audit &amp; PDF/A remediation
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* OCR Text Verifier */}
+                    {(() => {
+                      const isActive = currentRoutePath === '/ocr-verify';
+                      return (
+                        <a
+                          href="/ocr-verify"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/ocr-verify');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <Eye className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                OCR Text Verifier
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Scan image pages &amp; verify word confidence
+                            </span>
+                          </span>
+                        </a>
+                      );
+                    })()}
+
+                    {/* Privilege Log Generator */}
+                    {(() => {
+                      const isActive = currentRoutePath === '/privilege-log';
+                      return (
+                        <a
+                          href="/privilege-log"
+                          role="menuitem"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setToolsMenuOpen(false);
+                            navigateToPath('/privilege-log');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
+                            isActive
+                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
+                              : 'hover:bg-[#F8FAFC]'
+                          }`}
+                        >
+                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                            <FolderKanban className="w-4 h-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
+                                Privilege Log Generator
+                              </span>
+                              {isActive && (
+                                <span
+                                  aria-label="Active tool"
+                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
+                                />
+                              )}
+                            </span>
+                            <span className="block text-[11px] text-[#64748B] mt-0.5">
+                              Export Excel &amp; CSV privilege logs
                             </span>
                           </span>
                         </a>
