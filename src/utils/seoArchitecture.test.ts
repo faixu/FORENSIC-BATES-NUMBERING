@@ -560,8 +560,8 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
       graph.some(
         (n) =>
           n['@type'] === 'ImageObject' &&
-          typeof n['license'] === 'string' &&
-          typeof n['acquireLicensePage'] === 'string' &&
+          n['license'] === 'https://www.legalbates.com/terms' &&
+          n['acquireLicensePage'] === 'https://www.legalbates.com/terms' &&
           typeof n['creditText'] === 'string' &&
           typeof n['copyrightNotice'] === 'string'
       )

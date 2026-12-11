@@ -251,7 +251,7 @@ export function buildAsymmetricJsonLdGraph(
     height: 630,
     caption: options.articleImageAlt || `${options.h1} — technical workflow diagram`,
     license: 'https://www.legalbates.com/terms',
-    acquireLicensePage: 'https://www.legalbates.com/contact',
+    acquireLicensePage: 'https://www.legalbates.com/terms',
     creditText: 'LegalBates',
     copyrightNotice: '© 2026 LegalBates. All rights reserved.',
     creator: {
