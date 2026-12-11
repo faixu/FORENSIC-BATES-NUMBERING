@@ -252,7 +252,7 @@ export function buildAsymmetricJsonLdGraph(
     applicationCategory: 'BusinessApplication',
     applicationSubCategory:
       options.schemaSubCategory || 'Legal Document Processing, Bates Numbering & PDF Redaction',
-    operatingSystem: 'Any',
+    operatingSystem: 'All',
     browserRequirements: 'Requires JavaScript, HTML5 Canvas, and WebAssembly-capable browser',
     softwareVersion: '2.6',
     isAccessibleForFree: true,
@@ -359,7 +359,7 @@ export function buildAsymmetricJsonLdGraph(
         description: options.description,
         inLanguage: 'en-US',
         applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Any',
+        operatingSystem: 'All',
         browserRequirements: 'Requires JavaScript, HTML5 Canvas, and WebAssembly-capable browser',
         isAccessibleForFree: true,
         publisher: {

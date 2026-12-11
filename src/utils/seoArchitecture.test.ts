@@ -456,7 +456,7 @@ test('seoRoutesRegistry and toolsRegistry enforce legal-only non-cannibalizing r
           (node) =>
             node['@type'] === 'SoftwareApplication' &&
             node['applicationCategory'] === 'BusinessApplication' &&
-            node['operatingSystem'] === 'Any' &&
+            node['operatingSystem'] === 'All' &&
             typeof node['offers'] === 'object' &&
             (node['offers'] as Record<string, unknown>)['price'] === '0'
         ),
@@ -555,6 +555,7 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
           Array.isArray(n['featureList']) &&
           (n['featureList'] as unknown[]).length >= 3 &&
           typeof n['browserRequirements'] === 'string' &&
+          n['operatingSystem'] === 'All' &&
           brand?.['@type'] === 'Brand' &&
           brand?.['name'] === 'LegalBates' &&
           offers?.['price'] === '0' &&
@@ -567,7 +568,13 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
         );
       })
     );
-    assert.ok(!graph.some((n) => n['@type'] === 'Product'));
+    assert.ok(
+      !graph.some((n) => {
+        const t = n['@type'];
+        const isProduct = t === 'Product' || (Array.isArray(t) && t.includes('Product'));
+        return isProduct || 'aggregateRating' in n || 'review' in n;
+      })
+    );
     assert.ok(
       graph.some(
         (n) =>
