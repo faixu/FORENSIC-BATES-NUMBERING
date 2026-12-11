@@ -545,15 +545,27 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
       'https://indiehackers.com/product/legalpdf-tools',
     ]);
     assert.ok(
-      graph.some(
-        (n) =>
-          n['@type'] === 'SoftwareApplication' &&
+      graph.some((n) => {
+        if (n['@type'] !== 'SoftwareApplication') return false;
+        const brand = n['brand'] as Record<string, unknown> | undefined;
+        const offers = n['offers'] as Record<string, unknown> | undefined;
+        const shipping = offers?.['shippingDetails'] as Record<string, unknown> | undefined;
+        const returnPolicy = offers?.['hasMerchantReturnPolicy'] as Record<string, unknown> | undefined;
+        return (
           Array.isArray(n['featureList']) &&
           (n['featureList'] as unknown[]).length >= 3 &&
           typeof n['browserRequirements'] === 'string' &&
-          typeof n['offers'] === 'object' &&
-          (n['offers'] as Record<string, unknown>)['price'] === '0'
-      )
+          brand?.['@type'] === 'Brand' &&
+          brand?.['name'] === 'LegalBates' &&
+          offers?.['price'] === '0' &&
+          offers?.['priceCurrency'] === 'USD' &&
+          offers?.['availability'] === 'https://schema.org/InStock' &&
+          shipping?.['@type'] === 'OfferShippingDetails' &&
+          returnPolicy?.['@type'] === 'MerchantReturnPolicy' &&
+          returnPolicy?.['applicableCountry'] === 'US' &&
+          returnPolicy?.['returnPolicyCategory'] === 'https://schema.org/MerchantReturnNotPermitted'
+        );
+      })
     );
     assert.ok(!graph.some((n) => n['@type'] === 'Product'));
     assert.ok(

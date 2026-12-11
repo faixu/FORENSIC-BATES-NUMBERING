@@ -164,6 +164,10 @@
             "isAccessibleForFree": true,
             "keywords": "bates number, bates numbering pdf, bate stamp, bates stamp pdf online free, batch bates numbering pdf, in browser bates numbering, bates numbering without uploading",
             "description": "Free online PDF redactor and Bates stamping tool running locally in your browser. Add sequential Bates numbers, permanent redactions, and strip metadata.",
+            "brand": {
+              "@type": "Brand",
+              "name": "LegalBates"
+            },
             "image": {
               "@id": "https://www.legalbates.com/#primaryimage"
             },
@@ -174,6 +178,38 @@
               "availability": "https://schema.org/InStock",
               "seller": {
                 "@id": "https://www.legalbates.com/#organization"
+              },
+              "shippingDetails": {
+                "@type": "OfferShippingDetails",
+                "shippingRate": {
+                  "@type": "MonetaryAmount",
+                  "value": 0,
+                  "currency": "USD"
+                },
+                "shippingDestination": {
+                  "@type": "DefinedRegion",
+                  "addressCountry": "US"
+                },
+                "deliveryTime": {
+                  "@type": "ShippingDeliveryTime",
+                  "handlingTime": {
+                    "@type": "QuantitativeValue",
+                    "minValue": 0,
+                    "maxValue": 0,
+                    "unitCode": "DAY"
+                  },
+                  "transitTime": {
+                    "@type": "QuantitativeValue",
+                    "minValue": 0,
+                    "maxValue": 0,
+                    "unitCode": "DAY"
+                  }
+                }
+              },
+              "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy",
+                "applicableCountry": "US",
+                "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
               }
             },
             "featureList": [

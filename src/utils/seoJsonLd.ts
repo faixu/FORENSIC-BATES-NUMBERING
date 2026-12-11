@@ -206,6 +206,38 @@ export function buildAsymmetricJsonLdGraph(
     seller: {
       '@id': 'https://www.legalbates.com/#organization',
     },
+    shippingDetails: {
+      '@type': 'OfferShippingDetails',
+      shippingRate: {
+        '@type': 'MonetaryAmount',
+        value: 0,
+        currency: 'USD',
+      },
+      shippingDestination: {
+        '@type': 'DefinedRegion',
+        addressCountry: 'US',
+      },
+      deliveryTime: {
+        '@type': 'ShippingDeliveryTime',
+        handlingTime: {
+          '@type': 'QuantitativeValue',
+          minValue: 0,
+          maxValue: 0,
+          unitCode: 'DAY',
+        },
+        transitTime: {
+          '@type': 'QuantitativeValue',
+          minValue: 0,
+          maxValue: 0,
+          unitCode: 'DAY',
+        },
+      },
+    },
+    hasMerchantReturnPolicy: {
+      '@type': 'MerchantReturnPolicy',
+      applicableCountry: 'US',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+    },
   };
 
   const softwareApplicationNode: Record<string, unknown> = {
@@ -225,6 +257,10 @@ export function buildAsymmetricJsonLdGraph(
     softwareVersion: '2.6',
     isAccessibleForFree: true,
     description: options.description,
+    brand: {
+      '@type': 'Brand',
+      name: 'LegalBates',
+    },
     image: {
       '@id': `${canonicalUrl}#primaryimage`,
     },
