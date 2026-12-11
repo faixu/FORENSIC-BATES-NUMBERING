@@ -100,6 +100,13 @@
       ]
     },
     {
+      "source": "/404.html",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
       "source": "/robots.txt",
       "headers": [
         { "key": "Content-Type", "value": "text/plain; charset=utf-8" }
@@ -227,11 +234,14 @@
     { "source": "/guides/how-to-check-if-pdf-is-properly-redacted", "destination": "/guides/how-to-check-if-pdf-is-properly-redacted/index.html" },
     { "source": "/guides/malformed-pdf-structure", "destination": "/guides/malformed-pdf-structure/index.html" },
     { "source": "/tools/redact-medical-records-pdf", "destination": "/tools/redact-medical-records-pdf/index.html" },
+    { "source": "/redaction-qc", "destination": "/redaction-qc/index.html" },
+    { "source": "/efiling-validate", "destination": "/efiling-validate/index.html" },
+    { "source": "/ocr-verify", "destination": "/ocr-verify/index.html" },
+    { "source": "/privilege-log", "destination": "/privilege-log/index.html" },
     { "source": "/about", "destination": "/about/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
     { "source": "/terms", "destination": "/terms/index.html" },
     { "source": "/contact", "destination": "/contact/index.html" },
-    { "source": "/sitemap", "destination": "/sitemap/index.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/sitemap", "destination": "/sitemap/index.html" }
   ]
 }

@@ -416,6 +416,49 @@ async function startServer() {
     }
   );
 
+  const INLINE_404_HTML =
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Page Not Found (404) — LegalBates</title></head><body><h1>404 Page Not Found</h1><p>The requested page does not exist on LegalBates.</p><p><a href="/">Return to LegalBates</a></p></body></html>';
+
+  const sendNotFound = (req: Request, res: Response, preferredHtmlPath?: string): void => {
+    const acceptHeader = (req.headers.accept || '').toLowerCase();
+    res.status(404);
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+
+    if (req.path.startsWith('/api/') || acceptHeader.includes('application/json')) {
+      res.json({ error: 'Not Found', status: 404, path: req.path });
+      return;
+    }
+
+    if (acceptHeader.includes('text/markdown') || acceptHeader.includes('text/x-markdown')) {
+      res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      res.send(
+        `# 404 Page Not Found\n\nThe requested path \`${req.path}\` does not exist on LegalBates (https://www.legalbates.com/).\n`
+      );
+      return;
+    }
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    const candidates = [
+      preferredHtmlPath,
+      path.join(__dirname, 'dist', '404.html'),
+      path.join(__dirname, 'public', '404.html'),
+    ].filter((p): p is string => Boolean(p));
+
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) {
+        res.sendFile(candidate);
+        return;
+      }
+    }
+    res.send(INLINE_404_HTML);
+  };
+
+  // Return real JSON 404 for any unmatched /api/* route regardless of HTTP method
+  app.all('/api/*', (req: Request, res: Response) => {
+    sendNotFound(req, res);
+  });
+
   // Content negotiation for Accept: text/markdown and real HTTP 404 enforcement for missing pages
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -521,21 +564,27 @@ async function startServer() {
       return;
     }
 
-    // 4. Allow existing static files in public/ or dist/
+    // 4. Allow existing static files strictly inside public/ or dist/
     const relPath = reqPath.replace(/^\/+/, '');
-    const publicCandidate = path.join(__dirname, 'public', relPath);
-    const distCandidate = path.join(__dirname, 'dist', relPath);
-    if (
-      (fs.existsSync(publicCandidate) && fs.statSync(publicCandidate).isFile()) ||
-      (fs.existsSync(distCandidate) && fs.statSync(distCandidate).isFile())
-    ) {
+    const publicRoot = path.resolve(__dirname, 'public');
+    const distRoot = path.resolve(__dirname, 'dist');
+    const publicCandidate = path.resolve(publicRoot, relPath);
+    const distCandidate = path.resolve(distRoot, relPath);
+    const isSafePublicFile =
+      publicCandidate.startsWith(publicRoot + path.sep) &&
+      fs.existsSync(publicCandidate) &&
+      fs.statSync(publicCandidate).isFile();
+    const isSafeDistFile =
+      distCandidate.startsWith(distRoot + path.sep) &&
+      fs.existsSync(distCandidate) &&
+      fs.statSync(distCandidate).isFile();
+    if (isSafePublicFile || isSafeDistFile) {
       next();
       return;
     }
 
     // 5. Return a real HTTP 404 for any non-existent URL
-    const notFoundPath = path.join(__dirname, 'public', '404.html');
-    res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8').sendFile(notFoundPath);
+    sendNotFound(req, res, path.join(publicRoot, '404.html'));
   });
 
   // Helper supporting Googlebot/AdsBot conditional crawl requests (If-None-Match / If-Modified-Since -> 304 Not Modified)
@@ -673,13 +722,7 @@ export function injectQuery(url, queryToInject) {
           reqPath.startsWith('/api/') ||
           /\.[a-z0-9]{1,8}$/i.test(reqPath);
         if (!isAssetOrInternal) {
-          const public404 = path.join(__dirname, 'public', '404.html');
-          res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8');
-          if (fs.existsSync(public404)) {
-            res.sendFile(public404);
-          } else {
-            res.send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>404 Not Found — LegalBates</title></head><body><h1>404 Page Not Found</h1><p><a href="/">Return to LegalBates</a></p></body></html>');
-          }
+          sendNotFound(req, res, path.join(__dirname, 'public', '404.html'));
           return;
         }
         next();
@@ -728,14 +771,7 @@ export function injectQuery(url, queryToInject) {
 
       // Return true HTTP 404 for nonexistent URLs to prevent soft-404s and infinite crawl spaces
       if (!VALID_SPA_PATHS.has(normalizedPath)) {
-        const notFoundPath = path.join(distPath, '404.html');
-        res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-cache');
-        if (fs.existsSync(notFoundPath)) {
-          res.sendFile(notFoundPath);
-        } else {
-          res.send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>404 Not Found — LegalBates</title></head><body><h1>404 Page Not Found</h1><p><a href="/">Return to LegalBates</a></p></body></html>');
-        }
+        sendNotFound(req, res, path.join(distPath, '404.html'));
         return;
       }
 

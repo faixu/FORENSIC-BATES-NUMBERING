@@ -796,7 +796,7 @@ test('URL structure best practices: lowercase hyphenated paths, zero fragments/u
     }
   }
 
-  // 3. Verify vercel.json & server.ts
+  // 3. Verify vercel.json, _redirects, 404.html & server.ts enforce true HTTP 404 for missing pages
   const vercelConfig = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8'));
   assert.equal(vercelConfig.trailingSlash, false);
   assert.ok(
@@ -805,14 +805,46 @@ test('URL structure best practices: lowercase hyphenated paths, zero fragments/u
         r.source === '/index.html' && r.destination === '/' && r.statusCode === 308
     )
   );
-  assert.deepEqual(vercelConfig.rewrites[vercelConfig.rewrites.length - 1], {
-    source: '/(.*)',
-    destination: '/index.html',
-  });
+  // Must NOT have a catch-all /(.*) -> /index.html SPA rewrite, or Vercel serves HTTP 200 for missing URLs
+  assert.ok(
+    !vercelConfig.rewrites.some(
+      (r: { source?: string; destination?: string }) =>
+        r.source === '/(.*)' || r.source === '/:path*' || r.destination === '/index.html'
+    ),
+    'vercel.json must not contain a catch-all rewrite to /index.html (causes soft-404 HTTP 200 on missing pages)'
+  );
+  for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
+    if (route === '/') continue;
+    assert.ok(
+      vercelConfig.rewrites.some(
+        (r: { source?: string; destination?: string }) =>
+          r.source === route && r.destination === `${route}/index.html`
+      ),
+      `Expected explicit rewrite for ${route} in vercel.json`
+    );
+  }
+  assert.ok(
+    vercelConfig.headers.some(
+      (h: { source?: string; headers?: Array<{ key?: string; value?: string }> }) =>
+        h.source === '/404.html' &&
+        Array.isArray(h.headers) &&
+        h.headers.some((hdr) => hdr.key === 'X-Robots-Tag' && hdr.value === 'noindex, nofollow')
+    ),
+    'Expected /404.html noindex header rule in vercel.json'
+  );
+
+  const notFoundHtml = fs.readFileSync(path.resolve(process.cwd(), 'public/404.html'), 'utf-8');
+  assert.ok(notFoundHtml.includes('noindex, nofollow'));
+  assert.ok(notFoundHtml.includes('404'));
+
+  const redirectsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/_redirects'), 'utf-8');
+  assert.ok(redirectsTxt.includes('/* /404.html 404'), 'Expected explicit 404 fallback in public/_redirects');
+  assert.ok(!redirectsTxt.includes('/* /index.html 200'), 'public/_redirects must not rewrite unknown URLs to 200');
 
   const serverTs = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf-8');
   assert.ok(serverTs.includes('res.redirect(301, normalizedPath)'));
   assert.ok(serverTs.includes('res.status(404)'));
+  assert.ok(serverTs.includes("res.setHeader('X-Robots-Tag', 'noindex, nofollow')"));
   assert.ok(
     serverTs.includes('if-none-match') && serverTs.includes('if-modified-since') && serverTs.includes('res.status(304).end()')
   );
