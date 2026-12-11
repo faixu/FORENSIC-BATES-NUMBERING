@@ -8,6 +8,40 @@ export type StampAlignment =
 
 export type StampFontFamily = 'Helvetica' | 'Times-Roman' | 'Courier';
 
+export type StampTextColor = 'black' | 'navy' | 'crimson';
+
+export type RedactionDpi = 150 | 300 | 600;
+
+export type RedactionFillColor = '#000000' | '#FFFFFF';
+
+export type RedactionCodeLabel = 'None' | 'FOIA (b)(6)' | 'PRIVILEGED' | 'PII';
+
+export interface RedactionExportOptions {
+  dpi: RedactionDpi;
+  fillColor: RedactionFillColor;
+  codeLabel: RedactionCodeLabel;
+}
+
+export interface MetadataStripOptions {
+  stripDocumentInfo: boolean;
+  stripXmp: boolean;
+  stripAnnotations: boolean;
+  stripAttachments: boolean;
+}
+
+export const DEFAULT_REDACTION_EXPORT_OPTIONS: RedactionExportOptions = {
+  dpi: 300,
+  fillColor: '#000000',
+  codeLabel: 'None',
+};
+
+export const DEFAULT_METADATA_STRIP_OPTIONS: MetadataStripOptions = {
+  stripDocumentInfo: true,
+  stripXmp: true,
+  stripAnnotations: true,
+  stripAttachments: true,
+};
+
 export type WorkspaceToolMode = 'bates' | 'redact' | 'metadata';
 
 export type RedactionCategory = 'ssn_pii' | 'financial' | 'hipaa' | 'custom';
@@ -31,6 +65,7 @@ export interface BatesConfig {
   marginPt: number;
   sanitizeMetadataOnExport: boolean;
   batchMode: boolean;
+  textColor?: StampTextColor;
 }
 
 export interface RedactionBox {
@@ -65,6 +100,8 @@ export interface PdfMetadataSnapshot {
   creationDate: string;
   modificationDate: string;
   hasXmpStream: boolean;
+  annotationCount?: number;
+  attachmentCount?: number;
 }
 
 export interface AuditLogEntry {
@@ -108,7 +145,44 @@ export const DEFAULT_BATES_CONFIG: BatesConfig = {
   marginPt: 32,
   sanitizeMetadataOnExport: true,
   batchMode: false,
+  textColor: 'black',
 };
+
+export function getStampColorHex(color: StampTextColor = 'black'): string {
+  switch (color) {
+    case 'navy':
+      return '#1E3A8A';
+    case 'crimson':
+      return '#991B1B';
+    case 'black':
+    default:
+      return '#09090B';
+  }
+}
+
+export function getStampColorRgb(color: StampTextColor = 'black'): { r: number; g: number; b: number } {
+  switch (color) {
+    case 'navy':
+      return { r: 30 / 255, g: 58 / 255, b: 138 / 255 };
+    case 'crimson':
+      return { r: 153 / 255, g: 27 / 255, b: 27 / 255 };
+    case 'black':
+    default:
+      return { r: 9 / 255, g: 9 / 255, b: 11 / 255 };
+  }
+}
+
+export function resolveRedactionRenderScale(
+  dpi: RedactionDpi,
+  pageWidthPt: number,
+  pageHeightPt: number,
+  maxCanvasEdgePx = 4096
+): number {
+  const desiredScale = dpi / 72;
+  const maxDimPt = Math.max(1, pageWidthPt, pageHeightPt);
+  const safeMaxScale = maxCanvasEdgePx / maxDimPt;
+  return Number(Math.max(1, Math.min(desiredScale, safeMaxScale)).toFixed(3));
+}
 
 export const COMMON_LEGAL_WORKFLOWS: LegalWorkflowPreset[] = [
   {

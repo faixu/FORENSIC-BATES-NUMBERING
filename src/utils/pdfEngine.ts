@@ -2,11 +2,17 @@ import type * as PdfLibNamespace from 'pdf-lib';
 import type * as PdfJsNamespace from 'pdfjs-dist';
 import {
   calculateBatesPosition,
+  DEFAULT_METADATA_STRIP_OPTIONS,
+  DEFAULT_REDACTION_EXPORT_OPTIONS,
   formatBatesLabel,
+  getStampColorRgb,
+  resolveRedactionRenderScale,
   type BatesConfig,
   type ExtractedTextItem,
+  type MetadataStripOptions,
   type PdfMetadataSnapshot,
   type RedactionBox,
+  type RedactionExportOptions,
   type StampFontFamily,
 } from './legalWorkflows';
 
@@ -58,10 +64,40 @@ export async function loadPdfJsDocument(
 }
 
 export async function extractPdfMetadata(data: Uint8Array): Promise<PdfMetadataSnapshot> {
-  const { PDFDocument, PDFName } = await getPdfLib();
+  const { PDFDocument, PDFName, PDFArray, PDFDict } = await getPdfLib();
   const pdfDoc = await PDFDocument.load(data, { updateMetadata: false });
   const catalog = pdfDoc.catalog;
   const hasXmpStream = catalog.has(PDFName.of('Metadata'));
+
+  let annotationCount = 0;
+  try {
+    for (const page of pdfDoc.getPages()) {
+      const annots = page.node.lookup(PDFName.of('Annots'));
+      if (annots instanceof PDFArray) {
+        annotationCount += annots.size();
+      }
+    }
+  } catch {
+    annotationCount = 0;
+  }
+
+  let attachmentCount = 0;
+  try {
+    const namesDict = catalog.lookup(PDFName.of('Names'));
+    if (namesDict instanceof PDFDict) {
+      const embeddedFiles = namesDict.lookup(PDFName.of('EmbeddedFiles'));
+      if (embeddedFiles instanceof PDFDict) {
+        const namesArr = embeddedFiles.lookup(PDFName.of('Names'));
+        if (namesArr instanceof PDFArray) {
+          attachmentCount = Math.floor(namesArr.size() / 2);
+        } else {
+          attachmentCount = 1;
+        }
+      }
+    }
+  } catch {
+    attachmentCount = 0;
+  }
 
   const createDate = pdfDoc.getCreationDate();
   const modDate = pdfDoc.getModificationDate();
@@ -80,36 +116,79 @@ export async function extractPdfMetadata(data: Uint8Array): Promise<PdfMetadataS
       ? modDate.toISOString().slice(0, 19).replace('T', ' ') + ' UTC'
       : '(Not set)',
     hasXmpStream,
+    annotationCount,
+    attachmentCount,
   };
 }
 
 export function sanitizePdfLibDocumentMetadata(
   pdfDoc: PdfLibNamespace.PDFDocument,
-  pdfNameCtor?: typeof PdfLibNamespace.PDFName
+  pdfNameCtor?: typeof PdfLibNamespace.PDFName,
+  options?: Partial<MetadataStripOptions>
 ): void {
-  pdfDoc.setTitle('');
-  pdfDoc.setAuthor('');
-  pdfDoc.setSubject('');
-  pdfDoc.setKeywords([]);
-  pdfDoc.setCreator('');
-  pdfDoc.setProducer('');
-  pdfDoc.setCreationDate(new Date(0));
-  pdfDoc.setModificationDate(new Date(0));
+  const opts: MetadataStripOptions = {
+    ...DEFAULT_METADATA_STRIP_OPTIONS,
+    ...options,
+  };
 
-  try {
-    if (pdfNameCtor) {
-      pdfDoc.catalog.delete(pdfNameCtor.of('Metadata'));
-      pdfDoc.catalog.delete(pdfNameCtor.of('PieceInfo'));
-    } else {
-      for (const [key] of pdfDoc.catalog.entries()) {
-        const keyStr = key.asString();
-        if (keyStr === '/Metadata' || keyStr === '/PieceInfo') {
-          pdfDoc.catalog.delete(key);
+  if (opts.stripDocumentInfo) {
+    pdfDoc.setTitle('');
+    pdfDoc.setAuthor('');
+    pdfDoc.setSubject('');
+    pdfDoc.setKeywords([]);
+    pdfDoc.setCreator('');
+    pdfDoc.setProducer('');
+    pdfDoc.setCreationDate(new Date(0));
+    pdfDoc.setModificationDate(new Date(0));
+  }
+
+  if (opts.stripXmp) {
+    try {
+      if (pdfNameCtor) {
+        pdfDoc.catalog.delete(pdfNameCtor.of('Metadata'));
+        pdfDoc.catalog.delete(pdfNameCtor.of('PieceInfo'));
+      } else {
+        for (const [key] of pdfDoc.catalog.entries()) {
+          const keyStr = key.asString();
+          if (keyStr === '/Metadata' || keyStr === '/PieceInfo') {
+            pdfDoc.catalog.delete(key);
+          }
         }
       }
+    } catch {
+      // Catalog keys removed if present
     }
-  } catch {
-    // Catalog keys removed if present
+  }
+
+  if (opts.stripAnnotations) {
+    try {
+      for (const page of pdfDoc.getPages()) {
+        if (pdfNameCtor) {
+          page.node.delete(pdfNameCtor.of('Annots'));
+        } else {
+          for (const [key] of page.node.entries()) {
+            if (key.asString() === '/Annots') {
+              page.node.delete(key);
+            }
+          }
+        }
+      }
+    } catch {
+      // Page annotations removed if present
+    }
+  }
+
+  if (opts.stripAttachments) {
+    try {
+      if (pdfNameCtor) {
+        const namesObj = pdfDoc.catalog.lookup(pdfNameCtor.of('Names'));
+        if (namesObj && 'delete' in namesObj && typeof namesObj.delete === 'function') {
+          (namesObj as PdfLibNamespace.PDFDict).delete(pdfNameCtor.of('EmbeddedFiles'));
+        }
+      }
+    } catch {
+      // Embedded file attachments removed if present
+    }
   }
 }
 
@@ -227,12 +306,13 @@ export async function exportBatesStampedPdf(
       config.marginPt
     );
 
+    const stampColor = getStampColorRgb(config.textColor);
     page.drawText(label, {
       x: pos.x,
       y: pos.y,
       size: config.fontSize,
       font,
-      color: rgb(0.07, 0.09, 0.15),
+      color: rgb(stampColor.r, stampColor.g, stampColor.b),
     });
   });
 
@@ -250,18 +330,20 @@ export async function exportBatesStampedPdf(
 }
 
 export async function exportSanitizedMetadataOnlyPdf(
-  sourceBytes: Uint8Array
+  sourceBytes: Uint8Array,
+  options?: Partial<MetadataStripOptions>
 ): Promise<Uint8Array> {
   const { PDFDocument, PDFName } = await getPdfLib();
   const pdfDoc = await PDFDocument.load(sourceBytes);
-  sanitizePdfLibDocumentMetadata(pdfDoc, PDFName);
+  sanitizePdfLibDocumentMetadata(pdfDoc, PDFName, options);
   return await pdfDoc.save({ useObjectStreams: true });
 }
 
 export async function exportPermanentlyRedactedPdf(
   sourceBytes: Uint8Array,
   redactions: RedactionBox[],
-  onProgress?: (currentPage: number, totalPages: number) => void
+  onProgress?: (currentPage: number, totalPages: number) => void,
+  options?: Partial<RedactionExportOptions>
 ): Promise<{ bytes: Uint8Array; appliedCount: number; pageCount: number }> {
   const [{ PDFDocument, PDFName }, pdfProxy] = await Promise.all([
     getPdfLib(),
@@ -269,16 +351,21 @@ export async function exportPermanentlyRedactedPdf(
   ]);
   const outDoc = await PDFDocument.create();
   const activeBoxes = redactions.filter((r) => r.enabled);
+  const resolvedOpts: RedactionExportOptions = {
+    ...DEFAULT_REDACTION_EXPORT_OPTIONS,
+    ...options,
+  };
   let appliedCount = 0;
-
-  // High-DPI rasterization scale (2.25x ~ 180-240 DPI in browser canvas)
-  // completely destroys underlying text streams so redacted content cannot be recovered.
-  const renderScale = 2.25;
 
   for (let pageNum = 1; pageNum <= pdfProxy.numPages; pageNum++) {
     onProgress?.(pageNum, pdfProxy.numPages);
     const page = await pdfProxy.getPage(pageNum);
     const baseViewport = page.getViewport({ scale: 1.0 });
+    const renderScale = resolveRedactionRenderScale(
+      resolvedOpts.dpi,
+      baseViewport.width,
+      baseViewport.height
+    );
     const hiViewport = page.getViewport({ scale: renderScale });
 
     const offscreen = document.createElement('canvas');
@@ -298,15 +385,31 @@ export async function exportPermanentlyRedactedPdf(
       canvas: offscreen,
     }).promise;
 
-    // Burn permanent opaque black rectangles directly into the rasterized pixel buffer
+    // Burn permanent opaque redaction rectangles directly into the rasterized pixel buffer
     const pageBoxes = activeBoxes.filter((b) => b.page === pageNum);
-    ctx.fillStyle = '#000000';
+    const isWhiteout = resolvedOpts.fillColor === '#FFFFFF';
+    const labelText = resolvedOpts.codeLabel !== 'None' ? resolvedOpts.codeLabel : '';
+
     for (const box of pageBoxes) {
       const rx = box.x * offscreen.width;
       const ry = box.y * offscreen.height;
       const rw = box.width * offscreen.width;
       const rh = box.height * offscreen.height;
+      ctx.fillStyle = resolvedOpts.fillColor;
       ctx.fillRect(rx, ry, rw, rh);
+      if (isWhiteout) {
+        ctx.strokeStyle = '#09090B';
+        ctx.lineWidth = Math.max(1.5, renderScale * 0.6);
+        ctx.strokeRect(rx, ry, rw, rh);
+      }
+      if (labelText && rw >= 36 && rh >= 16) {
+        const fontSizePx = Math.max(10, Math.min(Math.floor(rh * 0.52), Math.floor(rw / (labelText.length * 0.72)), 26));
+        ctx.fillStyle = isWhiteout ? '#09090B' : '#FFFFFF';
+        ctx.font = `600 ${fontSizePx}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, rx + rw / 2, ry + rh / 2, Math.max(12, rw - 8));
+      }
       appliedCount++;
     }
 
@@ -506,6 +609,59 @@ export async function generateSampleLegalPdf(): Promise<Uint8Array> {
   for (const line of p3Lines) {
     const isHeader = line.startsWith('1.') || line.startsWith('2.') || line.startsWith('3.');
     page3.drawText(line, {
+      x: 54,
+      y: yCursor,
+      size: isHeader ? 11 : 10.5,
+      font: isHeader ? serifBold : serifFont,
+      color: rgb(0.1, 0.12, 0.16),
+    });
+    yCursor -= line === '' ? 14 : 21;
+  }
+
+  // PAGE 4: Privilege & Production Certification Sheet
+  const page4 = pdfDoc.addPage([612, 792]);
+  page4.drawText('EXHIBIT D — PRODUCTION CERTIFICATION & PRIVILEGE REVIEW SUMMARY', {
+    x: 54,
+    y: 720,
+    size: 12,
+    font: serifBold,
+    color: rgb(0.08, 0.1, 0.14),
+  });
+  page4.drawText('FRCP RULE 26(b)(5) & LOCAL CIVIL RULE 5.2 COMPLIANCE ATTESTATION', {
+    x: 54,
+    y: 700,
+    size: 10,
+    font: serifFont,
+    color: rgb(0.25, 0.28, 0.34),
+  });
+  page4.drawLine({
+    start: { x: 54, y: 688 },
+    end: { x: 558, y: 688 },
+    thickness: 0.75,
+    color: rgb(0.75, 0.78, 0.82),
+  });
+
+  const p4Lines = [
+    '1. PRODUCTION SCOPE & BATES SEQUENCE AUDIT',
+    'Bundle Title: In re Apex Holdings Litigation — Sample 4-Page Litigation Bundle',
+    'Document Components: Page 1 (Deponent PII), Page 2 (Escrow Ledger), Page 3 (HIPAA PHI),',
+    'and Page 4 (Certification & Chain-of-Custody Attestation).',
+    '',
+    '2. CLIENT-SIDE VERIFICATION & METADATA SANITIZATION',
+    'Prior to CM/ECF docketing or opposing counsel exchange, counsel verifies that all',
+    'sequential Bates identifiers sit within safe 32pt margins, all redacted regions are',
+    'permanently raster-flattened at 300 DPI, and hidden Author/Creator/XMP streams are purged.',
+    '',
+    '3. ATTESTATION OF PRODUCING COUNSEL',
+    'Prepared by: Litigation Support Desk (litigation.desk@vance-mercer-llp.org)',
+    'Verification Desk Phone: (212) 555-0167 | Matter Reference: APEX-2026-04819',
+    'Dated: March 14, 2026 — Executed locally without third-party cloud transmission.',
+  ];
+
+  yCursor = 656;
+  for (const line of p4Lines) {
+    const isHeader = line.startsWith('1.') || line.startsWith('2.') || line.startsWith('3.');
+    page4.drawText(line, {
       x: 54,
       y: yCursor,
       size: isHeader ? 11 : 10.5,

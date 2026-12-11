@@ -178,3 +178,22 @@ test('evaluateForensicCompliance distinguishes exposed vs sanitized metadata sna
   assert.equal(cleanReport.exposedFields.length, 0);
 });
 
+test('stamp color helpers and DPI render scale resolution support Nordic Editorial controls', async () => {
+  const { getStampColorHex, getStampColorRgb, resolveRedactionRenderScale } = await import('./legalWorkflows');
+
+  assert.equal(getStampColorHex('black'), '#09090B');
+  assert.equal(getStampColorHex('navy'), '#1E3A8A');
+  assert.equal(getStampColorHex('crimson'), '#991B1B');
+
+  const navyRgb = getStampColorRgb('navy');
+  assert.ok(navyRgb.b > navyRgb.r && navyRgb.b > 0.5);
+
+  const scale150 = resolveRedactionRenderScale(150, 612, 792);
+  const scale300 = resolveRedactionRenderScale(300, 612, 792);
+  const scale600 = resolveRedactionRenderScale(600, 612, 792);
+  assert.ok(scale150 > 2.0 && scale150 < 2.2);
+  assert.ok(scale300 > 4.0 && scale300 < 4.3);
+  assert.ok(scale600 <= 4096 / 792 + 0.01 && scale600 > scale300);
+});
+
+

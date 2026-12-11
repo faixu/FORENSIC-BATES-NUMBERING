@@ -6,31 +6,18 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  Camera,
+  ArrowUpRight,
   CheckCircle2,
-  ChevronDown,
   Download,
-  Eye,
   FileBadge,
   FileCheck2,
-  FileImage,
   FilePlus2,
-  FileText,
-  FolderKanban,
-  Hash,
   Layers,
-  Maximize2,
-  Menu,
   Minus,
   Plus,
-  RefreshCw,
-  RotateCcw,
   Scale,
   ScanSearch,
-  Scissors,
-  Settings,
-  ShieldAlert,
-  Sparkles,
+  ShieldCheck,
   Trash2,
   Upload,
   X,
@@ -38,21 +25,30 @@ import {
 import type * as pdfjsLib from 'pdfjs-dist';
 import {
   DEFAULT_BATES_CONFIG,
+  DEFAULT_METADATA_STRIP_OPTIONS,
+  DEFAULT_REDACTION_EXPORT_OPTIONS,
   applyWorkflowPreset,
   clampPaddingDigits,
   computeBatchBatesRanges,
   evaluateForensicCompliance,
   formatBatesLabel,
+  getStampColorHex,
   scanTextItemsForRedactions,
   validatePdfFile,
   type AuditLogEntry,
   type BatesConfig,
   type ExtractedTextItem,
+  type MetadataStripOptions,
   type PdfMetadataSnapshot,
   type RedactionBox,
   type RedactionCategory,
+  type RedactionCodeLabel,
+  type RedactionDpi,
+  type RedactionExportOptions,
+  type RedactionFillColor,
   type StampAlignment,
   type StampFontFamily,
+  type StampTextColor,
   type WorkflowPresetId,
   type WorkspaceToolMode,
 } from './utils/legalWorkflows';
@@ -68,10 +64,12 @@ import {
   loadPdfJsDocument,
 } from './utils/pdfEngine';
 import { PdfPreviewCanvas } from './components/PdfPreviewCanvas';
+import { LegalHeader, renderMegaMenuIcon } from './components/LegalHeader';
+import { NordicEditorialHomeSections } from './components/NordicEditorialHomeSections';
 import { CommonWorkflowsSection } from './components/CommonWorkflowsSection';
 import { LegalGuidesAndFaqSection } from './components/LegalGuidesAndFaqSection';
-import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { WORKSPACE_DEDICATED_TOOL_LINKS } from './data/legalToolsMenu';
 import type { SpecializedToolRoute } from './components/CourtFilingToolWorkspace';
 import {
   ALL_PUBLISHED_SITEMAP_ROUTES,
@@ -160,6 +158,10 @@ function isHighIntentToolRoute(route: string): route is HighIntentToolRoute {
   return (HIGH_INTENT_TOOL_ROUTES as readonly string[]).includes(route);
 }
 
+function isSupportedAppRoute(route: string): boolean {
+  return route === '/tools' || ALL_PUBLISHED_SITEMAP_ROUTES.includes(route);
+}
+
 interface LoadedDocumentItem {
   id: string;
   name: string;
@@ -168,61 +170,84 @@ interface LoadedDocumentItem {
   pageCount: number;
 }
 
-const INITIAL_SCREENSHOT_BATES_CONFIG: BatesConfig = {
+const INITIAL_NORDIC_BATES_CONFIG: BatesConfig = {
   ...DEFAULT_BATES_CONFIG,
   prefix: 'EXH-',
   suffix: '',
   startNumber: 1,
-  padding: 5,
-  fontFamily: 'Times-Roman',
+  padding: 4,
+  fontFamily: 'Helvetica',
   fontSize: 11,
-  alignment: 'top-right',
+  alignment: 'bottom-right',
+  textColor: 'black',
+  sanitizeMetadataOnExport: true,
 };
 
 const ALIGNMENT_OPTIONS: Array<{ value: StampAlignment; label: string }> = [
-  { value: 'top-left', label: 'Top Left' },
-  { value: 'top-center', label: 'Top Center' },
-  { value: 'top-right', label: 'Top Right' },
-  { value: 'bottom-left', label: 'Bottom Left' },
-  { value: 'bottom-center', label: 'Bottom Center' },
-  { value: 'bottom-right', label: 'Bottom Right' },
+  { value: 'top-left', label: 'Top-Left' },
+  { value: 'top-center', label: 'Top-Center' },
+  { value: 'top-right', label: 'Top-Right' },
+  { value: 'bottom-left', label: 'Bottom-Left' },
+  { value: 'bottom-center', label: 'Bottom-Center' },
+  { value: 'bottom-right', label: 'Bottom-Right' },
 ];
 
 const FONT_FAMILY_OPTIONS: Array<{ value: StampFontFamily; label: string }> = [
-  { value: 'Times-Roman', label: 'Times-Roman (Serif)' },
-  { value: 'Helvetica', label: 'Helvetica (Sans)' },
-  { value: 'Courier', label: 'Courier (Monospace)' },
+  { value: 'Helvetica', label: 'Helvetica' },
+  { value: 'Courier', label: 'Courier' },
+  { value: 'Times-Roman', label: 'Times Roman' },
+];
+
+const STAMP_COLOR_OPTIONS: Array<{ value: StampTextColor; label: string; swatch: string }> = [
+  { value: 'black', label: 'Black', swatch: '#09090B' },
+  { value: 'navy', label: 'Navy', swatch: '#1E3A8A' },
+  { value: 'crimson', label: 'Crimson', swatch: '#991B1B' },
+];
+
+const DPI_OPTIONS: Array<{ value: RedactionDpi; label: string }> = [
+  { value: 150, label: '150 DPI' },
+  { value: 300, label: '300 DPI Recommended' },
+  { value: 600, label: '600 DPI' },
+];
+
+const REDACTION_CODE_OPTIONS: RedactionCodeLabel[] = [
+  'None',
+  'FOIA (b)(6)',
+  'PRIVILEGED',
+  'PII',
 ];
 
 export default function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlsRef = useRef<string[]>([]);
-  const toolsDropdownRef = useRef<HTMLDivElement | null>(null);
 
+  // Shared parent workspace state (preserved across tab switches)
   const [toolMode, setToolMode] = useState<WorkspaceToolMode>('bates');
-  const [enableBatesNumbering, setEnableBatesNumbering] = useState<boolean>(true);
-  const [enableRedactionMode, setEnableRedactionMode] = useState<boolean>(false);
   const [activePresetId, setActivePresetId] = useState<WorkflowPresetId | null>(null);
-  const [batesConfig, setBatesConfig] = useState<BatesConfig>(INITIAL_SCREENSHOT_BATES_CONFIG);
+  const [batesConfig, setBatesConfig] = useState<BatesConfig>(INITIAL_NORDIC_BATES_CONFIG);
+  const [redactionOptions, setRedactionOptions] = useState<RedactionExportOptions>(
+    DEFAULT_REDACTION_EXPORT_OPTIONS
+  );
+  const [metadataOptions, setMetadataOptions] = useState<MetadataStripOptions>(
+    DEFAULT_METADATA_STRIP_OPTIONS
+  );
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
-  const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
-  const [mobileToolsAccordionOpen, setMobileToolsAccordionOpen] = useState<boolean>(true);
   const [infoModal, setInfoModal] = useState<'privacy' | 'terms' | 'about' | 'contact' | null>(null);
+
   const [currentRoutePath, setCurrentRoutePath] = useState<string>(() => {
     if (typeof window === 'undefined') return '/';
     const clean = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
-    return ALL_PUBLISHED_SITEMAP_ROUTES.includes(clean) ? clean : '/';
+    return isSupportedAppRoute(clean) ? clean : '/';
   });
+
   const activeGuideArticle = getGuideArticleByRoute(currentRoutePath);
   const isBatesBestPracticesRoute =
     currentRoutePath === '/guides/bates-numbering-best-practices';
   const isMedicalRedactionToolRoute =
     currentRoutePath === '/tools/redact-medical-records-pdf';
-  const isGuidesNavActive =
-    currentRoutePath === '/guides' || Boolean(activeGuideArticle) || isBatesBestPracticesRoute;
   const isExhibitMergerRoute = currentRoutePath === '/merge-court-exhibits';
   const isEvidencePhotoPrepRoute = currentRoutePath === '/evidence-photo-prep';
+  const isAllUtilitiesRoute = currentRoutePath === '/tools' || currentRoutePath === '/sitemap';
   const specializedToolRoute: SpecializedToolRoute | null =
     currentRoutePath === '/privilege-watermark-pdf' ||
     currentRoutePath === '/split-discovery-pdf' ||
@@ -284,7 +309,7 @@ export default function App() {
   }, []);
 
   const appendAuditLog = useCallback((_entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => {
-    // Audit log UI panel removed per user request
+    // Audit log UI panel omitted for clean Nordic Editorial interface
   }, []);
 
   const hydrateActiveDocument = useCallback(
@@ -332,7 +357,7 @@ export default function App() {
         const proxy = await loadPdfJsDocument(sampleBytes);
         const sampleDoc: LoadedDocumentItem = {
           id: `sample-${Date.now()}`,
-          name: '01_Apex_Litigation_Discovery_and_HIPAA_Bundle.pdf',
+          name: 'Apex_Litigation_Bundle_4_Pages.pdf',
           sizeBytes: sampleBytes.byteLength,
           bytes: sampleBytes,
           pageCount: proxy.numPages,
@@ -340,25 +365,16 @@ export default function App() {
         setDocuments([sampleDoc]);
         setActiveDocIndex(0);
         await hydrateActiveDocument(sampleDoc, autoScanCat);
-        appendAuditLog({
-          operation: 'Preset Activated',
-          fileName: sampleDoc.name,
-          pageCount: sampleDoc.pageCount,
-          summary: 'Loaded 3-page sample Court Exhibit, Financial Wire Schedule, and HIPAA PHI bundle.',
-          batesRange: `${formatBatesLabel(batesConfig, 0)}..${formatBatesLabel(
-            batesConfig,
-            sampleDoc.pageCount - 1
-          )}`,
-          metadataStripped: false,
-          executionMode: 'Zero-Upload Browser (WASM)',
-        });
+        setStatusMessage(
+          `Loaded ${proxy.numPages}-page Sample Litigation Bundle locally in browser memory.`
+        );
       } catch (err) {
         setErrorMessage(err instanceof Error ? err.message : 'Failed to generate sample PDF.');
       } finally {
         setIsProcessing(false);
       }
     },
-    [appendAuditLog, batesConfig, hydrateActiveDocument]
+    [hydrateActiveDocument]
   );
 
   const handleAddSupplementalBatchVolume = async () => {
@@ -378,7 +394,7 @@ export default function App() {
       setDocuments(nextDocs);
       setBatesConfig((prev) => ({ ...prev, batchMode: true }));
       setStatusMessage(
-        `Added "${vol2Doc.name}" (${vol2Doc.pageCount} pages) to Discovery Batch Queue with continuous Bates sequence numbering.`
+        `Added "${vol2Doc.name}" (${vol2Doc.pageCount} pages) to Discovery Batch Queue.`
       );
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Unable to add supplemental batch volume.');
@@ -407,49 +423,39 @@ export default function App() {
         const preset = HIGH_INTENT_PRESETS[cleanPath];
         setActivePresetId(null);
         setToolMode(preset.toolMode);
-        setEnableBatesNumbering(preset.enableBatesNumbering);
-        setEnableRedactionMode(preset.enableRedactionMode);
         setRedactionCategory(preset.redactionCategory);
         setBatesConfig({
-          ...INITIAL_SCREENSHOT_BATES_CONFIG,
+          ...INITIAL_NORDIC_BATES_CONFIG,
           ...preset.batesOverrides,
         });
         setStatusMessage(preset.presetBanner);
       } else if (cleanPath === '/tools/redact-medical-records-pdf') {
         setActivePresetId(null);
         setToolMode('redact');
-        setEnableBatesNumbering(false);
-        setEnableRedactionMode(true);
         setRedactionCategory('hipaa');
         setStatusMessage(
-          'HIPAA Safe Harbor Medical Redaction mode active — 300-DPI burn-in flattening & metadata stripping run 100% locally in your browser.'
+          'HIPAA Safe Harbor Medical Redaction active — 300-DPI burn-in flattening runs locally in your browser.'
         );
       } else if (cleanPath === '/redact-pdf') {
         setActivePresetId(null);
         setToolMode('redact');
-        setEnableBatesNumbering(false);
-        setEnableRedactionMode(true);
         setBatesConfig((prev) => ({ ...prev, sanitizeMetadataOnExport: true }));
         setStatusMessage(
-          'Permanent PDF Redaction & Metadata Sanitization mode active — pages flatten to burn-in raster PDFs 100% locally in your browser.'
+          'Permanent PDF Redaction mode active — pages flatten to burn-in raster PDFs locally in your browser.'
         );
       } else if (cleanPath === '/redact-text-in-pdf') {
         setActivePresetId(null);
         setToolMode('redact');
-        setEnableBatesNumbering(false);
-        setEnableRedactionMode(true);
         setRedactionCategory('ssn_pii');
         setBatesConfig((prev) => ({ ...prev, sanitizeMetadataOnExport: true }));
         setStatusMessage(
-          'SSN & Sensitive Text Blackout mode active — run one-click PII detection or draw manual blackout boxes with permanent burn-in flattening.'
+          'SSN & Sensitive Text Blackout active — auto-scan PII or draw manual redaction boxes.'
         );
       } else if (cleanPath === '/bates-numbering') {
         setActivePresetId(null);
         setToolMode('bates');
-        setEnableBatesNumbering(true);
-        setEnableRedactionMode(false);
         setBatesConfig({
-          ...INITIAL_SCREENSHOT_BATES_CONFIG,
+          ...INITIAL_NORDIC_BATES_CONFIG,
           prefix: 'PLTF-',
           suffix: '',
           startNumber: 1,
@@ -460,15 +466,13 @@ export default function App() {
           sanitizeMetadataOnExport: true,
         });
         setStatusMessage(
-          'Sequential Bates Numbering ready — PLTF-000001 preset (6-digit zero-padding, bottom-right 32pt safe margin, metadata stripping enabled).'
+          'Sequential Bates Numbering ready — PLTF-000001 preset (6-digit padding, bottom-right).'
         );
       } else if (cleanPath === '/exhibit-sticker-pdf') {
         setActivePresetId(null);
         setToolMode('bates');
-        setEnableBatesNumbering(true);
-        setEnableRedactionMode(false);
         setBatesConfig({
-          ...INITIAL_SCREENSHOT_BATES_CONFIG,
+          ...INITIAL_NORDIC_BATES_CONFIG,
           prefix: 'EXHIBIT A-',
           suffix: '',
           startNumber: 1,
@@ -479,26 +483,21 @@ export default function App() {
           sanitizeMetadataOnExport: true,
         });
         setStatusMessage(
-          'Digital Court Exhibit Sticker preset ready — EXHIBIT A-0001 (top-right 32pt safe margin, Times-Roman 11pt, metadata stripping enabled).'
+          'Court Exhibit Sticker preset ready — EXHIBIT A-0001 (top-right, Times Roman).'
         );
       } else if (cleanPath === '/strip-pdf-metadata' || cleanPath === '/sanitize-pdf-metadata') {
         setActivePresetId(null);
         setToolMode('metadata');
-        setEnableBatesNumbering(false);
-        setEnableRedactionMode(false);
         setBatesConfig((prev) => ({ ...prev, sanitizeMetadataOnExport: true }));
         setStatusMessage(
-          'Local PDF Metadata & XMP Scrubber active — clears /Author, /Creator, /Producer, timestamps, /Metadata XML, and /PieceInfo inside your browser.'
+          'Strip Metadata mode active — inspect and purge Document Info, XMP XML, annotations, and attachments.'
         );
       } else if (cleanPath === '/bates-stamp-pdf' || cleanPath === '/') {
         setActivePresetId(null);
         setToolMode('bates');
-        setEnableBatesNumbering(true);
       } else if (presetMap[cleanPath]) {
         const activation = applyWorkflowPreset(presetMap[cleanPath], currentBates);
         setToolMode(activation.mode);
-        setEnableBatesNumbering(activation.mode === 'bates');
-        setEnableRedactionMode(activation.mode === 'redact');
         setBatesConfig(activation.batesConfig);
         setRedactionCategory(activation.redactionCategory);
         setActivePresetId(activation.activePresetId);
@@ -538,20 +537,19 @@ export default function App() {
         setActiveDocIndex(0);
         setActivePresetId(null);
         setToolMode('bates');
-        setEnableBatesNumbering(true);
         await hydrateActiveDocument(handoffDoc);
         navigateToPath('/');
         setStatusMessage(
-          `Loaded "${fileName}" (${proxy.numPages} US Letter page${
-            proxy.numPages === 1 ? '' : 's'
-          }, EXIF & GPS stripped) into the Bates Stamper workspace.`
+          `Loaded "${fileName}" (${proxy.numPages} US Letter ${
+            proxy.numPages === 1 ? 'page' : 'pages'
+          }, EXIF & GPS stripped) into the workspace.`
         );
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
         setErrorMessage(
           err instanceof Error
             ? err.message
-            : 'Unable to load generated Evidence Photo PDF into Bates Stamper.'
+            : 'Unable to load generated Evidence Photo PDF into workspace.'
         );
       } finally {
         setIsProcessing(false);
@@ -560,52 +558,34 @@ export default function App() {
     [hydrateActiveDocument, navigateToPath]
   );
 
-  // Escape-key closing and click-outside dismissal for Legal Tools Dropdown
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setToolsMenuOpen(false);
-        setMobileMenuOpen(false);
-      }
-    };
-    const handleMouseDown = (e: MouseEvent) => {
-      if (
-        toolsDropdownRef.current &&
-        !toolsDropdownRef.current.contains(e.target as Node)
-      ) {
-        setToolsMenuOpen(false);
+        setInfoModal(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('mousedown', handleMouseDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handleMouseDown);
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   useEffect(() => {
     const rawInitialPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
     const candidatePath = rawInitialPath === '/index.html' || !rawInitialPath ? '/' : rawInitialPath;
-    const path = ALL_PUBLISHED_SITEMAP_ROUTES.includes(candidatePath) ? candidatePath : '/';
+    const path = isSupportedAppRoute(candidatePath) ? candidatePath : '/';
     if (window.location.pathname !== path && window.history?.replaceState) {
       window.history.replaceState({}, '', path + window.location.hash);
     }
     applyRouteSeoMetadata(path);
-
     applyRouteWorkspaceConfig(path, batesConfig);
-
-    // Keep pdf-lib, pdfjs-dist, and the 1.27MB PDF worker strictly on-demand until
-    // the user uploads a PDF, clicks "Load Sample PDF", or activates a workflow preset.
 
     const handlePopState = () => {
       const rawNext = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
-      const nextPath = ALL_PUBLISHED_SITEMAP_ROUTES.includes(rawNext) ? rawNext : '/';
+      const nextPath = isSupportedAppRoute(rawNext) ? rawNext : '/';
       if (nextPath !== rawNext && window.history?.replaceState) {
         window.history.replaceState({}, '', nextPath);
       }
       applyRouteSeoMetadata(nextPath);
-      applyRouteWorkspaceConfig(nextPath, INITIAL_SCREENSHOT_BATES_CONFIG);
+      applyRouteWorkspaceConfig(nextPath, INITIAL_NORDIC_BATES_CONFIG);
     };
     window.addEventListener('popstate', handlePopState);
 
@@ -661,9 +641,9 @@ export default function App() {
         setActiveDocIndex(targetIdx);
         await hydrateActiveDocument(nextDocs[targetIdx]);
         setStatusMessage(
-          `Loaded ${loadedItems.length} PDF ${
-            loadedItems.length === 1 ? 'document' : 'documents'
-          } (${loadedItems[0].name}) locally in browser.`
+          `Loaded "${loadedItems[0].name}" (${loadedItems[0].pageCount} ${
+            loadedItems[0].pageCount === 1 ? 'page' : 'pages'
+          }) locally in browser memory.`
         );
       }
     } catch (err) {
@@ -690,32 +670,35 @@ export default function App() {
     setRedactionBoxes([]);
     setErrorMessage(null);
     setProgressText(null);
-    setStatusMessage('Cleared active PDF and revoked object URLs. Ready for another file.');
+    setStatusMessage('Cleared active PDF from memory. Select or drop another file.');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
   };
 
-  const handleActivateWorkflowPreset = async (presetId: WorkflowPresetId) => {
+  const handleActivateWorkspacePreset = async (
+    presetId: WorkflowPresetId,
+    options?: { keepCurrentRoute?: boolean }
+  ) => {
     setErrorMessage(null);
-    const presetRouteById: Record<WorkflowPresetId, string> = {
-      'court-exhibits': '/court-exhibits',
-      'discovery-productions': '/discovery-productions',
-      'redact-ssn-pii': '/redact-ssn-pii',
-      'confidential-stamps': '/confidential-stamps',
-      'financial-redaction': '/financial-redaction',
-      'hipaa-medical': '/hipaa-medical-records',
-    };
-    const targetRoute = presetRouteById[presetId];
-    if (targetRoute && window.location.pathname !== targetRoute) {
-      window.history.pushState({}, '', targetRoute);
-      applyRouteSeoMetadata(targetRoute);
+    if (!options?.keepCurrentRoute) {
+      const presetRouteById: Record<WorkflowPresetId, string> = {
+        'court-exhibits': '/court-exhibits',
+        'discovery-productions': '/discovery-productions',
+        'redact-ssn-pii': '/redact-ssn-pii',
+        'confidential-stamps': '/confidential-stamps',
+        'financial-redaction': '/financial-redaction',
+        'hipaa-medical': '/hipaa-medical-records',
+      };
+      const targetRoute = presetRouteById[presetId];
+      if (targetRoute && window.location.pathname !== targetRoute) {
+        window.history.pushState({}, '', targetRoute);
+        applyRouteSeoMetadata(targetRoute);
+      }
     }
 
     const activation = applyWorkflowPreset(presetId, batesConfig);
     setToolMode(activation.mode);
-    setEnableBatesNumbering(activation.mode === 'bates');
-    setEnableRedactionMode(activation.mode === 'redact');
     setBatesConfig(activation.batesConfig);
     setRedactionCategory(activation.redactionCategory);
     setActivePresetId(activation.activePresetId);
@@ -725,38 +708,30 @@ export default function App() {
     let activeDoc = documents[activeDocIndex];
 
     if (!pdfProxy || !activeDoc) {
-      const sampleBytes = await generateSampleLegalPdf();
-      const proxy = await loadPdfJsDocument(sampleBytes);
-      const [meta, items] = await Promise.all([
-        extractPdfMetadata(sampleBytes),
-        extractPdfTextItems(proxy),
-      ]);
-      activeDoc = {
-        id: `sample-${Date.now()}`,
-        name: '01_Apex_Litigation_Discovery_and_HIPAA_Bundle.pdf',
-        sizeBytes: sampleBytes.byteLength,
-        bytes: sampleBytes,
-        pageCount: proxy.numPages,
-      };
-      setDocuments([activeDoc]);
-      setActiveDocIndex(0);
-      setPdfProxy(proxy);
-      setMetadataSnapshot(meta);
-      setExtractedTextItems(items);
-      activeItems = items;
-    }
-
-    if (presetId === 'discovery-productions' && documents.length <= 1 && activeDoc) {
-      const vol2Bytes = await generateSecondaryDiscoveryPdf();
-      const vol2Proxy = await loadPdfJsDocument(vol2Bytes);
-      const vol2Doc: LoadedDocumentItem = {
-        id: `sample-vol2-${Date.now()}`,
-        name: '02_Supplemental_Custodial_Production_Vol_2.pdf',
-        sizeBytes: vol2Bytes.byteLength,
-        bytes: vol2Bytes,
-        pageCount: vol2Proxy.numPages,
-      };
-      setDocuments([activeDoc, vol2Doc]);
+      setIsProcessing(true);
+      try {
+        const sampleBytes = await generateSampleLegalPdf();
+        const proxy = await loadPdfJsDocument(sampleBytes);
+        const [meta, items] = await Promise.all([
+          extractPdfMetadata(sampleBytes),
+          extractPdfTextItems(proxy),
+        ]);
+        activeDoc = {
+          id: `sample-${Date.now()}`,
+          name: 'Apex_Litigation_Bundle_4_Pages.pdf',
+          sizeBytes: sampleBytes.byteLength,
+          bytes: sampleBytes,
+          pageCount: proxy.numPages,
+        };
+        setDocuments([activeDoc]);
+        setActiveDocIndex(0);
+        setPdfProxy(proxy);
+        setMetadataSnapshot(meta);
+        setExtractedTextItems(items);
+        activeItems = items;
+      } finally {
+        setIsProcessing(false);
+      }
     }
 
     if (activation.autoScanRedactions) {
@@ -770,28 +745,8 @@ export default function App() {
       if (matches.length > 0) {
         setCurrentPage(matches[0].page);
       }
-      appendAuditLog({
-        operation: 'Preset Activated',
-        fileName: activeDoc.name,
-        pageCount: activeDoc.pageCount,
-        summary: `${activation.statusBanner} (${matches.length} pattern matches staged).`,
-        redactionCount: matches.length,
-        metadataStripped: false,
-        executionMode: 'Zero-Upload Browser (WASM)',
-      });
     } else {
       setCurrentPage(1);
-      const firstLabel = formatBatesLabel(activation.batesConfig, 0);
-      const lastLabel = formatBatesLabel(activation.batesConfig, activeDoc.pageCount - 1);
-      appendAuditLog({
-        operation: 'Preset Activated',
-        fileName: activeDoc.name,
-        pageCount: activeDoc.pageCount,
-        summary: activation.statusBanner,
-        batesRange: `${firstLabel}..${lastLabel}`,
-        metadataStripped: false,
-        executionMode: 'Zero-Upload Browser (WASM)',
-      });
     }
 
     const workspaceEl = document.getElementById('workspace');
@@ -818,7 +773,7 @@ export default function App() {
       setCurrentPage(autoMatches[0].page);
     }
     setStatusMessage(
-      `Pattern scan complete: ${autoMatches.length} automated matches staged (${combined.length} total redaction boxes).`
+      `Pattern scan complete: ${autoMatches.length} matches staged (${combined.length} total redaction boxes).`
     );
   };
 
@@ -840,7 +795,7 @@ export default function App() {
     if (documents.length === 0) return;
     setIsProcessing(true);
     setErrorMessage(null);
-    setProgressText('Stamping multi-file discovery batch and generating Chain-of-Custody Certificate...');
+    setProgressText('Stamping multi-file discovery batch & generating certificate...');
 
     try {
       const ranges = computeBatchBatesRanges(
@@ -866,18 +821,8 @@ export default function App() {
       const fullRange = `${ranges[0].firstStamp}..${ranges[ranges.length - 1].lastStamp}`;
 
       setStatusMessage(
-        `Batch Production Exported: ${documents.length} documents (${totalBatchPages} pages, ${fullRange}) + Chain-of-Custody Certificate PDF.`
+        `Exported ${documents.length} batch PDFs (${totalBatchPages} pages, ${fullRange}) + Chain-of-Custody Certificate.`
       );
-
-      appendAuditLog({
-        operation: 'Bates Stamping',
-        fileName: `Batch Production (${documents.length} PDFs + Certificate)`,
-        pageCount: totalBatchPages,
-        summary: `Continuous batch numbering across ${documents.length} files with Chain-of-Custody Certificate.`,
-        batesRange: fullRange,
-        metadataStripped: batesConfig.sanitizeMetadataOnExport,
-        executionMode: 'Zero-Upload Browser (WASM)',
-      });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Batch production export failed.');
     } finally {
@@ -889,7 +834,7 @@ export default function App() {
   const handleExportCurrentWorkflow = async () => {
     const activeDoc = documents[activeDocIndex];
     if (!activeDoc) {
-      setErrorMessage('Please load or drop a PDF document before exporting.');
+      setErrorMessage('Please select a PDF file or load the sample litigation bundle first.');
       return;
     }
 
@@ -898,7 +843,7 @@ export default function App() {
 
     try {
       if (toolMode === 'bates') {
-        setProgressText('Applying Bates stamps and sanitizing metadata streams...');
+        setProgressText('Applying sequential Bates stamps locally...');
         const batchRanges = computeBatchBatesRanges(
           documents.map((d) => ({ name: d.name, pageCount: d.pageCount })),
           batesConfig
@@ -918,72 +863,45 @@ export default function App() {
         }
 
         setStatusMessage(
-          `Exported Bates-stamped PDF (${result.firstStamp} to ${result.lastStamp}) with ${
-            batesConfig.sanitizeMetadataOnExport ? 'forensic metadata stripped' : 'metadata preserved'
-          }.`
+          `Downloaded Bates-stamped PDF (${result.firstStamp} to ${result.lastStamp}).`
         );
-
-        appendAuditLog({
-          operation: 'Bates Stamping',
-          fileName: activeDoc.name,
-          pageCount: result.pageCount,
-          summary: `Stamped ${batesConfig.fontFamily} ${batesConfig.fontSize}pt at ${batesConfig.alignment}.`,
-          batesRange: `${result.firstStamp}..${result.lastStamp}`,
-          metadataStripped: batesConfig.sanitizeMetadataOnExport,
-          executionMode: 'Zero-Upload Browser (WASM)',
-        });
       } else if (toolMode === 'redact') {
         const enabledBoxes = redactionBoxes.filter((b) => b.enabled);
-        setProgressText('Raster-flattening pages at high DPI and burning opaque redactions...');
+        setProgressText(
+          `Raster-flattening pages at ${redactionOptions.dpi} DPI and burning ${enabledBoxes.length} redactions...`
+        );
         const result = await exportPermanentlyRedactedPdf(
           activeDoc.bytes,
           enabledBoxes,
           (page, total) => {
             setProgressText(
-              `Flattening page ${page} of ${total} at high DPI (burning ${enabledBoxes.length} redactions & stripping text layer)...`
+              `Burning redactions on page ${page} of ${total} (${redactionOptions.dpi} DPI)...`
             );
-          }
+          },
+          redactionOptions
         );
 
-        const outName = `redacted_flattened_${activeDoc.name}`;
+        const outName = `redacted_${redactionOptions.dpi}dpi_${activeDoc.name}`;
         triggerBrowserDownload(result.bytes, outName);
 
         const postMeta = await extractPdfMetadata(result.bytes);
         setMetadataSnapshot(postMeta);
 
         setStatusMessage(
-          `Exported permanently redacted & flattened PDF (${result.appliedCount} boxes burned at high DPI; underlying text layer & XMP metadata stripped).`
+          `Downloaded permanently redacted PDF (${result.appliedCount} boxes burned at ${redactionOptions.dpi} DPI; text layer & XMP stripped).`
         );
-
-        appendAuditLog({
-          operation: 'Permanent Redaction',
-          fileName: activeDoc.name,
-          pageCount: result.pageCount,
-          summary: `Flattened ${result.appliedCount} redactions at high DPI with complete text-layer removal and metadata sanitization.`,
-          redactionCount: result.appliedCount,
-          metadataStripped: true,
-          executionMode: 'Zero-Upload Browser (WASM)',
-        });
       } else {
-        setProgressText('Purging PDF Document Info Dictionary and XMP metadata streams...');
-        const sanitizedBytes = await exportSanitizedMetadataOnlyPdf(activeDoc.bytes);
+        setProgressText('Sanitizing selected PDF metadata streams...');
+        const sanitizedBytes = await exportSanitizedMetadataOnlyPdf(
+          activeDoc.bytes,
+          metadataOptions
+        );
         const outName = `sanitized_${activeDoc.name}`;
         triggerBrowserDownload(sanitizedBytes, outName);
 
         const refreshedMeta = await extractPdfMetadata(sanitizedBytes);
         setMetadataSnapshot(refreshedMeta);
-        setStatusMessage(
-          `Exported sanitized PDF ("${outName}") with 0 exposed metadata fields remaining.`
-        );
-
-        appendAuditLog({
-          operation: 'Metadata Sanitization',
-          fileName: activeDoc.name,
-          pageCount: activeDoc.pageCount,
-          summary: 'Purged Document Info fields (Author, Creator, Producer, Dates) and XMP XML catalog stream.',
-          metadataStripped: true,
-          executionMode: 'Zero-Upload Browser (WASM)',
-        });
+        setStatusMessage(`Downloaded sanitized PDF ("${outName}") with selected metadata purged.`);
       }
     } catch (err) {
       setErrorMessage(
@@ -1006,10 +924,17 @@ export default function App() {
       : 0;
   const enabledRedactionCount = redactionBoxes.filter((b) => b.enabled).length;
   const forensicReport = metadataSnapshot ? evaluateForensicCompliance(metadataSnapshot) : null;
+  const liveFormattedBates = formatBatesLabel(
+    batesConfig,
+    currentDocBatchOffset + (currentPage - 1)
+  );
+  const liveStampColorHex = getStampColorHex(batesConfig.textColor);
+
+  const isHomepage = currentRoutePath === '/';
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F9F9F8] text-[#0F172A]"
+      className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#09090B]"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragOver(true);
@@ -1026,7 +951,7 @@ export default function App() {
       }}
     >
       {/* Dynamic Route SEO Metadata, Canonical & Schema.org JSON-LD */}
-      <SEOHead route={currentRoutePath} />
+      <SEOHead route={currentRoutePath === '/tools' ? '/sitemap' : currentRoutePath} />
 
       {/* Hidden File Input */}
       <input
@@ -1039,2094 +964,1244 @@ export default function App() {
         aria-label="Upload PDF File Input"
       />
 
-      {/* Top Navigation Bar — Nordic Editorial Design System */}
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-100">
-        <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
-          {/* Left Brand: Blue Scales Icon + LegalBates */}
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              setToolsMenuOpen(false);
-              setMobileMenuOpen(false);
-              navigateToPath('/');
-              setToolMode('bates');
-              setEnableBatesNumbering(true);
-            }}
-            className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight whitespace-nowrap shrink-0"
-          >
-            <span className="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center shadow-2xs">
-              <Scale className="w-4 h-4 stroke-[2.2]" />
-            </span>
-            <span>
-              <span className="text-[#0F172A]">Legal</span>
-              <span className="text-[#2563EB]">Bates</span>
-            </span>
-          </a>
-
-          {/* Center Navigation: Legal Tools ▾ and Guides */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-[#0F172A]"
-          >
-            <div ref={toolsDropdownRef} className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setToolsMenuOpen((v) => !v);
-                }}
-                aria-expanded={toolsMenuOpen}
-                aria-controls="unified-tools-dropdown"
-                className="inline-flex items-center gap-1 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md transition-colors whitespace-nowrap shrink-0 py-1 px-1.5"
-              >
-                <span>Legal Tools</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-slate-500 transition-transform ${
-                    toolsMenuOpen ? 'rotate-180 text-[#2563EB]' : ''
-                  }`}
-                />
-              </button>
-
-              {toolsMenuOpen && (
-                <div
-                  id="unified-tools-dropdown"
-                  role="menu"
-                  aria-label="Legal Tools Menu"
-                  className="absolute left-0 mt-2 w-[620px] max-w-[94vw] grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-lg z-40"
-                >
-                  {/* LEFT COLUMN: DISCOVERY & REDACTION */}
-                  <div className="space-y-1">
-                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                      DISCOVERY &amp; REDACTION
-                    </div>
-
-                    {/* 1. Bates Numbering & Stamping */}
-                    {(() => {
-                      const isActive =
-                        (currentRoutePath === '/' || currentRoutePath === '/bates-stamp-pdf') &&
-                        toolMode === 'bates' &&
-                        !activePresetId;
-                      return (
-                        <a
-                          href="/bates-stamp-pdf"
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setToolsMenuOpen(false);
-                            setActivePresetId(null);
-                            navigateToPath('/bates-stamp-pdf');
-                            setToolMode('bates');
-                            setEnableBatesNumbering(true);
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <Hash className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                Bates Numbering &amp; Stamping
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#475569] mt-0.5">
-                              Sequential Bates prefixes &amp; page stamps
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })()}
-
-                    {/* 2. Permanent PDF Redaction (300 DPI) */}
-                    {(() => {
-                      const isActive =
-                        currentRoutePath === '/redact-pdf' ||
-                        (currentRoutePath === '/' && toolMode === 'redact');
-                      return (
-                        <a
-                          href="/redact-pdf"
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setToolsMenuOpen(false);
-                            navigateToPath('/redact-pdf');
-                            setToolMode('redact');
-                            setEnableRedactionMode(true);
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <ScanSearch className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                Permanent PDF Redaction (300 DPI)
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#475569] mt-0.5">
-                              High-DPI flattened PII &amp; HIPAA redaction
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })()}
-
-                    {/* 3. Metadata & XMP Sanitization */}
-                    {(() => {
-                      const isActive =
-                        currentRoutePath === '/sanitize-pdf-metadata' ||
-                        (currentRoutePath === '/' && toolMode === 'metadata');
-                      return (
-                        <a
-                          href="/sanitize-pdf-metadata"
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setToolsMenuOpen(false);
-                            navigateToPath('/sanitize-pdf-metadata');
-                            setToolMode('metadata');
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <FileCheck2 className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                Metadata &amp; XMP Sanitization
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#475569] mt-0.5">
-                              Strip hidden author, XMP &amp; form layers
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })()}
-
-                    {/* 4. Privilege & Confidentiality Stamps */}
-                    {(() => {
-                      const isActive = currentRoutePath === '/privilege-watermark-pdf';
-                      return (
-                        <a
-                          href="/privilege-watermark-pdf"
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setToolsMenuOpen(false);
-                            navigateToPath('/privilege-watermark-pdf');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <ShieldAlert className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                Privilege &amp; Confidentiality Stamps
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#475569] mt-0.5">
-                              Batch protective order &amp; privilege banners
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })()}
-                  </div>
-
-                  {/* RIGHT COLUMN: COURT FILING & EXHIBITS */}
-                  <div className="space-y-1">
-                    <div className="px-2.5 pb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                      COURT FILING &amp; EXHIBITS
-                    </div>
-
-                    {/* 5. Exhibit Merger & Slip-Sheets */}
-                    {(() => {
-                      const isActive = currentRoutePath === '/merge-court-exhibits';
-                      return (
-                        <a
-                          href="/merge-court-exhibits"
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setToolsMenuOpen(false);
-                            navigateToPath('/merge-court-exhibits');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <FolderKanban className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                Exhibit Merger &amp; Slip-Sheets
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#475569] mt-0.5">
-                              Combine exhibits with divider pages &amp; TOC
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })()}
-
-                    {/* 6. Split Production by Bates & Bookmarks */}
-                    {(() => {
-                      const isActive = currentRoutePath === '/split-discovery-pdf';
-                      return (
-                        <a
-                          href="/split-discovery-pdf"
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setToolsMenuOpen(false);
-                            navigateToPath('/split-discovery-pdf');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <Scissors className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                Split Production by Bates &amp; Bookmarks
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#475569] mt-0.5">
-                              Break large productions into single files
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })()}
-
-                    {/* 7. Page Size & Margin Normalizer */}
-                    {(() => {
-                      const isActive = currentRoutePath === '/normalize-pdf-margins';
-                      return (
-                        <a
-                          href="/normalize-pdf-margins"
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setToolsMenuOpen(false);
-                            navigateToPath('/normalize-pdf-margins');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <Maximize2 className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                Page Size &amp; Margin Normalizer
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#475569] mt-0.5">
-                              Resize mixed scans to US Letter safely
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })()}
-
-                    {/* 8. Evidence Photo Prep & EXIF Stripper */}
-                    {(() => {
-                      const isActive = currentRoutePath === '/evidence-photo-prep';
-                      return (
-                        <a
-                          href="/evidence-photo-prep"
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setToolsMenuOpen(false);
-                            navigateToPath('/evidence-photo-prep');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <Camera className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                Evidence Photo Prep &amp; EXIF Stripper
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#475569] mt-0.5">
-                              Strip GPS/EXIF &amp; build court photo exhibits
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })()}
-
-                    {/* 9. Common Legal Practice Presets */}
-                    {(() => {
-                      const isActive =
-                        Boolean(activePresetId) &&
-                        !isExhibitMergerRoute &&
-                        !isEvidencePhotoPrepRoute &&
-                        !specializedToolRoute;
-                      return (
-                        <a
-                          href="/#workflows"
-                          role="menuitem"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setToolsMenuOpen(false);
-                            if (
-                              isExhibitMergerRoute ||
-                              isEvidencePhotoPrepRoute ||
-                              specializedToolRoute
-                            ) {
-                              navigateToPath('/');
-                              setTimeout(() => {
-                                document
-                                  .getElementById('workflows')
-                                  ?.scrollIntoView({ behavior: 'smooth' });
-                              }, 50);
-                            } else {
-                              document
-                                .getElementById('workflows')
-                                ?.scrollIntoView({ behavior: 'smooth' });
-                            }
-                          }}
-                          className={`group flex items-start gap-3 p-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-blue-50/70 ring-1 ring-[#2563EB]/25'
-                              : 'hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                            <Sparkles className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                                Common Legal Practice Presets
-                              </span>
-                              {isActive && (
-                                <span
-                                  aria-label="Active tool"
-                                  className="w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0"
-                                />
-                              )}
-                            </span>
-                            <span className="block text-[11px] text-[#475569] mt-0.5">
-                              Ready-to-run discovery &amp; court presets
-                            </span>
-                          </span>
-                        </a>
-                      );
-                    })()}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Guides Topical Hub (/guides) */}
-            <a
-              href="/guides"
-              onClick={(e) => {
-                e.preventDefault();
-                setToolsMenuOpen(false);
-                navigateToPath('/guides');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              data-testid="header-nav-guides"
-              aria-current={isGuidesNavActive ? 'page' : undefined}
-              className={`transition-colors whitespace-nowrap shrink-0 py-1 ${
-                isGuidesNavActive
-                  ? 'text-[#2563EB] font-semibold underline decoration-[#2563EB] decoration-2 underline-offset-8'
-                  : 'text-[#0F172A] hover:text-blue-600'
-              }`}
-            >
-              Guides
-            </a>
-          </nav>
-
-          {/* Right Links: Privacy, Terms, About + Blue Contact CTA Link + Mobile Drawer Toggle */}
-          <div className="flex items-center gap-4 sm:gap-6 shrink-0">
-            <div className="hidden sm:flex items-center gap-5 text-sm font-medium text-slate-600">
-              <a
-                href="/privacy"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setInfoModal(null);
-                  navigateToPath('/privacy');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
-              >
-                Privacy
-              </a>
-              <a
-                href="/terms"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setInfoModal(null);
-                  navigateToPath('/terms');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
-              >
-                Terms
-              </a>
-              <a
-                href="/about"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setInfoModal(null);
-                  navigateToPath('/about');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
-              >
-                About
-              </a>
-              <a
-                href="/sitemap"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setInfoModal(null);
-                  navigateToPath('/sitemap');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
-              >
-                Sitemap
-              </a>
-            </div>
-
-            <PWAInstallButton />
-
-            <a
-              href="/contact"
-              onClick={(e) => {
-                e.preventDefault();
-                setInfoModal(null);
-                navigateToPath('/contact');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="hidden sm:inline-flex px-5 py-2 text-sm font-semibold text-white bg-[#2563EB] rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
-            >
-              Contact
-            </a>
-
-            {/* Mobile Hamburger Menu Button (< 768px) */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation-drawer"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="md:hidden inline-flex items-center justify-center p-2 rounded-lg text-slate-700 hover:bg-[#F8FAFC] border border-slate-200"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation Drawer (< 768px) with Single Scrollable Tools Accordion */}
-        {mobileMenuOpen && (
-          <div
-            id="mobile-navigation-drawer"
-            className="md:hidden border-t border-slate-200 bg-white px-4 py-4 max-h-[82vh] overflow-y-auto space-y-4 shadow-lg"
-          >
-            <div>
-              <button
-                type="button"
-                onClick={() => setMobileToolsAccordionOpen((v) => !v)}
-                aria-expanded={mobileToolsAccordionOpen}
-                aria-controls="mobile-tools-accordion-list"
-                className="w-full flex items-center justify-between px-2 py-2 text-sm font-bold text-[#0F172A] rounded-lg hover:bg-[#F8FAFC]"
-              >
-                <span>Legal Tools</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-slate-500 transition-transform ${
-                    mobileToolsAccordionOpen ? 'rotate-180 text-[#2563EB]' : ''
-                  }`}
-                />
-              </button>
-
-              {mobileToolsAccordionOpen && (
-                <div
-                  id="mobile-tools-accordion-list"
-                  className="mt-2 space-y-4 pl-1"
-                >
-                  {/* Mobile Group 1: DISCOVERY & REDACTION */}
-                  <div className="space-y-1">
-                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                      DISCOVERY &amp; REDACTION
-                    </div>
-                    <a
-                      href="/bates-stamp-pdf"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setMobileMenuOpen(false);
-                        setActivePresetId(null);
-                        navigateToPath('/bates-stamp-pdf');
-                        setToolMode('bates');
-                        setEnableBatesNumbering(true);
-                      }}
-                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                        <Hash className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#0F172A]">
-                          Bates Numbering &amp; Stamping
-                        </span>
-                        <span className="block text-[11px] text-[#475569]">
-                          Sequential Bates prefixes &amp; page stamps
-                        </span>
-                      </span>
-                    </a>
-
-                    <a
-                      href="/redact-pdf"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setMobileMenuOpen(false);
-                        navigateToPath('/redact-pdf');
-                        setToolMode('redact');
-                        setEnableRedactionMode(true);
-                      }}
-                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                        <ScanSearch className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#0F172A]">
-                          Permanent PDF Redaction (300 DPI)
-                        </span>
-                        <span className="block text-[11px] text-[#475569]">
-                          High-DPI flattened PII &amp; HIPAA redaction
-                        </span>
-                      </span>
-                    </a>
-
-                    <a
-                      href="/sanitize-pdf-metadata"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setMobileMenuOpen(false);
-                        navigateToPath('/sanitize-pdf-metadata');
-                        setToolMode('metadata');
-                      }}
-                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                        <FileCheck2 className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#0F172A]">
-                          Metadata &amp; XMP Sanitization
-                        </span>
-                        <span className="block text-[11px] text-[#475569]">
-                          Strip hidden author, XMP &amp; form layers
-                        </span>
-                      </span>
-                    </a>
-
-                    <a
-                      href="/privilege-watermark-pdf"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setMobileMenuOpen(false);
-                        navigateToPath('/privilege-watermark-pdf');
-                      }}
-                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                        <ShieldAlert className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#0F172A]">
-                          Privilege &amp; Confidentiality Stamps
-                        </span>
-                        <span className="block text-[11px] text-[#475569]">
-                          Batch protective order &amp; privilege banners
-                        </span>
-                      </span>
-                    </a>
-                  </div>
-
-                  {/* Mobile Group 2: COURT FILING & EXHIBITS */}
-                  <div className="space-y-1">
-                    <div className="px-2.5 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                      COURT FILING &amp; EXHIBITS
-                    </div>
-
-                    <a
-                      href="/merge-court-exhibits"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setMobileMenuOpen(false);
-                        navigateToPath('/merge-court-exhibits');
-                      }}
-                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                        <FolderKanban className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#0F172A]">
-                          Exhibit Merger &amp; Slip-Sheets
-                        </span>
-                        <span className="block text-[11px] text-[#475569]">
-                          Combine exhibits with divider pages &amp; TOC
-                        </span>
-                      </span>
-                    </a>
-
-                    <a
-                      href="/split-discovery-pdf"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setMobileMenuOpen(false);
-                        navigateToPath('/split-discovery-pdf');
-                      }}
-                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                        <Scissors className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#0F172A]">
-                          Split Production by Bates &amp; Bookmarks
-                        </span>
-                        <span className="block text-[11px] text-[#475569]">
-                          Break large productions into single files
-                        </span>
-                      </span>
-                    </a>
-
-                    <a
-                      href="/normalize-pdf-margins"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setMobileMenuOpen(false);
-                        navigateToPath('/normalize-pdf-margins');
-                      }}
-                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                        <Maximize2 className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#0F172A]">
-                          Page Size &amp; Margin Normalizer
-                        </span>
-                        <span className="block text-[11px] text-[#475569]">
-                          Resize mixed scans to US Letter safely
-                        </span>
-                      </span>
-                    </a>
-
-                    <a
-                      href="/evidence-photo-prep"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setMobileMenuOpen(false);
-                        navigateToPath('/evidence-photo-prep');
-                      }}
-                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                        <Camera className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#0F172A]">
-                          Evidence Photo Prep &amp; EXIF Stripper
-                        </span>
-                        <span className="block text-[11px] text-[#475569]">
-                          Strip GPS/EXIF &amp; build court photo exhibits
-                        </span>
-                      </span>
-                    </a>
-
-                    <a
-                      href="/#workflows"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setMobileMenuOpen(false);
-                        navigateToPath('/');
-                        setTimeout(() => {
-                          document
-                            .getElementById('workflows')
-                            ?.scrollIntoView({ behavior: 'smooth' });
-                        }, 50);
-                      }}
-                      className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-[#F8FAFC]"
-                    >
-                      <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] border border-blue-100 flex items-center justify-center shrink-0">
-                        <Sparkles className="w-4 h-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#0F172A]">
-                          Common Legal Practice Presets
-                        </span>
-                        <span className="block text-[11px] text-[#475569]">
-                          Ready-to-run discovery &amp; court presets
-                        </span>
-                      </span>
-                    </a>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-700 px-2">
-              <a
-                href="/guides"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(false);
-                  navigateToPath('/guides');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className={isGuidesNavActive ? 'text-[#2563EB]' : ''}
-              >
-                Guides
-              </a>
-              <a
-                href="/sitemap"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(false);
-                  navigateToPath('/sitemap');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              >
-                Sitemap
-              </a>
-              <a
-                href="/privacy"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(false);
-                  setInfoModal(null);
-                  navigateToPath('/privacy');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              >
-                Privacy
-              </a>
-              <a
-                href="/terms"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(false);
-                  setInfoModal(null);
-                  navigateToPath('/terms');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              >
-                Terms
-              </a>
-              <a
-                href="/about"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(false);
-                  setInfoModal(null);
-                  navigateToPath('/about');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              >
-                About
-              </a>
-              <a
-                href="/contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(false);
-                  setInfoModal(null);
-                  navigateToPath('/contact');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-[#2563EB]"
-              >
-                Contact
-              </a>
-            </div>
-          </div>
-        )}
-      </header>
+      {/* Top Navigation & Two-Column Legal Tools Mega-Menu */}
+      <LegalHeader
+        currentRoutePath={currentRoutePath}
+        toolMode={toolMode}
+        onNavigateToRoute={navigateToPath}
+        onSelectHome={() => {
+          navigateToPath('/');
+          setToolMode('bates');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       {/* Main Content Container */}
-      <main className="flex-1 w-full max-w-[1320px] mx-auto px-6 pt-12 pb-16">
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-16">
         <Suspense
           fallback={
-            <div className="min-h-[420px] flex items-center justify-center text-sm text-slate-600">
-              Loading legal PDF workspace…
+            <div className="min-h-[420px] flex items-center justify-center text-sm text-zinc-600">
+              Loading LegalBates workspace…
             </div>
           }
         >
-        {isBatesBestPracticesRoute ? (
-          <>
-            <BatesBestPracticesGuidePage onNavigateToRoute={navigateToPath} />
-            <RelatedLegalWorkflowsHub
-              currentRoute={currentRoutePath}
+          {isBatesBestPracticesRoute ? (
+            <>
+              <BatesBestPracticesGuidePage onNavigateToRoute={navigateToPath} />
+              <RelatedLegalWorkflowsHub
+                currentRoute={currentRoutePath}
+                onNavigateToRoute={navigateToPath}
+              />
+            </>
+          ) : activeGuideArticle ? (
+            <>
+              <GuideArticlePageView
+                article={activeGuideArticle}
+                onNavigateToRoute={navigateToPath}
+              />
+              <RelatedLegalWorkflowsHub
+                currentRoute={currentRoutePath}
+                onNavigateToRoute={navigateToPath}
+              />
+            </>
+          ) : isAllUtilitiesRoute ? (
+            <HtmlSitemapPage onNavigateToRoute={navigateToPath} />
+          ) : currentRoutePath === '/about' ||
+            currentRoutePath === '/privacy' ||
+            currentRoutePath === '/terms' ||
+            currentRoutePath === '/contact' ? (
+            <>
+              <ToolBreadcrumbs route={currentRoutePath} onNavigate={navigateToPath} />
+              {(() => {
+                const policySeo = getRouteSeoPageDefinition(currentRoutePath);
+                return (
+                  <section className="text-center max-w-4xl mx-auto mb-8">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium mb-3">
+                      <span>{policySeo.heroBadge}</span>
+                    </div>
+                    <h1 className="text-3xl sm:text-4xl font-semibold text-zinc-950 tracking-tight">
+                      {policySeo.h1}
+                    </h1>
+                    <p className="text-base text-zinc-600 mt-3 leading-relaxed">
+                      {policySeo.subtitle}
+                    </p>
+                  </section>
+                );
+              })()}
+              <ServiceRouteSeoSection
+                route={currentRoutePath}
+                onNavigateToRoute={navigateToPath}
+              />
+              <RelatedLegalWorkflowsHub
+                currentRoute={currentRoutePath}
+                onNavigateToRoute={navigateToPath}
+              />
+            </>
+          ) : currentRoutePath === '/guides' ? (
+            <>
+              <GuidesTopicalHubView onNavigateToRoute={navigateToPath} />
+              <RelatedLegalWorkflowsHub
+                currentRoute={currentRoutePath}
+                onNavigateToRoute={navigateToPath}
+              />
+            </>
+          ) : comparisonRoute ? (
+            <ComparisonLandingPage
+              route={comparisonRoute}
               onNavigateToRoute={navigateToPath}
             />
-          </>
-        ) : activeGuideArticle ? (
-          <>
-            <GuideArticlePageView
-              article={activeGuideArticle}
-              onNavigateToRoute={navigateToPath}
-            />
-            <RelatedLegalWorkflowsHub
-              currentRoute={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-          </>
-        ) : currentRoutePath === '/sitemap' ? (
-          <HtmlSitemapPage onNavigateToRoute={navigateToPath} />
-        ) : currentRoutePath === '/about' ||
-          currentRoutePath === '/privacy' ||
-          currentRoutePath === '/terms' ||
-          currentRoutePath === '/contact' ? (
-          <>
-            <ToolBreadcrumbs route={currentRoutePath} onNavigate={navigateToPath} />
-            {(() => {
-              const policySeo = getRouteSeoPageDefinition(currentRoutePath);
-              return (
-                <section className="text-center max-w-4xl mx-auto mb-8">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-semibold mb-3">
-                    <span>{policySeo.heroBadge}</span>
-                  </div>
-                  <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
-                    {policySeo.h1}
-                  </h1>
-                  <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
-                    {policySeo.subtitle}
-                  </p>
-                </section>
-              );
-            })()}
-            <ServiceRouteSeoSection
-              route={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-            <RelatedLegalWorkflowsHub
-              currentRoute={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-          </>
-        ) : currentRoutePath === '/guides' ? (
-          <>
-            <GuidesTopicalHubView onNavigateToRoute={navigateToPath} />
-            <RelatedLegalWorkflowsHub
-              currentRoute={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-          </>
-        ) : comparisonRoute ? (
-          <ComparisonLandingPage
-            route={comparisonRoute}
-            onNavigateToRoute={navigateToPath}
-          />
-        ) : isExhibitMergerRoute ? (
-          <>
-            <ExhibitMergerWorkspace
-              onAppendAuditLog={appendAuditLog}
-              onNavigateToRoute={navigateToPath}
-            />
-            <div className="mt-6">
-              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
-            </div>
-            <HighIntentToolLandingSection
-              route="/merge-court-exhibits"
-              onNavigateToRoute={navigateToPath}
-              proofAndTrustSlot={
-                <ProofAndTrustSection
-                  route="/merge-court-exhibits"
-                  onNavigateToRoute={navigateToPath}
-                  hideComparisonImage
-                />
-              }
-            />
-          </>
-        ) : isEvidencePhotoPrepRoute ? (
-          <>
-            <EvidencePhotoPrepWorkspace
-              onAppendAuditLog={appendAuditLog}
-              onSendPdfToBatesStamper={handleReceivePdfFromEvidencePhotoPrep}
-              onNavigateToRoute={navigateToPath}
-            />
-            <div className="mt-6">
-              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
-            </div>
-            <ServiceRouteSeoSection
-              route={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-            <RelatedLegalWorkflowsHub
-              currentRoute={currentRoutePath}
-              onNavigateToRoute={navigateToPath}
-            />
-          </>
-        ) : specializedToolRoute ? (
-          <>
-            <CourtFilingToolWorkspace
-              route={specializedToolRoute}
-              onAppendAuditLog={appendAuditLog}
-              onNavigateToRoute={navigateToPath}
-            />
-            <div className="mt-6">
-              <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
-            </div>
-            {highIntentToolRoute ? (
+          ) : isExhibitMergerRoute ? (
+            <>
+              <ExhibitMergerWorkspace
+                onAppendAuditLog={appendAuditLog}
+                onNavigateToRoute={navigateToPath}
+              />
+              <div className="mt-6">
+                <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
+              </div>
               <HighIntentToolLandingSection
-                route={highIntentToolRoute}
+                route="/merge-court-exhibits"
                 onNavigateToRoute={navigateToPath}
                 proofAndTrustSlot={
                   <ProofAndTrustSection
-                    route={highIntentToolRoute}
+                    route="/merge-court-exhibits"
                     onNavigateToRoute={navigateToPath}
                     hideComparisonImage
                   />
                 }
               />
-            ) : (
-              <>
-                <ServiceRouteSeoSection
-                  route={currentRoutePath}
-                  onNavigateToRoute={navigateToPath}
-                />
-                <RelatedLegalWorkflowsHub
-                  currentRoute={currentRoutePath}
-                  onNavigateToRoute={navigateToPath}
-                />
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            {currentRoutePath !== '/' && (
-              <ToolBreadcrumbs route={currentRoutePath} onNavigate={navigateToPath} />
-            )}
-
-            {/* Route-Specific Hero Section — Every Route Has Its Own Unique H1 & Subtitle */}
-            {isMedicalRedactionToolRoute ? (
-              <MedicalRecordsRedactionHero
-                onScrollToWorkspace={() => {
-                  document
-                    .getElementById('workspace')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
+            </>
+          ) : isEvidencePhotoPrepRoute ? (
+            <>
+              <EvidencePhotoPrepWorkspace
+                onAppendAuditLog={appendAuditLog}
+                onSendPdfToBatesStamper={handleReceivePdfFromEvidencePhotoPrep}
                 onNavigateToRoute={navigateToPath}
               />
-            ) : (
-            <section className="text-center max-w-5xl mx-auto mb-11">
-              {(() => {
-                const activeRouteSeo = getRouteSeoPageDefinition(currentRoutePath);
-                return (
-                  <>
-                    {currentRoutePath !== '/' && (
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-semibold mb-3">
-                        <span>{activeRouteSeo.heroBadge}</span>
-                      </div>
-                    )}
-                    <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
-                      {activeRouteSeo.h1}
-                    </h1>
-                    <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
-                      {currentRoutePath === '/' ? (
-                        <>
-                          Bates stamping adds sequential identifiers to every page of a legal PDF. Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge &amp; Exhibit Stickers) run locally in your browser—files never leave your device.
-                        </>
-                      ) : (
-                        activeRouteSeo.subtitle
-                      )}
-                    </p>
-                    {currentRoutePath === '/' && (
-                      <div
-                        data-testid="homepage-priority-tool-links"
-                        className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs sm:text-sm"
-                      >
-                        <a
-                          href="/redact-pdf"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateToPath('/redact-pdf');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
-                        >
-                          Permanent PDF redaction
-                        </a>
-                        <span aria-hidden="true" className="text-slate-300">·</span>
-                        <a
-                          href="/merge-court-exhibits"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateToPath('/merge-court-exhibits');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
-                        >
-                          Merge court exhibits
-                        </a>
-                        <span aria-hidden="true" className="text-slate-300">·</span>
-                        <a
-                          href="/privilege-watermark-pdf"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateToPath('/privilege-watermark-pdf');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
-                        >
-                          Privilege watermark PDF
-                        </a>
-                        <span aria-hidden="true" className="text-slate-300">·</span>
-                        <a
-                          href="/bates-stamp-pdf"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateToPath('/bates-stamp-pdf');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
-                        >
-                          Bates stamp PDF
-                        </a>
-                      </div>
-                    )}
-                    {(currentRoutePath === '/' ||
-                      currentRoutePath === '/bates-stamp-pdf' ||
-                      currentRoutePath === '/redact-pdf' ||
-                      currentRoutePath === '/hipaa-compliant-pdf-redaction' ||
-                      currentRoutePath === '/hipaa-medical-records') && (
-                      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
-                        <a
-                          href="/guides/bates-numbering-best-practices"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateToPath('/guides/bates-numbering-best-practices');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="font-medium text-[#1D4ED8] hover:underline underline-offset-2"
-                        >
-                          Bates numbering best practices
-                        </a>
-                        <span aria-hidden="true">·</span>
-                        <a
-                          href="/tools/redact-medical-records-pdf"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateToPath('/tools/redact-medical-records-pdf');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="font-medium text-[#1D4ED8] hover:underline underline-offset-2"
-                        >
-                          Redact medical records in PDF
-                        </a>
-                      </div>
-                    )}
-                  </>
-                );
-              })()}
-
-          {/* Status, Progress & Error Notification Banner (when active) */}
-          {(errorMessage || progressText || statusMessage) && (
-            <div className="mt-6 max-w-3xl mx-auto space-y-2 text-left">
-              {errorMessage && (
-                <div
-                  role="alert"
-                  className="flex items-center justify-between gap-3 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-900"
-                >
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-red-700 shrink-0" />
-                    <span className="font-medium">{errorMessage}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setErrorMessage(null)}
-                    className="text-xs font-semibold underline hover:text-red-700 whitespace-nowrap"
-                  >
-                    Dismiss
-                  </button>
-                </div>
-              )}
-
-              {progressText && (
-                <div
-                  role="status"
-                  className="flex items-center gap-2.5 px-4 py-2.5 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 font-medium"
-                >
-                  <span className="font-mono uppercase tracking-wider text-[#1D4ED8]">Processing:</span>
-                  <span>{progressText}</span>
-                </div>
-              )}
-
-              {statusMessage && (
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 shadow-2xs">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-                    <span data-testid="workspace-status-banner" className="font-medium text-slate-800">
-                      {statusMessage}
-                    </span>
-                  </div>
-
-                  {lastDownloadUrl && lastDownloadFilename && (
-                    <a
-                      href={lastDownloadUrl}
-                      download={lastDownloadFilename}
-                      className="inline-flex items-center gap-1.5 font-semibold text-[#1D4ED8] hover:underline whitespace-nowrap"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Download {lastDownloadFilename}</span>
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-            )}
-
-        {/* Two-Column Front-Page Workspace Grid — Matches Screenshot */}
-        <section id="workspace" aria-label="PDF Processing Workspace" className="pb-12 scroll-mt-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* LEFT COLUMN: Dashed Drag & Drop Box + Live Bates Stamp Preview Card */}
-            <div className="lg:col-span-6 space-y-6">
-              {/* Dashed Drag & Drop Upload Box */}
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    fileInputRef.current?.click();
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-label="Drag and drop a PDF file here or click to browse"
-                className={`flex flex-col items-center justify-center text-center bg-white border-2 border-dashed rounded-2xl px-8 py-14 transition-colors cursor-pointer ${
-                  isDragOver
-                    ? 'border-[#1D4ED8] bg-blue-50/40'
-                    : 'border-slate-300 hover:border-[#1D4ED8]'
-                }`}
-              >
-                <Upload className="w-11 h-11 text-slate-400 stroke-[1.75] mb-4" />
-                <p className="text-lg font-medium text-slate-900">
-                  Drag &amp; drop a PDF file here
-                </p>
-                <p className="text-sm text-slate-600 mt-1.5">
-                  Up to 50MB • No server upload • Processed locally
-                </p>
+              <div className="mt-6">
+                <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
               </div>
-
-              {/* Zero-Upload Privacy Verification Trust Badge with Expandable Drawer */}
-              <ZeroUploadProofBadge onNavigateToRoute={navigateToPath} />
-
-              {/* Live Bates Stamp Preview Card (Bottom-Left in Screenshot) */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <Eye className="w-5 h-5 text-[#1D4ED8]" />
-                    <h2 className="text-lg font-bold text-slate-900">
-                      Live Bates Stamp Preview
-                    </h2>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span
-                      data-testid="active-bates-output"
-                      className="text-xs font-mono font-semibold text-[#1D4ED8] bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md tabular-nums"
-                    >
-                      {formatBatesLabel(
-                        batesConfig,
-                        currentDocBatchOffset + (currentPage - 1)
-                      )}
-                    </span>
-                    {!activeDoc && (
-                      <button
-                        type="button"
-                        onClick={() => handleLoadSamplePdf('ssn_pii')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>Load Sample PDF</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Live Interactive PDF Preview Canvas */}
-                <PdfPreviewCanvas
-                  pdfProxy={pdfProxy}
-                  fileName={activeDoc?.name || ''}
-                  fileSizeBytes={activeDoc?.sizeBytes || 0}
-                  currentPage={currentPage}
-                  totalPages={activeDoc?.pageCount || 1}
-                  onPageChange={setCurrentPage}
-                  toolMode={toolMode}
-                  batesConfig={batesConfig}
-                  batchStartOffset={currentDocBatchOffset}
-                  redactionBoxes={redactionBoxes}
-                  onAddManualRedactionBox={(newBox) => {
-                    const boxWithId: RedactionBox = {
-                      ...newBox,
-                      id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                    };
-                    setRedactionBoxes((prev) => [...prev, boxWithId]);
-                    setStatusMessage(
-                      `Added manual redaction bounding box on Page ${newBox.page}.`
-                    );
-                  }}
-                  onRemoveRedactionBox={(id) =>
-                    setRedactionBoxes((prev) => prev.filter((b) => b.id !== id))
+              <ServiceRouteSeoSection
+                route={currentRoutePath}
+                onNavigateToRoute={navigateToPath}
+              />
+              <RelatedLegalWorkflowsHub
+                currentRoute={currentRoutePath}
+                onNavigateToRoute={navigateToPath}
+              />
+            </>
+          ) : specializedToolRoute ? (
+            <>
+              <CourtFilingToolWorkspace
+                route={specializedToolRoute}
+                onAppendAuditLog={appendAuditLog}
+                onNavigateToRoute={navigateToPath}
+              />
+              <div className="mt-6">
+                <ZeroUploadProofBadge compact onNavigateToRoute={navigateToPath} />
+              </div>
+              {highIntentToolRoute ? (
+                <HighIntentToolLandingSection
+                  route={highIntentToolRoute}
+                  onNavigateToRoute={navigateToPath}
+                  proofAndTrustSlot={
+                    <ProofAndTrustSection
+                      route={highIntentToolRoute}
+                      onNavigateToRoute={navigateToPath}
+                      hideComparisonImage
+                    />
                   }
-                  onResetFile={handleTryAnotherFile}
-                  onTriggerFileUpload={() => fileInputRef.current?.click()}
                 />
-              </div>
-            </div>
-
-            {/* RIGHT COLUMN: Processing Options Card — Matches Screenshot */}
-            <div className="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-7 shadow-2xs space-y-6">
-              {/* Card Title with Blue Gear Icon */}
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5">
-                  <Settings className="w-5 h-5 text-[#1D4ED8]" />
-                  <h2 className="text-xl font-bold text-slate-900">
-                    Processing Options
-                  </h2>
-                </div>
-
-                {/* Quick Tool Mode Pills */}
-                <div
-                  role="tablist"
-                  aria-label="Workspace Tool Mode"
-                  className="inline-flex items-center p-1 bg-slate-100 rounded-lg text-xs font-semibold"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={toolMode === 'bates'}
-                    onClick={() => {
-                      setToolMode('bates');
-                      setEnableBatesNumbering(true);
-                    }}
-                    className={`px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
-                      toolMode === 'bates'
-                        ? 'bg-white text-[#1D4ED8] shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Bates
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={toolMode === 'redact'}
-                    onClick={() => {
-                      setToolMode('redact');
-                      setEnableRedactionMode(true);
-                    }}
-                    className={`px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
-                      toolMode === 'redact'
-                        ? 'bg-white text-[#1D4ED8] shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Redact ({enabledRedactionCount})
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={toolMode === 'metadata'}
-                    onClick={() => setToolMode('metadata')}
-                    className={`px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
-                      toolMode === 'metadata'
-                        ? 'bg-white text-[#1D4ED8] shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    Metadata
-                  </button>
-                </div>
-              </div>
-
-              {/* Checkbox: Enable Bates Numbering */}
-              <div>
-                <label className="inline-flex items-center gap-3 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={enableBatesNumbering}
-                    onChange={(e) => {
-                      setEnableBatesNumbering(e.target.checked);
-                      if (e.target.checked) {
-                        setToolMode('bates');
-                      } else if (enableRedactionMode) {
-                        setToolMode('redact');
-                      }
-                    }}
-                    className="w-4 h-4 rounded border-slate-300 accent-[#1D4ED8] text-[#1D4ED8] focus:ring-[#1D4ED8]"
+              ) : (
+                <>
+                  <ServiceRouteSeoSection
+                    route={currentRoutePath}
+                    onNavigateToRoute={navigateToPath}
                   />
-                  <span className="text-base font-medium text-slate-900">
-                    Enable Bates Numbering
-                  </span>
-                </label>
+                  <RelatedLegalWorkflowsHub
+                    currentRoute={currentRoutePath}
+                    onNavigateToRoute={navigateToPath}
+                  />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              {!isHomepage && (
+                <ToolBreadcrumbs route={currentRoutePath} onNavigate={navigateToPath} />
+              )}
 
-                {/* Indented Vertical Guide Line for Bates Controls (Exact match to screenshot) */}
-                {enableBatesNumbering && (
-                  <div className="mt-4 ml-2 pl-5 border-l-2 border-slate-200 space-y-5">
-                    {/* Row 1: Prefix & Suffix (optional) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          htmlFor="bates-prefix-input"
-                          className="block text-sm font-medium text-slate-700 mb-1.5"
-                        >
-                          Prefix
-                        </label>
-                        <input
-                          id="bates-prefix-input"
-                          type="text"
-                          value={batesConfig.prefix}
-                          onChange={(e) => {
-                            setToolMode('bates');
-                            setBatesConfig((prev) => ({ ...prev, prefix: e.target.value }));
-                          }}
-                          placeholder="EXH-"
-                          className="w-full px-4 py-2.5 text-base bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
-                        />
+              {/* Compact Editorial Header */}
+              {isMedicalRedactionToolRoute ? (
+                <MedicalRecordsRedactionHero
+                  onScrollToWorkspace={() => {
+                    document
+                      .getElementById('workspace')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  onNavigateToRoute={navigateToPath}
+                />
+              ) : (
+                <section className="max-w-4xl mx-auto text-center mb-7">
+                  {isHomepage ? (
+                    <>
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-medium mb-4">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
+                        <span>100% Client-Side Execution · No Files Leave Your Device</span>
                       </div>
-
-                      <div>
-                        <label
-                          htmlFor="bates-suffix-input"
-                          className="block text-sm font-medium text-slate-700 mb-1.5"
-                        >
-                          Suffix (optional)
-                        </label>
-                        <input
-                          id="bates-suffix-input"
-                          type="text"
-                          value={batesConfig.suffix}
-                          onChange={(e) => {
-                            setToolMode('bates');
-                            setBatesConfig((prev) => ({ ...prev, suffix: e.target.value }));
-                          }}
-                          placeholder=""
-                          className="w-full px-4 py-2.5 text-base bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Row 2: Start Number & Zero Padding (3-8) with [ − ] [ value ] [ + ] Steppers */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          htmlFor="bates-start-number"
-                          className="block text-sm font-medium text-slate-700 mb-1.5"
-                        >
-                          Start Number
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            aria-label="Decrease Start Number"
-                            onClick={() => {
-                              setToolMode('bates');
-                              setBatesConfig((prev) => ({
-                                ...prev,
-                                startNumber: Math.max(1, prev.startNumber - 1),
-                              }));
-                            }}
-                            className="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors"
-                          >
-                            <Minus className="w-4 h-4" />
-                          </button>
-                          <input
-                            id="bates-start-number"
-                            type="number"
-                            min={0}
-                            max={99999999}
-                            value={batesConfig.startNumber}
-                            onChange={(e) => {
-                              setToolMode('bates');
-                              setBatesConfig((prev) => ({
-                                ...prev,
-                                startNumber: Math.max(0, parseInt(e.target.value || '1', 10)),
-                              }));
-                            }}
-                            className="w-16 h-11 text-center text-base font-medium tabular-nums bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
-                          />
-                          <button
-                            type="button"
-                            aria-label="Increase Start Number"
-                            onClick={() => {
-                              setToolMode('bates');
-                              setBatesConfig((prev) => ({
-                                ...prev,
-                                startNumber: prev.startNumber + 1,
-                              }));
-                            }}
-                            className="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors"
-                          >
-                            <Plus className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="bates-padding-input"
-                          className="block text-sm font-medium text-slate-700 mb-1.5"
-                        >
-                          Zero Padding (3-8)
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            aria-label="Decrease Zero Padding"
-                            onClick={() => {
-                              setToolMode('bates');
-                              setBatesConfig((prev) => ({
-                                ...prev,
-                                padding: clampPaddingDigits(prev.padding - 1),
-                              }));
-                            }}
-                            className="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors"
-                          >
-                            <Minus className="w-4 h-4" />
-                          </button>
-                          <input
-                            id="bates-padding-input"
-                            type="number"
-                            min={3}
-                            max={8}
-                            value={batesConfig.padding}
-                            onChange={(e) => {
-                              setToolMode('bates');
-                              setBatesConfig((prev) => ({
-                                ...prev,
-                                padding: clampPaddingDigits(parseInt(e.target.value || '5', 10)),
-                              }));
-                            }}
-                            className="w-16 h-11 text-center text-base font-medium tabular-nums bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
-                          />
-                          <button
-                            type="button"
-                            aria-label="Increase Zero Padding"
-                            onClick={() => {
-                              setToolMode('bates');
-                              setBatesConfig((prev) => ({
-                                ...prev,
-                                padding: clampPaddingDigits(prev.padding + 1),
-                              }));
-                            }}
-                            className="w-11 h-11 flex items-center justify-center border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors"
-                          >
-                            <Plus className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Row 3: Position (Alignment), Font Family & Font Size */}
-                    <div>
-                      <span className="block text-sm font-medium text-slate-700 mb-2">
-                        Position
-                      </span>
-                      <div className="grid grid-cols-3 gap-2">
-                        {ALIGNMENT_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => {
-                              setToolMode('bates');
-                              setBatesConfig((prev) => ({ ...prev, alignment: opt.value }));
-                            }}
-                            className={`px-3 py-2 text-xs font-semibold border rounded-xl transition-colors whitespace-nowrap ${
-                              batesConfig.alignment === opt.value
-                                ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          htmlFor="bates-font-family"
-                          className="block text-sm font-medium text-slate-700 mb-1.5"
-                        >
-                          Font Family
-                        </label>
-                        <select
-                          id="bates-font-family"
-                          value={batesConfig.fontFamily}
-                          onChange={(e) => {
-                            setToolMode('bates');
-                            setBatesConfig((prev) => ({
-                              ...prev,
-                              fontFamily: e.target.value as StampFontFamily,
-                            }));
-                          }}
-                          className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
-                        >
-                          {FONT_FAMILY_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="bates-font-size"
-                          className="block text-sm font-medium text-slate-700 mb-1.5"
-                        >
-                          Font Size ({batesConfig.fontSize}pt)
-                        </label>
-                        <input
-                          id="bates-font-size"
-                          type="number"
-                          min={8}
-                          max={24}
-                          value={batesConfig.fontSize}
-                          onChange={(e) => {
-                            setToolMode('bates');
-                            setBatesConfig((prev) => ({
-                              ...prev,
-                              fontSize: Math.max(8, Math.min(24, parseInt(e.target.value || '11', 10))),
-                            }));
-                          }}
-                          className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Multi-File Batch Queue (when batchMode is active) */}
-                    {(batesConfig.batchMode || documents.length > 1) && (
-                      <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                            <Layers className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                            <span>Discovery Batch Sequence ({documents.length} files)</span>
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={handleAddSupplementalBatchVolume}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8] hover:underline whitespace-nowrap"
-                            >
-                              <FilePlus2 className="w-3.5 h-3.5" />
-                              <span>+ Sample Vol. II</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => fileInputRef.current?.click()}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:underline whitespace-nowrap"
-                            >
-                              <Upload className="w-3.5 h-3.5" />
-                              <span>Upload PDF</span>
-                            </button>
+                      <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold text-zinc-950 tracking-tight leading-[1.12]">
+                        Bates Stamp, Redact &amp; Sanitize Legal PDFs in Your Browser.
+                      </h1>
+                      <p className="text-sm sm:text-base text-zinc-600 mt-3 max-w-3xl mx-auto leading-relaxed">
+                        Court-ready Bates numbering, permanent 300-DPI burn-in redaction, and deep metadata removal powered locally via pdf-lib and HTML5 Canvas.
+                      </p>
+                    </>
+                  ) : (
+                    (() => {
+                      const activeRouteSeo = getRouteSeoPageDefinition(currentRoutePath);
+                      return (
+                        <>
+                          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium mb-3">
+                            <span>{activeRouteSeo.heroBadge}</span>
                           </div>
-                        </div>
-                        <div className="space-y-1.5 max-h-36 overflow-y-auto">
-                          {batchRanges.map((range, idx) => (
-                            <button
-                              key={documents[idx]?.id || idx}
-                              type="button"
-                              onClick={() => {
-                                setActiveDocIndex(idx);
-                                hydrateActiveDocument(documents[idx]);
-                              }}
-                              className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg border text-left transition-colors ${
-                                idx === activeDocIndex
-                                  ? 'bg-white border-[#1D4ED8] font-semibold text-slate-900'
-                                  : 'bg-white/60 border-slate-200 text-slate-600 hover:bg-white'
-                              }`}
-                            >
-                              <span className="truncate max-w-[175px]">{range.fileName}</span>
-                              <span className="font-mono tabular-nums text-[11px] text-[#1D4ED8] shrink-0">
-                                {range.firstStamp} → {range.lastStamp}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
+                          <h1 className="text-3xl sm:text-4xl font-semibold text-zinc-950 tracking-tight">
+                            {activeRouteSeo.h1}
+                          </h1>
+                          <p className="text-sm sm:text-base text-zinc-600 mt-3 leading-relaxed">
+                            {activeRouteSeo.subtitle}
+                          </p>
+                        </>
+                      );
+                    })()
+                  )}
 
-                        {documents.length > 1 && (
+                  {/* Status, Progress & Error Notification Banner */}
+                  {(errorMessage || progressText || statusMessage) && (
+                    <div className="mt-5 max-w-3xl mx-auto space-y-2 text-left">
+                      {errorMessage && (
+                        <div
+                          role="alert"
+                          className="flex items-center justify-between gap-3 px-4 py-2.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-900"
+                        >
+                          <div className="flex items-center gap-2">
+                            <AlertTriangle className="w-4 h-4 text-red-700 shrink-0" />
+                            <span className="font-medium">{errorMessage}</span>
+                          </div>
                           <button
                             type="button"
-                            onClick={handleExportBatchProductionWithCertificate}
-                            disabled={isProcessing}
-                            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap"
+                            onClick={() => setErrorMessage(null)}
+                            className="text-xs font-semibold underline hover:text-red-700 whitespace-nowrap"
                           >
-                            <FileBadge className="w-3.5 h-3.5" />
-                            <span>Export All {documents.length} Batch PDFs + Certificate</span>
+                            Dismiss
                           </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+                        </div>
+                      )}
 
-              {/* Checkbox 2: Enable Permanent Redaction & Pattern Auto-Detection */}
-              <div className="pt-3 border-t border-slate-100">
-                <label className="inline-flex items-center gap-3 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={enableRedactionMode || toolMode === 'redact'}
-                    onChange={(e) => {
-                      setEnableRedactionMode(e.target.checked);
-                      if (e.target.checked) {
-                        setToolMode('redact');
-                      } else {
-                        setToolMode('bates');
-                      }
-                    }}
-                    className="w-4 h-4 rounded border-slate-300 accent-[#1D4ED8] text-[#1D4ED8] focus:ring-[#1D4ED8]"
-                  />
-                  <span className="text-base font-medium text-slate-900">
-                    Enable Permanent Redaction &amp; High-DPI Flattening
-                  </span>
-                </label>
-
-                {(enableRedactionMode || toolMode === 'redact') && (
-                  <div className="mt-4 ml-2 pl-5 border-l-2 border-slate-200 space-y-4">
-                    <div>
-                      <label
-                        htmlFor="redaction-category-select"
-                        className="block text-sm font-medium text-slate-700 mb-1.5"
-                      >
-                        Automated Pattern Detection Profile
-                      </label>
-                      <div className="flex gap-2">
-                        <select
-                          id="redaction-category-select"
-                          value={redactionCategory}
-                          onChange={(e) => {
-                            setToolMode('redact');
-                            handleRunRedactionPatternScan(e.target.value as RedactionCategory);
-                          }}
-                          className="flex-1 px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
+                      {progressText && (
+                        <div
+                          role="status"
+                          className="flex items-center gap-2.5 px-4 py-2.5 bg-zinc-100 border border-zinc-300 rounded-xl text-xs text-zinc-900 font-medium"
                         >
-                          <option value="ssn_pii">
-                            SSN &amp; PII (US SSN, 12-Digit Aadhaar, Emails, Phones)
-                          </option>
-                          <option value="financial">
-                            Financial Redaction (Account, Routing, SWIFT, IBAN)
-                          </option>
-                          <option value="hipaa">
-                            HIPAA Medical Records (PHI Safe Harbor 18 Identifiers)
-                          </option>
-                          <option value="custom">Custom Regular Expression &amp; Keywords</option>
-                        </select>
+                          <span className="font-mono uppercase tracking-wider text-zinc-950">
+                            Processing:
+                          </span>
+                          <span>{progressText}</span>
+                        </div>
+                      )}
 
+                      {statusMessage && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-white border border-zinc-200 rounded-xl text-xs text-zinc-700 shadow-2xs">
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                            <span
+                              data-testid="workspace-status-banner"
+                              className="font-medium text-zinc-900"
+                            >
+                              {statusMessage}
+                            </span>
+                          </div>
+
+                          {lastDownloadUrl && lastDownloadFilename && (
+                            <a
+                              href={lastDownloadUrl}
+                              download={lastDownloadFilename}
+                              className="inline-flex items-center gap-1.5 font-semibold text-zinc-950 underline underline-offset-2 whitespace-nowrap"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Download {lastDownloadFilename}</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* Unified Two-Column Interactive Workspace Container */}
+              <section
+                id="workspace"
+                aria-label="PDF Processing Workspace"
+                className="scroll-mt-20"
+              >
+                <div className="bg-white border border-zinc-200 rounded-2xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                  {/* LEFT COLUMN (7/12): Document Stage & Dropzone */}
+                  <div className="lg:col-span-7 flex flex-col min-w-0">
+                    <PdfPreviewCanvas
+                      pdfProxy={pdfProxy}
+                      fileName={activeDoc?.name || ''}
+                      fileSizeBytes={activeDoc?.sizeBytes || 0}
+                      currentPage={currentPage}
+                      totalPages={activeDoc?.pageCount || 1}
+                      onPageChange={setCurrentPage}
+                      toolMode={toolMode}
+                      batesConfig={batesConfig}
+                      batchStartOffset={currentDocBatchOffset}
+                      redactionBoxes={redactionBoxes}
+                      redactionOptions={redactionOptions}
+                      metadataSnapshot={metadataSnapshot}
+                      isDragOver={isDragOver}
+                      isProcessing={isProcessing}
+                      onAddManualRedactionBox={(newBox) => {
+                        const boxWithId: RedactionBox = {
+                          ...newBox,
+                          id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                        };
+                        setRedactionBoxes((prev) => [...prev, boxWithId]);
+                        setStatusMessage(
+                          `Added redaction box on Page ${newBox.page}.`
+                        );
+                      }}
+                      onRemoveRedactionBox={(id) =>
+                        setRedactionBoxes((prev) => prev.filter((b) => b.id !== id))
+                      }
+                      onUndoRedactionBox={() =>
+                        setRedactionBoxes((prev) => prev.slice(0, -1))
+                      }
+                      onClearPageRedactionBoxes={(page) =>
+                        setRedactionBoxes((prev) => prev.filter((b) => b.page !== page))
+                      }
+                      onResetFile={handleTryAnotherFile}
+                      onTriggerFileUpload={() => fileInputRef.current?.click()}
+                      onLoadSamplePdf={() => handleLoadSamplePdf('ssn_pii')}
+                    />
+                  </div>
+
+                  {/* RIGHT COLUMN (5/12): Segmented Mode Panel */}
+                  <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-zinc-200 bg-zinc-50/50 flex flex-col justify-between min-w-0">
+                    <div className="p-5 sm:p-6 space-y-5 flex-1">
+                      {/* Top Segmented Tabs */}
+                      <div
+                        role="tablist"
+                        aria-label="Legal PDF Processing Mode"
+                        className="grid grid-cols-3 p-1 bg-zinc-200/70 rounded-xl gap-1"
+                      >
                         <button
                           type="button"
-                          onClick={() => {
-                            setToolMode('redact');
-                            handleRunRedactionPatternScan();
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+                          role="tab"
+                          aria-selected={toolMode === 'bates'}
+                          onClick={() => setToolMode('bates')}
+                          className={`px-2.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
+                            toolMode === 'bates'
+                              ? 'bg-white text-zinc-950 shadow-2xs'
+                              : 'text-zinc-700 hover:text-zinc-950'
+                          }`}
                         >
-                          <ScanSearch className="w-3.5 h-3.5" />
-                          <span>Scan PDF</span>
+                          Bates Stamp
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={toolMode === 'redact'}
+                          onClick={() => setToolMode('redact')}
+                          className={`px-2.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
+                            toolMode === 'redact'
+                              ? 'bg-white text-zinc-950 shadow-2xs'
+                              : 'text-zinc-700 hover:text-zinc-950'
+                          }`}
+                        >
+                          Permanent Redact
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={toolMode === 'metadata'}
+                          onClick={() => setToolMode('metadata')}
+                          className={`px-2.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
+                            toolMode === 'metadata'
+                              ? 'bg-white text-zinc-950 shadow-2xs'
+                              : 'text-zinc-700 hover:text-zinc-950'
+                          }`}
+                        >
+                          Strip Metadata
                         </button>
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label
-                          htmlFor="custom-regex-input"
-                          className="block text-xs font-medium text-slate-700 mb-1"
-                        >
-                          Custom Regex Pattern (Optional)
-                        </label>
-                        <input
-                          id="custom-regex-input"
-                          type="text"
-                          value={customRegex}
-                          onChange={(e) => setCustomRegex(e.target.value)}
-                          placeholder="e.g. \bCASE-\d{4}\b"
-                          className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="keywords-csv-input"
-                          className="block text-xs font-medium text-slate-700 mb-1"
-                        >
-                          Redaction Keywords (CSV)
-                        </label>
-                        <input
-                          id="keywords-csv-input"
-                          type="text"
-                          value={keywordsCsv}
-                          onChange={(e) => setKeywordsCsv(e.target.value)}
-                          placeholder="e.g. Julian Mercer, Escrow"
-                          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1D4ED8]"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5 text-xs text-slate-600 leading-relaxed">
-                      <span className="font-semibold text-[#0F172A]">Raster Redaction Note: </span>
-                      Because pages are flattened into high-DPI images to permanently destroy underlying text streams, redacted PDFs become non-searchable by design. Always verify exported files before filing using our{' '}
-                      <a
-                        href="/guides/how-to-check-if-pdf-is-properly-redacted"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigateToPath('/guides/how-to-check-if-pdf-is-properly-redacted');
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className="font-semibold text-[#1D4ED8] hover:underline underline-offset-2"
-                      >
-                        4-Step Redaction Verification Checklist
-                      </a>
-                      .
-                    </div>
-
-                    {/* Staged Redaction Matches List */}
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-semibold text-slate-800 tabular-nums">
-                          Staged Redactions ({enabledRedactionCount} of {redactionBoxes.length} active)
-                        </span>
-                        {redactionBoxes.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setRedactionBoxes([])}
-                            className="text-xs text-slate-600 hover:text-red-700 font-medium"
-                          >
-                            Clear All Boxes
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-44 overflow-y-auto bg-slate-50">
-                        {redactionBoxes.length === 0 ? (
-                          <div className="p-3.5 text-center text-xs text-slate-600">
-                            Click &ldquo;Scan PDF&rdquo; or drag across the preview canvas to draw a manual redaction box.
+                      {/* TAB 1: BATES STAMP CONTROLS ONLY */}
+                      {toolMode === 'bates' && (
+                        <div className="space-y-5" role="tabpanel" aria-label="Bates Stamp Controls">
+                          {/* Quick Preset Selector Pills */}
+                          <div>
+                            <span className="block text-xs font-semibold uppercase tracking-wider text-zinc-600 mb-2">
+                              Quick Presets
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActivePresetId('court-exhibits');
+                                  setBatesConfig((prev) => ({
+                                    ...prev,
+                                    prefix: 'EXHIBIT-A-',
+                                    suffix: '',
+                                    startNumber: 1,
+                                    padding: 4,
+                                    alignment: 'top-right',
+                                    fontFamily: 'Times-Roman',
+                                    textColor: 'black',
+                                    batchMode: false,
+                                  }));
+                                  setStatusMessage('Applied Court Exhibit preset (EXHIBIT-A-0001).');
+                                }}
+                                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                                  activePresetId === 'court-exhibits'
+                                    ? 'bg-zinc-950 text-white border-zinc-950'
+                                    : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                                }`}
+                              >
+                                Court Exhibit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActivePresetId('discovery-productions');
+                                  setBatesConfig((prev) => ({
+                                    ...prev,
+                                    prefix: 'PROD-',
+                                    suffix: '',
+                                    startNumber: 1,
+                                    padding: 7,
+                                    alignment: 'bottom-right',
+                                    fontFamily: 'Helvetica',
+                                    textColor: 'black',
+                                    batchMode: true,
+                                  }));
+                                  setStatusMessage('Applied Discovery Production preset (PROD-0000001).');
+                                }}
+                                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                                  activePresetId === 'discovery-productions'
+                                    ? 'bg-zinc-950 text-white border-zinc-950'
+                                    : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                                }`}
+                              >
+                                Discovery Production
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleActivateWorkspacePreset('hipaa-medical', {
+                                    keepCurrentRoute: true,
+                                  })
+                                }
+                                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                                  activePresetId === 'hipaa-medical'
+                                    ? 'bg-zinc-950 text-white border-zinc-950'
+                                    : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                                }`}
+                              >
+                                HIPAA PHI
+                              </button>
+                            </div>
                           </div>
-                        ) : (
-                          redactionBoxes.map((box) => (
-                            <div
-                              key={box.id}
-                              className="flex items-center justify-between gap-2 px-3 py-2 text-xs bg-white hover:bg-slate-50 transition-colors"
-                            >
-                              <label className="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
-                                <input
-                                  type="checkbox"
-                                  checked={box.enabled}
-                                  onChange={(e) =>
-                                    setRedactionBoxes((prev) =>
-                                      prev.map((item) =>
-                                        item.id === box.id
-                                          ? { ...item, enabled: e.target.checked }
-                                          : item
-                                      )
-                                    )
-                                  }
-                                  className="rounded border-slate-300 accent-[#1D4ED8]"
-                                />
-                                <div className="truncate">
-                                  <span className="font-semibold text-slate-900">{box.label}: </span>
-                                  <span className="font-mono text-[#1D4ED8]">{box.matchedText}</span>
-                                </div>
-                              </label>
 
-                              <div className="flex items-center gap-2 shrink-0">
+                          {/* Prefix & Suffix */}
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label
+                                htmlFor="bates-prefix-input"
+                                className="block text-xs font-medium text-zinc-700 mb-1.5"
+                              >
+                                Prefix
+                              </label>
+                              <input
+                                id="bates-prefix-input"
+                                type="text"
+                                value={batesConfig.prefix}
+                                onChange={(e) =>
+                                  setBatesConfig((prev) => ({ ...prev, prefix: e.target.value }))
+                                }
+                                placeholder="EXH-"
+                                className="w-full px-3 py-2 text-sm font-mono bg-white border border-zinc-200 rounded-xl text-zinc-950 focus:outline-none focus:border-zinc-950"
+                              />
+                            </div>
+                            <div>
+                              <label
+                                htmlFor="bates-suffix-input"
+                                className="block text-xs font-medium text-zinc-700 mb-1.5"
+                              >
+                                Suffix
+                              </label>
+                              <input
+                                id="bates-suffix-input"
+                                type="text"
+                                value={batesConfig.suffix}
+                                onChange={(e) =>
+                                  setBatesConfig((prev) => ({ ...prev, suffix: e.target.value }))
+                                }
+                                placeholder="-CONF"
+                                className="w-full px-3 py-2 text-sm font-mono bg-white border border-zinc-200 rounded-xl text-zinc-950 focus:outline-none focus:border-zinc-950"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Start Number & Zero-Padding (3-8) + Live Formatted Preview */}
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label
+                                htmlFor="bates-start-number"
+                                className="block text-xs font-medium text-zinc-700 mb-1.5"
+                              >
+                                Start Number
+                              </label>
+                              <div className="flex items-center gap-1.5">
                                 <button
                                   type="button"
-                                  onClick={() => setCurrentPage(box.page)}
-                                  className="font-mono text-[11px] text-slate-600 hover:text-slate-900 underline tabular-nums"
-                                >
-                                  Page {box.page}
-                                </button>
-                                <button
-                                  type="button"
+                                  aria-label="Decrease Start Number"
                                   onClick={() =>
-                                    setRedactionBoxes((prev) => prev.filter((i) => i.id !== box.id))
+                                    setBatesConfig((prev) => ({
+                                      ...prev,
+                                      startNumber: Math.max(1, prev.startNumber - 1),
+                                    }))
                                   }
-                                  aria-label={`Delete staged redaction ${box.matchedText}`}
-                                  className="text-slate-600 hover:text-red-700"
+                                  className="w-9 h-9 flex items-center justify-center border border-zinc-200 rounded-xl bg-white text-zinc-800 hover:bg-zinc-100 transition-colors shrink-0"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Minus className="w-3.5 h-3.5" />
+                                </button>
+                                <input
+                                  id="bates-start-number"
+                                  type="number"
+                                  min={0}
+                                  max={99999999}
+                                  value={batesConfig.startNumber}
+                                  onChange={(e) =>
+                                    setBatesConfig((prev) => ({
+                                      ...prev,
+                                      startNumber: Math.max(0, parseInt(e.target.value || '1', 10)),
+                                    }))
+                                  }
+                                  className="w-full h-9 text-center text-sm font-mono tabular-nums bg-white border border-zinc-200 rounded-xl text-zinc-950 focus:outline-none focus:border-zinc-950"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label="Increase Start Number"
+                                  onClick={() =>
+                                    setBatesConfig((prev) => ({
+                                      ...prev,
+                                      startNumber: prev.startNumber + 1,
+                                    }))
+                                  }
+                                  className="w-9 h-9 flex items-center justify-center border border-zinc-200 rounded-xl bg-white text-zinc-800 hover:bg-zinc-100 transition-colors shrink-0"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             </div>
-                          ))
+
+                            <div>
+                              <label
+                                htmlFor="bates-padding-select"
+                                className="block text-xs font-medium text-zinc-700 mb-1.5"
+                              >
+                                Zero-Padding
+                              </label>
+                              <select
+                                id="bates-padding-select"
+                                value={batesConfig.padding}
+                                onChange={(e) =>
+                                  setBatesConfig((prev) => ({
+                                    ...prev,
+                                    padding: clampPaddingDigits(parseInt(e.target.value, 10)),
+                                  }))
+                                }
+                                className="w-full h-9 px-3 text-sm font-mono tabular-nums bg-white border border-zinc-200 rounded-xl text-zinc-950 focus:outline-none focus:border-zinc-950"
+                              >
+                                {[3, 4, 5, 6, 7, 8].map((digits) => (
+                                  <option key={digits} value={digits}>
+                                    {digits} digits
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+
+                          {/* Live Formatted Preview Strip */}
+                          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200">
+                            <span className="text-xs font-medium text-zinc-600">
+                              Live Formatted Preview
+                            </span>
+                            <span
+                              data-testid="panel-bates-preview"
+                              className="font-mono text-sm font-semibold tabular-nums"
+                              style={{ color: liveStampColorHex }}
+                            >
+                              {liveFormattedBates}
+                            </span>
+                          </div>
+
+                          {/* Position 6-Point Grid */}
+                          <div>
+                            <span className="block text-xs font-medium text-zinc-700 mb-2">
+                              Stamp Position
+                            </span>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {ALIGNMENT_OPTIONS.map((opt) => (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() =>
+                                    setBatesConfig((prev) => ({ ...prev, alignment: opt.value }))
+                                  }
+                                  className={`px-2 py-2 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap ${
+                                    batesConfig.alignment === opt.value
+                                      ? 'bg-zinc-950 text-white border-zinc-950'
+                                      : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-100'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Font & Text Color */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label
+                                htmlFor="bates-font-family"
+                                className="block text-xs font-medium text-zinc-700 mb-1.5"
+                              >
+                                Font
+                              </label>
+                              <select
+                                id="bates-font-family"
+                                value={batesConfig.fontFamily}
+                                onChange={(e) =>
+                                  setBatesConfig((prev) => ({
+                                    ...prev,
+                                    fontFamily: e.target.value as StampFontFamily,
+                                  }))
+                                }
+                                className="w-full h-9 px-3 text-xs font-medium bg-white border border-zinc-200 rounded-xl text-zinc-950 focus:outline-none focus:border-zinc-950"
+                              >
+                                {FONT_FAMILY_OPTIONS.map((opt) => (
+                                  <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div>
+                              <span className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                Text Color
+                              </span>
+                              <div className="grid grid-cols-3 gap-1.5">
+                                {STAMP_COLOR_OPTIONS.map((opt) => {
+                                  const isSelected = (batesConfig.textColor || 'black') === opt.value;
+                                  return (
+                                    <button
+                                      key={opt.value}
+                                      type="button"
+                                      onClick={() =>
+                                        setBatesConfig((prev) => ({ ...prev, textColor: opt.value }))
+                                      }
+                                      className={`inline-flex items-center justify-center gap-1.5 h-9 px-2 text-xs font-medium rounded-xl border transition-colors ${
+                                        isSelected
+                                          ? 'bg-zinc-950 text-white border-zinc-950'
+                                          : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-100'
+                                      }`}
+                                    >
+                                      <span
+                                        className="w-2.5 h-2.5 rounded-full border border-white/60 shrink-0"
+                                        style={{ backgroundColor: opt.swatch }}
+                                        aria-hidden="true"
+                                      />
+                                      <span>{opt.label}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Multi-File Batch Queue (when batch mode or multiple files loaded) */}
+                          {(batesConfig.batchMode || documents.length > 1) && (
+                            <div className="p-3.5 bg-white border border-zinc-200 rounded-xl space-y-2.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
+                                  <Layers className="w-3.5 h-3.5 text-zinc-700" />
+                                  <span>Discovery Batch ({documents.length})</span>
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={handleAddSupplementalBatchVolume}
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-zinc-800 hover:underline whitespace-nowrap"
+                                  >
+                                    <FilePlus2 className="w-3.5 h-3.5" />
+                                    <span>+ Vol. II</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-950 hover:underline whitespace-nowrap"
+                                  >
+                                    <Upload className="w-3.5 h-3.5" />
+                                    <span>Add PDF</span>
+                                  </button>
+                                </div>
+                              </div>
+
+                              {batchRanges.length > 0 && (
+                                <div className="space-y-1.5 max-h-28 overflow-y-auto">
+                                  {batchRanges.map((range, idx) => (
+                                    <button
+                                      key={documents[idx]?.id || idx}
+                                      type="button"
+                                      onClick={() => {
+                                        setActiveDocIndex(idx);
+                                        hydrateActiveDocument(documents[idx]);
+                                      }}
+                                      className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg border text-left transition-colors ${
+                                        idx === activeDocIndex
+                                          ? 'bg-zinc-100 border-zinc-900 font-semibold text-zinc-950'
+                                          : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50'
+                                      }`}
+                                    >
+                                      <span className="truncate max-w-[155px]">{range.fileName}</span>
+                                      <span className="font-mono tabular-nums text-[11px] text-zinc-900 shrink-0">
+                                        {range.firstStamp} → {range.lastStamp}
+                                      </span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+
+                              {documents.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={handleExportBatchProductionWithCertificate}
+                                  disabled={isProcessing}
+                                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-zinc-950 bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 rounded-lg transition-colors whitespace-nowrap"
+                                >
+                                  <FileBadge className="w-3.5 h-3.5" />
+                                  <span>Export All {documents.length} Batch PDFs + Certificate</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* TAB 2: PERMANENT REDACT CONTROLS ONLY */}
+                      {toolMode === 'redact' && (
+                        <div className="space-y-5" role="tabpanel" aria-label="Permanent Redact Controls">
+                          {/* Instruction Helper */}
+                          <div className="rounded-xl bg-white border border-zinc-200 px-3.5 py-3 text-xs text-zinc-700 leading-relaxed">
+                            <span className="font-semibold text-zinc-950">Interactive Canvas: </span>
+                            Click &amp; drag on the document preview to draw permanent burn-in redaction boxes, or run an automated PII scan below.
+                          </div>
+
+                          {/* Rasterization DPI Selector */}
+                          <div>
+                            <span className="block text-xs font-medium text-zinc-700 mb-2">
+                              Rasterization DPI
+                            </span>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {DPI_OPTIONS.map((opt) => (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() =>
+                                    setRedactionOptions((prev) => ({ ...prev, dpi: opt.value }))
+                                  }
+                                  className={`px-2 py-2 text-xs font-medium border rounded-xl transition-colors text-center leading-tight ${
+                                    redactionOptions.dpi === opt.value
+                                      ? 'bg-zinc-950 text-white border-zinc-950'
+                                      : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-100'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Redaction Fill Color & Code Label */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <span className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                Redaction Fill Color
+                              </span>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                {(
+                                  [
+                                    { value: '#000000' as RedactionFillColor, label: 'Blackout' },
+                                    { value: '#FFFFFF' as RedactionFillColor, label: 'Whiteout' },
+                                  ]
+                                ).map((opt) => (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    onClick={() =>
+                                      setRedactionOptions((prev) => ({
+                                        ...prev,
+                                        fillColor: opt.value,
+                                      }))
+                                    }
+                                    className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 text-xs font-medium border rounded-xl transition-colors ${
+                                      redactionOptions.fillColor === opt.value
+                                        ? 'bg-zinc-950 text-white border-zinc-950'
+                                        : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-100'
+                                    }`}
+                                  >
+                                    <span
+                                      className="w-3 h-3 rounded-xs border border-zinc-400 shrink-0"
+                                      style={{ backgroundColor: opt.value }}
+                                      aria-hidden="true"
+                                    />
+                                    <span>{opt.label}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor="redaction-code-select"
+                                className="block text-xs font-medium text-zinc-700 mb-1.5"
+                              >
+                                Redaction Code Label
+                              </label>
+                              <select
+                                id="redaction-code-select"
+                                value={redactionOptions.codeLabel}
+                                onChange={(e) =>
+                                  setRedactionOptions((prev) => ({
+                                    ...prev,
+                                    codeLabel: e.target.value as RedactionCodeLabel,
+                                  }))
+                                }
+                                className="w-full h-9 px-3 text-xs font-mono bg-white border border-zinc-200 rounded-xl text-zinc-950 focus:outline-none focus:border-zinc-950"
+                              >
+                                {REDACTION_CODE_OPTIONS.map((code) => (
+                                  <option key={code} value={code}>
+                                    {code}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+
+                          {/* Automated Pattern Scan Bar */}
+                          <div>
+                            <label
+                              htmlFor="redaction-category-select"
+                              className="block text-xs font-medium text-zinc-700 mb-1.5"
+                            >
+                              Auto-Detect Sensitive Patterns
+                            </label>
+                            <div className="flex gap-2">
+                              <select
+                                id="redaction-category-select"
+                                value={redactionCategory}
+                                onChange={(e) => {
+                                  const nextCat = e.target.value as RedactionCategory;
+                                  setRedactionCategory(nextCat);
+                                  if (extractedTextItems.length > 0) {
+                                    handleRunRedactionPatternScan(nextCat);
+                                  }
+                                }}
+                                className="flex-1 h-9 px-3 text-xs bg-white border border-zinc-200 rounded-xl text-zinc-950 focus:outline-none focus:border-zinc-950"
+                              >
+                                <option value="ssn_pii">SSN, Aadhaar, Emails &amp; Phones</option>
+                                <option value="financial">Financial (Account, ABA, SWIFT, IBAN)</option>
+                                <option value="hipaa">HIPAA Safe Harbor 18 PHI</option>
+                                <option value="custom">Custom Keywords / Regex</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => handleRunRedactionPatternScan()}
+                                disabled={!activeDoc}
+                                className="inline-flex items-center gap-1.5 px-3 h-9 text-xs font-semibold text-white bg-zinc-950 hover:bg-zinc-900 disabled:bg-zinc-300 disabled:text-zinc-600 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                              >
+                                <ScanSearch className="w-3.5 h-3.5" />
+                                <span>Scan</span>
+                              </button>
+                            </div>
+                            {redactionCategory === 'custom' && (
+                              <div className="grid grid-cols-2 gap-2 mt-2">
+                                <input
+                                  type="text"
+                                  value={keywordsCsv}
+                                  onChange={(e) => setKeywordsCsv(e.target.value)}
+                                  placeholder="Keywords (CSV)"
+                                  aria-label="Redaction Keywords CSV"
+                                  className="px-2.5 py-1.5 text-xs bg-white border border-zinc-200 rounded-lg text-zinc-950"
+                                />
+                                <input
+                                  type="text"
+                                  value={customRegex}
+                                  onChange={(e) => setCustomRegex(e.target.value)}
+                                  placeholder="Regex e.g. \bCASE-\d+\b"
+                                  aria-label="Custom Redaction Regex"
+                                  className="px-2.5 py-1.5 text-xs font-mono bg-white border border-zinc-200 rounded-lg text-zinc-950"
+                                />
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Active Redaction List */}
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-xs font-semibold text-zinc-900 font-mono tabular-nums">
+                                Active Redactions ({enabledRedactionCount}/{redactionBoxes.length})
+                              </span>
+                              {redactionBoxes.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setRedactionBoxes([])}
+                                  className="text-xs font-medium text-zinc-700 hover:text-red-700 underline underline-offset-2"
+                                >
+                                  Clear All
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="border border-zinc-200 rounded-xl divide-y divide-zinc-200 max-h-48 overflow-y-auto bg-white">
+                              {redactionBoxes.length === 0 ? (
+                                <div className="p-4 text-center text-xs text-zinc-600">
+                                  No redaction boxes staged yet. Draw on the preview canvas or click Scan.
+                                </div>
+                              ) : (
+                                redactionBoxes.map((box) => (
+                                  <div
+                                    key={box.id}
+                                    className="flex items-center justify-between gap-2 px-3 py-2 text-xs hover:bg-zinc-50 transition-colors"
+                                  >
+                                    <label className="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+                                      <input
+                                        type="checkbox"
+                                        checked={box.enabled}
+                                        onChange={(e) =>
+                                          setRedactionBoxes((prev) =>
+                                            prev.map((item) =>
+                                              item.id === box.id
+                                                ? { ...item, enabled: e.target.checked }
+                                                : item
+                                            )
+                                          )
+                                        }
+                                        className="rounded border-zinc-300 accent-zinc-950"
+                                      />
+                                      <div className="truncate">
+                                        <span className="font-medium text-zinc-900">{box.label}: </span>
+                                        <span className="font-mono text-zinc-700">{box.matchedText}</span>
+                                      </div>
+                                    </label>
+
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={() => setCurrentPage(box.page)}
+                                        className="font-mono text-[11px] text-zinc-700 hover:text-zinc-950 underline tabular-nums"
+                                      >
+                                        P.{box.page}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setRedactionBoxes((prev) =>
+                                            prev.filter((i) => i.id !== box.id)
+                                          )
+                                        }
+                                        aria-label={`Remove redaction ${box.matchedText}`}
+                                        className="text-zinc-600 hover:text-red-700"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* TAB 3: STRIP METADATA CONTROLS ONLY */}
+                      {toolMode === 'metadata' && (
+                        <div className="space-y-5" role="tabpanel" aria-label="Strip Metadata Controls">
+                          {/* Checklist Toggles */}
+                          <div className="space-y-2.5">
+                            <span className="block text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                              Sanitization Checklist
+                            </span>
+
+                            {(
+                              [
+                                {
+                                  key: 'stripDocumentInfo' as const,
+                                  title: 'Document Info Dictionary (Author, Title, Creator, Producer)',
+                                  detail: 'Clears /Author, /Title, /Subject, /Keywords, /Creator, /Producer & dates.',
+                                },
+                                {
+                                  key: 'stripXmp' as const,
+                                  title: 'XMP XML Metadata Streams',
+                                  detail: 'Deletes embedded /Metadata XML & /PieceInfo application trees.',
+                                },
+                                {
+                                  key: 'stripAnnotations' as const,
+                                  title: 'Hidden Annotations & Comments',
+                                  detail: 'Purges page /Annots review notes, sticky comments & markup.',
+                                },
+                                {
+                                  key: 'stripAttachments' as const,
+                                  title: 'Embedded File Attachments',
+                                  detail: 'Removes /EmbeddedFiles payloads attached inside the PDF catalog.',
+                                },
+                              ]
+                            ).map((item) => (
+                              <label
+                                key={item.key}
+                                className="flex items-start gap-3 p-3 rounded-xl bg-white border border-zinc-200 cursor-pointer hover:border-zinc-400 transition-colors"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={metadataOptions[item.key]}
+                                  onChange={(e) =>
+                                    setMetadataOptions((prev) => ({
+                                      ...prev,
+                                      [item.key]: e.target.checked,
+                                    }))
+                                  }
+                                  className="mt-0.5 w-4 h-4 rounded border-zinc-300 accent-zinc-950 shrink-0"
+                                />
+                                <span className="min-w-0">
+                                  <span className="block text-xs font-semibold text-zinc-950">
+                                    {item.title}
+                                  </span>
+                                  <span className="block text-[11px] text-zinc-600 mt-0.5">
+                                    {item.detail}
+                                  </span>
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+
+                          {/* Live Detected Metadata Preview Table */}
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                                Detected PDF Metadata
+                              </span>
+                              {forensicReport && (
+                                <span
+                                  className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
+                                    forensicReport.isClean
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : 'bg-zinc-100 text-zinc-800 border-zinc-300'
+                                  }`}
+                                >
+                                  {forensicReport.isClean
+                                    ? 'Clean'
+                                    : `${forensicReport.exposedFields.length} exposed`}
+                                </span>
+                              )}
+                            </div>
+
+                            {metadataSnapshot ? (
+                              <div className="border border-zinc-200 rounded-xl bg-white overflow-hidden">
+                                <table className="w-full text-xs">
+                                  <tbody className="divide-y divide-zinc-200">
+                                    {[
+                                      { label: 'Title', value: metadataSnapshot.title },
+                                      { label: 'Author', value: metadataSnapshot.author },
+                                      { label: 'Creator', value: metadataSnapshot.creator },
+                                      { label: 'Producer', value: metadataSnapshot.producer },
+                                      { label: 'Created', value: metadataSnapshot.creationDate },
+                                      {
+                                        label: 'XMP Stream',
+                                        value: metadataSnapshot.hasXmpStream ? 'Present' : 'None',
+                                      },
+                                      {
+                                        label: 'Annotations',
+                                        value: String(metadataSnapshot.annotationCount ?? 0),
+                                      },
+                                      {
+                                        label: 'Attachments',
+                                        value: String(metadataSnapshot.attachmentCount ?? 0),
+                                      },
+                                    ].map((row) => (
+                                      <tr key={row.label}>
+                                        <th
+                                          scope="row"
+                                          className="py-2 px-3 text-left font-medium text-zinc-600 bg-zinc-50/70 w-28"
+                                        >
+                                          {row.label}
+                                        </th>
+                                        <td className="py-2 px-3 font-mono text-zinc-900 truncate max-w-[210px]">
+                                          {row.value}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            ) : (
+                              <div className="p-4 rounded-xl border border-zinc-200 bg-white text-center text-xs text-zinc-600">
+                                Load a PDF or click &ldquo;Load Sample Litigation Bundle&rdquo; to inspect embedded metadata fields.
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Quick Links to Dedicated Legal Tool Routes */}
+                      <div className="pt-4 border-t border-zinc-200">
+                        <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-2.5">
+                          Dedicated Legal Tool Workspaces
+                        </span>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {WORKSPACE_DEDICATED_TOOL_LINKS.map((link) => (
+                            <a
+                              key={link.route}
+                              href={link.route}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                navigateToPath(link.route);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                              }}
+                              className="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-zinc-200 bg-white text-xs font-medium text-zinc-800 hover:border-blue-300 hover:bg-blue-50/40 hover:text-blue-700 transition-colors"
+                            >
+                              <span className="inline-flex items-center gap-1.5 min-w-0">
+                                <span className="text-blue-700 shrink-0">
+                                  {renderMegaMenuIcon(link.icon, 'w-3.5 h-3.5')}
+                                </span>
+                                <span className="truncate">{link.label}</span>
+                              </span>
+                              <ArrowUpRight
+                                className="w-3 h-3 text-zinc-500 group-hover:text-blue-700 shrink-0"
+                                aria-hidden="true"
+                              />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Sticky Bottom Action Area inside Right Panel */}
+                    <div className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-zinc-200 p-5 space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={handleExportCurrentWorkflow}
+                        disabled={!activeDoc || isProcessing}
+                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-zinc-950 hover:bg-zinc-900 disabled:bg-zinc-200 disabled:text-zinc-600 disabled:cursor-not-allowed rounded-xl transition-colors whitespace-nowrap"
+                      >
+                        {isProcessing ? (
+                          <span>Processing locally…</span>
+                        ) : toolMode === 'metadata' ? (
+                          <>
+                            <FileCheck2 className="w-4 h-4" />
+                            <span>Sanitize Metadata &amp; Download PDF</span>
+                          </>
+                        ) : toolMode === 'redact' ? (
+                          <>
+                            <Download className="w-4 h-4" />
+                            <span>Burn-In Redactions &amp; Download PDF</span>
+                          </>
+                        ) : (
+                          <>
+                            <Download className="w-4 h-4" />
+                            <span>Apply Bates Stamp &amp; Download PDF</span>
+                          </>
                         )}
+                      </button>
+
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-600">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <span>Processed 100% in browser RAM · Zero watermarks</span>
                       </div>
                     </div>
                   </div>
-                )}
-              </div>
+                </div>
+              </section>
 
-              {/* Checkbox 3: Metadata Sanitization */}
-              <div className="pt-3 border-t border-slate-100">
-                <label className="inline-flex items-center gap-3 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={batesConfig.sanitizeMetadataOnExport}
-                    onChange={(e) =>
-                      setBatesConfig((prev) => ({
-                        ...prev,
-                        sanitizeMetadataOnExport: e.target.checked,
-                      }))
-                    }
-                    className="w-4 h-4 rounded border-slate-300 accent-[#1D4ED8] text-[#1D4ED8] focus:ring-[#1D4ED8]"
-                  />
-                  <span className="text-base font-medium text-slate-900">
-                    Strip Document Info &amp; XMP Metadata on Export
-                  </span>
-                </label>
-
-                {toolMode === 'metadata' && metadataSnapshot && (
-                  <div className="mt-4 ml-2 pl-5 border-l-2 border-slate-200 space-y-3">
-                    {forensicReport && (
-                      <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-slate-800">
-                        <p className="font-semibold text-[#1D4ED8]">
-                          {forensicReport.isClean
-                            ? 'Verified Clean Metadata Profile'
-                            : 'Hidden Document Metadata Detected'}
-                        </p>
-                        <p className="mt-0.5">{forensicReport.summary}</p>
-                      </div>
-                    )}
-                    <dl className="divide-y divide-slate-200 border border-slate-200 rounded-xl bg-slate-50 text-xs">
-                      <div className="py-2 px-3 flex justify-between gap-4">
-                        <dt className="font-medium text-slate-600">Title</dt>
-                        <dd className="font-mono text-slate-900 text-right truncate max-w-[220px]">
-                          {metadataSnapshot.title}
-                        </dd>
-                      </div>
-                      <div className="py-2 px-3 flex justify-between gap-4">
-                        <dt className="font-medium text-slate-600">Author</dt>
-                        <dd className="font-mono text-slate-900 text-right truncate max-w-[220px]">
-                          {metadataSnapshot.author}
-                        </dd>
-                      </div>
-                      <div className="py-2 px-3 flex justify-between gap-4">
-                        <dt className="font-medium text-slate-600">Producer</dt>
-                        <dd className="font-mono text-slate-900 text-right truncate max-w-[220px]">
-                          {metadataSnapshot.producer}
-                        </dd>
-                      </div>
-                    </dl>
-                  </div>
-                )}
-              </div>
-
-              {/* Primary Export Action Row */}
-              <div className="pt-4 border-t border-slate-100 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleExportCurrentWorkflow}
-                  disabled={!activeDoc || isProcessing}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1D4ED8] rounded-xl hover:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-600 disabled:border disabled:border-slate-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
-                >
-                  {toolMode === 'metadata' ? (
-                    <>
-                      <FileCheck2 className="w-4 h-4" />
-                      <span>Sanitize Metadata &amp; Export PDF</span>
-                    </>
-                  ) : toolMode === 'redact' ? (
-                    <>
-                      <Download className="w-4 h-4" />
-                      <span>Apply Permanent Redaction &amp; Export PDF</span>
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-4 h-4" />
-                      <span>Stamp &amp; Download PDF</span>
-                    </>
+              {/* BELOW-THE-FOLD EDITORIAL SECTIONS */}
+              {isHomepage ? (
+                <NordicEditorialHomeSections onNavigateToRoute={navigateToPath} />
+              ) : (
+                <>
+                  {isMedicalRedactionToolRoute && (
+                    <MedicalRecordsRedactionLandingSection
+                      onScrollToWorkspace={() => {
+                        document
+                          .getElementById('workspace')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      onNavigateToRoute={navigateToPath}
+                    />
                   )}
-                </button>
 
-                <button
-                  type="button"
-                  onClick={handleTryAnotherFile}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors whitespace-nowrap"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Try Another File</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+                  {highIntentToolRoute && (
+                    <HighIntentToolLandingSection
+                      route={highIntentToolRoute}
+                      onNavigateToRoute={navigateToPath}
+                      proofAndTrustSlot={
+                        <ProofAndTrustSection
+                          route={highIntentToolRoute}
+                          onNavigateToRoute={navigateToPath}
+                          hideComparisonImage
+                        />
+                      }
+                    />
+                  )}
 
-        {/* Dedicated Medical Records Redaction Comparison, PHI Workflow & FAQs */}
-        {isMedicalRedactionToolRoute && (
-          <MedicalRecordsRedactionLandingSection
-            onScrollToWorkspace={() => {
-              document
-                .getElementById('workspace')
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            onNavigateToRoute={navigateToPath}
-          />
-        )}
+                  {highIntentPresetRoute && (
+                    <HighIntentPresetWorkflowSection route={highIntentPresetRoute} />
+                  )}
 
-        {/* Dedicated High-Intent Editorial Documentation for /redact-pdf, /redact-text-in-pdf & /bates-numbering */}
-        {highIntentToolRoute && (
-          <HighIntentToolLandingSection
-            route={highIntentToolRoute}
-            onNavigateToRoute={navigateToPath}
-            proofAndTrustSlot={
-              <ProofAndTrustSection
-                route={highIntentToolRoute}
-                onNavigateToRoute={navigateToPath}
-                hideComparisonImage
-              />
-            }
-          />
-        )}
+                  {!isMedicalRedactionToolRoute && !highIntentToolRoute && (
+                    <ServiceRouteSeoSection
+                      route={currentRoutePath}
+                      onNavigateToRoute={navigateToPath}
+                    />
+                  )}
 
-        {/* High-Intent Workflow Preset Editorial Guide & FAQs (below the fold) */}
-        {highIntentPresetRoute && (
-          <HighIntentPresetWorkflowSection route={highIntentPresetRoute} />
-        )}
+                  {!isMedicalRedactionToolRoute && !highIntentToolRoute && (
+                    <CommonWorkflowsSection
+                      activePresetId={activePresetId}
+                      onActivatePreset={(presetId) => handleActivateWorkspacePreset(presetId)}
+                    />
+                  )}
 
-        {/* Route-Specific Service Overview, Examples, Contextual Internal Links & FAQs */}
-        {!isMedicalRedactionToolRoute && !highIntentToolRoute && (
-          <ServiceRouteSeoSection
-            route={currentRoutePath}
-            onNavigateToRoute={navigateToPath}
-          />
-        )}
+                  {!highIntentToolRoute && (
+                    <RelatedLegalWorkflowsHub
+                      currentRoute={currentRoutePath}
+                      onNavigateToRoute={navigateToPath}
+                    />
+                  )}
 
-        {/* Section 2: Common Legal Workflows (All 6 Working Presets) */}
-        {!isMedicalRedactionToolRoute && !highIntentToolRoute && (
-          <CommonWorkflowsSection
-            activePresetId={activePresetId}
-            onActivatePreset={handleActivateWorkflowPreset}
-          />
-        )}
-
-        {/* Hub-and-Spoke Related Legal Workflows & Privacy Comparisons */}
-        {!highIntentToolRoute && (
-          <RelatedLegalWorkflowsHub
-            currentRoute={currentRoutePath}
-            onNavigateToRoute={navigateToPath}
-          />
-        )}
-
-        {/* Section 3: Practice Guides & Frequently Asked Questions (SEO HowTo + FAQPage + Internal Links) */}
-        {!isMedicalRedactionToolRoute && !highIntentToolRoute && (
-          <LegalGuidesAndFaqSection
-            currentRoute={currentRoutePath}
-            onNavigateToRoute={navigateToPath}
-          />
-        )}
-          </>
-        )}
+                  {!isMedicalRedactionToolRoute && !highIntentToolRoute && (
+                    <LegalGuidesAndFaqSection
+                      currentRoute={currentRoutePath}
+                      onNavigateToRoute={navigateToPath}
+                    />
+                  )}
+                </>
+              )}
+            </>
+          )}
         </Suspense>
       </main>
 
@@ -3135,94 +2210,31 @@ export default function App() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-2xs flex items-center justify-center p-6"
+          className="fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-2xs flex items-center justify-center p-6"
         >
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-lg font-bold text-slate-900">
+          <div className="bg-white border border-zinc-200 rounded-2xl max-w-2xl w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+              <h3 className="text-lg font-semibold text-zinc-950">
                 {infoModal === 'privacy' && 'Privacy Policy & Zero-Upload Security Guarantee'}
                 {infoModal === 'terms' && 'Terms of Use & Practitioner Verification Standards'}
                 {infoModal === 'about' && 'About LegalBates'}
-                {infoModal === 'contact' && 'Contact LegalBates Support & Engineering'}
+                {infoModal === 'contact' && 'Contact LegalBates'}
               </h3>
               <button
                 type="button"
                 onClick={() => setInfoModal(null)}
                 aria-label="Close modal"
-                className="p-1 text-slate-600 hover:text-slate-900 rounded-lg"
+                className="p-1 text-zinc-600 hover:text-zinc-950 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-
-            <div className="text-sm text-slate-600 leading-relaxed space-y-3 max-h-[65vh] overflow-y-auto pr-1">
-              {infoModal === 'privacy' && (
-                <>
-                  <p>
-                    <strong className="text-slate-900">Local Browser Execution:</strong> Every PDF Bates stamping, 300-DPI HTML5 Canvas raster redaction, exhibit merging, and Document Info/XMP metadata scrubbing operation runs strictly inside your browser tab’s local ArrayBuffer memory via pdf-lib and pdfjs-dist. Source files and exported PDFs are never uploaded to LegalBates servers, cloud buckets, or AI training pipelines.
-                  </p>
-                  <p>
-                    <strong className="text-slate-900">GDPR, CCPA &amp; Verification:</strong> Because document contents never leave your workstation, LegalBates does not store or process your PDFs remotely. You can independently verify zero outbound file uploads in Chrome DevTools’ Network tab or by running the workspace offline after initial page load.
-                  </p>
-                  <p>
-                    <strong className="text-slate-900">Analytics &amp; Advertising:</strong> The static site loads deferred Google Tag Manager, Microsoft Clarity (with text masking), and Google AdSense after first paint to measure aggregate traffic and fund free access. These third-party scripts have zero access to local File objects or document buffers.
-                  </p>
-                </>
-              )}
-              {infoModal === 'terms' && (
-                <>
-                  <p>
-                    <strong className="text-slate-900">Permitted Use &amp; Scope:</strong> LegalBates is free for personal, academic, government, and commercial litigation or eDiscovery workflows with no account signup required. Individual inputs are capped at 50 MB to maintain browser memory stability.
-                  </p>
-                  <p>
-                    <strong className="text-slate-900">Practitioner Verification Responsibility:</strong> LegalBates provides automated technical utilities—not legal advice or compliance certification. Filing attorneys, paralegals, and privacy officers remain solely responsible for archiving original backups and verifying Bates sequences, manual and regex redaction coverage (via visual and Ctrl+F/Ctrl+A checks), and metadata cleanliness before court filing or production.
-                  </p>
-                  <p>
-                    <strong className="text-slate-900">Disclaimer &amp; Liability:</strong> Tools are provided “AS IS” without express or implied warranties. LegalBates is not liable for indirect or consequential damages arising from unverified filings or device-level data loss.
-                  </p>
-                </>
-              )}
-              {infoModal === 'about' && (
-                <p>
-                  LegalBates is an attorney-grade, browser-native legal PDF utility built exclusively for e-discovery, court exhibits, Bates numbering, HIPAA Safe Harbor de-identification, and permanent 300-DPI flattened redaction with open-source transparency at{' '}
-                  <a
-                    href="https://github.com/faixu/legal-pdf-tools"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#1D4ED8] underline"
-                  >
-                    github.com/faixu/legal-pdf-tools
-                  </a>
-                  .
-                </p>
-              )}
-              {infoModal === 'contact' && (
-                <>
-                  <p>
-                    <strong className="text-slate-900">Direct Support:</strong> Email our engineering team at{' '}
-                    <a
-                      href="mailto:contact@legalbates.com"
-                      className="font-semibold text-[#1D4ED8] underline"
-                    >
-                      contact@legalbates.com
-                    </a>{' '}
-                    or call{' '}
-                    <a
-                      href="tel:+916006580370"
-                      className="font-semibold text-[#1D4ED8] underline"
-                    >
-                      +91 6006580370
-                    </a>{' '}
-                    (Office: Srinagar, Jammu and Kashmir, India). We respond to general inquiries Monday–Friday within 1–2 business days.
-                  </p>
-                  <p>
-                    <strong className="text-slate-900">Confidentiality Reminder:</strong> Never email privileged case filings, unredacted SSNs, or patient medical records. Reproduce rendering edge cases with a blank or placeholder dummy PDF and include your browser version and page dimensions.
-                  </p>
-                </>
-              )}
+            <div className="text-sm text-zinc-600 leading-relaxed space-y-3 max-h-[60vh] overflow-y-auto">
+              <p>
+                Every LegalBates Bates stamping, 300-DPI HTML5 Canvas redaction, and metadata scrubbing operation runs strictly inside your local browser memory via pdf-lib and pdfjs-dist with zero server uploads.
+              </p>
             </div>
-
-            <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
+            <div className="pt-2 flex items-center justify-between border-t border-zinc-200">
               <a
                 href={`/${infoModal}`}
                 onClick={(e) => {
@@ -3232,14 +2244,14 @@ export default function App() {
                   navigateToPath(target);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                className="text-xs font-semibold text-zinc-950 underline"
               >
                 Read full {infoModal} page →
               </a>
               <button
                 type="button"
                 onClick={() => setInfoModal(null)}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-blue-800 transition-colors"
+                className="px-4 py-2 text-xs font-semibold text-white bg-zinc-950 hover:bg-zinc-900 rounded-lg"
               >
                 Close
               </button>
@@ -3251,203 +2263,32 @@ export default function App() {
       {/* Workbox Offline Status Banner */}
       <OfflineIndicator />
 
-      {/* Structured 3-Column Site Directory / Legal Tools & Guides Footer */}
-      <footer className="border-t border-[#E2E8F0] bg-white pt-10 pb-8 px-6">
-        <div className="max-w-[1380px] mx-auto text-xs text-slate-600">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-8">
-            {/* Column 1: Core Legal Tools */}
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#0F172A] mb-3">
-                Core Legal Tools
-              </h2>
-              <ul className="space-y-2">
-                {[
-                  { label: 'Free Bates Numbering & Bates Stamping Tool', route: '/bates-numbering' },
-                  { label: 'Bates Stamp PDF Online', route: '/bates-stamp-pdf' },
-                  { label: 'Redact PDF Free Online (Permanent Burn-In)', route: '/redact-pdf' },
-                  { label: 'Redact Text in PDF Permanently (SSNs & PII)', route: '/redact-text-in-pdf' },
-                  { label: 'Strip PDF Metadata & XMP Data', route: '/strip-pdf-metadata' },
-                  { label: 'PDF Metadata & XMP Sanitizer', route: '/sanitize-pdf-metadata' },
-                  { label: 'Redact medical records in PDF', route: '/tools/redact-medical-records-pdf' },
-                  { label: 'Permanent SSN & PII Redaction Preset', route: '/redact-ssn-pii-pdf' },
-                  { label: 'HIPAA Safe Harbor PDF Redaction', route: '/hipaa-compliant-pdf-redaction' },
-                  { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
-                ].map((item) => (
-                  <li key={item.route}>
-                    <a
-                      href={item.route}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateToPath(item.route);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="text-[#334155] hover:text-[#2563EB] transition-colors"
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 2: Court & Discovery Tools */}
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#0F172A] mb-3">
-                Court &amp; Discovery Tools
-              </h2>
-              <ul className="space-y-2">
-                {[
-                  { label: 'PDF Exhibit Sticker & Court Stamp Tool', route: '/exhibit-sticker-pdf' },
-                  { label: 'Court Exhibit Merger & Slip-Sheets', route: '/merge-court-exhibits' },
-                  { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf' },
-                  { label: 'Split Discovery Production PDF', route: '/split-discovery-pdf' },
-                  { label: 'Page Size & Margin Normalizer', route: '/normalize-pdf-margins' },
-                  { label: 'Evidence Photo Prep & EXIF Scrub', route: '/evidence-photo-prep' },
-                  { label: 'Bates Stamp Court Exhibits Preset', route: '/bates-stamp-court-exhibits' },
-                  { label: 'Court Exhibits Workflow', route: '/court-exhibits' },
-                  { label: 'Discovery Productions Batch', route: '/discovery-productions' },
-                  { label: 'Confidential Stamps & Protective Orders', route: '/confidential-stamps' },
-                  { label: 'Redact SSN & PII Workflow', route: '/redact-ssn-pii' },
-                  { label: 'Financial Redaction', route: '/financial-redaction' },
-                  { label: 'HIPAA Medical Records', route: '/hipaa-medical-records' },
-                ].map((item) => (
-                  <li key={item.route}>
-                    <a
-                      href={item.route}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateToPath(item.route);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="text-[#334155] hover:text-[#2563EB] transition-colors"
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 3: Litigation Guides */}
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#0F172A] mb-3">
-                Litigation Guides
-              </h2>
-              <ul className="space-y-2">
-                {[
-                  { label: 'All Legal PDF Practice Guides', route: '/guides' },
-                  { label: 'Bates Numbering Examples & Format Previewer', route: '/guides/bates-number-examples' },
-                  { label: 'History of the Bates Numbering Machine', route: '/guides/bates-numbering-machine-history' },
-                  { label: 'Bates numbering best practices', route: '/guides/bates-numbering-best-practices' },
-                  { label: 'Free Browser Alternative to Adobe Acrobat Pro', route: '/guides/adobe-acrobat-redaction-bates-alternative' },
-                  { label: 'How to Verify a PDF Is Permanently Redacted', route: '/guides/how-to-check-if-pdf-is-properly-redacted' },
-                  { label: 'How to Add Bates Numbers to a PDF', route: '/guides/how-to-add-bates-numbers-to-pdf' },
-                  { label: 'Bates Numbering Without Adobe Acrobat', route: '/guides/bates-numbering-without-adobe-acrobat' },
-                  { label: 'Why Black Boxes Fail in PDF Redaction', route: '/guides/why-black-boxes-fail-pdf-redaction' },
-                  { label: 'Client-Side vs. Cloud eDiscovery Software', route: '/guides/client-side-bates-stamping-vs-cloud-ediscovery' },
-                  { label: 'How to Bates Stamp Court Exhibits', route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits' },
-                  { label: 'How to Permanently Redact SSNs & PHI', route: '/guides/how-to-permanently-redact-ssns-and-phi-in-a-pdf' },
-                  { label: 'PDF Metadata Removal Before Discovery', route: '/guides/pdf-metadata-removal-before-discovery-production' },
-                  { label: 'How Client-Side PDF Redaction Works', route: '/guides/how-client-side-redaction-works' },
-                  { label: 'Malformed PDF Structure: Causes & Safe Repair', route: '/guides/malformed-pdf-structure' },
-                  { label: 'LegalBates vs. Smallpdf & Sejda', route: '/compare/legalbates-vs-smallpdf-sejda' },
-                  { label: 'Adobe Acrobat Bates Stamping Alternative', route: '/compare/adobe-acrobat-bates-stamping-alternative' },
-                  { label: 'LegalBates vs. Xodo PDF Redaction', route: '/compare/legalbates-vs-xodo-pdf-redaction' },
-                ].map((item) => (
-                  <li key={item.route}>
-                    <a
-                      href={item.route}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateToPath(item.route);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="text-[#334155] hover:text-[#2563EB] transition-colors"
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Bottom Brand & Company Bar */}
-          <div className="pt-6 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="text-[#475569]">
-              <span className="font-semibold text-[#0F172A]">LegalBates</span>
-              <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
-              <span>2026</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-5">
+      {/* Focused 4-Column Minimalist Legal Footer */}
+      <footer className="border-t border-zinc-200 bg-white pt-12 pb-8 px-4 sm:px-6">
+        <div className="max-w-[1360px] mx-auto text-xs text-zinc-600">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-10">
+            {/* Column 1: LegalBates Brand Summary */}
+            <div className="space-y-3.5">
               <a
-                href="/sitemap"
+                href="/"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateToPath('/sitemap');
+                  navigateToPath('/');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="text-[#2563EB] font-semibold hover:underline transition-colors"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-950 tracking-tight"
               >
-                HTML Sitemap
+                <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+                  <Scale className="w-3.5 h-3.5 stroke-[2]" />
+                </span>
+                <span>LegalBates</span>
               </a>
-              <a
-                href="/about"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setInfoModal(null);
-                  navigateToPath('/about');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-slate-600 hover:text-[#2563EB] transition-colors"
-              >
-                About
-              </a>
-              <a
-                href="/privacy"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setInfoModal(null);
-                  navigateToPath('/privacy');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-slate-600 hover:text-[#2563EB] transition-colors"
-              >
-                Privacy Policy
-              </a>
-              <a
-                href="/terms"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setInfoModal(null);
-                  navigateToPath('/terms');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-slate-600 hover:text-[#2563EB] transition-colors"
-              >
-                Terms of Use
-              </a>
-              <a
-                href="/contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setInfoModal(null);
-                  navigateToPath('/contact');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-slate-600 hover:text-[#2563EB] transition-colors"
-              >
-                Contact
-              </a>
-              <a
-                href="mailto:contact@legalbates.com"
-                className="text-[#2563EB] font-medium hover:underline"
-              >
-                contact@legalbates.com
-              </a>
+              <p className="text-xs text-zinc-600 leading-relaxed max-w-xs">
+                Client-side legal PDF Bates stamping, permanent 300-DPI burn-in redaction, and metadata sanitization built for zero-upload litigation workflows.
+              </p>
               <div
                 aria-label="LegalBates Social Media Profiles"
-                className="flex items-center gap-2 sm:pl-3 sm:border-l sm:border-[#E2E8F0]"
+                className="flex items-center gap-2 pt-1"
               >
                 <a
                   href="https://www.instagram.com/legalpdftools/"
@@ -3455,13 +2296,9 @@ export default function App() {
                   rel="noopener noreferrer"
                   aria-label="LegalBates on Instagram"
                   title="Instagram"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E2E8F0] bg-[#F9F9F8] text-[#475569] hover:text-[#E1306C] hover:border-[#E1306C]/40 hover:bg-white transition-colors"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 hover:bg-white transition-colors"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-4 h-4 fill-current"
-                    aria-hidden="true"
-                  >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
                   </svg>
                 </a>
@@ -3471,13 +2308,9 @@ export default function App() {
                   rel="noopener noreferrer"
                   aria-label="LegalBates on LinkedIn"
                   title="LinkedIn"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E2E8F0] bg-[#F9F9F8] text-[#475569] hover:text-[#0A66C2] hover:border-[#0A66C2]/40 hover:bg-white transition-colors"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 hover:bg-white transition-colors"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-4 h-4 fill-current"
-                    aria-hidden="true"
-                  >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
                     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
                   </svg>
                 </a>
@@ -3487,17 +2320,124 @@ export default function App() {
                   rel="noopener noreferrer"
                   aria-label="LegalBates on Facebook"
                   title="Facebook"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E2E8F0] bg-[#F9F9F8] text-[#475569] hover:text-[#1877F2] hover:border-[#1877F2]/40 hover:bg-white transition-colors"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 hover:bg-white transition-colors"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-4 h-4 fill-current"
-                    aria-hidden="true"
-                  >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                   </svg>
                 </a>
               </div>
+            </div>
+
+            {/* Column 2: Core Legal Tools */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-950 mb-3">
+                Core Legal Tools
+              </h2>
+              <ul className="space-y-2.5">
+                {[
+                  { label: 'Bates Stamping', route: '/bates-stamp-pdf' },
+                  { label: 'Sequential Bates Numbering', route: '/bates-numbering' },
+                  { label: 'Permanent PDF Redact (300 DPI)', route: '/redact-pdf' },
+                  { label: 'Strip PDF Metadata & XMP', route: '/sanitize-pdf-metadata' },
+                  { label: 'Court Exhibit Merger', route: '/merge-court-exhibits' },
+                  { label: 'Evidence Photo EXIF Stripper', route: '/evidence-photo-prep' },
+                ].map((item) => (
+                  <li key={item.route}>
+                    <a
+                      href={item.route}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(item.route);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-zinc-600 hover:text-zinc-950 transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 3: Practice Workflows & Utilities */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-950 mb-3">
+                Practice Workflows &amp; Utilities
+              </h2>
+              <ul className="space-y-2.5">
+                {[
+                  { label: 'All Utilities Directory', route: '/tools' },
+                  { label: 'Court Exhibits Preset', route: '/court-exhibits' },
+                  { label: 'Discovery Productions Batch', route: '/discovery-productions' },
+                  { label: 'HIPAA PHI Redaction', route: '/hipaa-medical-records' },
+                  { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf' },
+                  { label: 'Legal PDF Practice Guides', route: '/guides' },
+                ].map((item) => (
+                  <li key={item.route}>
+                    <a
+                      href={item.route}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(item.route);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-zinc-600 hover:text-zinc-950 transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 4: Trust & Compliance */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-950 mb-3">
+                Trust &amp; Compliance
+              </h2>
+              <ul className="space-y-2.5">
+                {[
+                  { label: 'Privacy Policy', route: '/privacy' },
+                  { label: 'Terms of Use', route: '/terms' },
+                  { label: 'Security Architecture', route: '/guides/how-client-side-redaction-works' },
+                  { label: 'About LegalBates', route: '/about' },
+                  { label: 'Contact', route: '/contact' },
+                  { label: 'HTML Sitemap', route: '/sitemap' },
+                ].map((item) => (
+                  <li key={item.route}>
+                    <a
+                      href={item.route}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateToPath(item.route);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="text-zinc-600 hover:text-zinc-950 transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom Legal Brand Bar */}
+          <div className="pt-6 border-t border-zinc-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="text-zinc-600">
+              <span className="font-semibold text-zinc-950">LegalBates</span>
+              <span className="mx-2 text-zinc-500" aria-hidden="true">·</span>
+              <span>2026</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-5">
+              <span className="font-mono text-[11px] text-zinc-600">legalbates.com</span>
+              <a
+                href="mailto:contact@legalbates.com"
+                className="text-zinc-800 font-medium hover:text-zinc-950 hover:underline"
+              >
+                contact@legalbates.com
+              </a>
             </div>
           </div>
         </div>
