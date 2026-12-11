@@ -216,7 +216,7 @@ export default defineConfig(() => {
               .replace(/'/g, '&apos;');
 
           const uniqueRoutes = Array.from(new Set(INDEXABLE_CANONICAL_SITEMAP_ROUTES));
-          const lastmodForRoute = (_route: string): string => '2026-12-10';
+          const lastmodForRoute = (_route: string): string => '2026-12-11';
           const changefreqForRoute = (route: string): string => {
             if (
               route === '/' ||
@@ -309,10 +309,42 @@ export default defineConfig(() => {
             fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
           }
 
-          // Generate route-specific _redirects so static hosts serve each prerendered route's HTML file
+          // Generate route-specific _redirects so static hosts serve each prerendered route's HTML file,
+          // permanently redirect retired generic utility URLs to their closest relevant canonical page,
           // and return a real HTTP 404 (never a 200 SPA fallback) for missing pages.
+          const retiredStaticRedirects = [
+            '/remove-pdf-metadata /sanitize-pdf-metadata 301',
+            '/hipaa-pdf-redaction /hipaa-compliant-pdf-redaction 301',
+            '/repair-pdf /guides/malformed-pdf-structure 301',
+            '/merge-pdf /merge-court-exhibits 301',
+            '/split-pdf /split-discovery-pdf 301',
+            '/remove-pdf-pages /split-discovery-pdf 301',
+            '/extract-pdf-pages /split-discovery-pdf 301',
+            '/organize-pdf /split-discovery-pdf 301',
+            '/add-page-numbers-pdf /bates-stamp-pdf 301',
+            '/watermark-pdf /privilege-watermark-pdf 301',
+            '/rotate-pdf /normalize-pdf-margins 301',
+            '/crop-pdf /normalize-pdf-margins 301',
+            '/resize-pdf /normalize-pdf-margins 301',
+            '/jpg-to-pdf /evidence-photo-prep 301',
+            '/images-to-pdf /evidence-photo-prep 301',
+            '/pdf-to-excel / 301',
+            '/pdf-to-pdfa / 301',
+            '/word-to-pdf / 301',
+            '/powerpoint-to-pdf / 301',
+            '/excel-to-pdf / 301',
+            '/html-to-pdf / 301',
+            '/pdf-to-jpg / 301',
+            '/pdf-to-word / 301',
+            '/pdf-to-powerpoint / 301',
+            '/pdf-to-markdown / 301',
+            '/scan-to-pdf / 301',
+            '/compress-pdf / 301',
+            '/ocr-pdf / 301',
+          ];
           const redirectsLines =
             [
+              ...retiredStaticRedirects,
               ...prerenderRoutes
                 .filter((r) => r !== '/')
                 .map((r) => `${r} ${r}/index.html 200`),

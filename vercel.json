@@ -54,7 +54,42 @@
       "statusCode": 308
     },
     {
-      "source": "/:slug(merge-pdf|split-pdf|remove-pdf-pages|extract-pdf-pages|organize-pdf|scan-to-pdf|compress-pdf|repair-pdf|ocr-pdf|jpg-to-pdf|word-to-pdf|powerpoint-to-pdf|excel-to-pdf|html-to-pdf|pdf-to-jpg|pdf-to-word|pdf-to-powerpoint|pdf-to-excel|pdf-to-pdfa|pdf-to-markdown|rotate-pdf|add-page-numbers-pdf|watermark-pdf|crop-pdf|edit-pdf|pdf-forms|sign-pdf|unlock-pdf|protect-pdf|compare-pdf|translate-pdf|resize-pdf|images-to-pdf|image-resizer|png-to-jpg|compress-image|upscale-image|remove-background|meme-generator|photo-editor|resize-image|crop-image|rotate-image|convert-to-jpg|convert-from-jpg|html-to-image|watermark-image|blur-face)",
+      "source": "/repair-pdf",
+      "destination": "/guides/malformed-pdf-structure",
+      "statusCode": 308
+    },
+    {
+      "source": "/merge-pdf",
+      "destination": "/merge-court-exhibits",
+      "statusCode": 308
+    },
+    {
+      "source": "/:slug(split-pdf|remove-pdf-pages|extract-pdf-pages|organize-pdf)",
+      "destination": "/split-discovery-pdf",
+      "statusCode": 308
+    },
+    {
+      "source": "/add-page-numbers-pdf",
+      "destination": "/bates-stamp-pdf",
+      "statusCode": 308
+    },
+    {
+      "source": "/watermark-pdf",
+      "destination": "/privilege-watermark-pdf",
+      "statusCode": 308
+    },
+    {
+      "source": "/:slug(rotate-pdf|crop-pdf|resize-pdf)",
+      "destination": "/normalize-pdf-margins",
+      "statusCode": 308
+    },
+    {
+      "source": "/:slug(jpg-to-pdf|images-to-pdf|image-resizer|png-to-jpg|compress-image|resize-image|crop-image|rotate-image|convert-to-jpg|convert-from-jpg|watermark-image|blur-face|photo-editor)",
+      "destination": "/evidence-photo-prep",
+      "statusCode": 308
+    },
+    {
+      "source": "/:slug(scan-to-pdf|compress-pdf|ocr-pdf|word-to-pdf|powerpoint-to-pdf|excel-to-pdf|html-to-pdf|pdf-to-jpg|pdf-to-word|pdf-to-powerpoint|pdf-to-excel|pdf-to-pdfa|pdf-to-markdown|edit-pdf|pdf-forms|sign-pdf|unlock-pdf|protect-pdf|compare-pdf|translate-pdf|upscale-image|remove-background|meme-generator|html-to-image)",
       "destination": "/",
       "statusCode": 308
     }

@@ -163,26 +163,26 @@ test('seoRoutesRegistry and toolsRegistry enforce legal-only non-cannibalizing r
     },
     {
       route: '/redact-pdf',
-      title: 'Redact PDF Free Online — Permanent Burn-In | LegalBates',
-      h1: 'Redact PDF Free Online — Permanent Client-Side PDF Redactor',
+      title: 'Permanent PDF Redaction Tool — 300-DPI Burn-In | LegalBates',
+      h1: 'Permanent PDF Redaction Tool — 300-DPI Raster Burn-In',
       primaryKeyword: 'redact pdf',
     },
     {
       route: '/redact-text-in-pdf',
-      title: 'Redact Text in PDF Permanently — Black Out SSNs | LegalBates',
-      h1: 'Redact Text in PDF Permanently — Black Out SSNs & Sensitive Info',
+      title: 'Redact Text in PDF — Search & Black Out SSN/PII | LegalBates',
+      h1: 'Redact Text in PDF — Search & Black Out SSNs & Sensitive Info',
       primaryKeyword: 'redact text in pdf',
     },
     {
       route: '/bates-numbering',
-      title: 'Free Bates Numbering & Stamping Tool for PDFs | LegalBates',
-      h1: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
+      title: 'Free Bates Numbering Tool — Sequential PDFs | LegalBates',
+      h1: 'Free Bates Numbering Tool — Sequential Discovery & Index Logs',
       primaryKeyword: 'bates numbering',
     },
     {
       route: '/strip-pdf-metadata',
-      title: 'Strip PDF Metadata & XMP Data Free Locally | LegalBates',
-      h1: 'Strip PDF Metadata, Author Info & XMP Streams Locally',
+      title: 'Strip PDF Author & Properties Locally Free | LegalBates',
+      h1: 'Strip PDF Author, Creator & Properties Locally in Seconds',
       primaryKeyword: 'strip pdf metadata',
     },
     {
@@ -193,8 +193,8 @@ test('seoRoutesRegistry and toolsRegistry enforce legal-only non-cannibalizing r
     },
     {
       route: '/sanitize-pdf-metadata',
-      title: 'Remove PDF Metadata & XMP Data Free Online | LegalBates',
-      h1: 'Strip Hidden Metadata, XMP & Revision History from PDFs',
+      title: 'PDF Metadata Sanitizer — Clean XMP & Revisions | LegalBates',
+      h1: 'PDF Metadata Sanitizer — Clean XMP, Hidden Layers & Revisions',
       primaryKeyword: 'remove pdf metadata',
     },
     {
@@ -644,10 +644,10 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
 
   // Verify flagship legal tool & guide routes
   const EXPECTED_HIGH_INTENT_TITLES: Record<string, string> = {
-    '/redact-pdf': 'Redact PDF Free Online — Permanent Burn-In | LegalBates',
-    '/redact-text-in-pdf': 'Redact Text in PDF Permanently — Black Out SSNs | LegalBates',
-    '/bates-numbering': 'Free Bates Numbering & Stamping Tool for PDFs | LegalBates',
-    '/strip-pdf-metadata': 'Strip PDF Metadata & XMP Data Free Locally | LegalBates',
+    '/redact-pdf': 'Permanent PDF Redaction Tool — 300-DPI Burn-In | LegalBates',
+    '/redact-text-in-pdf': 'Redact Text in PDF — Search & Black Out SSN/PII | LegalBates',
+    '/bates-numbering': 'Free Bates Numbering Tool — Sequential PDFs | LegalBates',
+    '/strip-pdf-metadata': 'Strip PDF Author & Properties Locally Free | LegalBates',
     '/exhibit-sticker-pdf': 'Free PDF Exhibit Sticker & Court Stamp Tool | LegalBates',
     '/guides/bates-number-examples': 'Bates Number Examples & Legal Format Guide | LegalBates',
     '/guides/bates-numbering-machine-history':
@@ -658,7 +658,7 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
       'How to Verify a PDF Is Properly Redacted | LegalBates',
   };
   const sitemapXmlText = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
-  assert.ok(sitemapXmlText.includes('<lastmod>2026-12-10</lastmod>'));
+  assert.ok(sitemapXmlText.includes('<lastmod>2026-12-11</lastmod>'));
   for (const [route, expectedTitle] of Object.entries(EXPECTED_HIGH_INTENT_TITLES)) {
     const def = getRouteSeoPageDefinition(route);
     assert.equal(def.title, expectedTitle, `Exact title mismatch on ${route}`);
@@ -916,3 +916,179 @@ test('URL structure best practices: lowercase hyphenated paths, zero fragments/u
   );
   assert.equal(proofGuide.authorReviewedDate, 'Last Reviewed: December 10, 2026');
 });
+
+test('SEO Audit Priority Fixes 1-6: sitemap reconciliation, Guides/Home demand capture, /redact-pdf, unique tool supporting sections, named breadcrumbs, and 3-link guide paths', async () => {
+  const fs = await import('fs');
+  const path = await import('path');
+  const {
+    ALL_PUBLISHED_SITEMAP_ROUTES,
+    GUIDE_HUB_ARTICLES,
+    buildRouteJsonLdGraph,
+    getGuideThreeLinkPath,
+    getProofAndTrustForRoute,
+    getRouteIndexability,
+    getRouteSeoPageDefinition,
+    renderStaticRouteHtml,
+  } = await import('../data/seoRoutesRegistry');
+
+  // Fix 1: Reconciled sitemap & topic-matched permanent redirects for retired generic URLs
+  const sitemapXml = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf-8');
+  const redactMatches = sitemapXml.match(/<loc>https:\/\/www\.legalbates\.com\/redact-pdf<\/loc>/g) || [];
+  assert.equal(redactMatches.length, 1, 'Expected /redact-pdf to appear exactly once in sitemap.xml');
+
+  const vercelConfig = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8'));
+  const expectedClosestRedirects = [
+    { source: '/repair-pdf', destination: '/guides/malformed-pdf-structure' },
+    { source: '/merge-pdf', destination: '/merge-court-exhibits' },
+    { source: '/add-page-numbers-pdf', destination: '/bates-stamp-pdf' },
+    { source: '/watermark-pdf', destination: '/privilege-watermark-pdf' },
+  ];
+  for (const exp of expectedClosestRedirects) {
+    assert.ok(
+      vercelConfig.redirects.some(
+        (r: { source?: string; destination?: string; statusCode?: number }) =>
+          r.source === exp.source && r.destination === exp.destination && r.statusCode === 308
+      ),
+      `Expected 308 redirect ${exp.source} -> ${exp.destination} in vercel.json`
+    );
+  }
+  for (const secondaryRoute of ['/redaction-qc', '/efiling-validate', '/ocr-verify', '/privilege-log']) {
+    const idx = getRouteIndexability(secondaryRoute);
+    assert.equal(idx.indexable, false, `${secondaryRoute} should remain noindex so it does not compete with canonical sitemap pages`);
+    assert.equal(idx.robotsContent, 'noindex, follow');
+  }
+
+  // Fix 2: /guides featured best-practices link & "What are Bates-stamped documents?" + Homepage Bates FAQ
+  const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
+  const guidesHtml = renderStaticRouteHtml('/guides', indexHtml);
+  assert.ok(guidesHtml.includes('What are Bates-stamped documents?'), 'Expected What are Bates-stamped documents? on /guides');
+  assert.ok(
+    guidesHtml.includes('href="/guides/bates-numbering-best-practices"') &&
+      guidesHtml.includes('Bates numbering best practices'),
+    'Expected prominent Bates numbering best practices link on /guides'
+  );
+  assert.ok(
+    guidesHtml.includes('href="/bates-stamp-pdf"') && guidesHtml.includes('stamp Bates numbers on a PDF'),
+    'Expected stamp Bates numbers on a PDF link to /bates-stamp-pdf on /guides'
+  );
+
+  const homeDef = getRouteSeoPageDefinition('/');
+  const batesHomeFaq = homeDef.faqs.find((f) => /bates stamping/i.test(f.question) && /bates stamp a pdf/i.test(f.question));
+  assert.ok(batesHomeFaq, 'Expected homepage FAQ covering Bates stamping and Bates stamp PDF');
+  assert.ok(/Bate stamp/i.test(batesHomeFaq!.answer), 'Expected Bates FAQ to clarify Bate stamp spelling');
+
+  // Fix 3: /redact-pdf self-canonical, indexable, not redirected, linked with "permanent PDF redaction"
+  const redactIdx = getRouteIndexability('/redact-pdf');
+  assert.equal(redactIdx.indexable, true);
+  assert.equal(redactIdx.canonicalUrl, 'https://www.legalbates.com/redact-pdf');
+  assert.ok(
+    !vercelConfig.redirects.some((r: { source?: string }) => r.source === '/redact-pdf'),
+    '/redact-pdf must never be redirected away'
+  );
+  const homeHtml = renderStaticRouteHtml('/', indexHtml);
+  assert.ok(/href="\/redact-pdf"[^>]*>permanent pdf redaction</i.test(homeHtml));
+  assert.ok(/href="\/redact-pdf"[^>]*>permanent pdf redaction</i.test(guidesHtml));
+
+  // Fix 4: Unique page-specific supporting content across Bates, Redaction, Metadata, and Exhibit Merger
+  const coreToolRoutes = [
+    '/bates-stamp-pdf',
+    '/redact-pdf',
+    '/sanitize-pdf-metadata',
+    '/merge-court-exhibits',
+  ];
+  const profiles = coreToolRoutes.map((r) => getProofAndTrustForRoute(r));
+  assert.equal(new Set(profiles.map((p) => p.firstSupportingHeading)).size, 4);
+  assert.equal(new Set(profiles.map((p) => p.checklistTitle)).size, 4);
+  assert.equal(new Set(profiles.map((p) => p.specsHeading)).size, 4);
+  assert.equal(new Set(profiles.map((p) => p.testingHeading)).size, 4);
+  assert.equal(new Set(profiles.map((p) => p.sourcesHeading)).size, 4);
+  assert.equal(new Set(profiles.map((p) => p.sizeLimitSummary)).size, 4);
+  assert.equal(new Set(profiles.map((p) => p.testingMethodology)).size, 4);
+  assert.equal(new Set(profiles.map((p) => p.checklistItems[0])).size, 4);
+  for (const p of profiles) {
+    assert.ok(
+      p.honestLimitations.some((lim) => lim.includes('does not constitute legal advice')),
+      'Expected shared legal disclaimer to be preserved across all tool profiles'
+    );
+  }
+
+  // Fix 5: Meaningful BreadcrumbList names (fix Search Console "Unnamed item") & canonical match on final item
+  assert.ok(indexHtml.includes('"name": "LegalBates Home"'), 'Expected named BreadcrumbList in index.html');
+  for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
+    const idxInfo = getRouteIndexability(route);
+    const graphObj = buildRouteJsonLdGraph(route);
+    const graphNodes = graphObj['@graph'] as Array<Record<string, unknown>>;
+    const bc = graphNodes.find((n) => n['@type'] === 'BreadcrumbList');
+    assert.ok(bc, `Expected BreadcrumbList on ${route}`);
+    assert.ok(
+      typeof bc!['name'] === 'string' && (bc!['name'] as string).trim().length > 0,
+      `Expected non-empty top-level BreadcrumbList.name on ${route}`
+    );
+    const items = bc!['itemListElement'] as Array<Record<string, unknown>>;
+    assert.equal(
+      items[items.length - 1]['item'],
+      idxInfo.canonicalUrl,
+      `Final breadcrumb item URL must equal canonical URL on ${route}`
+    );
+  }
+
+  // Fix 6: Structured 3-link internal path from every guide to matching tool, checklist guide, and next workflow
+  const allGuideSlugs = [
+    'bates-numbering-best-practices',
+    ...GUIDE_HUB_ARTICLES.map((a) => a.slug),
+  ];
+  const publishedSet = new Set(ALL_PUBLISHED_SITEMAP_ROUTES);
+  for (const slug of allGuideSlugs) {
+    const path3 = getGuideThreeLinkPath(slug);
+    const items = [path3.matchingTool, path3.checklistGuide, path3.nextWorkflow];
+    const routes = new Set(items.map((i) => i.route));
+    assert.equal(routes.size, 3, `Expected 3 distinct target routes in 3-link path for ${slug}`);
+    for (const item of items) {
+      assert.ok(publishedSet.has(item.route), `Expected valid published route ${item.route} in guide ${slug}`);
+      assert.ok(item.anchorText.trim().length >= 10, `Expected descriptive anchor text in guide ${slug}`);
+      assert.ok(!/click here|read more/i.test(item.anchorText), `Avoid generic anchor text in guide ${slug}`);
+    }
+  }
+
+  // Quick Wins: Keyword cannibalization differentiation & explicit "no watermark" copy on core tool pages
+  const batesNumberingDef = getRouteSeoPageDefinition('/bates-numbering');
+  const batesStampDef = getRouteSeoPageDefinition('/bates-stamp-pdf');
+  assert.ok(/bates numbering/i.test(batesNumberingDef.title) && /bates numbering/i.test(batesNumberingDef.h1));
+  assert.ok(!/bates numbering/i.test(batesStampDef.title) && !/bates numbering/i.test(batesStampDef.h1));
+  assert.ok(/bates stamp/i.test(batesStampDef.title) && /bates stamp/i.test(batesStampDef.h1));
+
+  const redactPdfDef = getRouteSeoPageDefinition('/redact-pdf');
+  const redactTextDef = getRouteSeoPageDefinition('/redact-text-in-pdf');
+  assert.ok(/permanent pdf redaction/i.test(redactPdfDef.title) && /300-dpi/i.test(redactPdfDef.h1));
+  assert.ok(/redact text in pdf/i.test(redactTextDef.title) && !/pdf redaction/i.test(redactTextDef.title));
+
+  const sanitizeMetaDef = getRouteSeoPageDefinition('/sanitize-pdf-metadata');
+  const stripMetaDef = getRouteSeoPageDefinition('/strip-pdf-metadata');
+  assert.ok(/pdf metadata sanitizer/i.test(sanitizeMetaDef.title) && /xmp/i.test(sanitizeMetaDef.h1));
+  assert.ok(/strip pdf author/i.test(stripMetaDef.title) && !/pdf metadata/i.test(stripMetaDef.title));
+
+  const coreWatermarkCheckedRoutes = [
+    '/bates-stamp-pdf',
+    '/bates-numbering',
+    '/redact-pdf',
+    '/redact-text-in-pdf',
+    '/sanitize-pdf-metadata',
+    '/strip-pdf-metadata',
+    '/merge-court-exhibits',
+    '/exhibit-sticker-pdf',
+    '/evidence-photo-prep',
+  ];
+  for (const r of coreWatermarkCheckedRoutes) {
+    const d = getRouteSeoPageDefinition(r);
+    assert.ok(
+      /no watermark/i.test(d.description) && /no watermark/i.test(d.subtitle),
+      `Expected explicit "no watermark" messaging in description & subtitle on ${r}`
+    );
+    const staticHtml = renderStaticRouteHtml(r, indexHtml);
+    assert.ok(
+      /no watermark/i.test(staticHtml),
+      `Expected explicit "no watermark" guarantee in static SSR HTML on ${r}`
+    );
+  }
+});
+

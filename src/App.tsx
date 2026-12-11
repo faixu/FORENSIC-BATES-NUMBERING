@@ -89,6 +89,7 @@ import {
 import {
   GuideArticlePageView,
   GuidesTopicalHubView,
+  ProofAndTrustSection,
   ServiceRouteSeoSection,
 } from './components/ServiceSeoAndGuidesHub';
 import { ToolBreadcrumbs } from './components/InternalLinkingSection';
@@ -2176,6 +2177,13 @@ export default function App() {
             <HighIntentToolLandingSection
               route="/merge-court-exhibits"
               onNavigateToRoute={navigateToPath}
+              proofAndTrustSlot={
+                <ProofAndTrustSection
+                  route="/merge-court-exhibits"
+                  onNavigateToRoute={navigateToPath}
+                  hideComparisonImage
+                />
+              }
             />
           </>
         ) : isEvidencePhotoPrepRoute ? (
@@ -2211,6 +2219,13 @@ export default function App() {
               <HighIntentToolLandingSection
                 route={highIntentToolRoute}
                 onNavigateToRoute={navigateToPath}
+                proofAndTrustSlot={
+                  <ProofAndTrustSection
+                    route={highIntentToolRoute}
+                    onNavigateToRoute={navigateToPath}
+                    hideComparisonImage
+                  />
+                }
               />
             ) : (
               <>
@@ -3205,6 +3220,13 @@ export default function App() {
           <HighIntentToolLandingSection
             route={highIntentToolRoute}
             onNavigateToRoute={navigateToPath}
+            proofAndTrustSlot={
+              <ProofAndTrustSection
+                route={highIntentToolRoute}
+                onNavigateToRoute={navigateToPath}
+                hideComparisonImage
+              />
+            }
           />
         )}
 

@@ -20,7 +20,10 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { ToolBreadcrumbs } from './InternalLinkingSection';
-import { getRouteSeoPageDefinition } from '../data/seoRoutesRegistry';
+import {
+  getGuideThreeLinkPath,
+  getRouteSeoPageDefinition,
+} from '../data/seoRoutesRegistry';
 
 interface BatesBestPracticesGuidePageProps {
   onNavigateToRoute: (route: string) => void;
@@ -663,6 +666,51 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
           </a>
         </div>
       </section>
+
+      {/* 4b. Structured 3-Link Guide-to-Tool Pathway */}
+      {(() => {
+        const path3 = getGuideThreeLinkPath('bates-numbering-best-practices');
+        const steps = [path3.matchingTool, path3.checklistGuide, path3.nextWorkflow];
+        return (
+          <section
+            aria-label="Recommended 3-Step Legal Workflow Path"
+            data-testid="bates-guide-three-link-pathway"
+            className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4"
+          >
+            <div className="space-y-1">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                Recommended 3-Step Legal Workflow Path
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+                Apply These Bates Standards in Your Next Production
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {steps.map((step) => (
+                <a
+                  key={step.role + step.route}
+                  href={step.route}
+                  onClick={(e) => handleNav(e, step.route)}
+                  className="group p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#1D4ED8] hover:bg-white transition-all flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8] bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                      {step.role}
+                    </span>
+                    <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#1D4ED8] mt-2 flex items-center justify-between gap-2">
+                      <span>{step.anchorText}</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                      {step.description}
+                    </p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* 5. Frequently Asked Questions (Synced 1:1 with FAQPage JSON-LD in <head>) */}
       <section

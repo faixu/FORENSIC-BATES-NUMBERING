@@ -54,8 +54,8 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/redact-pdf': {
     route: '/redact-pdf',
-    title: 'Redact PDF Free Online — Permanent Burn-In | LegalBates',
-    h1: 'Redact PDF Free Online — Permanent Client-Side PDF Redactor',
+    title: 'Permanent PDF Redaction Tool — 300-DPI Burn-In | LegalBates',
+    h1: 'Permanent PDF Redaction Tool — 300-DPI Raster Burn-In',
     primaryKeyword: 'redact pdf',
     secondaryKeywords: [
       'redact pdf free',
@@ -68,8 +68,8 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/redact-text-in-pdf': {
     route: '/redact-text-in-pdf',
-    title: 'Redact Text in PDF Permanently — Black Out SSNs | LegalBates',
-    h1: 'Redact Text in PDF Permanently — Black Out SSNs & Sensitive Info',
+    title: 'Redact Text in PDF — Search & Black Out SSN/PII | LegalBates',
+    h1: 'Redact Text in PDF — Search & Black Out SSNs & Sensitive Info',
     primaryKeyword: 'redact text in pdf',
     secondaryKeywords: [
       'redact text',
@@ -80,8 +80,8 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/bates-numbering': {
     route: '/bates-numbering',
-    title: 'Free Bates Numbering & Stamping Tool for PDFs | LegalBates',
-    h1: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
+    title: 'Free Bates Numbering Tool — Sequential PDFs | LegalBates',
+    h1: 'Free Bates Numbering Tool — Sequential Discovery & Index Logs',
     primaryKeyword: 'bates numbering',
     secondaryKeywords: [
       'bates stamp',
@@ -92,8 +92,8 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/strip-pdf-metadata': {
     route: '/strip-pdf-metadata',
-    title: 'Strip PDF Metadata & XMP Data Free Locally | LegalBates',
-    h1: 'Strip PDF Metadata, Author Info & XMP Streams Locally',
+    title: 'Strip PDF Author & Properties Locally Free | LegalBates',
+    h1: 'Strip PDF Author, Creator & Properties Locally in Seconds',
     primaryKeyword: 'strip pdf metadata',
     secondaryKeywords: [
       'remove pdf metadata online',
@@ -116,8 +116,8 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   },
   '/sanitize-pdf-metadata': {
     route: '/sanitize-pdf-metadata',
-    title: 'Remove PDF Metadata & XMP Data Free Online | LegalBates',
-    h1: 'Strip Hidden Metadata, XMP & Revision History from PDFs',
+    title: 'PDF Metadata Sanitizer — Clean XMP & Revisions | LegalBates',
+    h1: 'PDF Metadata Sanitizer — Clean XMP, Hidden Layers & Revisions',
     primaryKeyword: 'remove pdf metadata',
     secondaryKeywords: [
       'strip pdf metadata online',
@@ -534,7 +534,7 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
     return [
       homeCrumb,
       {
-        label: entry.category || 'Legal Tools',
+        label: entry.category || 'Legal PDF Tools',
         route: categoryHubRoute,
       },
       {
@@ -605,39 +605,39 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
       label: 'Malformed PDF Structure: Causes, Fixes, and Safe Repair Steps',
     },
     '/bates-numbering': {
-      category: { label: 'Legal Tools', route: '/bates-numbering' },
+      category: { label: 'Legal PDF Tools', route: '/bates-stamp-pdf' },
       label: 'Free Bates Numbering & Bates Stamping Tool',
     },
     '/redact-text-in-pdf': {
-      category: { label: 'Legal Tools', route: '/redact-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/redact-pdf' },
       label: 'Redact Text in PDF Permanently (SSNs & PII)',
     },
     '/strip-pdf-metadata': {
-      category: { label: 'Legal Tools', route: '/strip-pdf-metadata' },
+      category: { label: 'Legal PDF Tools', route: '/sanitize-pdf-metadata' },
       label: 'Strip PDF Metadata & XMP Data',
     },
     '/exhibit-sticker-pdf': {
-      category: { label: 'Legal Tools', route: '/merge-court-exhibits' },
+      category: { label: 'Legal PDF Tools', route: '/merge-court-exhibits' },
       label: 'PDF Exhibit Sticker & Court Stamp Tool',
     },
     '/tools/redact-medical-records-pdf': {
-      category: { label: 'Legal Tools', route: '/redact-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/redact-pdf' },
       label: 'Redact medical records in PDF',
     },
     '/bates-stamp-court-exhibits': {
-      category: { label: 'Legal Tools', route: '/bates-stamp-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/bates-stamp-pdf' },
       label: 'Bates Stamp Court Exhibits (EXH-0001)',
     },
     '/redact-ssn-pii-pdf': {
-      category: { label: 'Legal Tools', route: '/redact-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/redact-pdf' },
       label: 'Permanent SSN & PII Redaction (Offline)',
     },
     '/hipaa-compliant-pdf-redaction': {
-      category: { label: 'Legal Tools', route: '/redact-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/redact-pdf' },
       label: 'HIPAA Safe Harbor PDF Redaction',
     },
     '/remove-pdf-metadata-before-filing': {
-      category: { label: 'Legal Tools', route: '/sanitize-pdf-metadata' },
+      category: { label: 'Legal PDF Tools', route: '/sanitize-pdf-metadata' },
       label: 'Remove PDF Metadata Before Filing',
     },
     '/compare/legalbates-vs-smallpdf-sejda': {
@@ -653,27 +653,27 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
       label: 'LegalBates vs. Xodo PDF Redaction',
     },
     '/court-exhibits': {
-      category: { label: 'Legal Tools', route: '/merge-court-exhibits' },
+      category: { label: 'Legal PDF Tools', route: '/merge-court-exhibits' },
       label: 'Court Exhibit PDF Preparation',
     },
     '/discovery-productions': {
-      category: { label: 'Legal Tools', route: '/bates-stamp-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/bates-stamp-pdf' },
       label: 'Discovery Production Bates Numbering',
     },
     '/redact-ssn-pii': {
-      category: { label: 'Legal Tools', route: '/redact-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/redact-pdf' },
       label: 'Redact SSN and PII',
     },
     '/confidential-stamps': {
-      category: { label: 'Legal Tools', route: '/privilege-watermark-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/privilege-watermark-pdf' },
       label: 'Confidential Stamps & Protective Orders',
     },
     '/financial-redaction': {
-      category: { label: 'Legal Tools', route: '/redact-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/redact-pdf' },
       label: 'Financial PDF Redaction',
     },
     '/hipaa-medical-records': {
-      category: { label: 'Legal Tools', route: '/redact-pdf' },
+      category: { label: 'Legal PDF Tools', route: '/redact-pdf' },
       label: 'HIPAA Medical Records Redaction',
     },
     '/about': { label: 'About LegalBates' },
@@ -699,7 +699,7 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
           .replace(/\//g, ' ')
           .replace(/-/g, ' ')
           .replace(/\b\w/g, (c) => c.toUpperCase())
-          .trim() || 'Legal Tools',
+          .trim() || 'Legal PDF Tools',
       route: cleanRoute,
     },
   ];
@@ -707,25 +707,37 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
 
 /**
  * Builds a Schema.org BreadcrumbList JSON-LD object for the given route.
- * Guarantees every ListItem has a non-empty `name` and full canonical `https://www.legalbates.com/...` `item` URL.
+ * Guarantees a meaningful top-level `name`, non-empty `ListItem.name`, and full canonical
+ * `https://www.legalbates.com/...` `item` URL matching the page's canonical URL.
  */
 export function buildBreadcrumbJsonLdForRoute(route: string): Record<string, unknown> {
   const cleanRoute = route.replace(/\/+$/, '').toLowerCase() || '/';
   const crumbs = getBreadcrumbsForRoute(cleanRoute);
+  const canonicalUrl =
+    cleanRoute === '/'
+      ? 'https://www.legalbates.com/'
+      : `https://www.legalbates.com${cleanRoute}`;
+  const lastLabel = crumbs[crumbs.length - 1]?.label || 'Home';
+  const breadcrumbName =
+    cleanRoute === '/' ? 'LegalBates Home' : `LegalBates — ${lastLabel}`;
+
   return {
     '@type': 'BreadcrumbList',
-    '@id': `https://www.legalbates.com${cleanRoute === '/' ? '/' : cleanRoute}#breadcrumb`,
+    '@id': `${canonicalUrl}#breadcrumb`,
+    name: breadcrumbName,
     itemListElement: crumbs.map((crumb, idx) => {
+      const isLast = idx === crumbs.length - 1;
       const crumbPath = (crumb.route || '/').replace(/\/+$/, '').toLowerCase() || '/';
-      const safeName = (crumb.label || (crumbPath === '/' ? 'Home' : 'Legal Tools')).trim();
+      const safeName = (crumb.label || (crumbPath === '/' ? 'Home' : 'Legal PDF Tools')).trim();
       return {
         '@type': 'ListItem',
         position: idx + 1,
         name: safeName,
-        item:
-          crumbPath === '/'
-            ? 'https://www.legalbates.com/'
-            : `https://www.legalbates.com${crumbPath}`,
+        item: isLast
+          ? canonicalUrl
+          : crumbPath === '/'
+          ? 'https://www.legalbates.com/'
+          : `https://www.legalbates.com${crumbPath}`,
       };
     }),
   };

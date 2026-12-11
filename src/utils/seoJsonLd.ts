@@ -158,34 +158,43 @@ export function buildAsymmetricJsonLdGraph(
     LEGALBATES_WEBSITE_SCHEMA,
   ];
 
+  const cleanRoute = (options.route || '/').replace(/\/+$/, '').toLowerCase() || '/';
+
   const resolvedBreadcrumbItems =
     options.breadcrumbItems && options.breadcrumbItems.length > 0
       ? options.breadcrumbItems
       : [{ name: 'Home', item: 'https://www.legalbates.com/' }];
 
+  const breadcrumbListItems = resolvedBreadcrumbItems.map((b, idx) => {
+    const isLast = idx === resolvedBreadcrumbItems.length - 1;
+    const fallbackName =
+      idx === 0 ? 'Home' : (options.h1 || options.title || 'Legal PDF Tools').trim();
+    const safeName = (b.name || fallbackName).trim() || fallbackName;
+    const rawItem = isLast ? canonicalUrl : (b.item || canonicalUrl).trim();
+    const safeItem = rawItem.startsWith('https://www.legalbates.com')
+      ? rawItem
+      : rawItem.startsWith('/')
+      ? `https://www.legalbates.com${rawItem}`
+      : canonicalUrl;
+    return {
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: safeName,
+      item: safeItem,
+    };
+  });
+
+  const lastCrumbName =
+    breadcrumbListItems[breadcrumbListItems.length - 1]?.name || 'Home';
+  const breadcrumbListName =
+    cleanRoute === '/' ? 'LegalBates Home' : `LegalBates — ${lastCrumbName}`;
+
   graph.push({
     '@type': 'BreadcrumbList',
     '@id': `${canonicalUrl}#breadcrumb`,
-    itemListElement: resolvedBreadcrumbItems.map((b, idx) => {
-      const fallbackName =
-        idx === 0 ? 'Home' : (options.h1 || options.title || 'Legal Tools').trim();
-      const safeName = (b.name || fallbackName).trim() || fallbackName;
-      const rawItem = (b.item || canonicalUrl).trim();
-      const safeItem = rawItem.startsWith('https://www.legalbates.com')
-        ? rawItem
-        : rawItem.startsWith('/')
-        ? `https://www.legalbates.com${rawItem}`
-        : canonicalUrl;
-      return {
-        '@type': 'ListItem',
-        position: idx + 1,
-        name: safeName,
-        item: safeItem,
-      };
-    }),
+    name: breadcrumbListName,
+    itemListElement: breadcrumbListItems,
   });
-
-  const cleanRoute = (options.route || '/').replace(/\/+$/, '').toLowerCase() || '/';
   const isInformationalRoute =
     cleanRoute === '/about' ||
     cleanRoute === '/privacy' ||

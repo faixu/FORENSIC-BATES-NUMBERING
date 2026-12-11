@@ -1095,11 +1095,13 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
 interface HighIntentToolLandingSectionProps {
   route: HighIntentToolRoute;
   onNavigateToRoute: (route: string) => void;
+  proofAndTrustSlot?: React.ReactNode;
 }
 
 export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSectionProps> = ({
   route,
   onNavigateToRoute,
+  proofAndTrustSlot,
 }) => {
   const content = HIGH_INTENT_CONTENT_BY_ROUTE[route];
   const seoDef = getRouteSeoPageDefinition(route);
@@ -1165,7 +1167,7 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
           {seoDef.contextualLinks.length > 0 && (
             <div className="pt-2">
               <div className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2.5">
-                Compare Related Redaction &amp; Metadata Cluster Tools
+                {proofAndTrust.firstSupportingHeading} — Related Tools
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {seoDef.contextualLinks.map((cl) => (
@@ -1457,70 +1459,10 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
           </div>
         ))}
 
-        {/* Primary Statutory & Regulatory References (Authoritative Primary Sources) */}
-        <div className="pt-4 border-t border-[#E2E8F0] space-y-2.5">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-            Authoritative Statutory &amp; Regulatory Primary Sources
-          </div>
-          <p className="text-xs text-[#475569] leading-relaxed">
-            LegalBates is a technical document utility and does not provide legal advice. Review official federal rules and professional conduct standards directly from primary legal repositories:
-          </p>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <li className="p-3 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0]">
-              <a
-                href="https://www.law.cornell.edu/rules/frcp/rule_34"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#2563EB] hover:underline"
-              >
-                FRCP Rule 34 — Producing Documents, ESI, and Tangible Things (Cornell LII) ↗
-              </a>
-              <p className="text-[11px] text-[#475569] mt-0.5">
-                Federal rule governing civil discovery document requests and organized production formats.
-              </p>
-            </li>
-            <li className="p-3 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0]">
-              <a
-                href="https://www.law.cornell.edu/rules/frcp/rule_5.2"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#2563EB] hover:underline"
-              >
-                FRCP Rule 5.2 — Privacy Protection For Filings Made with the Court (Cornell LII) ↗
-              </a>
-              <p className="text-[11px] text-[#475569] mt-0.5">
-                Mandatory redaction of SSNs, taxpayer IDs, birthdates, minor initials, and financial account numbers.
-              </p>
-            </li>
-            <li className="p-3 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0]">
-              <a
-                href="https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#2563EB] hover:underline"
-              >
-                HIPAA Safe Harbor De-Identification (45 CFR § 164.514(b)) — HHS.gov ↗
-              </a>
-              <p className="text-[11px] text-[#475569] mt-0.5">
-                Official U.S. Department of Health &amp; Human Services guidance on the 18 Protected Health Information identifiers.
-              </p>
-            </li>
-            <li className="p-3 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0]">
-              <a
-                href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_6_confidentiality_of_information/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#2563EB] hover:underline"
-              >
-                ABA Model Rule 1.6(c) — Confidentiality of Information (American Bar Association) ↗
-              </a>
-              <p className="text-[11px] text-[#475569] mt-0.5">
-                Ethical duty to make reasonable efforts to prevent inadvertent or unauthorized disclosure of client information.
-              </p>
-            </li>
-          </ul>
-        </div>
       </section>
+
+      {/* 4b. Route-Specific Verification Checklist, Format Specs, Testing Scope & Primary Authorities */}
+      {proofAndTrustSlot}
 
       {/* 5. Frequently Asked Questions (h2 section + h3 questions) */}
       {seoDef.faqs.length > 0 && (

@@ -26,6 +26,7 @@ import {
 import {
   GUIDE_HUB_ARTICLES,
   getGuideArticleByRoute,
+  getGuideThreeLinkPath,
   getProofAndTrustForRoute,
   getRouteSeoPageDefinition,
   type GuideArticleDefinition,
@@ -65,6 +66,7 @@ function navigateInternalLink(
 interface ProofAndTrustSectionProps {
   route: string;
   onNavigateToRoute: (route: string) => void;
+  hideComparisonImage?: boolean;
 }
 
 /**
@@ -95,6 +97,7 @@ const CORE_LEGAL_TOOL_ROUTES = new Set<string>([
 export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
   route,
   onNavigateToRoute,
+  hideComparisonImage = false,
 }) => {
   const proof = getProofAndTrustForRoute(route);
   const [feedbackVote, setFeedbackVote] = useState<'yes' | 'no' | null>(null);
@@ -131,22 +134,24 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
           ))}
         </ul>
 
-        <figure className="mt-6 pt-6 border-t border-slate-100">
-          <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#F8FAFC] p-2">
-            <img
-              src={proof.comparisonImage.src}
-              alt={proof.comparisonImage.alt}
-              width={proof.comparisonImage.width}
-              height={proof.comparisonImage.height}
-              loading="eager"
-              fetchPriority="high"
-              className="w-full h-auto rounded-lg block"
-            />
-          </div>
-          <figcaption className="mt-2.5 text-xs text-[#475569] leading-relaxed">
-            {proof.comparisonImage.caption}
-          </figcaption>
-        </figure>
+        {!hideComparisonImage && (
+          <figure className="mt-6 pt-6 border-t border-slate-100">
+            <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#F8FAFC] p-2">
+              <img
+                src={proof.comparisonImage.src}
+                alt={proof.comparisonImage.alt}
+                width={proof.comparisonImage.width}
+                height={proof.comparisonImage.height}
+                loading="eager"
+                fetchPriority="high"
+                className="w-full h-auto rounded-lg block"
+              />
+            </div>
+            <figcaption className="mt-2.5 text-xs text-[#475569] leading-relaxed">
+              {proof.comparisonImage.caption}
+            </figcaption>
+          </figure>
+        )}
       </div>
 
       {/* Supported Formats / 50 MB Limits (+ 3-Step Redaction Verification Guide on redaction routes only) */}
@@ -158,7 +163,7 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
               <span>Technical Specifications</span>
             </div>
             <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mt-1">
-              Supported File Formats &amp; Size Limits
+              {proof.specsHeading}
             </h2>
             <p className="text-xs sm:text-sm text-[#334155] mt-2 leading-relaxed">
               {proof.sizeLimitSummary}
@@ -179,8 +184,9 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
             </ul>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-[#64748B]">
+          <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
             <span>Max File / Session Limit: <strong className="text-[#0F172A]">50 MB</strong></span>
+            <span>Output: <strong className="text-[#0F172A]">No Watermarks · No Daily Limits</strong></span>
             <span>Retention: <strong className="text-[#0F172A]">0 Bytes on Server</strong></span>
           </div>
         </div>
@@ -217,7 +223,7 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
             <span>Verification &amp; Scope Boundaries</span>
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
-            How We Test &amp; Honest Limitations
+            {proof.testingHeading}
           </h2>
           <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
             {proof.testingMethodology}
@@ -241,11 +247,10 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
             <span>Authoritative Primary References</span>
           </div>
           <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
-            Official Legal &amp; Regulatory Standards
+            {proof.sourcesHeading}
           </h2>
           <p className="text-xs text-[#475569] leading-relaxed">
-            Verify our formatting and privacy guidelines directly against the primary federal rules
-            and professional ethics texts below:
+            {proof.sourcesIntro}
           </p>
           <ul className="space-y-2.5 pt-1">
             {proof.primarySources.map((src) => (
@@ -421,6 +426,16 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           </a>
           <span aria-hidden="true" className="text-slate-300">·</span>
           <a
+            href="/guides/bates-numbering-best-practices"
+            onClick={(e) =>
+              navigateInternalLink(e, '/guides/bates-numbering-best-practices', onNavigateToRoute)
+            }
+            className="font-semibold text-[#2563EB] hover:underline"
+          >
+            Bates numbering best practices
+          </a>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <a
             href="/guides/malformed-pdf-structure"
             onClick={(e) =>
               navigateInternalLink(e, '/guides/malformed-pdf-structure', onNavigateToRoute)
@@ -429,6 +444,85 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           >
             fix a malformed PDF structure
           </a>
+        </div>
+
+        {/* Featured Guide + Concise "What are Bates-stamped documents?" Explainer */}
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-12 gap-4 text-left">
+          <div
+            data-testid="guides-what-are-bates-stamped-documents"
+            className="md:col-span-7 p-5 rounded-2xl bg-white border border-slate-200 space-y-2"
+          >
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+              Discovery Basics
+            </div>
+            <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
+              What are Bates-stamped documents?
+            </h2>
+            <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+              Bates-stamped documents are litigation records, discovery productions, or court exhibits
+              marked with a unique sequential identifier (such as{' '}
+              <span className="font-mono text-xs text-[#0F172A]">PLTF-000001</span> or{' '}
+              <span className="font-mono text-xs text-[#0F172A]">EXH-A-0001</span>) on every page so
+              attorneys, witnesses, and judges cite the exact page without ambiguity. Ready to prepare a
+              filing? You can{' '}
+              <a
+                href="/bates-stamp-pdf"
+                onClick={(e) => navigateInternalLink(e, '/bates-stamp-pdf', onNavigateToRoute)}
+                className="font-semibold text-[#1D4ED8] underline underline-offset-2 hover:text-blue-900"
+              >
+                stamp Bates numbers on a PDF
+              </a>{' '}
+              or apply{' '}
+              <a
+                href="/redact-pdf"
+                onClick={(e) => navigateInternalLink(e, '/redact-pdf', onNavigateToRoute)}
+                className="font-semibold text-[#1D4ED8] underline underline-offset-2 hover:text-blue-900"
+              >
+                permanent PDF redaction
+              </a>{' '}
+              locally inside your browser.
+            </p>
+          </div>
+          <div className="md:col-span-5 p-5 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-col justify-between gap-3">
+            <div className="space-y-1.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                Featured Standards Reference
+              </div>
+              <h2 className="text-base font-bold text-[#0F172A]">
+                <a
+                  href="/guides/bates-numbering-best-practices"
+                  onClick={(e) =>
+                    navigateInternalLink(
+                      e,
+                      '/guides/bates-numbering-best-practices',
+                      onNavigateToRoute
+                    )
+                  }
+                  className="hover:text-[#1D4ED8] transition-colors"
+                >
+                  Bates numbering best practices
+                </a>
+              </h2>
+              <p className="text-xs text-[#334155] leading-relaxed">
+                Standard party prefixes, 6-to-8 digit zero-padding rules, 36pt safe margin geometry,
+                and Confidential / AEO legends with an interactive US Letter preview.
+              </p>
+            </div>
+            <a
+              href="/guides/bates-numbering-best-practices"
+              onClick={(e) =>
+                navigateInternalLink(
+                  e,
+                  '/guides/bates-numbering-best-practices',
+                  onNavigateToRoute
+                )
+              }
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] hover:underline"
+            >
+              <span>Read Bates numbering best practices</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         {/* Named Editorial Authorship & Review Attribution Block on /guides */}
@@ -857,6 +951,45 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
             <p className="text-sm text-[#0F172A] mt-0.5 leading-relaxed">{article.keyTakeaway}</p>
           </div>
         </div>
+
+        {/* Structured 3-Link Guide-to-Tool Pathway (Matching Tool -> Checklist/Verification Guide -> Next Related Workflow) */}
+        {(() => {
+          const path3 = getGuideThreeLinkPath(article.slug);
+          const steps = [path3.matchingTool, path3.checklistGuide, path3.nextWorkflow];
+          return (
+            <div
+              data-testid="guide-three-link-pathway"
+              className="pt-5 border-t border-slate-200 space-y-3"
+            >
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
+                Recommended 3-Step Legal Workflow Path
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {steps.map((step) => (
+                  <a
+                    key={step.role + step.route}
+                    href={step.route}
+                    onClick={(e) => navigateInternalLink(e, step.route, onNavigateToRoute)}
+                    className="group p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#2563EB] hover:bg-white transition-all flex flex-col justify-between gap-2"
+                  >
+                    <div>
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                        {step.role}
+                      </span>
+                      <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] mt-2 flex items-center justify-between gap-2">
+                        <span>{step.anchorText}</span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      </div>
+                      <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
+                        {step.description}
+                      </p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </article>
 
       {/* Compact Editorial Credentials & Primary Regulatory References (differentiates guides from product pages) */}
@@ -867,7 +1000,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Primary Regulatory &amp; Practice References</span>
+            <span>{proof.sourcesHeading}</span>
           </div>
           <ul className="mt-3 space-y-2.5">
             {proof.primarySources.map((src) => (
@@ -999,6 +1132,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
   onNavigateToRoute,
 }) => {
   const def = getRouteSeoPageDefinition(route);
+  const proof = getProofAndTrustForRoute(route);
   const geoAeo = getGeoAeoBundleForRoute(route);
   const isHomeRoute = route === '/';
   const isCoreLegalToolRoute = CORE_LEGAL_TOOL_ROUTES.has(route);
@@ -1069,7 +1203,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
               {def.heroBadge}
             </span>
             <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] mt-1 tracking-tight">
-              {def.h1} — Workflow Overview
+              {isCoreLegalToolRoute ? proof.firstSupportingHeading : `${def.h1} — Practice Summary`}
             </h2>
           </div>
           <a
