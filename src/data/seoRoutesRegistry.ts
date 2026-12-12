@@ -1803,10 +1803,10 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     title: 'Free Online PDF Redactor & Bates Stamping Tool | LegalBates',
     description:
       'Free online PDF redactor and Bates stamping tool running locally in your browser. Add sequential Bates numbers, permanent redactions, and strip metadata.',
-    h1: 'Free Online PDF Redactor & Bates Stamping Tool',
-    heroBadge: 'Built for Paralegals, Litigators & Privacy-Conscious Legal Teams',
+    h1: 'Bates Stamp, Redact & Sanitize Legal PDFs in Your Browser.',
+    heroBadge: '100% Client-Side Execution · No Files Leave Your Device',
     subtitle:
-      'Bates stamping adds sequential identifiers to every page of a legal PDF. Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge & Exhibit Stickers) run locally in your browser—files never leave your device.',
+      'Court-ready Bates numbering, permanent 300-DPI burn-in redaction, and deep metadata removal powered locally via pdf-lib and HTML5 Canvas.',
     primaryKeyword: 'pdf redactor and bates stamping tool',
     secondaryKeywords: [
       'redact pdf online free',

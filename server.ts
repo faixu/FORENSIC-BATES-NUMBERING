@@ -14,6 +14,7 @@ import {
   type StampFontFamily,
 } from './src/utils/legalWorkflows';
 import { renderStaticRouteHtml } from './src/data/seoRoutesRegistry';
+import { INDEXNOW_KEY_FILENAME, submitIndexNowBatch } from './src/utils/indexNow';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -85,6 +86,9 @@ const VALID_SPA_PATHS = new Set([
 const AGENT_LINK_HEADER =
   '</llms.txt>; rel="llms-txt"; type="text/plain", </llms-full.txt>; rel="llms-full-txt"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </.well-known/ard.json>; rel="ard"; type="application/json", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"';
 
+const STRICT_CSP_HEADER =
+  "default-src 'self'; script-src 'self' blob: https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://partner.googleadservices.com https://*.googleadservices.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://www.googletagservices.com https://fundingchoicesmessages.google.com https://tpc.googlesyndication.com https://*.adtrafficquality.google https://www.google.com https://www.clarity.ms https://*.clarity.ms; style-src 'self' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; worker-src 'self' blob:; connect-src 'self' blob: data: https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://www.clarity.ms https://*.clarity.ms; frame-src 'self' blob: https://googleads.g.doubleclick.net https://*.doubleclick.net https://tpc.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com; object-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
+
 // In-memory sliding-window rate limiter per client IP
 const rateLimitStore = new Map<string, number[]>();
 
@@ -137,6 +141,9 @@ async function startServer() {
   // Security headers & CORS middleware
   app.use((req: Request, res: Response, next: NextFunction) => {
     res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+    if (process.env.NODE_ENV === 'production') {
+      res.setHeader('Content-Security-Policy', STRICT_CSP_HEADER);
+    }
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
@@ -208,6 +215,13 @@ async function startServer() {
     const adsTxtPath = path.join(__dirname, 'public', 'ads.txt');
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.sendFile(adsTxtPath);
+  });
+
+  // IndexNow domain ownership verification file
+  app.get(`/${INDEXNOW_KEY_FILENAME}`, (_req: Request, res: Response) => {
+    const keyPath = path.join(__dirname, 'public', INDEXNOW_KEY_FILENAME);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.sendFile(keyPath);
   });
 
   // llms.txt & llms-full.txt served as plain text
@@ -416,6 +430,44 @@ async function startServer() {
         res.send(Buffer.from(outBytes));
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Unable to sanitize PDF metadata.';
+        res.status(400).json({ detail: msg });
+      }
+    }
+  );
+
+  // Token-protected IndexNow ping endpoint for non-Google search engines (Bing, Yandex, Naver, Seznam, Yep)
+  app.post(
+    '/api/indexnow',
+    createRateLimiter(10),
+    async (req: Request, res: Response) => {
+      const configuredToken = (process.env.INDEXNOW_SUBMIT_TOKEN || '').trim();
+      if (!configuredToken || configuredToken === 'MY_INDEXNOW_SUBMIT_TOKEN') {
+        res.status(503).json({
+          detail: 'IndexNow submission token is not configured on the server.',
+        });
+        return;
+      }
+
+      const authHeader = req.headers.authorization || '';
+      const providedToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+      const expectedBuf = Buffer.from(configuredToken, 'utf8');
+      const providedBuf = Buffer.from(providedToken, 'utf8');
+      if (
+        expectedBuf.length !== providedBuf.length ||
+        !crypto.timingSafeEqual(expectedBuf, providedBuf)
+      ) {
+        res.status(401).json({ detail: 'Unauthorized IndexNow submission request.' });
+        return;
+      }
+
+      try {
+        const candidateUrls = Array.isArray(req.body?.urls)
+          ? req.body.urls.filter((u: unknown): u is string => typeof u === 'string')
+          : undefined;
+        const result = await submitIndexNowBatch(candidateUrls);
+        res.status(result.ok ? 200 : 502).json(result);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Invalid IndexNow request payload.';
         res.status(400).json({ detail: msg });
       }
     }

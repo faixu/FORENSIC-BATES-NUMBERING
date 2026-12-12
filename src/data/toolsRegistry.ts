@@ -41,7 +41,7 @@ export const ROUTE_SEO_KEYWORD_MAP: Record<string, RouteSeoKeywordEntry> = {
   '/': {
     route: '/',
     title: 'Free Online PDF Redactor & Bates Stamping Tool | LegalBates',
-    h1: 'Free Online PDF Redactor & Bates Stamping Tool',
+    h1: 'Bates Stamp, Redact & Sanitize Legal PDFs in Your Browser.',
     primaryKeyword: 'pdf redactor and bates stamping tool',
     secondaryKeywords: [
       'redact pdf online free',

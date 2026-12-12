@@ -29,10 +29,10 @@
     <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
     <link rel="dns-prefetch" href="https://www.clarity.ms" />
     <link
+      id="google-fonts-preload"
       rel="preload"
       as="style"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
       <link
@@ -322,10 +322,10 @@
       <main class="max-w-[1320px] mx-auto px-6 pt-12 pb-16">
         <section class="text-center max-w-5xl mx-auto mb-11">
           <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">
-            Free Online PDF Redactor &amp; Bates Stamping Tool
+            Bates Stamp, Redact &amp; Sanitize Legal PDFs in Your Browser.
           </h1>
           <p class="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
-            Bates stamping adds sequential identifiers to every page of a legal PDF. Core PDF tools (Bates Stamping, Permanent Redaction, Metadata Removal, Merge &amp; Exhibit Stickers) run locally in your browser—files never leave your device.
+            Court-ready Bates numbering, permanent 300-DPI burn-in redaction, and deep metadata removal powered locally via pdf-lib and HTML5 Canvas. Core PDF tools run locally in your browser—files never leave your device.
           </p>
           <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-sm font-semibold text-blue-600">
             <a href="/redact-pdf">Permanent PDF redaction</a>
@@ -406,39 +406,6 @@
       </footer>
     </div>
     <script type="module" src="/src/main.tsx"></script>
-    <!-- Deferred non-blocking analytics scripts loaded after first paint / idle -->
-    <script>
-      (function () {
-        function loadDeferredScripts() {
-          window.dataLayer = window.dataLayer || [];
-          window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-          window.gtag('js', new Date());
-
-          var gtm = document.createElement('script');
-          gtm.async = true;
-          gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WKK282MZ';
-          document.body.appendChild(gtm);
-
-          (function (c, l, a, r, i, t, y) {
-            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-            t = l.createElement(r);
-            t.async = true;
-            t.src = 'https://www.clarity.ms/tag/' + i;
-            y = l.getElementsByTagName(r)[0];
-            y.parentNode.insertBefore(t, y);
-          })(window, document, 'clarity', 'script', 'zprbeldhrt');
-        }
-
-        if ('requestIdleCallback' in window) {
-          window.addEventListener('load', function () {
-            window.requestIdleCallback(loadDeferredScripts, { timeout: 2500 });
-          });
-        } else {
-          window.addEventListener('load', function () {
-            window.setTimeout(loadDeferredScripts, 1200);
-          });
-        }
-      })();
-    </script>
+    <script defer src="/assets/js/deferred-init.js"></script>
   </body>
 </html>

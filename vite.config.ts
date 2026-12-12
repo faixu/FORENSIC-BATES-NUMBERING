@@ -27,6 +27,9 @@ export default defineConfig(() => {
           'llms-full.txt',
           'index.md',
           '404.html',
+          '404.css',
+          'assets/js/deferred-init.js',
+          'legalbates-indexnow-20261211.txt',
           '.well-known/mcp/server-card.json',
           '.well-known/ard.json',
           '.well-known/ai-catalog.json',
@@ -102,6 +105,7 @@ export default defineConfig(() => {
             /^\/sitemap\.xml$/i,
             /^\/robots\.txt$/i,
             /^\/ads\.txt$/i,
+            /^\/legalbates-indexnow-20261211\.txt$/i,
           ],
           runtimeCaching: [
             {

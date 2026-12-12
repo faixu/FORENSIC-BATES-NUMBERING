@@ -158,7 +158,7 @@ test('seoRoutesRegistry and toolsRegistry enforce legal-only non-cannibalizing r
     {
       route: '/',
       title: 'Free Online PDF Redactor & Bates Stamping Tool | LegalBates',
-      h1: 'Free Online PDF Redactor & Bates Stamping Tool',
+      h1: 'Bates Stamp, Redact & Sanitize Legal PDFs in Your Browser.',
       primaryKeyword: 'pdf redactor and bates stamping tool',
     },
     {
@@ -710,15 +710,36 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
   );
   assert.ok(headSection.includes('&display=swap'));
   assert.ok(
-    headSection.includes('rel="preload"') &&
+    headSection.includes('id="google-fonts-preload"') &&
+      headSection.includes('rel="preload"') &&
       headSection.includes('as="style"') &&
-      headSection.includes("onload=\"this.onload=null;this.rel='stylesheet'\""),
-    'Google Fonts should load non-blockingly via rel="preload" as="style" to protect mobile FCP/LCP'
+      !headSection.includes('onload='),
+    'Google Fonts must load non-blockingly via rel="preload" as="style" without inline onload handlers'
   );
   assert.ok(
-    !/<script\s+defer\s*>/i.test(indexHtml),
-    'Inline <script> elements without a src attribute must not have a defer attribute (W3C HTML spec)'
+    indexHtml.includes('<script defer src="/assets/js/deferred-init.js"></script>'),
+    'Deferred analytics and font activation must load via external deferred-init.js without inline scripts'
   );
+  const deferredInitJs = fs.readFileSync(
+    path.resolve(process.cwd(), 'public/assets/js/deferred-init.js'),
+    'utf-8'
+  );
+  assert.ok(
+    deferredInitJs.includes("getElementById('google-fonts-preload')") &&
+      deferredInitJs.includes("setAttribute('rel', 'stylesheet')"),
+    'deferred-init.js must activate the preloaded Google Fonts stylesheet'
+  );
+  const notFoundHtml = fs.readFileSync(path.resolve(process.cwd(), 'public/404.html'), 'utf-8');
+  assert.ok(
+    !notFoundHtml.includes('<style>') && notFoundHtml.includes('href="/404.css"'),
+    '404.html must use external /404.css instead of inline <style>'
+  );
+  assert.ok(
+    indexHtml.includes('Bates Stamp, Redact &amp; Sanitize Legal PDFs in Your Browser.'),
+    'index.html initial HTML must serve the marketing H1'
+  );
+  const executableInlineScriptMatches = indexHtml.match(/<script(?![^>]*type="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>/gi) || [];
+  assert.equal(executableInlineScriptMatches.length, 0, 'index.html must not contain inline executable <script> tags');
   assert.ok(
     !headSection.includes('href="/site.webmanifest"'),
     'index.html should not include a duplicate static manifest link when VitePWA injects manifest.webmanifest'
@@ -739,7 +760,17 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
   }
   const globalHeaders = vercelConfig.headers[0].headers as Array<{ key: string; value: string }>;
   assert.ok(globalHeaders.some((h) => h.key === 'Strict-Transport-Security' && h.value.includes('max-age=63072000')));
-  assert.ok(globalHeaders.some((h) => h.key === 'Content-Security-Policy' && h.value.includes("worker-src 'self' blob:")));
+  const cspHeader = globalHeaders.find((h) => h.key === 'Content-Security-Policy')?.value || '';
+  assert.ok(cspHeader.includes("worker-src 'self' blob:"));
+  assert.ok(!cspHeader.includes('unsafe-inline'), 'Tightened CSP must not contain unsafe-inline');
+  assert.ok(!cspHeader.includes('unsafe-eval'), 'Tightened CSP must not contain unsafe-eval');
+  const publicHeadersFile = fs.readFileSync(path.resolve(process.cwd(), 'public/_headers'), 'utf-8');
+  assert.ok(
+    publicHeadersFile.includes('Content-Security-Policy:') &&
+      !publicHeadersFile.includes('unsafe-inline') &&
+      !publicHeadersFile.includes('unsafe-eval'),
+    'public/_headers must define tightened CSP without unsafe-inline or unsafe-eval'
+  );
   assert.ok(globalHeaders.some((h) => h.key === 'X-Frame-Options' && h.value === 'DENY'));
   assert.ok(globalHeaders.some((h) => h.key === 'Cache-Control' && h.value.includes('stale-while-revalidate=86400')));
 
