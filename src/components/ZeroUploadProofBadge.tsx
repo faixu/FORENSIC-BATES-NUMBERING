@@ -140,6 +140,7 @@ export const ZeroUploadProofBadge: React.FC<ZeroUploadProofBadgeProps> = ({
             </div>
             <a
               href="/guides/how-client-side-redaction-works"
+              title="How Client-Side Redaction Works"
               onClick={(e) => handleGuideClick(e, '/guides/how-client-side-redaction-works')}
               className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline whitespace-nowrap"
             >

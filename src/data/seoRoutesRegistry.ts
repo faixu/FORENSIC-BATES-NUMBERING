@@ -25,6 +25,7 @@ import {
   getGeoAeoBundleForRoute,
   mergeDeduplicatedFaqs,
 } from './geoAeoContent';
+import { getDescriptiveLinkTitle } from './linkTitles';
 
 export interface ContextualServiceInternalLink {
   roleLabel: string;
@@ -5346,7 +5347,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
       ${
         isStandalone
           ? ''
-          : `<h2 class="text-2xl font-bold text-slate-900 mt-1"><a href="/guides/${escapeHtml(art.slug)}" class="hover:text-blue-600">${escapeHtml(art.title)}</a></h2>
+          : `<h2 class="text-2xl font-bold text-slate-900 mt-1"><a href="/guides/${escapeHtml(art.slug)}" title="${escapeHtml(getDescriptiveLinkTitle(`/guides/${art.slug}`, art.title))}" class="hover:text-blue-600">${escapeHtml(art.title)}</a></h2>
       <p class="text-sm text-slate-600 mt-2">${escapeHtml(art.summary)}</p>`
       }
       ${art.sections
@@ -5396,7 +5397,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
               sec.inlineLinks && sec.inlineLinks.length > 0
                 ? `<ul class="mt-3 space-y-1.5 text-sm">${sec.inlineLinks
                     .map(
-                      (il) => `<li><a href="${escapeHtml(il.route)}" class="font-semibold text-blue-600 underline">${escapeHtml(il.label)}</a> — ${escapeHtml(il.context)}</li>`
+                      (il) => `<li><a href="${escapeHtml(il.route)}" title="${escapeHtml(getDescriptiveLinkTitle(il.route, il.label))}" class="font-semibold text-blue-600 underline">${escapeHtml(il.label)}</a> — ${escapeHtml(il.context)}</li>`
                     )
                     .join('')}</ul>`
                 : ''
@@ -5412,28 +5413,28 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           <ul class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
             <li class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.matchingTool.role)}</span>
-              <a href="${escapeHtml(path3.matchingTool.route)}" class="font-bold text-blue-600 hover:underline mt-0.5 inline-block">${escapeHtml(path3.matchingTool.anchorText)}</a>
+              <a href="${escapeHtml(path3.matchingTool.route)}" title="${escapeHtml(getDescriptiveLinkTitle(path3.matchingTool.route, path3.matchingTool.anchorText))}" class="font-bold text-blue-600 hover:underline mt-0.5 inline-block">${escapeHtml(path3.matchingTool.anchorText)}</a>
               <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.matchingTool.description)}</p>
             </li>
             <li class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.checklistGuide.role)}</span>
-              <a href="${escapeHtml(path3.checklistGuide.route)}" class="font-bold text-blue-600 hover:underline mt-0.5 inline-block">${escapeHtml(path3.checklistGuide.anchorText)}</a>
+              <a href="${escapeHtml(path3.checklistGuide.route)}" title="${escapeHtml(getDescriptiveLinkTitle(path3.checklistGuide.route, path3.checklistGuide.anchorText))}" class="font-bold text-blue-600 hover:underline mt-0.5 inline-block">${escapeHtml(path3.checklistGuide.anchorText)}</a>
               <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.checklistGuide.description)}</p>
             </li>
             <li class="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.nextWorkflow.role)}</span>
-              <a href="${escapeHtml(path3.nextWorkflow.route)}" class="font-bold text-blue-600 hover:underline mt-0.5 inline-block">${escapeHtml(path3.nextWorkflow.anchorText)}</a>
+              <a href="${escapeHtml(path3.nextWorkflow.route)}" title="${escapeHtml(getDescriptiveLinkTitle(path3.nextWorkflow.route, path3.nextWorkflow.anchorText))}" class="font-bold text-blue-600 hover:underline mt-0.5 inline-block">${escapeHtml(path3.nextWorkflow.anchorText)}</a>
               <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.nextWorkflow.description)}</p>
             </li>
           </ul>
         </div>`;
       })()}
       <div class="mt-4 flex flex-wrap items-center gap-4 text-sm font-semibold text-blue-600">
-        <a href="${escapeHtml(art.primaryToolLink.route)}">${escapeHtml(art.primaryToolLink.anchorText)}</a>
+        <a href="${escapeHtml(art.primaryToolLink.route)}" title="${escapeHtml(getDescriptiveLinkTitle(art.primaryToolLink.route, art.primaryToolLink.anchorText))}">${escapeHtml(art.primaryToolLink.anchorText)}</a>
         ${art.secondaryLinks
-          .map((l) => `<a href="${escapeHtml(l.route)}">${escapeHtml(l.anchorText)}</a>`)
+          .map((l) => `<a href="${escapeHtml(l.route)}" title="${escapeHtml(getDescriptiveLinkTitle(l.route, l.anchorText))}">${escapeHtml(l.anchorText)}</a>`)
           .join('')}
-        ${isStandalone ? '<a href="/guides">All Legal PDF Practice Guides</a>' : `<a href="/guides/${escapeHtml(art.slug)}">Read ${escapeHtml(art.title.split(':')[0].replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+for Small Law Firms$/, '').trim())}</a>`}
+        ${isStandalone ? '<a href="/guides" title="Legal PDF Guides">All Legal PDF Practice Guides</a>' : `<a href="/guides/${escapeHtml(art.slug)}" title="${escapeHtml(getDescriptiveLinkTitle(`/guides/${art.slug}`, art.title))}">Read ${escapeHtml(art.title.split(':')[0].replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+for Small Law Firms$/, '').trim())}</a>`}
       </div>
     </article>`;
 
@@ -5535,12 +5536,12 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
       ? `<section aria-label="What Are Bates-Stamped Documents and Featured Standards" class="mt-8 space-y-6">
           <div class="p-6 bg-blue-50/70 rounded-2xl border border-blue-200">
             <div class="text-xs font-semibold uppercase tracking-wider text-blue-700">Essential Discovery Reference</div>
-            <h2 class="text-xl font-bold text-slate-900 mt-1"><a href="/guides/bates-numbering-best-practices" class="text-blue-700 hover:underline">Bates numbering best practices</a></h2>
+            <h2 class="text-xl font-bold text-slate-900 mt-1"><a href="/guides/bates-numbering-best-practices" title="Bates Numbering Guide" class="text-blue-700 hover:underline">Bates numbering best practices</a></h2>
             <p class="text-sm text-slate-700 mt-2">Master party prefixes (SMITH-000001), 6-to-8 digit zero-padding rules, 36pt bottom-right safe margins, and Confidential / Attorneys&apos; Eyes Only designations with an interactive US Letter margin preview.</p>
           </div>
           <div class="p-6 bg-white rounded-2xl border border-slate-200">
             <h2 class="text-xl font-bold text-slate-900">What are Bates-stamped documents?</h2>
-            <p class="text-sm text-slate-700 mt-2 leading-relaxed">Bates-stamped documents are legal records, discovery productions, or court exhibits that carry a unique sequential alphanumeric identifier (such as PLTF-000001 or EXH-A-0001) on every page. Unlike ordinary page numbers that restart at Page 1 on each new contract or email, Bates identifiers run continuously across a production so attorneys, witnesses, and judges can reference an exact page with zero ambiguity. Ready to prepare a filing? You can <a href="/bates-stamp-pdf" class="font-semibold text-blue-700 underline">stamp Bates numbers on a PDF</a> or apply <a href="/redact-pdf" class="font-semibold text-blue-700 underline">permanent PDF redaction</a> locally in your browser with zero file uploads.</p>
+            <p class="text-sm text-slate-700 mt-2 leading-relaxed">Bates-stamped documents are legal records, discovery productions, or court exhibits that carry a unique sequential alphanumeric identifier (such as PLTF-000001 or EXH-A-0001) on every page. Unlike ordinary page numbers that restart at Page 1 on each new contract or email, Bates identifiers run continuously across a production so attorneys, witnesses, and judges can reference an exact page with zero ambiguity. Ready to prepare a filing? You can <a href="/bates-stamp-pdf" title="Bates Stamp PDF Tool" class="font-semibold text-blue-700 underline">stamp Bates numbers on a PDF</a> or apply <a href="/redact-pdf" title="Redact PDF Client-Side" class="font-semibold text-blue-700 underline">permanent PDF redaction</a> locally in your browser with zero file uploads.</p>
           </div>
         </section>
         <section aria-label="Featured Legal PDF Practice Guides" class="mt-10 space-y-8">
@@ -5558,17 +5559,17 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             <ul class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <li class="p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.matchingTool.role)}</span>
-                <a href="${escapeHtml(path3.matchingTool.route)}" class="font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(path3.matchingTool.anchorText)}</a>
+                <a href="${escapeHtml(path3.matchingTool.route)}" title="${escapeHtml(getDescriptiveLinkTitle(path3.matchingTool.route, path3.matchingTool.anchorText))}" class="font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(path3.matchingTool.anchorText)}</a>
                 <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.matchingTool.description)}</p>
               </li>
               <li class="p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.checklistGuide.role)}</span>
-                <a href="${escapeHtml(path3.checklistGuide.route)}" class="font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(path3.checklistGuide.anchorText)}</a>
+                <a href="${escapeHtml(path3.checklistGuide.route)}" title="${escapeHtml(getDescriptiveLinkTitle(path3.checklistGuide.route, path3.checklistGuide.anchorText))}" class="font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(path3.checklistGuide.anchorText)}</a>
                 <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.checklistGuide.description)}</p>
               </li>
               <li class="p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(path3.nextWorkflow.role)}</span>
-                <a href="${escapeHtml(path3.nextWorkflow.route)}" class="font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(path3.nextWorkflow.anchorText)}</a>
+                <a href="${escapeHtml(path3.nextWorkflow.route)}" title="${escapeHtml(getDescriptiveLinkTitle(path3.nextWorkflow.route, path3.nextWorkflow.anchorText))}" class="font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(path3.nextWorkflow.anchorText)}</a>
                 <p class="text-xs text-slate-600 mt-1">${escapeHtml(path3.nextWorkflow.description)}</p>
               </li>
             </ul>
@@ -5641,14 +5642,14 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
                   ${proof.primarySources
                     .map(
                       (src) =>
-                        `<li><a href="${escapeHtml(src.url)}" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">${escapeHtml(src.label)}</a> (${escapeHtml(src.publisher)}) — ${escapeHtml(src.summary)}</li>`
+                        `<li><a href="${escapeHtml(src.url)}" title="${escapeHtml(getDescriptiveLinkTitle(src.url, src.label))}" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">${escapeHtml(src.label)}</a> (${escapeHtml(src.publisher)}) — ${escapeHtml(src.summary)}</li>`
                     )
                     .join('')}
                 </ul>
               </div>
               <div class="pt-3 border-t border-slate-100">
                 <p class="font-bold text-slate-900">${escapeHtml(proof.authorName)} — ${escapeHtml(proof.authorRole)}</p>
-                <p class="mt-1">${escapeHtml(proof.authorBio)} (${escapeHtml(proof.authorReviewedDate)}). <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates &amp; Engineering Standards</a></p>
+                <p class="mt-1">${escapeHtml(proof.authorBio)} (${escapeHtml(proof.authorReviewedDate)}). <a href="/about" title="About LegalBates" class="text-blue-600 font-semibold underline">About LegalBates &amp; Engineering Standards</a></p>
               </div>
             </div>
           </div>
@@ -5661,14 +5662,14 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
               ${proof.primarySources
                 .map(
                   (src) =>
-                    `<li><a href="${escapeHtml(src.url)}" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">${escapeHtml(src.label)}</a> (${escapeHtml(src.publisher)}) — ${escapeHtml(src.summary)}</li>`
+                    `<li><a href="${escapeHtml(src.url)}" title="${escapeHtml(getDescriptiveLinkTitle(src.url, src.label))}" rel="noopener noreferrer" class="text-blue-600 font-semibold underline">${escapeHtml(src.label)}</a> (${escapeHtml(src.publisher)}) — ${escapeHtml(src.summary)}</li>`
                 )
                 .join('')}
             </ul>
           </div>
           <div class="pt-3 border-t border-slate-200">
             <p class="font-bold text-slate-900">${escapeHtml(proof.authorName)} — ${escapeHtml(proof.authorRole)}</p>
-            <p class="mt-1">${escapeHtml(proof.authorBio)} (<time datetime="2026-12-10">${escapeHtml(proof.authorReviewedDate)}</time>). <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates</a></p>
+            <p class="mt-1">${escapeHtml(proof.authorBio)} (<time datetime="2026-12-10">${escapeHtml(proof.authorReviewedDate)}</time>). <a href="/about" title="About LegalBates" class="text-blue-600 font-semibold underline">About LegalBates</a></p>
           </div>
         </section>`
     : `<section aria-label="Local Browser Architecture, Supported Limits, and Verification" class="mt-10 p-6 bg-white rounded-2xl border border-slate-200 space-y-4">
@@ -5679,7 +5680,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           </ul>
           <div class="pt-3 border-t border-slate-100 text-xs text-slate-600">
             <p class="font-bold text-slate-900">${escapeHtml(proof.authorName)} — ${escapeHtml(proof.authorRole)}</p>
-            <p class="mt-1">${escapeHtml(proof.authorBio)} (${escapeHtml(proof.authorReviewedDate)}). <a href="/about" class="text-blue-600 font-semibold underline">About LegalBates &amp; Engineering Standards</a></p>
+            <p class="mt-1">${escapeHtml(proof.authorBio)} (${escapeHtml(proof.authorReviewedDate)}). <a href="/about" title="About LegalBates" class="text-blue-600 font-semibold underline">About LegalBates &amp; Engineering Standards</a></p>
           </div>
         </section>`;
 
@@ -5710,7 +5711,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
               .map(
                 (link) => `<li class="p-4 bg-white rounded-xl border border-slate-200">
                   <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600">${escapeHtml(link.roleLabel)}</span>
-                  <a href="${escapeHtml(link.route)}" class="text-base font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(link.anchorText)}</a>
+                  <a href="${escapeHtml(link.route)}" title="${escapeHtml(getDescriptiveLinkTitle(link.route, link.anchorText))}" class="text-base font-bold text-blue-600 hover:underline mt-1 inline-block">${escapeHtml(link.anchorText)}</a>
                   <p class="text-xs text-slate-600 mt-1">${escapeHtml(link.description)}</p>
                 </li>`
               )
@@ -5845,11 +5846,11 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
                 ${def.introParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n                ')}
               </div>
               <div class="pt-2 flex flex-wrap items-center gap-3 text-sm font-semibold text-blue-700">
-                <a href="/bates-stamp-pdf">Bates stamp PDF</a>
-                <a href="/redact-pdf">Permanent PDF redaction</a>
-                <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
-                <a href="/merge-court-exhibits">Merge court exhibits</a>
-                <a href="/privilege-watermark-pdf">Privilege watermark PDF</a>
+                <a href="/bates-stamp-pdf" title="Bates Stamp PDF Tool">Bates stamp PDF</a>
+                <a href="/redact-pdf" title="Redact PDF Client-Side">Permanent PDF redaction</a>
+                <a href="/sanitize-pdf-metadata" title="Sanitize PDF Metadata">Metadata Sanitization</a>
+                <a href="/merge-court-exhibits" title="Merge Court Exhibits">Merge court exhibits</a>
+                <a href="/privilege-watermark-pdf" title="Privilege Watermark PDF">Privilege watermark PDF</a>
               </div>
             </div>
             <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-zinc-200 bg-zinc-50/50 p-6 flex flex-col justify-between gap-4 min-w-0">
@@ -5858,7 +5859,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
                 ${uniqueWorkflowExampleHtml}
               </div>
               <div class="pt-2">
-                <a href="${escapeHtml(def.primaryActionRoute)}" class="inline-flex items-center justify-center px-5 py-2.5 bg-zinc-950 text-white text-sm font-semibold rounded-xl">${escapeHtml(def.primaryActionLabel)}</a>
+                <a href="${escapeHtml(def.primaryActionRoute)}" title="${escapeHtml(getDescriptiveLinkTitle(def.primaryActionRoute, def.primaryActionLabel))}" class="inline-flex items-center justify-center px-5 py-2.5 bg-zinc-950 text-white text-sm font-semibold rounded-xl">${escapeHtml(def.primaryActionLabel)}</a>
               </div>
             </div>
           </div>
@@ -5868,7 +5869,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           ${def.introParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n          ')}
           ${uniqueWorkflowExampleHtml}
           <div class="pt-2">
-            <a href="${escapeHtml(def.primaryActionRoute)}" class="inline-block px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg">${escapeHtml(def.primaryActionLabel)}</a>
+            <a href="${escapeHtml(def.primaryActionRoute)}" title="${escapeHtml(getDescriptiveLinkTitle(def.primaryActionRoute, def.primaryActionLabel))}" class="inline-block px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg">${escapeHtml(def.primaryActionLabel)}</a>
           </div>
         </section>`;
 
@@ -5876,10 +5877,10 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           <h2 class="text-lg font-bold text-slate-900">Authoritative Statutory &amp; Regulatory Primary Sources</h2>
           <p class="text-xs text-slate-600">LegalBates is a client-side technical PDF utility and does not provide legal advice. Review official federal rules and professional conduct standards from primary legal repositories:</p>
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <li><a href="https://www.law.cornell.edu/rules/frcp/rule_34" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">FRCP Rule 34 — Producing Documents, ESI, and Tangible Things (Cornell LII)</a></li>
-            <li><a href="https://www.law.cornell.edu/rules/frcp/rule_5.2" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">FRCP Rule 5.2 — Privacy Protection For Filings Made with the Court (Cornell LII)</a></li>
-            <li><a href="https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">HIPAA Safe Harbor De-Identification (45 CFR § 164.514(b)) — HHS.gov</a></li>
-            <li><a href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_6_confidentiality_of_information/" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">ABA Model Rule 1.6(c) — Confidentiality of Information (American Bar Association)</a></li>
+            <li><a href="https://www.law.cornell.edu/rules/frcp/rule_34" target="_blank" rel="noopener noreferrer" title="Cornell LII FRCP Rule 34 Reference" class="font-semibold text-blue-600 hover:underline">FRCP Rule 34 — Producing Documents, ESI, and Tangible Things (Cornell LII)</a></li>
+            <li><a href="https://www.law.cornell.edu/rules/frcp/rule_5.2" target="_blank" rel="noopener noreferrer" title="Cornell LII FRCP Rule 5.2 Reference" class="font-semibold text-blue-600 hover:underline">FRCP Rule 5.2 — Privacy Protection For Filings Made with the Court (Cornell LII)</a></li>
+            <li><a href="https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html" target="_blank" rel="noopener noreferrer" title="HHS HIPAA Safe Harbor De-Identification Guidance" class="font-semibold text-blue-600 hover:underline">HIPAA Safe Harbor De-Identification (45 CFR § 164.514(b)) — HHS.gov</a></li>
+            <li><a href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_6_confidentiality_of_information/" target="_blank" rel="noopener noreferrer" title="ABA Model Rule 1.6 Confidentiality Reference" class="font-semibold text-blue-600 hover:underline">ABA Model Rule 1.6(c) — Confidentiality of Information (American Bar Association)</a></li>
           </ul>
         </section>`;
 
@@ -5887,22 +5888,22 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
       <header class="sticky top-0 z-40 bg-white border-b border-zinc-200">
         <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
           <div class="flex items-center gap-7 min-w-0">
-            <a href="/" class="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-zinc-950 whitespace-nowrap shrink-0">
+            <a href="/" title="LegalBates Home" aria-label="LegalBates Home" class="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-zinc-950 whitespace-nowrap shrink-0">
               <span>LegalBates</span>
             </a>
             <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1 text-sm font-medium text-zinc-700">
-              <a href="/bates-stamp-pdf" class="px-3 py-2 rounded-lg whitespace-nowrap shrink-0">Legal Tools</a>
-              <a href="/guides" class="px-3 py-2 rounded-lg whitespace-nowrap shrink-0">Guides</a>
+              <a href="/bates-stamp-pdf" title="Bates Stamp PDF Tool" class="px-3 py-2 rounded-lg whitespace-nowrap shrink-0">Legal Tools</a>
+              <a href="/guides" title="Legal PDF Guides" class="px-3 py-2 rounded-lg whitespace-nowrap shrink-0">Guides</a>
             </nav>
           </div>
           <div class="flex items-center gap-2 sm:gap-3 shrink-0">
             <nav aria-label="Utility Navigation" class="hidden lg:flex items-center gap-1 mr-1 text-sm font-medium text-zinc-600">
-              <a href="/privacy" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">Privacy</a>
-              <a href="/terms" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">Terms</a>
-              <a href="/about" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">About</a>
-              <a href="/sitemap" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">Sitemap</a>
+              <a href="/privacy" title="Privacy Policy" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">Privacy</a>
+              <a href="/terms" title="Terms of Service" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">Terms</a>
+              <a href="/about" title="About LegalBates" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">About</a>
+              <a href="/sitemap" title="HTML Sitemap" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">Sitemap</a>
             </nav>
-            <a href="/contact" class="hidden sm:inline-flex items-center justify-center bg-blue-600 text-white text-sm font-medium rounded-lg px-4 py-2 whitespace-nowrap shrink-0">Contact</a>
+            <a href="/contact" title="Contact LegalBates" class="hidden sm:inline-flex items-center justify-center bg-blue-600 text-white text-sm font-medium rounded-lg px-4 py-2 whitespace-nowrap shrink-0">Contact</a>
           </div>
         </div>
       </header>
@@ -5933,45 +5934,45 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
             <div>
               <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-900 mb-3">Core Legal Tools</h2>
               <ul class="space-y-2">
-                <li><a href="/bates-numbering">Free Bates Numbering &amp; Bates Stamping Tool</a></li>
-                <li><a href="/bates-stamp-pdf">Bates Stamp PDF Online</a></li>
-                <li><a href="/redact-pdf">Redact PDF Free Online (Permanent Burn-In)</a></li>
-                <li><a href="/redact-text-in-pdf">Redact Text in PDF Permanently (SSNs &amp; PII)</a></li>
-                <li><a href="/strip-pdf-metadata">Strip PDF Metadata &amp; XMP Data</a></li>
-                <li><a href="/sanitize-pdf-metadata">PDF Metadata &amp; XMP Sanitizer</a></li>
-                <li><a href="/tools/redact-medical-records-pdf">Redact medical records in PDF</a></li>
-                <li><a href="/redact-ssn-pii-pdf">Permanent SSN &amp; PII Redaction Preset</a></li>
-                <li><a href="/hipaa-compliant-pdf-redaction">HIPAA Safe Harbor PDF Redaction</a></li>
-                <li><a href="/remove-pdf-metadata-before-filing">Remove PDF Metadata Before Filing</a></li>
+                <li><a href="/bates-numbering" title="Free Bates Numbering Tool">Free Bates Numbering &amp; Bates Stamping Tool</a></li>
+                <li><a href="/bates-stamp-pdf" title="Bates Stamp PDF Tool">Bates Stamp PDF Online</a></li>
+                <li><a href="/redact-pdf" title="Redact PDF Client-Side">Redact PDF Free Online (Permanent Burn-In)</a></li>
+                <li><a href="/redact-text-in-pdf" title="Redact Text in PDF">Redact Text in PDF Permanently (SSNs &amp; PII)</a></li>
+                <li><a href="/strip-pdf-metadata" title="Strip PDF Metadata">Strip PDF Metadata &amp; XMP Data</a></li>
+                <li><a href="/sanitize-pdf-metadata" title="Sanitize PDF Metadata">PDF Metadata &amp; XMP Sanitizer</a></li>
+                <li><a href="/tools/redact-medical-records-pdf" title="HIPAA Medical Records Redaction">Redact medical records in PDF</a></li>
+                <li><a href="/redact-ssn-pii-pdf" title="Redact SSN and PII PDF Tool">Permanent SSN &amp; PII Redaction Preset</a></li>
+                <li><a href="/hipaa-compliant-pdf-redaction" title="HIPAA Compliant PDF Redaction">HIPAA Safe Harbor PDF Redaction</a></li>
+                <li><a href="/remove-pdf-metadata-before-filing" title="Remove PDF Metadata Before Filing">Remove PDF Metadata Before Filing</a></li>
               </ul>
             </div>
             <div>
               <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-900 mb-3">Court &amp; Discovery Tools</h2>
               <ul class="space-y-2">
-                <li><a href="/exhibit-sticker-pdf">PDF Exhibit Sticker &amp; Court Stamp Tool</a></li>
-                <li><a href="/merge-court-exhibits">Court Exhibit Merger &amp; Slip-Sheets</a></li>
-                <li><a href="/privilege-watermark-pdf">Privilege &amp; Confidentiality Stamps</a></li>
-                <li><a href="/split-discovery-pdf">Split Discovery Production PDF</a></li>
-                <li><a href="/normalize-pdf-margins">Normalize PDF Page Size &amp; Margins</a></li>
-                <li><a href="/evidence-photo-prep">Evidence Photo Prep &amp; EXIF Scrub</a></li>
-                <li><a href="/bates-stamp-court-exhibits">Bates Stamp Court Exhibits Preset</a></li>
-                <li><a href="/court-exhibits">Court Exhibits Workflow</a></li>
-                <li><a href="/discovery-productions">Discovery Productions Batch</a></li>
-                <li><a href="/redact-ssn-pii">Redact SSN &amp; PII Workflow</a></li>
-                <li><a href="/confidential-stamps">Confidential Stamps</a></li>
-                <li><a href="/financial-redaction">Financial Redaction</a></li>
-                <li><a href="/hipaa-medical-records">HIPAA Medical Records</a></li>
+                <li><a href="/exhibit-sticker-pdf" title="Exhibit Sticker PDF Tool">PDF Exhibit Sticker &amp; Court Stamp Tool</a></li>
+                <li><a href="/merge-court-exhibits" title="Merge Court Exhibits">Court Exhibit Merger &amp; Slip-Sheets</a></li>
+                <li><a href="/privilege-watermark-pdf" title="Privilege Watermark PDF">Privilege &amp; Confidentiality Stamps</a></li>
+                <li><a href="/split-discovery-pdf" title="Split Discovery PDF">Split Discovery Production PDF</a></li>
+                <li><a href="/normalize-pdf-margins" title="Normalize PDF Margins">Normalize PDF Page Size &amp; Margins</a></li>
+                <li><a href="/evidence-photo-prep" title="Evidence Photo Prep Tool">Evidence Photo Prep &amp; EXIF Scrub</a></li>
+                <li><a href="/bates-stamp-court-exhibits" title="Bates Stamp Court Exhibits">Bates Stamp Court Exhibits Preset</a></li>
+                <li><a href="/court-exhibits" title="Court Exhibits Preparation">Court Exhibits Workflow</a></li>
+                <li><a href="/discovery-productions" title="Discovery Productions">Discovery Productions Batch</a></li>
+                <li><a href="/redact-ssn-pii" title="Redact SSN and PII Workflow">Redact SSN &amp; PII Workflow</a></li>
+                <li><a href="/confidential-stamps" title="Confidential Stamps Preset">Confidential Stamps</a></li>
+                <li><a href="/financial-redaction" title="Financial Redaction Workflow">Financial Redaction</a></li>
+                <li><a href="/hipaa-medical-records" title="HIPAA Medical Records Redaction">HIPAA Medical Records</a></li>
               </ul>
             </div>
             <div>
               <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-900 mb-3">Litigation Guides</h2>
               <ul class="space-y-2">
-                <li><a href="/guides">All Legal PDF Practice Guides</a></li>
-                <li><a href="/guides/bates-number-examples">Bates Numbering Examples &amp; Format Previewer</a></li>
-                <li><a href="/guides/bates-numbering-machine-history">History of the Bates Numbering Machine</a></li>
-                <li><a href="/guides/bates-numbering-best-practices">Bates numbering best practices</a></li>
-                <li><a href="/guides/adobe-acrobat-redaction-bates-alternative">Free Browser Alternative to Adobe Acrobat Pro</a></li>
-                <li><a href="/guides/how-to-check-if-pdf-is-properly-redacted">How to Verify a PDF Is Permanently Redacted</a></li>
+                <li><a href="/guides" title="Legal PDF Guides">All Legal PDF Practice Guides</a></li>
+                <li><a href="/guides/bates-number-examples" title="Bates Number Examples">Bates Numbering Examples &amp; Format Previewer</a></li>
+                <li><a href="/guides/bates-numbering-machine-history" title="History of Bates Numbering Machine">History of the Bates Numbering Machine</a></li>
+                <li><a href="/guides/bates-numbering-best-practices" title="Bates Numbering Guide">Bates numbering best practices</a></li>
+                <li><a href="/guides/adobe-acrobat-redaction-bates-alternative" title="Adobe Acrobat Bates Alternative Guide">Free Browser Alternative to Adobe Acrobat Pro</a></li>
+                <li><a href="/guides/how-to-check-if-pdf-is-properly-redacted" title="How to Verify PDF Redaction">How to Verify a PDF Is Permanently Redacted</a></li>
                 ${GUIDE_HUB_ARTICLES.filter(
                   (g) =>
                     g.slug !== 'bates-number-examples' &&
@@ -5981,7 +5982,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
                 )
                   .map(
                     (g) =>
-                      `<li><a href="/guides/${escapeHtml(g.slug)}">${escapeHtml(
+                      `<li><a href="/guides/${escapeHtml(g.slug)}" title="${escapeHtml(getDescriptiveLinkTitle(`/guides/${g.slug}`, g.title))}">${escapeHtml(
                         g.title
                           .split(':')[0]
                           .replace(/\s*\([^)]*\)\s*$/, '')
@@ -5990,28 +5991,28 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
                       )}</a></li>`
                   )
                   .join('\n                ')}
-                <li><a href="/compare/legalbates-vs-smallpdf-sejda">LegalBates vs. Smallpdf &amp; Sejda</a></li>
-                <li><a href="/compare/adobe-acrobat-bates-stamping-alternative">Adobe Acrobat Bates Stamping Alternative</a></li>
-                <li><a href="/compare/legalbates-vs-xodo-pdf-redaction">LegalBates vs. Xodo PDF Redaction</a></li>
+                <li><a href="/compare/legalbates-vs-smallpdf-sejda" title="LegalBates vs Smallpdf and Sejda">LegalBates vs. Smallpdf &amp; Sejda</a></li>
+                <li><a href="/compare/adobe-acrobat-bates-stamping-alternative" title="Adobe Acrobat Bates Alternative Comparison">Adobe Acrobat Bates Stamping Alternative</a></li>
+                <li><a href="/compare/legalbates-vs-xodo-pdf-redaction" title="LegalBates vs Xodo PDF Redaction">LegalBates vs. Xodo PDF Redaction</a></li>
               </ul>
             </div>
           </div>
           <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
             <span>LegalBates · 2026</span>
             <nav aria-label="Footer Legal and Company Links" class="flex flex-wrap items-center gap-4">
-              <a href="/tools">All Utilities Directory</a>
-              <a href="/sitemap">HTML Sitemap</a>
-              <a href="/llms.txt">llms.txt</a>
-              <a href="/llms-full.txt">llms-full.txt</a>
-              <a href="/about">About</a>
-              <a href="/privacy">Privacy Policy</a>
-              <a href="/terms">Terms of Use</a>
-              <a href="/contact">Contact</a>
-              <a href="https://www.instagram.com/legalpdftools/" target="_blank" rel="noopener noreferrer" aria-label="LegalBates on Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
-              <a href="https://www.linkedin.com/company/legal-pdf-tools" target="_blank" rel="noopener noreferrer" aria-label="LegalBates on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
-              <a href="https://www.facebook.com/profile.php?id=61597376314108" target="_blank" rel="noopener noreferrer" aria-label="LegalBates on Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
-              <a href="https://youtube.com/shorts/How2JmGHaRA?feature=share" target="_blank" rel="noopener noreferrer" aria-label="LegalBates on YouTube" title="YouTube"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
-              <a href="https://postyourstartup.com/startup/legalbates?ref=badge" target="_blank">
+              <a href="/tools" title="All Legal PDF Tools">All Utilities Directory</a>
+              <a href="/sitemap" title="HTML Sitemap">HTML Sitemap</a>
+              <a href="/llms.txt" title="LegalBates LLMs Summary">llms.txt</a>
+              <a href="/llms-full.txt" title="LegalBates Full Documentation for LLMs">llms-full.txt</a>
+              <a href="/about" title="About LegalBates">About</a>
+              <a href="/privacy" title="Privacy Policy">Privacy Policy</a>
+              <a href="/terms" title="Terms of Service">Terms of Use</a>
+              <a href="/contact" title="Contact LegalBates">Contact</a>
+              <a href="https://www.instagram.com/legalpdftools/" target="_blank" rel="noopener noreferrer" aria-label="LegalBates on Instagram" title="LegalBates on Instagram"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+              <a href="https://www.linkedin.com/company/legal-pdf-tools" target="_blank" rel="noopener noreferrer" aria-label="LegalBates on LinkedIn" title="LegalBates on LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+              <a href="https://www.facebook.com/profile.php?id=61597376314108" target="_blank" rel="noopener noreferrer" aria-label="LegalBates on Facebook" title="LegalBates on Facebook"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+              <a href="https://youtube.com/shorts/How2JmGHaRA?feature=share" target="_blank" rel="noopener noreferrer" aria-label="LegalBates on YouTube" title="LegalBates on YouTube"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+              <a href="https://postyourstartup.com/startup/legalbates?ref=badge" target="_blank" rel="noopener noreferrer" title="LegalBates Featured on PostYourStartup" aria-label="LegalBates Featured on PostYourStartup">
                 <img src="https://postyourstartup.com/api/badge/legalbates?theme=light" alt="Featured on PostYourStartup" width="212" height="55" />
               </a>
             </nav>

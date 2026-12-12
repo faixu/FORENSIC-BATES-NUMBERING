@@ -133,6 +133,7 @@ export const NordicEditorialHomeSections: React.FC<NordicEditorialHomeSectionsPr
           </div>
           <a
             href="/tools"
+            title="All Legal PDF Tools"
             onClick={(e) => handleLinkClick(e, '/tools')}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-800 whitespace-nowrap shrink-0"
           >
@@ -161,6 +162,7 @@ export const NordicEditorialHomeSections: React.FC<NordicEditorialHomeSectionsPr
                   <li key={item.id} className="first:pt-0 last:pb-0 py-1">
                     <a
                       href={item.route}
+                      title={item.title}
                       onClick={(e) => handleLinkClick(e, item.route)}
                       className="group flex items-center justify-between gap-4 p-3 -mx-3 rounded-xl hover:bg-zinc-50 transition-colors"
                     >

@@ -428,6 +428,7 @@ export const CourtFilingToolWorkspace: React.FC<CourtFilingToolWorkspaceProps> =
                         key={d.url}
                         href={d.url}
                         download={d.name}
+                        title={`Download ${d.name}`}
                         className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline"
                       >
                         <Download className="w-3.5 h-3.5" />

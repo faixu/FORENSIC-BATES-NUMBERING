@@ -67,6 +67,7 @@ export const MedicalRecordsRedactionHero: React.FC<MedicalRecordsRedactionHeroPr
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
         <a
           href="#workspace"
+          title="LegalBates Medical PDF Redaction Workspace"
           onClick={(e) => {
             e.preventDefault();
             onScrollToWorkspace();
@@ -79,6 +80,7 @@ export const MedicalRecordsRedactionHero: React.FC<MedicalRecordsRedactionHeroPr
         </a>
         <a
           href="/guides/bates-numbering-best-practices"
+          title="Bates Numbering Guide"
           onClick={(e) => handleNav(e, '/guides/bates-numbering-best-practices')}
           className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-white border border-slate-300 hover:border-slate-900 text-slate-800 text-sm font-semibold transition-colors whitespace-nowrap"
         >
@@ -415,6 +417,7 @@ export const MedicalRecordsRedactionLandingSection: React.FC<
               After flattening PHI, review our{' '}
               <a
                 href="/guides/bates-numbering-best-practices"
+                title="Bates Numbering Guide"
                 onClick={(e) => handleNav(e, '/guides/bates-numbering-best-practices')}
                 className="font-semibold text-[#1D4ED8] underline underline-offset-2 hover:text-blue-900"
               >
@@ -425,6 +428,7 @@ export const MedicalRecordsRedactionLandingSection: React.FC<
           </div>
           <a
             href="#workspace"
+            title="LegalBates Medical PDF Redaction Workspace"
             onClick={(e) => {
               e.preventDefault();
               onScrollToWorkspace();

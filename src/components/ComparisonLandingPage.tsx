@@ -76,6 +76,7 @@ export const ComparisonLandingPage: React.FC<ComparisonLandingPageProps> = ({
         <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
           <a
             href={page.ctaRoute}
+            title={page.ctaTitle}
             onClick={(e) => handleNav(e, page.ctaRoute)}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold shadow-2xs transition-colors"
           >
@@ -84,6 +85,7 @@ export const ComparisonLandingPage: React.FC<ComparisonLandingPageProps> = ({
           </a>
           <a
             href={page.secondaryCtaRoute}
+            title={page.secondaryCtaTitle}
             onClick={(e) => handleNav(e, page.secondaryCtaRoute)}
             className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#2563EB] text-[#0F172A] hover:text-[#2563EB] text-sm font-semibold transition-colors"
           >
@@ -240,6 +242,7 @@ export const ComparisonLandingPage: React.FC<ComparisonLandingPageProps> = ({
         </div>
         <a
           href={page.ctaRoute}
+          title={page.ctaTitle}
           onClick={(e) => handleNav(e, page.ctaRoute)}
           className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold whitespace-nowrap transition-colors shrink-0"
         >

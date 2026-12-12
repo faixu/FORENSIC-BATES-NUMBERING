@@ -49,6 +49,7 @@ export const ToolBreadcrumbs: React.FC<ToolBreadcrumbsProps> = ({ route, onNavig
               ) : (
                 <a
                   href={crumb.route}
+                  title={crumb.title}
                   onClick={(e) => handleLinkClick(e, crumb.route)}
                   className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-[#2563EB] transition-colors"
                 >
@@ -69,6 +70,7 @@ export const ToolBreadcrumbs: React.FC<ToolBreadcrumbsProps> = ({ route, onNavig
             {i > 0 && <span aria-hidden="true" className="text-slate-400">·</span>}
             <a
               href={item.route}
+              title={item.title}
               onClick={(e) => handleLinkClick(e, item.route)}
               className="font-semibold text-[#2563EB] hover:underline whitespace-nowrap"
             >
@@ -125,6 +127,7 @@ export const RelatedToolsInternalLinks: React.FC<RelatedToolsInternalLinksProps>
             <a
               key={item.route}
               href={item.route}
+              title={item.title}
               onClick={(e) => handleLinkClick(e, item.route)}
               data-testid={`related-tool-link-${item.route.replace(/^\//, '')}`}
               className="group p-4 rounded-xl bg-[#F8FAFC] hover:bg-blue-50/50 border border-slate-200 hover:border-[#2563EB]/40 transition-all flex flex-col justify-between gap-2"
@@ -171,6 +174,7 @@ export const RelatedToolsInternalLinks: React.FC<RelatedToolsInternalLinksProps>
                     <li key={`${group.category}-${tool.route}`}>
                       <a
                         href={tool.route}
+                        title={tool.title}
                         onClick={(e) => handleLinkClick(e, tool.route)}
                         aria-current={isCurrent ? 'page' : undefined}
                         className={`inline-flex items-center gap-1.5 text-xs transition-colors ${

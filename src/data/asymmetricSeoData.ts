@@ -54,6 +54,7 @@ export interface HighIntentPresetConfig {
   };
   clusterCrossLinks?: Array<{
     anchorText: string;
+    title: string;
     route: string;
     description: string;
   }>;
@@ -79,8 +80,10 @@ export interface ComparisonPageDefinition {
   secondaryKeywords: string[];
   competitorName: string;
   ctaLabel: string;
+  ctaTitle: string;
   ctaRoute: string;
   secondaryCtaLabel: string;
+  secondaryCtaTitle: string;
   secondaryCtaRoute: string;
   executiveSummary: string;
   reviewUpdatedDate: string;
@@ -254,21 +257,25 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
     clusterCrossLinks: [
       {
         anchorText: 'Permanent PDF redaction',
+        title: 'Redact PDF Client-Side',
         route: '/redact-pdf',
         description: 'General-purpose 300-DPI raster redaction for commercial contracts, trade secrets, and mixed discovery.',
       },
       {
         anchorText: 'Redact text in PDF permanently',
+        title: 'Redact Text in PDF',
         route: '/redact-text-in-pdf',
         description: 'Destroy selectable vector text streams and replace reversible blur filters with solid #000000 pixels.',
       },
       {
         anchorText: 'HIPAA compliant PDF redaction',
+        title: 'HIPAA Compliant PDF Redaction',
         route: '/hipaa-compliant-pdf-redaction',
         description: 'De-identify hospital charts and clinical records across all 18 HIPAA Safe Harbor PHI categories.',
       },
       {
         anchorText: 'Sanitize PDF metadata & XMP streams',
+        title: 'Sanitize PDF Metadata',
         route: '/sanitize-pdf-metadata',
         description: 'Deep forensic scrub of XMP XML packets, /PieceInfo dictionaries, and hidden revision streams.',
       },
@@ -371,21 +378,25 @@ export const HIGH_INTENT_PRESETS: Record<HighIntentPresetRoute, HighIntentPreset
     clusterCrossLinks: [
       {
         anchorText: 'Redact SSN and FRCP 5.2 PII in PDF',
+        title: 'Redact SSN and PII PDF Tool',
         route: '/redact-ssn-pii-pdf',
         description: 'Court-filing preset for Social Security numbers, taxpayer IDs, and financial accounts under FRCP Rule 5.2.',
       },
       {
         anchorText: 'Permanent PDF redaction',
+        title: 'Redact PDF Client-Side',
         route: '/redact-pdf',
         description: 'Core 300-DPI raster redaction workspace for general litigation and discovery documents.',
       },
       {
         anchorText: 'Redact text in PDF permanently',
+        title: 'Redact Text in PDF',
         route: '/redact-text-in-pdf',
         description: 'Compare cosmetic black boxes and reversible blurs against permanent text-layer destruction.',
       },
       {
         anchorText: 'Strip PDF Document Info metadata',
+        title: 'Strip PDF Metadata',
         route: '/strip-pdf-metadata',
         description: 'Fast removal of /Author, /Title, /Creator, /Producer, and timestamps from clean PDFs.',
       },
@@ -549,8 +560,10 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     ],
     competitorName: 'Smallpdf / Sejda (Cloud Web Tools)',
     ctaLabel: 'Launch Zero-Upload Bates & Redaction Tool',
+    ctaTitle: 'LegalBates Home',
     ctaRoute: '/',
     secondaryCtaLabel: 'Try Offline SSN Redaction Preset',
+    secondaryCtaTitle: 'Redact SSN and PII PDF Tool',
     secondaryCtaRoute: '/redact-ssn-pii-pdf',
     executiveSummary:
       'Consumer web PDF editors such as Smallpdf and Sejda are convenient for non-sensitive flyers or public brochures, but their core processing architecture uploads your raw PDF files to remote cloud servers. For law firms working under ABA Model Rule 1.6(c), HIPAA, or court protective orders, transmitting unredacted client files to third-party servers introduces avoidable confidentiality, retention, and privilege exposure. LegalBates avoids server uploads for its core PDF tools by executing Bates numbering, permanent raster redaction, and XMP metadata scrubbing locally inside your browser.',
@@ -662,8 +675,10 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     ],
     competitorName: 'Adobe Acrobat Pro',
     ctaLabel: 'Open Free Browser Bates Stamper',
+    ctaTitle: 'Bates Stamp Court Exhibits',
     ctaRoute: '/bates-stamp-court-exhibits',
     secondaryCtaLabel: 'Open Permanent Redaction Workspace',
+    secondaryCtaTitle: 'Redact PDF Client-Side',
     secondaryCtaRoute: '/redact-pdf',
     executiveSummary:
       'Adobe Acrobat Pro has long been the default desktop tool for legal Bates numbering and redaction, but its paid per-seat subscription, Adobe Creative Cloud background services, and cloud-sync prompts create unnecessary overhead for solo attorneys, small firms, and paralegals who only need fast, reliable discovery preparation. LegalBates delivers the core litigation workflow—sequential Bates numbering, continuous batch ranges, high-DPI permanent redaction, and XMP metadata removal—directly in any browser with zero installation and free browser-based access.',
@@ -775,8 +790,10 @@ export const COMPARISON_PAGES: Record<ComparisonRoute, ComparisonPageDefinition>
     ],
     competitorName: 'Xodo (Web & Pro Redaction)',
     ctaLabel: 'Start Unlimited Local PDF Redaction',
+    ctaTitle: 'Redact PDF Client-Side',
     ctaRoute: '/redact-pdf',
     secondaryCtaLabel: 'Read How Client-Side Redaction Works',
+    secondaryCtaTitle: 'How Client-Side Redaction Works',
     secondaryCtaRoute: '/guides/how-client-side-redaction-works',
     executiveSummary:
       'Xodo offers a capable browser PDF toolkit, but its free tier restricts users to limited daily actions and gates batch processing, automated pattern redaction, and unrestricted workflows behind a paid Pro subscription. LegalBates is built specifically for legal and healthcare privacy workflows: unlimited daily files, automated US SSN, financial account, and HIPAA Safe Harbor 18-identifier detection, plus high-DPI rasterized page flattening—all running locally in your browser with zero signup.',

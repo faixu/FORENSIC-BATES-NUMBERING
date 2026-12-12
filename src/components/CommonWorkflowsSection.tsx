@@ -72,6 +72,7 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
                 <h3 className="text-lg font-bold text-slate-900 mb-1.5">
                   <a
                     href={presetRoute}
+                    title={preset.linkTitle}
                     onClick={(e) => {
                       e.preventDefault();
                       onActivatePreset(preset.id);
@@ -97,6 +98,7 @@ export const CommonWorkflowsSection: React.FC<CommonWorkflowsSectionProps> = ({
                 </span>
                 <a
                   href={presetRoute}
+                  title={preset.linkTitle}
                   onClick={(e) => {
                     e.preventDefault();
                     onActivatePreset(preset.id);

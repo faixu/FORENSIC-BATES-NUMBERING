@@ -5,7 +5,7 @@ import { RelatedToolsInternalLinks } from './InternalLinkingSection';
 interface FaqItem {
   question: string;
   answer: string;
-  relatedLink?: { label: string; route: string };
+  relatedLink?: { label: string; route: string; title: string };
 }
 
 const SEO_FAQ_ITEMS: FaqItem[] = [
@@ -13,13 +13,21 @@ const SEO_FAQ_ITEMS: FaqItem[] = [
     question: 'How does zero-upload browser Bates stamping protect client confidentiality?',
     answer:
       'LegalBates executes PDF parsing, Bates stamping, and raster redaction directly inside your browser memory using WebAssembly and HTML5 Canvas. Confidential court exhibits, discovery productions, and medical records are never stored on external servers.',
-    relatedLink: { label: 'Open Bates Numbering & Stamping Suite →', route: '/bates-stamp-pdf' },
+    relatedLink: {
+      label: 'Open Bates Numbering & Stamping Suite →',
+      route: '/bates-stamp-pdf',
+      title: 'Bates Stamp PDF Tool',
+    },
   },
   {
     question: 'Why is high-DPI raster flattening required for permanent PDF redaction?',
     answer:
       'Drawing a black rectangle over text in a standard PDF editor leaves the underlying text stream intact and copy-pasteable. LegalBates burns opaque black boxes into a high-DPI rasterized page image, completely deletes the underlying text layer, and purges XMP metadata so redacted content can never be recovered.',
-    relatedLink: { label: 'Open Permanent PDF Redaction (300 DPI) →', route: '/redact-pdf' },
+    relatedLink: {
+      label: 'Open Permanent PDF Redaction (300 DPI) →',
+      route: '/redact-pdf',
+      title: 'Redact PDF Client-Side',
+    },
   },
   {
     question: 'What patterns are detected in HIPAA Safe Harbor and PII redaction modes?',
@@ -28,6 +36,7 @@ const SEO_FAQ_ITEMS: FaqItem[] = [
     relatedLink: {
       label: 'Prepare & Strip EXIF from Evidence Photos →',
       route: '/evidence-photo-prep',
+      title: 'Evidence Photo Prep Tool',
     },
   },
   {
@@ -37,6 +46,7 @@ const SEO_FAQ_ITEMS: FaqItem[] = [
     relatedLink: {
       label: 'Open Court Exhibit Merger & Slip-Sheets →',
       route: '/merge-court-exhibits',
+      title: 'Merge Court Exhibits',
     },
   },
   {
@@ -46,6 +56,7 @@ const SEO_FAQ_ITEMS: FaqItem[] = [
     relatedLink: {
       label: 'Open Metadata & XMP Sanitization Tool →',
       route: '/sanitize-pdf-metadata',
+      title: 'Sanitize PDF Metadata',
     },
   },
 ];
@@ -109,6 +120,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
                 browser workspace, or standardize mixed scan sizes first with the{' '}
                 <a
                   href="/normalize-pdf-margins"
+                  title="Normalize PDF Margins"
                   onClick={(e) => handleInternalLinkClick(e, '/normalize-pdf-margins')}
                   className="font-semibold text-[#2563EB] hover:underline"
                 >
@@ -119,6 +131,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             </div>
             <a
               href="/merge-court-exhibits"
+              title="Merge Court Exhibits"
               onClick={(e) => handleInternalLinkClick(e, '/merge-court-exhibits')}
               className="text-xs font-semibold text-[#2563EB] hover:underline"
             >
@@ -141,6 +154,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
                 order banners via{' '}
                 <a
                   href="/privilege-watermark-pdf"
+                  title="Privilege Watermark PDF"
                   onClick={(e) => handleInternalLinkClick(e, '/privilege-watermark-pdf')}
                   className="font-semibold text-[#2563EB] hover:underline"
                 >
@@ -151,6 +165,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             </div>
             <a
               href="/bates-stamp-pdf"
+              title="Bates Stamp PDF Tool"
               onClick={(e) => handleInternalLinkClick(e, '/bates-stamp-pdf')}
               className="text-xs font-semibold text-[#2563EB] hover:underline"
             >
@@ -171,6 +186,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
                 HIPAA Safe Harbor 18 identifiers, or format photographic exhibits in the{' '}
                 <a
                   href="/evidence-photo-prep"
+                  title="Evidence Photo Prep Tool"
                   onClick={(e) => handleInternalLinkClick(e, '/evidence-photo-prep')}
                   className="font-semibold text-[#2563EB] hover:underline"
                 >
@@ -181,6 +197,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             </div>
             <a
               href="/redact-pdf"
+              title="Redact PDF Client-Side"
               onClick={(e) => handleInternalLinkClick(e, '/redact-pdf')}
               className="text-xs font-semibold text-[#2563EB] hover:underline"
             >
@@ -201,6 +218,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
                 XMP metadata dictionaries using{' '}
                 <a
                   href="/sanitize-pdf-metadata"
+                  title="Sanitize PDF Metadata"
                   onClick={(e) => handleInternalLinkClick(e, '/sanitize-pdf-metadata')}
                   className="font-semibold text-[#2563EB] hover:underline"
                 >
@@ -211,6 +229,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             </div>
             <a
               href="/sanitize-pdf-metadata"
+              title="Sanitize PDF Metadata"
               onClick={(e) => handleInternalLinkClick(e, '/sanitize-pdf-metadata')}
               className="text-xs font-semibold text-[#2563EB] hover:underline"
             >
@@ -235,6 +254,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
             </div>
             <a
               href="/guides"
+              title="Legal PDF Guides"
               onClick={(e) => handleInternalLinkClick(e, '/guides')}
               className="text-xs font-semibold text-[#2563EB] hover:underline"
             >
@@ -245,6 +265,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <a
               href="/guides/how-to-add-bates-numbers-to-pdf"
+              title="How to Add Bates Numbers to PDF"
               onClick={(e) => handleInternalLinkClick(e, '/guides/how-to-add-bates-numbers-to-pdf')}
               className="group bg-white border border-slate-200 hover:border-[#2563EB] rounded-xl p-4 transition-colors flex flex-col justify-between gap-2"
             >
@@ -269,6 +290,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
 
             <a
               href="/guides/bates-numbering-without-adobe-acrobat"
+              title="Bates Numbering Without Acrobat"
               onClick={(e) =>
                 handleInternalLinkClick(e, '/guides/bates-numbering-without-adobe-acrobat')
               }
@@ -294,6 +316,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
 
             <a
               href="/guides/why-black-boxes-fail-pdf-redaction"
+              title="Why Black Boxes Fail PDF Redaction"
               onClick={(e) =>
                 handleInternalLinkClick(e, '/guides/why-black-boxes-fail-pdf-redaction')
               }
@@ -320,6 +343,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
 
             <a
               href="/guides/client-side-bates-stamping-vs-cloud-ediscovery"
+              title="Client-Side Bates vs Cloud eDiscovery"
               onClick={(e) =>
                 handleInternalLinkClick(e, '/guides/client-side-bates-stamping-vs-cloud-ediscovery')
               }
@@ -392,6 +416,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
                   <div>
                     <a
                       href={item.relatedLink.route}
+                      title={item.relatedLink.title}
                       onClick={(e) => handleInternalLinkClick(e, item.relatedLink!.route)}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
                     >
@@ -416,6 +441,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <a
             href="https://www.law.cornell.edu/rules/frcp/rule_34"
+            title="Cornell LII FRCP Rule 34 Reference"
             target="_blank"
             rel="noopener noreferrer"
             className="p-3 rounded-xl bg-[#F9F9F8] border border-slate-200 hover:border-[#2563EB] transition-colors block"
@@ -427,6 +453,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
           </a>
           <a
             href="https://www.law.cornell.edu/rules/frcp/rule_5.2"
+            title="Cornell LII FRCP Rule 5.2 Reference"
             target="_blank"
             rel="noopener noreferrer"
             className="p-3 rounded-xl bg-[#F9F9F8] border border-slate-200 hover:border-[#2563EB] transition-colors block"
@@ -438,6 +465,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
           </a>
           <a
             href="https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html"
+            title="HHS HIPAA Safe Harbor De-Identification Guidance"
             target="_blank"
             rel="noopener noreferrer"
             className="p-3 rounded-xl bg-[#F9F9F8] border border-slate-200 hover:border-[#2563EB] transition-colors block"
@@ -449,6 +477,7 @@ export const LegalGuidesAndFaqSection: React.FC<LegalGuidesAndFaqSectionProps> =
           </a>
           <a
             href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_6_confidentiality_of_information/"
+            title="ABA Model Rule 1.6 Confidentiality Reference"
             target="_blank"
             rel="noopener noreferrer"
             className="p-3 rounded-xl bg-[#F9F9F8] border border-slate-200 hover:border-[#2563EB] transition-colors block"

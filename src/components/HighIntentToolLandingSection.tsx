@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
+import { getDescriptiveLinkTitle } from '../data/linkTitles';
 import { getProofAndTrustForRoute, getRouteSeoPageDefinition } from '../data/seoRoutesRegistry';
 
 export type HighIntentToolRoute =
@@ -88,7 +89,7 @@ interface HighIntentLandingContent {
   comparisonColB: string;
   comparisonRows: ComparisonRow[];
   editorialSections: HighIntentSectionBlock[];
-  relatedGuides: Array<{ route: string; anchorText: string; summary: string }>;
+  relatedGuides: Array<{ route: string; title: string; anchorText: string; summary: string }>;
 }
 
 const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandingContent> = {
@@ -181,16 +182,19 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
     relatedGuides: [
       {
         route: '/guides/how-to-check-if-pdf-is-properly-redacted',
+        title: 'How to Verify PDF Redaction',
         anchorText: 'How to Verify a PDF Is Permanently Redacted (4-Step Checklist)',
         summary: 'Run the 4-step verification protocol before e-filing or serving discovery.',
       },
       {
         route: '/strip-pdf-metadata',
+        title: 'Strip PDF Metadata',
         anchorText: 'Strip PDF Metadata & XMP Data Locally',
         summary: 'Purge hidden /Author, /Creator, timestamps, and Adobe XMP packets from legal PDFs.',
       },
       {
         route: '/bates-stamp-pdf',
+        title: 'Bates Stamp PDF Tool',
         anchorText: 'Bates Stamp Redacted Discovery PDFs',
         summary: 'Apply sequential Bates numbering to your permanently redacted production before service.',
       },
@@ -274,16 +278,19 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
     relatedGuides: [
       {
         route: '/guides/how-to-check-if-pdf-is-properly-redacted',
+        title: 'How to Verify PDF Redaction',
         anchorText: 'How to Check If a PDF Is Properly Redacted (Prevent Leaks)',
         summary: '4-step paralegal verification test for text layers, XMP metadata, and hidden annotations.',
       },
       {
         route: '/strip-pdf-metadata',
+        title: 'Strip PDF Metadata',
         anchorText: 'Strip PDF Metadata & XMP Data Free Locally',
         summary: 'Confirm zero hidden author names or XMP XML streams remain after redacting text.',
       },
       {
         route: '/bates-numbering',
+        title: 'Free Bates Numbering Tool',
         anchorText: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
         summary: 'Apply sequential PLTF-000001 discovery stamps after redacting sensitive records.',
       },
@@ -389,16 +396,19 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
     relatedGuides: [
       {
         route: '/guides/bates-number-examples',
+        title: 'Bates Number Examples',
         anchorText: 'Bates Numbering Examples & Interactive Format Previewer',
         summary: 'Test PLTF-000001, DEF-000001-CONFIDENTIAL, and multi-volume formats interactively.',
       },
       {
         route: '/guides/bates-numbering-machine-history',
+        title: 'History of Bates Numbering Machine',
         anchorText: 'History of the Bates Numbering Machine (1891 to Digital)',
         summary: 'How Edwin G. Bates’s 1891 self-advancing stamp evolved into browser-native eDiscovery Bates numbering.',
       },
       {
         route: '/redact-pdf',
+        title: 'Redact PDF Client-Side',
         anchorText: 'Redact PDF Free Online — Permanent Client-Side Redactor',
         summary: 'Permanently burn in redactions before applying final sequential Bates stamps.',
       },
@@ -504,16 +514,19 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
     relatedGuides: [
       {
         route: '/guides/pdf-metadata-removal-before-discovery-production',
+        title: 'PDF Metadata Removal Before Discovery',
         anchorText: 'PDF Metadata Removal Before Discovery Production (Checklist)',
         summary: 'Complete paralegal audit guide covering /Author, XMP XML, /PieceInfo, and EXIF tags.',
       },
       {
         route: '/redact-pdf',
+        title: 'Redact PDF Client-Side',
         anchorText: 'Free Online PDF Redactor — Permanent Burn-In Redaction',
         summary: 'Permanently flatten sensitive page text before running your final metadata scrub.',
       },
       {
         route: '/evidence-photo-prep',
+        title: 'Evidence Photo Prep Tool',
         anchorText: 'Evidence Photo Prep & EXIF/GPS Stripper',
         summary: 'Strip camera GPS coordinates and EXIF metadata from evidence photos before court filing.',
       },
@@ -619,16 +632,19 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
     relatedGuides: [
       {
         route: '/merge-court-exhibits',
+        title: 'Merge Court Exhibits',
         anchorText: 'Merge Court Exhibits & Insert US Letter Slip-Sheets',
         summary: 'Combine labeled exhibits into a single motion binder with divider pages and bookmarks.',
       },
       {
         route: '/guides/how-to-bates-stamp-a-pdf-for-court-exhibits',
+        title: 'How to Bates Stamp Court Exhibits',
         anchorText: 'How to Bates Stamp a PDF for Court Exhibits (Step-by-Step)',
         summary: 'Learn exhibit prefix conventions, margin placement, and binder assembly standards.',
       },
       {
         route: '/bates-numbering',
+        title: 'Free Bates Numbering Tool',
         anchorText: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
         summary: 'Apply sequential PLTF-000001 discovery numbering across multi-file batches.',
       },
@@ -734,16 +750,19 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
     relatedGuides: [
       {
         route: '/exhibit-sticker-pdf',
+        title: 'Exhibit Sticker PDF Tool',
         anchorText: 'Free PDF Exhibit Sticker & Court Stamp Tool',
         summary: 'Stamp EXHIBIT A-0001 top-right labels onto individual exhibit PDFs before merging.',
       },
       {
         route: '/bates-numbering',
+        title: 'Free Bates Numbering Tool',
         anchorText: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
         summary: 'Apply sequential PLTF-000001 page numbering across your finished exhibit binder.',
       },
       {
         route: '/normalize-pdf-margins',
+        title: 'Normalize PDF Margins',
         anchorText: 'Normalize Mixed PDF Page Sizes to US Letter',
         summary: 'Standardize odd-sized scans and receipts to uniform 8.5×11" pages before binding.',
       },
@@ -849,16 +868,19 @@ const HIGH_INTENT_CONTENT_BY_ROUTE: Record<HighIntentToolRoute, HighIntentLandin
     relatedGuides: [
       {
         route: '/bates-numbering',
+        title: 'Free Bates Numbering Tool',
         anchorText: 'Free Bates Numbering & Bates Stamping Tool for PDFs',
         summary: 'Stamp bottom-right sequential Bates numbers alongside your confidentiality banners.',
       },
       {
         route: '/strip-pdf-metadata',
+        title: 'Strip PDF Metadata',
         anchorText: 'Strip PDF Metadata & XMP Data Free Locally',
         summary: 'Purge /Author, /Creator, and Adobe XMP packets before serving opposing counsel.',
       },
       {
         route: '/redact-pdf',
+        title: 'Redact PDF Client-Side',
         anchorText: 'Free Online PDF Redactor — Permanent Burn-In Redaction',
         summary: 'Permanently black out privileged paragraphs or PII before applying Protective Order stamps.',
       },
@@ -948,6 +970,7 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
                   <a
                     key={cl.route + cl.anchorText}
                     href={cl.route}
+                    title={getDescriptiveLinkTitle(cl.route, cl.anchorText)}
                     onClick={(e) => navigate(e, cl.route)}
                     className="group p-3.5 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0] hover:border-[#2563EB] transition-colors flex flex-col justify-between gap-1"
                   >
@@ -1125,6 +1148,7 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
             </div>
             <a
               href="/guides/how-to-check-if-pdf-is-properly-redacted"
+              title="How to Verify PDF Redaction"
               onClick={(e) => navigate(e, '/guides/how-to-check-if-pdf-is-properly-redacted')}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-white border border-[#E2E8F0] text-xs font-semibold text-[#2563EB] hover:border-[#2563EB] hover:bg-blue-50/40 transition-colors shrink-0 whitespace-nowrap"
             >
@@ -1279,6 +1303,7 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
             <a
               key={item.route}
               href={item.route}
+              title={item.title}
               onClick={(e) => navigate(e, item.route)}
               className="group p-4 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0] hover:border-[#2563EB] transition-colors flex flex-col justify-between gap-2"
             >

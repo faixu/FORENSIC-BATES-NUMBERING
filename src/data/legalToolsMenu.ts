@@ -150,24 +150,25 @@ export const LEGAL_MEGA_MENU_COLUMNS: readonly LegalMegaMenuColumn[] = [
 
 export interface WorkspaceQuickLink {
   label: string;
+  title: string;
   route: string;
   icon: MegaMenuIconKey;
 }
 
 export const WORKSPACE_DEDICATED_TOOL_LINKS: readonly WorkspaceQuickLink[] = [
-  { label: 'Privilege Stamps', route: '/privilege-watermark-pdf', icon: 'shield' },
-  { label: 'Exhibit Merger', route: '/merge-court-exhibits', icon: 'folder' },
-  { label: 'Split Production', route: '/split-discovery-pdf', icon: 'scissors' },
-  { label: 'Page Normalizer', route: '/normalize-pdf-margins', icon: 'expand' },
-  { label: 'EXIF Stripper', route: '/evidence-photo-prep', icon: 'camera' },
-  { label: 'Practice Presets', route: '/court-exhibits', icon: 'sparkles' },
+  { label: 'Privilege Stamps', title: 'Privilege Watermark PDF', route: '/privilege-watermark-pdf', icon: 'shield' },
+  { label: 'Exhibit Merger', title: 'Merge Court Exhibits', route: '/merge-court-exhibits', icon: 'folder' },
+  { label: 'Split Production', title: 'Split Discovery PDF', route: '/split-discovery-pdf', icon: 'scissors' },
+  { label: 'Page Normalizer', title: 'Normalize PDF Margins', route: '/normalize-pdf-margins', icon: 'expand' },
+  { label: 'EXIF Stripper', title: 'Evidence Photo Prep Tool', route: '/evidence-photo-prep', icon: 'camera' },
+  { label: 'Practice Presets', title: 'Court Exhibits Preparation', route: '/court-exhibits', icon: 'sparkles' },
 ] as const;
 
-export const HEADER_UTILITY_LINKS: ReadonlyArray<{ label: string; route: string }> = [
-  { label: 'Privacy', route: '/privacy' },
-  { label: 'Terms', route: '/terms' },
-  { label: 'About', route: '/about' },
-  { label: 'Sitemap', route: '/sitemap' },
+export const HEADER_UTILITY_LINKS: ReadonlyArray<{ label: string; title: string; route: string }> = [
+  { label: 'Privacy', title: 'Privacy Policy', route: '/privacy' },
+  { label: 'Terms', title: 'Terms of Service', route: '/terms' },
+  { label: 'About', title: 'About LegalBates', route: '/about' },
+  { label: 'Sitemap', title: 'HTML Sitemap', route: '/sitemap' },
 ] as const;
 
 export function normalizeMenuPath(route: string): string {

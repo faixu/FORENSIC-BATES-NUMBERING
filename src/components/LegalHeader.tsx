@@ -146,6 +146,8 @@ export const LegalHeader: React.FC<LegalHeaderProps> = ({
         <div className="flex items-center gap-7 min-w-0">
           <a
             href="/"
+            title="LegalBates Home"
+            aria-label="LegalBates Home"
             onClick={(e) => {
               e.preventDefault();
               setMegaMenuOpen(false);
@@ -216,6 +218,7 @@ export const LegalHeader: React.FC<LegalHeaderProps> = ({
                               <li key={item.id}>
                                 <a
                                   href={item.route}
+                                  title={item.title}
                                   onClick={(e) => {
                                     e.preventDefault();
                                     handleRouteClick(item.route);
@@ -268,6 +271,7 @@ export const LegalHeader: React.FC<LegalHeaderProps> = ({
             {/* Guides Link */}
             <a
               href="/guides"
+              title="Legal PDF Guides"
               onClick={(e) => {
                 e.preventDefault();
                 handleRouteClick('/guides');
@@ -296,6 +300,7 @@ export const LegalHeader: React.FC<LegalHeaderProps> = ({
                 <a
                   key={item.route}
                   href={item.route}
+                  title={item.title}
                   onClick={(e) => {
                     e.preventDefault();
                     handleRouteClick(item.route);
@@ -315,6 +320,7 @@ export const LegalHeader: React.FC<LegalHeaderProps> = ({
 
           <a
             href="/contact"
+            title="Contact LegalBates"
             onClick={(e) => {
               e.preventDefault();
               handleRouteClick('/contact');
@@ -351,6 +357,7 @@ export const LegalHeader: React.FC<LegalHeaderProps> = ({
                     <li key={item.id}>
                       <a
                         href={item.route}
+                        title={item.title}
                         onClick={(e) => {
                           e.preventDefault();
                           handleRouteClick(item.route);
@@ -392,6 +399,7 @@ export const LegalHeader: React.FC<LegalHeaderProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <a
                 href="/guides"
+                title="Legal PDF Guides"
                 onClick={(e) => {
                   e.preventDefault();
                   handleRouteClick('/guides');
@@ -404,6 +412,7 @@ export const LegalHeader: React.FC<LegalHeaderProps> = ({
                 <a
                   key={item.route}
                   href={item.route}
+                  title={item.title}
                   onClick={(e) => {
                     e.preventDefault();
                     handleRouteClick(item.route);
@@ -417,6 +426,7 @@ export const LegalHeader: React.FC<LegalHeaderProps> = ({
 
             <a
               href="/contact"
+              title="Contact LegalBates"
               onClick={(e) => {
                 e.preventDefault();
                 handleRouteClick('/contact');

@@ -24,6 +24,7 @@ import {
   getGuideThreeLinkPath,
   getRouteSeoPageDefinition,
 } from '../data/seoRoutesRegistry';
+import { getDescriptiveLinkTitle } from '../data/linkTitles';
 
 interface BatesBestPracticesGuidePageProps {
   onNavigateToRoute: (route: string) => void;
@@ -217,6 +218,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
         <div className="flex flex-wrap items-center gap-4 pt-2">
           <a
             href="/bates-stamp-pdf"
+            title="Bates Stamp PDF Tool"
             onClick={(e) => handleNav(e, '/bates-stamp-pdf')}
             className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1D4ED8] hover:bg-blue-800 text-white text-sm font-semibold transition-colors whitespace-nowrap"
           >
@@ -225,6 +227,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
           </a>
           <a
             href="#interactive-bates-layout"
+            title="Interactive Bates Stamp Layout Preview"
             onClick={(e) => {
               e.preventDefault();
               document
@@ -637,6 +640,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
             first?{' '}
             <a
               href="/tools/redact-medical-records-pdf"
+              title="HIPAA Medical Records Redaction"
               onClick={(e) => handleNav(e, '/tools/redact-medical-records-pdf')}
               className="font-semibold text-[#1D4ED8] underline underline-offset-2 hover:text-blue-900"
             >
@@ -649,6 +653,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <a
             href="/bates-stamp-pdf"
+            title="Bates Stamp PDF Tool"
             onClick={(e) => handleNav(e, '/bates-stamp-pdf')}
             className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1D4ED8] hover:bg-blue-800 text-white text-sm font-semibold transition-colors whitespace-nowrap"
           >
@@ -658,6 +663,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
           </a>
           <a
             href="/normalize-pdf-margins"
+            title="Normalize PDF Margins"
             onClick={(e) => handleNav(e, '/normalize-pdf-margins')}
             className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-[#F8FAFC] border border-slate-200 hover:border-slate-400 text-slate-800 text-sm font-semibold transition-colors whitespace-nowrap"
           >
@@ -690,6 +696,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
                 <a
                   key={step.role + step.route}
                   href={step.route}
+                  title={getDescriptiveLinkTitle(step.route, step.anchorText)}
                   onClick={(e) => handleNav(e, step.route)}
                   className="group p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#1D4ED8] hover:bg-white transition-all flex flex-col justify-between gap-2"
                 >
@@ -759,6 +766,7 @@ export const BatesBestPracticesGuidePage: React.FC<BatesBestPracticesGuidePagePr
         </div>
         <a
           href="/about"
+          title="About LegalBates"
           onClick={(e) => handleNav(e, '/about')}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors shrink-0 self-start sm:self-center whitespace-nowrap"
         >

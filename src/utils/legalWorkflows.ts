@@ -125,6 +125,7 @@ export interface AuditLogEntry {
 export interface LegalWorkflowPreset {
   id: WorkflowPresetId;
   title: string;
+  linkTitle: string;
   details: string;
   practiceArea: string;
   mode: WorkspaceToolMode;
@@ -188,6 +189,7 @@ export const COMMON_LEGAL_WORKFLOWS: LegalWorkflowPreset[] = [
   {
     id: 'court-exhibits',
     title: 'Court Exhibits',
+    linkTitle: 'Court Exhibits Preparation',
     details: 'EXHIBIT-A- prefix, top-right, Times-Roman 11pt',
     practiceArea: 'Litigation & Trial Practice',
     mode: 'bates',
@@ -197,6 +199,7 @@ export const COMMON_LEGAL_WORKFLOWS: LegalWorkflowPreset[] = [
   {
     id: 'discovery-productions',
     title: 'Discovery Productions',
+    linkTitle: 'Discovery Productions',
     details: 'PROD- prefix, 7 digits, high-volume ready',
     practiceArea: 'eDiscovery & Civil Procedure',
     mode: 'bates',
@@ -206,6 +209,7 @@ export const COMMON_LEGAL_WORKFLOWS: LegalWorkflowPreset[] = [
   {
     id: 'redact-ssn-pii',
     title: 'Redact SSN and PII',
+    linkTitle: 'Redact SSN and PII Workflow',
     details: 'Auto-detect SSN, Aadhaar, emails',
     practiceArea: 'Privacy & Data Protection',
     mode: 'redact',
@@ -215,6 +219,7 @@ export const COMMON_LEGAL_WORKFLOWS: LegalWorkflowPreset[] = [
   {
     id: 'confidential-stamps',
     title: 'Confidential Stamps',
+    linkTitle: 'Confidential Stamps Preset',
     details: 'CONFIDENTIAL- bottom-center, Courier 14pt',
     practiceArea: 'Protective Orders & NDA',
     mode: 'bates',
@@ -224,6 +229,7 @@ export const COMMON_LEGAL_WORKFLOWS: LegalWorkflowPreset[] = [
   {
     id: 'financial-redaction',
     title: 'Financial Redaction',
+    linkTitle: 'Financial Redaction Workflow',
     details: 'Account, routing, SWIFT, IBAN keywords',
     practiceArea: 'Banking, M&A & Bankruptcy',
     mode: 'redact',
@@ -233,6 +239,7 @@ export const COMMON_LEGAL_WORKFLOWS: LegalWorkflowPreset[] = [
   {
     id: 'hipaa-medical',
     title: 'HIPAA Medical Records',
+    linkTitle: 'HIPAA Medical Records Redaction',
     details: 'PHI Safe Harbor 18 identifiers',
     practiceArea: 'Healthcare & Medical Malpractice',
     mode: 'redact',

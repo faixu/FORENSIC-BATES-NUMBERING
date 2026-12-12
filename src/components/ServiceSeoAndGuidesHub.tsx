@@ -41,6 +41,7 @@ import {
 } from './InternalLinkingSection';
 import { BatesFormatPreviewer } from './BatesFormatPreviewer';
 import { WorkflowNextStepBanner } from './WorkflowNextStepBanner';
+import { getDescriptiveLinkTitle } from '../data/linkTitles';
 
 function navigateInternalLink(
   e: React.MouseEvent<HTMLAnchorElement>,
@@ -262,6 +263,7 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
               >
                 <a
                   href={src.url}
+                  title={getDescriptiveLinkTitle(src.url, src.label)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] hover:underline"
@@ -299,6 +301,7 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
           </div>
           <a
             href="/about"
+            title="About LegalBates"
             onClick={(e) => navigateInternalLink(e, '/about', onNavigateToRoute)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shrink-0 self-start sm:self-center whitespace-nowrap"
           >
@@ -321,6 +324,8 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
                 Thanks for letting us know.{' '}
                 <a
                   href={`mailto:contact@legalbates.com?subject=${encodeURIComponent(`Page Feedback: ${route}`)}`}
+                  title="Email LegalBates Feedback"
+                  aria-label="Email LegalBates Feedback"
                   className="font-semibold text-[#1D4ED8] underline"
                 >
                   Send us specific improvement notes
@@ -397,6 +402,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           <span className="font-semibold text-slate-600">Priority Tools:</span>
           <a
             href="/redact-pdf"
+            title="Redact PDF Client-Side"
             onClick={(e) => navigateInternalLink(e, '/redact-pdf', onNavigateToRoute)}
             className="font-semibold text-[#2563EB] hover:underline"
           >
@@ -405,6 +411,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           <span aria-hidden="true" className="text-slate-300">·</span>
           <a
             href="/merge-court-exhibits"
+            title="Merge Court Exhibits"
             onClick={(e) => navigateInternalLink(e, '/merge-court-exhibits', onNavigateToRoute)}
             className="font-semibold text-[#2563EB] hover:underline"
           >
@@ -413,6 +420,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           <span aria-hidden="true" className="text-slate-300">·</span>
           <a
             href="/privilege-watermark-pdf"
+            title="Privilege Watermark PDF"
             onClick={(e) => navigateInternalLink(e, '/privilege-watermark-pdf', onNavigateToRoute)}
             className="font-semibold text-[#2563EB] hover:underline"
           >
@@ -421,6 +429,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           <span aria-hidden="true" className="text-slate-300">·</span>
           <a
             href="/bates-stamp-pdf"
+            title="Bates Stamp PDF Tool"
             onClick={(e) => navigateInternalLink(e, '/bates-stamp-pdf', onNavigateToRoute)}
             className="font-semibold text-[#2563EB] hover:underline"
           >
@@ -429,6 +438,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           <span aria-hidden="true" className="text-slate-300">·</span>
           <a
             href="/guides/bates-numbering-best-practices"
+            title="Bates Numbering Guide"
             onClick={(e) =>
               navigateInternalLink(e, '/guides/bates-numbering-best-practices', onNavigateToRoute)
             }
@@ -439,6 +449,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           <span aria-hidden="true" className="text-slate-300">·</span>
           <a
             href="/guides/malformed-pdf-structure"
+            title="Malformed PDF Structure Repair Guide"
             onClick={(e) =>
               navigateInternalLink(e, '/guides/malformed-pdf-structure', onNavigateToRoute)
             }
@@ -469,6 +480,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
               filing? You can{' '}
               <a
                 href="/bates-stamp-pdf"
+                title="Bates Stamp PDF Tool"
                 onClick={(e) => navigateInternalLink(e, '/bates-stamp-pdf', onNavigateToRoute)}
                 className="font-semibold text-[#1D4ED8] underline underline-offset-2 hover:text-blue-900"
               >
@@ -477,6 +489,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
               or apply{' '}
               <a
                 href="/redact-pdf"
+                title="Redact PDF Client-Side"
                 onClick={(e) => navigateInternalLink(e, '/redact-pdf', onNavigateToRoute)}
                 className="font-semibold text-[#1D4ED8] underline underline-offset-2 hover:text-blue-900"
               >
@@ -493,6 +506,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
               <h2 className="text-base font-bold text-[#0F172A]">
                 <a
                   href="/guides/bates-numbering-best-practices"
+                  title="Bates Numbering Guide"
                   onClick={(e) =>
                     navigateInternalLink(
                       e,
@@ -512,6 +526,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
             </div>
             <a
               href="/guides/bates-numbering-best-practices"
+              title="Bates Numbering Guide"
               onClick={(e) =>
                 navigateInternalLink(
                   e,
@@ -550,6 +565,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
           </div>
           <a
             href="/about"
+            title="About LegalBates"
             onClick={(e) => navigateInternalLink(e, '/about', onNavigateToRoute)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shrink-0 self-start sm:self-center whitespace-nowrap"
           >
@@ -562,6 +578,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
           <a
             href="/guides/bates-numbering-best-practices"
+            title="Bates Numbering Guide"
             onClick={(e) =>
               navigateInternalLink(e, '/guides/bates-numbering-best-practices', onNavigateToRoute)
             }
@@ -590,6 +607,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
               <a
                 key={article.id}
                 href={articleRoute}
+                title={getDescriptiveLinkTitle(articleRoute, article.title)}
                 onClick={(e) => navigateInternalLink(e, articleRoute, onNavigateToRoute)}
                 className="group p-5 bg-white rounded-xl border border-slate-200 hover:border-[#2563EB] hover:bg-[#F8FAFC] transition-all shadow-2xs flex flex-col justify-between"
               >
@@ -634,6 +652,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
                   <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1 tracking-tight">
                     <a
                       href={articleRoute}
+                      title={getDescriptiveLinkTitle(articleRoute, article.title)}
                       onClick={(e) => navigateInternalLink(e, articleRoute, onNavigateToRoute)}
                       className="hover:text-[#2563EB] transition-colors"
                     >
@@ -644,6 +663,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
                 <div className="flex items-center gap-2.5 shrink-0">
                   <a
                     href={articleRoute}
+                    title={getDescriptiveLinkTitle(articleRoute, article.title)}
                     onClick={(e) => navigateInternalLink(e, articleRoute, onNavigateToRoute)}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-[#0F172A] text-xs font-semibold hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
                   >
@@ -652,6 +672,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
                   </a>
                   <a
                     href={article.primaryToolLink.route}
+                    title={getDescriptiveLinkTitle(article.primaryToolLink.route, article.primaryToolLink.anchorText)}
                     onClick={(e) => navigateInternalLink(e, article.primaryToolLink.route, onNavigateToRoute)}
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700 transition-colors shadow-2xs"
                   >
@@ -717,6 +738,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
                 </span>
                 <a
                   href={article.primaryToolLink.route}
+                  title={getDescriptiveLinkTitle(article.primaryToolLink.route, article.primaryToolLink.anchorText)}
                   onClick={(e) => navigateInternalLink(e, article.primaryToolLink.route, onNavigateToRoute)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-[#2563EB] font-semibold border border-blue-200 hover:bg-blue-100 transition-colors"
                 >
@@ -727,6 +749,7 @@ export const GuidesTopicalHubView: React.FC<GuidesTopicalHubViewProps> = ({
                   <a
                     key={secLink.route + secLink.anchorText}
                     href={secLink.route}
+                    title={getDescriptiveLinkTitle(secLink.route, secLink.anchorText)}
                     onClick={(e) => navigateInternalLink(e, secLink.route, onNavigateToRoute)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] text-[#0F172A] font-semibold border border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
                   >
@@ -772,6 +795,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
       <section className="max-w-4xl mx-auto">
         <a
           href="/guides"
+          title="Legal PDF Guides"
           onClick={(e) => navigateInternalLink(e, '/guides', onNavigateToRoute)}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline mb-4"
         >
@@ -817,6 +841,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
             </div>
             <a
               href={article.topCallout.ctaRoute}
+              title={getDescriptiveLinkTitle(article.topCallout.ctaRoute, article.topCallout.ctaLabel)}
               onClick={(e) => navigateInternalLink(e, article.topCallout!.ctaRoute, onNavigateToRoute)}
               className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-2xs shrink-0 whitespace-nowrap"
             >
@@ -828,6 +853,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <a
               href={article.primaryToolLink.route}
+              title={getDescriptiveLinkTitle(article.primaryToolLink.route, article.primaryToolLink.anchorText)}
               onClick={(e) => navigateInternalLink(e, article.primaryToolLink.route, onNavigateToRoute)}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2563EB] text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-2xs"
             >
@@ -838,6 +864,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
               <a
                 key={secLink.route}
                 href={secLink.route}
+                title={getDescriptiveLinkTitle(secLink.route, secLink.anchorText)}
                 onClick={(e) => navigateInternalLink(e, secLink.route, onNavigateToRoute)}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
               >
@@ -929,6 +956,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
                   <a
                     key={il.route + il.label}
                     href={il.route}
+                    title={getDescriptiveLinkTitle(il.route, il.label)}
                     onClick={(e) => navigateInternalLink(e, il.route, onNavigateToRoute)}
                     className="group p-3.5 rounded-xl bg-white border border-slate-200 hover:border-[#2563EB] transition-colors flex flex-col justify-between gap-1.5"
                   >
@@ -971,6 +999,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
                   <a
                     key={step.role + step.route}
                     href={step.route}
+                    title={getDescriptiveLinkTitle(step.route, step.anchorText)}
                     onClick={(e) => navigateInternalLink(e, step.route, onNavigateToRoute)}
                     className="group p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#2563EB] hover:bg-white transition-all flex flex-col justify-between gap-2"
                   >
@@ -1012,6 +1041,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
               >
                 <a
                   href={src.url}
+                  title={getDescriptiveLinkTitle(src.url, src.label)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] hover:underline"
@@ -1047,6 +1077,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
           </div>
           <a
             href="/about"
+            title="About LegalBates"
             onClick={(e) => navigateInternalLink(e, '/about', onNavigateToRoute)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shrink-0 self-start sm:self-center whitespace-nowrap"
           >
@@ -1090,6 +1121,7 @@ export const GuideArticlePageView: React.FC<GuideArticlePageViewProps> = ({
               <a
                 key={g.slug}
                 href={target}
+                title={getDescriptiveLinkTitle(target, g.title)}
                 onClick={(e) => navigateInternalLink(e, target, onNavigateToRoute)}
                 className="group p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#2563EB] hover:bg-white transition-all flex flex-col justify-between"
               >
@@ -1210,6 +1242,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
           </div>
           <a
             href="#workspace"
+            title={getDescriptiveLinkTitle(def.primaryActionRoute, def.primaryActionLabel)}
             onClick={(e) => {
               e.preventDefault();
               const el = document.getElementById('workspace');
@@ -1319,6 +1352,7 @@ export const ServiceRouteSeoSection: React.FC<ServiceRouteSeoSectionProps> = ({
               <a
                 key={item.route + item.anchorText}
                 href={item.route}
+                title={getDescriptiveLinkTitle(item.route, item.anchorText)}
                 onClick={(e) => navigateInternalLink(e, item.route, onNavigateToRoute)}
                 className="group p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#2563EB] hover:bg-white transition-all flex flex-col justify-between"
               >

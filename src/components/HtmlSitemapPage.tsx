@@ -8,6 +8,7 @@
 
 import React from 'react';
 import { ArrowRight, BookOpen, FileText, Scale, ShieldCheck } from 'lucide-react';
+import { getDescriptiveLinkTitle } from '../data/linkTitles';
 import { GUIDE_HUB_ARTICLES } from '../data/seoRoutesRegistry';
 
 interface HtmlSitemapPageProps {
@@ -18,6 +19,7 @@ interface HtmlSitemapPageProps {
 interface DirectoryLink {
   label: string;
   route: string;
+  title: string;
   external?: boolean;
 }
 
@@ -37,19 +39,19 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
       'Discovery-ready sequential numbering, permanent 300-DPI raster redaction, court exhibit assembly, and metadata scrubbing executed locally in your browser.',
     icon: 'scale',
     links: [
-      { label: 'LegalBates Home Workspace', route: '/' },
-      { label: 'Free Bates Numbering & Bates Stamping Tool', route: '/bates-numbering' },
-      { label: 'Bates Stamp PDF', route: '/bates-stamp-pdf' },
-      { label: 'Redact PDF Free Online (Permanent Burn-In)', route: '/redact-pdf' },
-      { label: 'Redact Text in PDF Permanently (SSNs & PII)', route: '/redact-text-in-pdf' },
-      { label: 'Strip PDF Metadata & XMP Data', route: '/strip-pdf-metadata' },
-      { label: 'PDF Metadata & XMP Sanitizer', route: '/sanitize-pdf-metadata' },
-      { label: 'PDF Exhibit Sticker & Court Stamp Tool', route: '/exhibit-sticker-pdf' },
-      { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf' },
-      { label: 'Court Exhibit Merger & Slip-Sheets', route: '/merge-court-exhibits' },
-      { label: 'Split Discovery PDF by Bates Range', route: '/split-discovery-pdf' },
-      { label: 'Normalize PDF Margins (US Letter)', route: '/normalize-pdf-margins' },
-      { label: 'Evidence Photo Prep & EXIF Stripper', route: '/evidence-photo-prep' },
+      { label: 'LegalBates Home Workspace', route: '/', title: 'LegalBates Home' },
+      { label: 'Free Bates Numbering & Bates Stamping Tool', route: '/bates-numbering', title: 'Free Bates Numbering Tool' },
+      { label: 'Bates Stamp PDF', route: '/bates-stamp-pdf', title: 'Bates Stamp PDF Tool' },
+      { label: 'Redact PDF Free Online (Permanent Burn-In)', route: '/redact-pdf', title: 'Redact PDF Client-Side' },
+      { label: 'Redact Text in PDF Permanently (SSNs & PII)', route: '/redact-text-in-pdf', title: 'Redact Text in PDF' },
+      { label: 'Strip PDF Metadata & XMP Data', route: '/strip-pdf-metadata', title: 'Strip PDF Metadata' },
+      { label: 'PDF Metadata & XMP Sanitizer', route: '/sanitize-pdf-metadata', title: 'Sanitize PDF Metadata' },
+      { label: 'PDF Exhibit Sticker & Court Stamp Tool', route: '/exhibit-sticker-pdf', title: 'Exhibit Sticker PDF Tool' },
+      { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf', title: 'Privilege Watermark PDF' },
+      { label: 'Court Exhibit Merger & Slip-Sheets', route: '/merge-court-exhibits', title: 'Merge Court Exhibits' },
+      { label: 'Split Discovery PDF by Bates Range', route: '/split-discovery-pdf', title: 'Split Discovery PDF' },
+      { label: 'Normalize PDF Margins (US Letter)', route: '/normalize-pdf-margins', title: 'Normalize PDF Margins' },
+      { label: 'Evidence Photo Prep & EXIF Stripper', route: '/evidence-photo-prep', title: 'Evidence Photo Prep Tool' },
     ],
   },
   {
@@ -59,17 +61,17 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
       'Pre-configured practice workflows for court exhibits, Rule 34 productions, SSN/PII, financial redaction, and healthcare compliance.',
     icon: 'shield',
     links: [
-      { label: 'Bates Stamp Court Exhibits (EXH-0001)', route: '/bates-stamp-court-exhibits' },
-      { label: 'Permanent SSN & PII Redaction (Offline)', route: '/redact-ssn-pii-pdf' },
-      { label: 'HIPAA Safe Harbor PDF Redaction Preset', route: '/hipaa-compliant-pdf-redaction' },
-      { label: 'Redact Medical Records in PDF', route: '/tools/redact-medical-records-pdf' },
-      { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing' },
-      { label: 'Court Exhibits Practice Workflow', route: '/court-exhibits' },
-      { label: 'Discovery Productions Batch Workflow', route: '/discovery-productions' },
-      { label: 'Redact SSN & PII Workflow', route: '/redact-ssn-pii' },
-      { label: 'Confidential Protective Order Stamps', route: '/confidential-stamps' },
-      { label: 'Financial Account & IBAN Redaction', route: '/financial-redaction' },
-      { label: 'HIPAA Medical Records De-Identification', route: '/hipaa-medical-records' },
+      { label: 'Bates Stamp Court Exhibits (EXH-0001)', route: '/bates-stamp-court-exhibits', title: 'Bates Stamp Court Exhibits' },
+      { label: 'Permanent SSN & PII Redaction (Offline)', route: '/redact-ssn-pii-pdf', title: 'Redact SSN and PII PDF Tool' },
+      { label: 'HIPAA Safe Harbor PDF Redaction Preset', route: '/hipaa-compliant-pdf-redaction', title: 'HIPAA Compliant PDF Redaction' },
+      { label: 'Redact Medical Records in PDF', route: '/tools/redact-medical-records-pdf', title: 'HIPAA Medical Records Redaction' },
+      { label: 'Remove PDF Metadata Before Filing', route: '/remove-pdf-metadata-before-filing', title: 'Remove PDF Metadata Before Filing' },
+      { label: 'Court Exhibits Practice Workflow', route: '/court-exhibits', title: 'Court Exhibits Preparation' },
+      { label: 'Discovery Productions Batch Workflow', route: '/discovery-productions', title: 'Discovery Productions' },
+      { label: 'Redact SSN & PII Workflow', route: '/redact-ssn-pii', title: 'Redact SSN and PII Workflow' },
+      { label: 'Confidential Protective Order Stamps', route: '/confidential-stamps', title: 'Confidential Stamps Preset' },
+      { label: 'Financial Account & IBAN Redaction', route: '/financial-redaction', title: 'Financial Redaction Workflow' },
+      { label: 'HIPAA Medical Records De-Identification', route: '/hipaa-medical-records', title: 'HIPAA Medical Records Redaction' },
     ],
   },
   {
@@ -79,20 +81,23 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
       'Technical guides on FRCP Rule 34, FRCP Rule 5.2, ABA Model Rule 1.6 confidentiality, HIPAA Safe Harbor, and legal software comparisons.',
     icon: 'book',
     links: [
-      { label: 'All Legal PDF Practice Guides', route: '/guides' },
-      { label: 'Bates Numbering Best Practices', route: '/guides/bates-numbering-best-practices' },
+      { label: 'All Legal PDF Practice Guides', route: '/guides', title: 'Legal PDF Guides' },
+      { label: 'Bates Numbering Best Practices', route: '/guides/bates-numbering-best-practices', title: 'Bates Numbering Guide' },
       ...GUIDE_HUB_ARTICLES.map((art) => ({
         label: art.title,
         route: `/guides/${art.slug}`,
+        title: getDescriptiveLinkTitle(`/guides/${art.slug}`, art.title),
       })),
-      { label: 'LegalBates vs. Smallpdf & Sejda', route: '/compare/legalbates-vs-smallpdf-sejda' },
+      { label: 'LegalBates vs. Smallpdf & Sejda', route: '/compare/legalbates-vs-smallpdf-sejda', title: 'LegalBates vs Smallpdf and Sejda' },
       {
         label: 'Adobe Acrobat Bates Stamping Alternative',
         route: '/compare/adobe-acrobat-bates-stamping-alternative',
+        title: 'Adobe Acrobat Bates Alternative Comparison',
       },
       {
         label: 'LegalBates vs. Xodo PDF Redaction',
         route: '/compare/legalbates-vs-xodo-pdf-redaction',
+        title: 'LegalBates vs Xodo PDF Redaction',
       },
     ],
   },
@@ -103,16 +108,16 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
       'Architecture documentation, zero-upload privacy commitments, terms of use, support contacts, and machine-readable indexes.',
     icon: 'file',
     links: [
-      { label: 'About LegalBates', route: '/about' },
-      { label: 'Privacy Policy', route: '/privacy' },
-      { label: 'Terms of Use', route: '/terms' },
-      { label: 'Contact Support', route: '/contact' },
-      { label: 'All Utilities Directory (/tools)', route: '/tools' },
-      { label: 'HTML Sitemap (/sitemap)', route: '/sitemap' },
-      { label: 'XML Sitemap (/sitemap.xml)', route: '/sitemap.xml', external: true },
-      { label: 'Agentic Resource Discovery (ARD)', route: '/.well-known/ard.json', external: true },
-      { label: 'AI Index (/llms.txt)', route: '/llms.txt', external: true },
-      { label: 'Full Technical Reference (/llms-full.txt)', route: '/llms-full.txt', external: true },
+      { label: 'About LegalBates', route: '/about', title: 'About LegalBates' },
+      { label: 'Privacy Policy', route: '/privacy', title: 'Privacy Policy' },
+      { label: 'Terms of Use', route: '/terms', title: 'Terms of Service' },
+      { label: 'Contact Support', route: '/contact', title: 'Contact LegalBates' },
+      { label: 'All Utilities Directory (/tools)', route: '/tools', title: 'All Legal PDF Tools' },
+      { label: 'HTML Sitemap (/sitemap)', route: '/sitemap', title: 'HTML Sitemap' },
+      { label: 'XML Sitemap (/sitemap.xml)', route: '/sitemap.xml', title: 'LegalBates XML Sitemap', external: true },
+      { label: 'Agentic Resource Discovery (ARD)', route: '/.well-known/ard.json', title: 'Agentic Resource Discovery Manifest', external: true },
+      { label: 'AI Index (/llms.txt)', route: '/llms.txt', title: 'LegalBates LLMs Summary', external: true },
+      { label: 'Full Technical Reference (/llms-full.txt)', route: '/llms-full.txt', title: 'LegalBates Full Documentation for LLMs', external: true },
     ],
   },
 ];
@@ -188,6 +193,7 @@ export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({
                 <li key={link.route}>
                   <a
                     href={link.route}
+                    title={link.title}
                     onClick={(e) => handleLinkClick(e, link)}
                     className="group inline-flex items-center gap-1.5 font-medium text-zinc-700 hover:text-blue-700 transition-colors"
                   >

@@ -472,6 +472,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                     <a
                       href={lastPdfDownloadUrl}
                       download="Court-Exhibit-Packet.pdf"
+                      title="Download Court Exhibit Packet PDF"
                       className="inline-flex items-center gap-1.5 font-semibold text-[#1D4ED8] hover:underline whitespace-nowrap"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -482,6 +483,7 @@ export const ExhibitMergerWorkspace: React.FC<ExhibitMergerWorkspaceProps> = ({
                     <a
                       href={lastCsvDownloadUrl}
                       download="Exhibit-Index.csv"
+                      title="Download Exhibit Index CSV"
                       className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-[#1D4ED8] hover:underline whitespace-nowrap"
                     >
                       <FileSpreadsheet className="w-3.5 h-3.5" />

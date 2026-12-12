@@ -521,6 +521,7 @@ export const BatesFormatPreviewer: React.FC<BatesFormatPreviewerProps> = ({
           {/* Direct CTA into /bates-numbering */}
           <a
             href="/bates-numbering"
+            title="Free Bates Numbering Tool"
             onClick={(e) => {
               e.preventDefault();
               onNavigateToRoute('/bates-numbering');

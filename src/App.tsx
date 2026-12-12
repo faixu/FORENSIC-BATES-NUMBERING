@@ -70,6 +70,7 @@ import { CommonWorkflowsSection } from './components/CommonWorkflowsSection';
 import { LegalGuidesAndFaqSection } from './components/LegalGuidesAndFaqSection';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { WORKSPACE_DEDICATED_TOOL_LINKS } from './data/legalToolsMenu';
+import { getDescriptiveLinkTitle } from './data/linkTitles';
 import type { SpecializedToolRoute } from './components/CourtFilingToolWorkspace';
 import {
   ALL_PUBLISHED_SITEMAP_ROUTES,
@@ -1225,6 +1226,7 @@ export default function App() {
                             <a
                               href={lastDownloadUrl}
                               download={lastDownloadFilename}
+                              title={`Download ${lastDownloadFilename}`}
                               className="inline-flex items-center gap-1.5 font-semibold text-zinc-950 underline underline-offset-2 whitespace-nowrap"
                             >
                               <Download className="w-3.5 h-3.5" />
@@ -2077,6 +2079,7 @@ export default function App() {
                             <a
                               key={link.route}
                               href={link.route}
+                              title={link.title}
                               onClick={(e) => {
                                 e.preventDefault();
                                 navigateToPath(link.route);
@@ -2237,6 +2240,7 @@ export default function App() {
             <div className="pt-2 flex items-center justify-between border-t border-zinc-200">
               <a
                 href={`/${infoModal}`}
+                title={getDescriptiveLinkTitle(`/${infoModal}`)}
                 onClick={(e) => {
                   e.preventDefault();
                   const target = `/${infoModal}`;
@@ -2271,6 +2275,8 @@ export default function App() {
             <div className="space-y-3.5">
               <a
                 href="/"
+                title="LegalBates Home"
+                aria-label="LegalBates Home"
                 onClick={(e) => {
                   e.preventDefault();
                   navigateToPath('/');
@@ -2295,7 +2301,7 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LegalBates on Instagram"
-                  title="Instagram"
+                  title="LegalBates on Instagram"
                   className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 hover:bg-white transition-colors"
                 >
                   <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
@@ -2307,7 +2313,7 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LegalBates on LinkedIn"
-                  title="LinkedIn"
+                  title="LegalBates on LinkedIn"
                   className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 hover:bg-white transition-colors"
                 >
                   <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
@@ -2319,7 +2325,7 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LegalBates on Facebook"
-                  title="Facebook"
+                  title="LegalBates on Facebook"
                   className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 hover:bg-white transition-colors"
                 >
                   <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
@@ -2331,7 +2337,7 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LegalBates on YouTube"
-                  title="YouTube"
+                  title="LegalBates on YouTube"
                   className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 hover:bg-white transition-colors"
                 >
                   <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
@@ -2340,7 +2346,13 @@ export default function App() {
                 </a>
               </div>
               <div className="pt-1">
-                <a href="https://postyourstartup.com/startup/legalbates?ref=badge" target="_blank">
+                <a
+                  href="https://postyourstartup.com/startup/legalbates?ref=badge"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="LegalBates Featured on PostYourStartup"
+                  aria-label="LegalBates Featured on PostYourStartup"
+                >
                   <img src="https://postyourstartup.com/api/badge/legalbates?theme=light" alt="Featured on PostYourStartup" width="212" height="55" />
                 </a>
               </div>
@@ -2353,16 +2365,17 @@ export default function App() {
               </h2>
               <ul className="space-y-2.5">
                 {[
-                  { label: 'Bates Stamping', route: '/bates-stamp-pdf' },
-                  { label: 'Sequential Bates Numbering', route: '/bates-numbering' },
-                  { label: 'Permanent PDF Redact (300 DPI)', route: '/redact-pdf' },
-                  { label: 'Strip PDF Metadata & XMP', route: '/sanitize-pdf-metadata' },
-                  { label: 'Court Exhibit Merger', route: '/merge-court-exhibits' },
-                  { label: 'Evidence Photo EXIF Stripper', route: '/evidence-photo-prep' },
+                  { label: 'Bates Stamping', route: '/bates-stamp-pdf', title: 'Bates Stamp PDF Tool' },
+                  { label: 'Sequential Bates Numbering', route: '/bates-numbering', title: 'Free Bates Numbering Tool' },
+                  { label: 'Permanent PDF Redact (300 DPI)', route: '/redact-pdf', title: 'Redact PDF Client-Side' },
+                  { label: 'Strip PDF Metadata & XMP', route: '/sanitize-pdf-metadata', title: 'Sanitize PDF Metadata' },
+                  { label: 'Court Exhibit Merger', route: '/merge-court-exhibits', title: 'Merge Court Exhibits' },
+                  { label: 'Evidence Photo EXIF Stripper', route: '/evidence-photo-prep', title: 'Evidence Photo Prep Tool' },
                 ].map((item) => (
                   <li key={item.route}>
                     <a
                       href={item.route}
+                      title={item.title}
                       onClick={(e) => {
                         e.preventDefault();
                         navigateToPath(item.route);
@@ -2384,16 +2397,17 @@ export default function App() {
               </h2>
               <ul className="space-y-2.5">
                 {[
-                  { label: 'All Utilities Directory', route: '/tools' },
-                  { label: 'Court Exhibits Preset', route: '/court-exhibits' },
-                  { label: 'Discovery Productions Batch', route: '/discovery-productions' },
-                  { label: 'HIPAA PHI Redaction', route: '/hipaa-medical-records' },
-                  { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf' },
-                  { label: 'Legal PDF Practice Guides', route: '/guides' },
+                  { label: 'All Utilities Directory', route: '/tools', title: 'All Legal PDF Tools' },
+                  { label: 'Court Exhibits Preset', route: '/court-exhibits', title: 'Court Exhibits Preparation' },
+                  { label: 'Discovery Productions Batch', route: '/discovery-productions', title: 'Discovery Productions' },
+                  { label: 'HIPAA PHI Redaction', route: '/hipaa-medical-records', title: 'HIPAA Medical Records Redaction' },
+                  { label: 'Privilege & Confidentiality Stamps', route: '/privilege-watermark-pdf', title: 'Privilege Watermark PDF' },
+                  { label: 'Legal PDF Practice Guides', route: '/guides', title: 'Legal PDF Guides' },
                 ].map((item) => (
                   <li key={item.route}>
                     <a
                       href={item.route}
+                      title={item.title}
                       onClick={(e) => {
                         e.preventDefault();
                         navigateToPath(item.route);
@@ -2415,16 +2429,17 @@ export default function App() {
               </h2>
               <ul className="space-y-2.5">
                 {[
-                  { label: 'Privacy Policy', route: '/privacy' },
-                  { label: 'Terms of Use', route: '/terms' },
-                  { label: 'Security Architecture', route: '/guides/how-client-side-redaction-works' },
-                  { label: 'About LegalBates', route: '/about' },
-                  { label: 'Contact', route: '/contact' },
-                  { label: 'HTML Sitemap', route: '/sitemap' },
+                  { label: 'Privacy Policy', route: '/privacy', title: 'Privacy Policy' },
+                  { label: 'Terms of Use', route: '/terms', title: 'Terms of Service' },
+                  { label: 'Security Architecture', route: '/guides/how-client-side-redaction-works', title: 'How Client-Side Redaction Works' },
+                  { label: 'About LegalBates', route: '/about', title: 'About LegalBates' },
+                  { label: 'Contact', route: '/contact', title: 'Contact LegalBates' },
+                  { label: 'HTML Sitemap', route: '/sitemap', title: 'HTML Sitemap' },
                 ].map((item) => (
                   <li key={item.route}>
                     <a
                       href={item.route}
+                      title={item.title}
                       onClick={(e) => {
                         e.preventDefault();
                         navigateToPath(item.route);
@@ -2451,6 +2466,8 @@ export default function App() {
               <span className="font-mono text-[11px] text-zinc-600">legalbates.com</span>
               <a
                 href="mailto:contact@legalbates.com"
+                title="Email LegalBates Support"
+                aria-label="Email LegalBates Support"
                 className="text-zinc-800 font-medium hover:text-zinc-950 hover:underline"
               >
                 contact@legalbates.com

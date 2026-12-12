@@ -24,6 +24,7 @@ import {
   HIGH_INTENT_PRESET_ROUTES,
   type HighIntentPresetRoute,
 } from '../data/asymmetricSeoData';
+import { getDescriptiveLinkTitle } from '../data/linkTitles';
 
 interface RelatedLegalWorkflowsHubProps {
   currentRoute: string;
@@ -33,26 +34,31 @@ interface RelatedLegalWorkflowsHubProps {
 const CORE_LEGAL_HUB_LINKS = [
   {
     route: '/',
+    title: 'LegalBates Home',
     label: 'Free Browser Bates Stamper',
     summary: 'Sequential Bates numbering & batch discovery production locally.',
   },
   {
     route: '/redact-pdf',
+    title: 'Redact PDF Client-Side',
     label: 'Permanent 300-DPI PDF Redaction',
     summary: 'Burn opaque redactions into flattened raster pages with text destroyed.',
   },
   {
     route: '/tools/redact-medical-records-pdf',
+    title: 'HIPAA Medical Records Redaction',
     label: 'Redact medical records in PDF',
     summary: '100% offline HIPAA PHI burn-in redaction & metadata scrubbing in browser.',
   },
   {
     route: '/sanitize-pdf-metadata',
+    title: 'Sanitize PDF Metadata',
     label: 'PDF Metadata & XMP Sanitizer',
     summary: 'Inspect and strip Author, Creator, Producer, dates & XMP streams.',
   },
   {
     route: '/merge-court-exhibits',
+    title: 'Merge Court Exhibits',
     label: 'Exhibit Merger & Slip-Sheet Builder',
     summary: 'Combine exhibits with US Letter slip-sheets & auto-indexed cover sheet.',
   },
@@ -61,22 +67,26 @@ const CORE_LEGAL_HUB_LINKS = [
 const TECHNICAL_GUIDE_LINKS = [
   {
     route: '/guides/bates-numbering-best-practices',
+    title: 'Bates Numbering Guide',
     label: 'Bates numbering best practices',
     summary: 'Prefixes (SMITH-000001), 6–8 digit zero-padding, safe margins & AEO legends.',
   },
   {
     route: '/guides/how-client-side-redaction-works',
+    title: 'How Client-Side Redaction Works',
     label: 'How Client-Side Redaction Works (Technical Deep Dive)',
     summary:
       'Why black-box overlay annotations leak selectable text and how canvas flattening prevents it.',
   },
   {
     route: '/guides/how-to-add-bates-numbers-to-pdf',
+    title: 'How to Add Bates Numbers to PDF',
     label: 'How to Add Bates Numbers to a PDF (Rules & Formats)',
     summary: 'Prefix conventions, zero-padding standards, and CM/ECF margin placement.',
   },
   {
     route: '/guides',
+    title: 'Legal PDF Guides',
     label: 'All Legal PDF Practice Guides',
     summary: 'Browse all practitioner guides on Bates stamping, redaction, and metadata.',
   },
@@ -131,6 +141,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
                 <li key={r}>
                   <a
                     href={r}
+                    title={getDescriptiveLinkTitle(r, preset.h1)}
                     onClick={(e) => handleLink(e, r)}
                     aria-current={isActive ? 'page' : undefined}
                     className={`block p-3 rounded-xl border transition-colors ${
@@ -167,6 +178,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
                 <li key={r}>
                   <a
                     href={r}
+                    title={getDescriptiveLinkTitle(r, cmp.h1)}
                     onClick={(e) => handleLink(e, r)}
                     aria-current={isActive ? 'page' : undefined}
                     className={`block p-3 rounded-xl border transition-colors ${
@@ -202,6 +214,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
                 <li key={item.route}>
                   <a
                     href={item.route}
+                    title={item.title}
                     onClick={(e) => handleLink(e, item.route)}
                     aria-current={isActive ? 'page' : undefined}
                     className={`block p-3 rounded-xl border transition-colors ${
@@ -237,6 +250,7 @@ export const RelatedLegalWorkflowsHub: React.FC<RelatedLegalWorkflowsHubProps> =
                 <li key={item.route}>
                   <a
                     href={item.route}
+                    title={item.title}
                     onClick={(e) => handleLink(e, item.route)}
                     aria-current={isActive ? 'page' : undefined}
                     className={`block p-3 rounded-xl border transition-colors ${
@@ -351,6 +365,7 @@ export const HighIntentPresetWorkflowSection: React.FC<
                   <a
                     key={cl.route}
                     href={cl.route}
+                    title={cl.title}
                     className="group p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 hover:border-[#2563EB] transition-colors flex flex-col justify-between gap-1"
                   >
                     <div className="flex items-center justify-between gap-2">

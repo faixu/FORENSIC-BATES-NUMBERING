@@ -3,8 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { getDescriptiveLinkTitle } from './linkTitles';
+
 export interface RelatedToolLink {
   label: string;
+  title: string;
   route: string;
   subtext: string;
   category: string;
@@ -12,11 +15,13 @@ export interface RelatedToolLink {
 
 export interface BreadcrumbItem {
   label: string;
+  title: string;
   route: string;
 }
 
 export interface WorkflowHandoffLink {
   label: string;
+  title: string;
   route: string;
 }
 
@@ -233,60 +238,70 @@ export function getSeoKeywordClusterForRoute(route: string): RouteSeoKeywordEntr
 export const CORE_LEGAL_TOOL_LINKS: RelatedToolLink[] = [
   {
     label: 'Bates Numbering & Stamping',
+    title: 'Bates Stamp PDF Tool',
     route: '/bates-stamp-pdf',
     subtext: 'Sequential Bates prefixes, custom zero-padding & live margin preview',
     category: 'Discovery & Redaction',
   },
   {
     label: 'Permanent PDF Redaction (300 DPI)',
+    title: 'Redact PDF Client-Side',
     route: '/redact-pdf',
     subtext: 'High-DPI rasterized flattening for SSN, HIPAA PHI & financial PII',
     category: 'Discovery & Redaction',
   },
   {
     label: 'Strip PDF Metadata & XMP',
+    title: 'Strip PDF Metadata',
     route: '/strip-pdf-metadata',
     subtext: 'Remove /Author, /Creator, /Producer, timestamps & Adobe XMP XML locally',
     category: 'Discovery & Redaction',
   },
   {
     label: 'Metadata & XMP Sanitization',
+    title: 'Sanitize PDF Metadata',
     route: '/sanitize-pdf-metadata',
     subtext: 'Purge hidden Author, Producer, XMP XML & PieceInfo dictionaries',
     category: 'Discovery & Redaction',
   },
   {
     label: 'Privilege & Confidentiality Stamps',
+    title: 'Privilege Watermark PDF',
     route: '/privilege-watermark-pdf',
     subtext: 'Batch protective order, Attorneys’ Eyes Only & privilege banners',
     category: 'Discovery & Redaction',
   },
   {
     label: 'PDF Exhibit Sticker & Stamp',
+    title: 'Exhibit Sticker PDF Tool',
     route: '/exhibit-sticker-pdf',
     subtext: 'Stamp EXHIBIT A-0001 court labels in top-right or bottom margin locally',
     category: 'Court Filing & Exhibits',
   },
   {
     label: 'Exhibit Merger & Slip-Sheets',
+    title: 'Merge Court Exhibits',
     route: '/merge-court-exhibits',
     subtext: 'Combine court exhibits with US Letter divider pages, TOC & bookmarks',
     category: 'Court Filing & Exhibits',
   },
   {
     label: 'Split Production by Bates & Bookmarks',
+    title: 'Split Discovery PDF',
     route: '/split-discovery-pdf',
     subtext: 'Break large eDiscovery productions into individual Bates-named PDFs',
     category: 'Court Filing & Exhibits',
   },
   {
     label: 'Page Size & Margin Normalizer',
+    title: 'Normalize PDF Margins',
     route: '/normalize-pdf-margins',
     subtext: 'Standardize mixed scan dimensions to US Letter with safe Bates margins',
     category: 'Court Filing & Exhibits',
   },
   {
     label: 'Evidence Photo Prep & EXIF Stripper',
+    title: 'Evidence Photo Prep Tool',
     route: '/evidence-photo-prep',
     subtext: 'Strip GPS/EXIF via HTML5 Canvas & build captioned photo exhibit PDFs',
     category: 'Court Filing & Exhibits',
@@ -450,50 +465,62 @@ export function getWorkflowHandoffForRoute(route: string): WorkflowHandoffLink {
   const handoffByRoute: Record<string, WorkflowHandoffLink> = {
     '/exhibit-sticker-pdf': {
       label: 'Next Step: Merge Court Exhibits with Slip-Sheets →',
+      title: 'Merge Court Exhibits',
       route: '/merge-court-exhibits',
     },
     '/merge-court-exhibits': {
       label: 'Next Step: Apply Sequential Bates Numbering →',
+      title: 'Free Bates Numbering Tool',
       route: '/bates-numbering',
     },
     '/bates-numbering': {
       label: 'Next Step: Permanently Redact SSNs & Sensitive Text →',
+      title: 'Redact PDF Client-Side',
       route: '/redact-pdf',
     },
     '/bates-stamp-pdf': {
       label: 'Next Step: Permanently Redact Sensitive Text →',
+      title: 'Redact PDF Client-Side',
       route: '/redact-pdf',
     },
     '/redact-pdf': {
       label: 'Next Step: Strip Hidden PDF Metadata & XMP Data →',
+      title: 'Strip PDF Metadata',
       route: '/strip-pdf-metadata',
     },
     '/redact-text-in-pdf': {
       label: 'Next Step: Strip Hidden PDF Metadata & XMP Data →',
+      title: 'Strip PDF Metadata',
       route: '/strip-pdf-metadata',
     },
     '/strip-pdf-metadata': {
       label: 'Next Step: Stamp Privilege & Confidentiality Banners →',
+      title: 'Privilege Watermark PDF',
       route: '/privilege-watermark-pdf',
     },
     '/sanitize-pdf-metadata': {
       label: 'Next Step: Apply Sequential Bates Numbering →',
+      title: 'Bates Stamp PDF Tool',
       route: '/bates-stamp-pdf',
     },
     '/privilege-watermark-pdf': {
       label: 'Next Step: Strip Hidden PDF Metadata Before Filing →',
+      title: 'Strip PDF Metadata',
       route: '/strip-pdf-metadata',
     },
     '/split-discovery-pdf': {
       label: 'Next Step: Apply Sequential Bates Numbering →',
+      title: 'Bates Stamp PDF Tool',
       route: '/bates-stamp-pdf',
     },
     '/normalize-pdf-margins': {
       label: 'Next Step: Apply Sequential Bates Numbering →',
+      title: 'Bates Stamp PDF Tool',
       route: '/bates-stamp-pdf',
     },
     '/evidence-photo-prep': {
       label: 'Next Step: Merge Court Exhibits with Slip-Sheets →',
+      title: 'Merge Court Exhibits',
       route: '/merge-court-exhibits',
     },
   };
@@ -506,6 +533,7 @@ export function getWorkflowHandoffForRoute(route: string): WorkflowHandoffLink {
   const first = related[0] || CORE_LEGAL_TOOL_LINKS[0];
   return {
     label: `Next Step: Open ${first.label} →`,
+    title: first.title,
     route: first.route,
   };
 }
@@ -517,6 +545,7 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
   const cleanRoute = route.replace(/\/+$/, '').toLowerCase() || '/';
   const homeCrumb: BreadcrumbItem = {
     label: 'Home',
+    title: 'LegalBates Home',
     route: '/',
   };
 
@@ -535,10 +564,12 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
       homeCrumb,
       {
         label: entry.category || 'Legal PDF Tools',
+        title: getDescriptiveLinkTitle(categoryHubRoute, entry.category || 'Legal PDF Tools'),
         route: categoryHubRoute,
       },
       {
         label: entry.label,
+        title: entry.title,
         route: cleanRoute,
       },
     ];
@@ -687,20 +718,42 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
   if (SPECIAL_BREADCRUMB_LABELS[cleanRoute]) {
     const spec = SPECIAL_BREADCRUMB_LABELS[cleanRoute];
     return spec.category
-      ? [homeCrumb, spec.category, { label: spec.label, route: cleanRoute }]
-      : [homeCrumb, { label: spec.label, route: cleanRoute }];
+      ? [
+          homeCrumb,
+          {
+            label: spec.category.label,
+            title: getDescriptiveLinkTitle(spec.category.route, spec.category.label),
+            route: spec.category.route,
+          },
+          {
+            label: spec.label,
+            title: getDescriptiveLinkTitle(cleanRoute, spec.label),
+            route: cleanRoute,
+          },
+        ]
+      : [
+          homeCrumb,
+          {
+            label: spec.label,
+            title: getDescriptiveLinkTitle(cleanRoute, spec.label),
+            route: cleanRoute,
+          },
+        ];
   }
+
+  const fallbackLabel =
+    cleanRoute
+      .replace(/^\//, '')
+      .replace(/\//g, ' ')
+      .replace(/-/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+      .trim() || 'Legal PDF Tools';
 
   return [
     homeCrumb,
     {
-      label:
-        cleanRoute
-          .replace(/^\//, '')
-          .replace(/\//g, ' ')
-          .replace(/-/g, ' ')
-          .replace(/\b\w/g, (c) => c.toUpperCase())
-          .trim() || 'Legal PDF Tools',
+      label: fallbackLabel,
+      title: getDescriptiveLinkTitle(cleanRoute, fallbackLabel),
       route: cleanRoute,
     },
   ];
