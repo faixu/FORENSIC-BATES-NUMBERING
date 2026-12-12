@@ -1174,3 +1174,66 @@ test('SEO Audit Priority Fixes 1-6: sitemap reconciliation, Guides/Home demand c
   }
 });
 
+test('GSC Image Metadata: every ImageObject across index.html and all published routes includes required licensing fields with zero duplicates', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const {
+    ALL_PUBLISHED_SITEMAP_ROUTES,
+    buildRouteJsonLdGraph,
+    renderStaticRouteHtml,
+  } = await import('../data/seoRoutesRegistry');
+
+  const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
+
+  const collectImageObjects = (node: unknown, out: Array<Record<string, unknown>> = []): Array<Record<string, unknown>> => {
+    if (!node || typeof node !== 'object') return out;
+    if (Array.isArray(node)) {
+      for (const item of node) collectImageObjects(item, out);
+      return out;
+    }
+    const record = node as Record<string, unknown>;
+    const t = record['@type'];
+    if (t === 'ImageObject' || (Array.isArray(t) && t.includes('ImageObject'))) {
+      out.push(record);
+    }
+    for (const val of Object.values(record)) {
+      collectImageObjects(val, out);
+    }
+    return out;
+  };
+
+  const assertValidImageObjects = (jsonLdDoc: unknown, label: string): void => {
+    const imageObjects = collectImageObjects(jsonLdDoc);
+    const seenIds = new Set<string>();
+    for (const img of imageObjects) {
+      const id = String(img['@id'] || img['contentUrl'] || img['url'] || '');
+      assert.ok(!seenIds.has(id), `Duplicate ImageObject detected on ${label}: ${id}`);
+      seenIds.add(id);
+      assert.ok(typeof img['url'] === 'string' && (img['url'] as string).startsWith('https://'), `Missing url on ${label}`);
+      assert.ok(typeof img['contentUrl'] === 'string' && (img['contentUrl'] as string).startsWith('https://'), `Missing contentUrl on ${label}`);
+      assert.equal(img['width'], 1200, `Unexpected width on ${label}`);
+      assert.equal(img['height'], 630, `Unexpected height on ${label}`);
+      assert.ok(typeof img['caption'] === 'string' && (img['caption'] as string).trim().length > 0, `Missing caption on ${label}`);
+      assert.equal(img['copyrightNotice'], '© 2026 LegalBates. All rights reserved.', `Invalid copyrightNotice on ${label}`);
+      assert.equal(img['license'], 'https://www.legalbates.com/terms', `Invalid license on ${label}`);
+      assert.equal(img['acquireLicensePage'], 'https://www.legalbates.com/terms', `Invalid acquireLicensePage on ${label}`);
+      assert.equal(img['creditText'], 'LegalBates', `Invalid creditText on ${label}`);
+    }
+  };
+
+  // 1. Validate static index.html JSON-LD
+  const indexLdMatches = [...indexHtml.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.equal(indexLdMatches.length, 1, 'Expected exactly 1 JSON-LD script in index.html');
+  assertValidImageObjects(JSON.parse(indexLdMatches[0][1]), 'index.html');
+
+  // 2. Validate every published route's JSON-LD graph and prerendered HTML
+  for (const route of [...ALL_PUBLISHED_SITEMAP_ROUTES, '/tools']) {
+    const graphObj = buildRouteJsonLdGraph(route);
+    assertValidImageObjects(graphObj, `graph(${route})`);
+
+    const rendered = renderStaticRouteHtml(route, indexHtml);
+    const matches = [...rendered.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
+    assert.equal(matches.length, 1, `Expected exactly 1 JSON-LD script in rendered HTML for ${route}`);
+    assertValidImageObjects(JSON.parse(matches[0][1]), `html(${route})`);
+  }
+});

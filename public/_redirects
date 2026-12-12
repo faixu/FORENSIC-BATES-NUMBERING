@@ -26,6 +26,7 @@
 /scan-to-pdf / 301
 /compress-pdf / 301
 /ocr-pdf / 301
+/tools /sitemap/index.html 200
 /bates-stamp-pdf /bates-stamp-pdf/index.html 200
 /bates-numbering /bates-numbering/index.html 200
 /redact-pdf /redact-pdf/index.html 200
