@@ -70,7 +70,7 @@ export const NordicEditorialHomeSections: React.FC<NordicEditorialHomeSectionsPr
       {/* Ad-Safe Reservation Slot — Strictly Below the Workspace Fold (Zero CLS) */}
       <aside
         aria-label="Reserved Advertisement Slot"
-        className="min-h-[90px] max-w-4xl mx-auto my-8 border border-dashed border-zinc-200 rounded-xl flex items-center justify-center text-xs text-zinc-600 bg-white/70"
+        className="min-h-[250px] sm:min-h-[90px] max-w-4xl mx-auto my-8 border border-dashed border-zinc-200 rounded-xl flex items-center justify-center text-xs text-zinc-600 bg-white/70 overflow-hidden contain-layout"
       >
         <span className="font-mono tracking-wide uppercase">Reserved Ad-Safe Placement</span>
       </aside>

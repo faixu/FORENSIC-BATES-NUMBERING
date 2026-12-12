@@ -4,7 +4,20 @@
     fontPreload.setAttribute('rel', 'stylesheet');
   }
 
-  function loadDeferredScripts() {
+  var thirdPartyLoaded = false;
+  var interactionEvents = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+
+  function cleanupInteractionListeners() {
+    for (var i = 0; i < interactionEvents.length; i++) {
+      window.removeEventListener(interactionEvents[i], triggerDeferredScripts);
+    }
+  }
+
+  function loadThirdPartyScripts() {
+    if (thirdPartyLoaded) return;
+    thirdPartyLoaded = true;
+    cleanupInteractionListeners();
+
     window.dataLayer = window.dataLayer || [];
     window.gtag =
       window.gtag ||
@@ -34,15 +47,42 @@
         document.body.appendChild(t);
       }
     })(window, document, 'clarity', 'script', 'zprbeldhrt');
+
+    if (!document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) {
+      var adsense = document.createElement('script');
+      adsense.async = true;
+      adsense.src =
+        'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1411723901337472';
+      adsense.crossOrigin = 'anonymous';
+      document.body.appendChild(adsense);
+    }
   }
 
-  if ('requestIdleCallback' in window) {
-    window.addEventListener('load', function () {
-      window.requestIdleCallback(loadDeferredScripts, { timeout: 2500 });
-    });
-  } else {
-    window.addEventListener('load', function () {
-      window.setTimeout(loadDeferredScripts, 1200);
+  function triggerDeferredScripts() {
+    if (thirdPartyLoaded) return;
+    if ('requestAnimationFrame' in window) {
+      window.requestAnimationFrame(function () {
+        window.setTimeout(loadThirdPartyScripts, 0);
+      });
+    } else {
+      window.setTimeout(loadThirdPartyScripts, 0);
+    }
+  }
+
+  for (var i = 0; i < interactionEvents.length; i++) {
+    window.addEventListener(interactionEvents[i], triggerDeferredScripts, {
+      passive: true,
+      once: true,
     });
   }
+
+  window.addEventListener('load', function () {
+    window.setTimeout(function () {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(loadThirdPartyScripts, { timeout: 2500 });
+      } else {
+        loadThirdPartyScripts();
+      }
+    }, 3500);
+  });
 })();

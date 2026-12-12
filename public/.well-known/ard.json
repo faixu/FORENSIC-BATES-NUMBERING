@@ -17,11 +17,94 @@
     "ard_manifest": "https://www.legalbates.com/.well-known/ard.json",
     "llms_txt": "https://www.legalbates.com/llms.txt",
     "llms_full_txt": "https://www.legalbates.com/llms-full.txt",
+    "markdown_index": "https://www.legalbates.com/index.md",
     "sitemap_xml": "https://www.legalbates.com/sitemap.xml",
     "html_sitemap": "https://www.legalbates.com/sitemap",
     "mcp_server_card": "https://www.legalbates.com/.well-known/mcp/server-card.json"
   },
   "entries": [
+    {
+      "identifier": "urn:air:legalbates.com:mcp:server-card",
+      "displayName": "LegalBates MCP Server Card",
+      "type": "application/mcp-server-card+json",
+      "mediaType": "application/mcp-server-card+json",
+      "url": "https://www.legalbates.com/.well-known/mcp/server-card.json",
+      "description": "SEP-1649 MCP Server Card exposing LegalBates tool schemas for sequential Bates stamping, permanent PDF redaction, and metadata sanitization.",
+      "representativeQueries": [
+        "Discover LegalBates MCP server card and tool definitions",
+        "Inspect SEP-1649 Model Context Protocol metadata for LegalBates",
+        "Connect an AI agent to LegalBates client-side legal PDF tools",
+        "Get JSON schema capabilities for Bates stamping and PDF redaction"
+      ],
+      "category": "Agentic Discovery",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:docs:index-md",
+      "displayName": "LegalBates Markdown Index",
+      "type": "text/markdown",
+      "mediaType": "text/markdown",
+      "url": "https://www.legalbates.com/index.md",
+      "description": "Structured Markdown specification of LegalBates client-side e-discovery tools, supported legal compliance presets, and zero-upload guarantees.",
+      "representativeQueries": [
+        "Read LegalBates overview and tool specifications in Markdown",
+        "Inspect zero-upload client-side PDF legal architecture as Markdown",
+        "Get LegalBates Bates stamping and redaction workflow docs for agents",
+        "Fetch structured documentation for LegalBates Discovery & Court tools"
+      ],
+      "category": "AI Documentation",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:docs:llms-txt",
+      "displayName": "LegalBates LLMs Directory",
+      "type": "text/plain",
+      "mediaType": "text/plain",
+      "url": "https://www.legalbates.com/llms.txt",
+      "description": "Concise machine-readable directory of LegalBates legal tools, guides, and technical architecture.",
+      "representativeQueries": [
+        "Get the llms.txt directory of all LegalBates PDF tools and guides",
+        "Machine-readable overview of LegalBates client-side legal PDF suite",
+        "Find LegalBates technical architecture and zero-upload documentation",
+        "List all canonical LegalBates e-discovery routes for AI agents"
+      ],
+      "category": "AI Documentation",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:docs:llms-full-txt",
+      "displayName": "LegalBates Full Agent Reference",
+      "type": "text/plain",
+      "mediaType": "text/plain",
+      "url": "https://www.legalbates.com/llms-full.txt",
+      "description": "Comprehensive plain-text technical and compliance reference covering all LegalBates workflows, HIPAA Safe Harbor patterns, and API schemas.",
+      "representativeQueries": [
+        "Read complete LegalBates reference documentation in llms-full.txt",
+        "Inspect all 18 HIPAA Safe Harbor patterns and redaction specs",
+        "Get detailed LegalBates API and client-side pdf-lib documentation",
+        "Retrieve full discovery compliance specifications for LegalBates"
+      ],
+      "category": "AI Documentation",
+      "auth": "none"
+    },
+    {
+      "identifier": "urn:air:legalbates.com:docs:ai-catalog",
+      "displayName": "LegalBates Discovery JSON Catalog",
+      "type": "application/json",
+      "mediaType": "application/json",
+      "url": "https://www.legalbates.com/.well-known/ai-catalog.json",
+      "description": "Machine-readable JSON resource catalog mirroring LegalBates agent endpoints and human-facing interactive legal PDF routes.",
+      "representativeQueries": [
+        "Fetch LegalBates JSON catalog of agentic and web tools",
+        "Inspect LegalBates structured discovery catalog metadata",
+        "List machine-consumable endpoints exposed by LegalBates",
+        "Read client-side execution guarantees in JSON format"
+      ],
+      "category": "Agentic Discovery",
+      "auth": "none"
+    }
+  ],
+  "human_pages": [
     {
       "identifier": "urn:air:legalbates.com:tools:bates-stamp-pdf",
       "displayName": "Bates Stamp PDF",
@@ -260,38 +343,6 @@
         "Permanently black out protected health information in clinical PDFs"
       ],
       "category": "Healthcare Privacy Workflow",
-      "auth": "none"
-    },
-    {
-      "identifier": "urn:air:legalbates.com:docs:llms-txt",
-      "displayName": "LegalBates LLMs Index",
-      "type": "text/plain",
-      "mediaType": "text/plain",
-      "url": "https://www.legalbates.com/llms.txt",
-      "description": "Concise machine-readable directory of LegalBates legal tools, guides, and technical architecture.",
-      "representativeQueries": [
-        "Get the llms.txt directory of all LegalBates PDF tools and guides",
-        "Machine-readable overview of LegalBates client-side legal PDF suite",
-        "Find LegalBates technical architecture and zero-upload documentation",
-        "List all canonical LegalBates e-discovery routes for AI agents"
-      ],
-      "category": "AI Documentation",
-      "auth": "none"
-    },
-    {
-      "identifier": "urn:air:legalbates.com:mcp:server-card",
-      "displayName": "LegalBates MCP Server Card",
-      "type": "application/json",
-      "mediaType": "application/json",
-      "url": "https://www.legalbates.com/.well-known/mcp/server-card.json",
-      "description": "SEP-1649 MCP Server Card exposing LegalBates client-side tool metadata.",
-      "representativeQueries": [
-        "Discover LegalBates MCP server card and tool definitions",
-        "Inspect SEP-1649 Model Context Protocol metadata for LegalBates",
-        "Connect an AI agent to LegalBates client-side legal PDF tools",
-        "Get JSON schema capabilities for Bates stamping and PDF redaction"
-      ],
-      "category": "Agentic Discovery",
       "auth": "none"
     }
   ],

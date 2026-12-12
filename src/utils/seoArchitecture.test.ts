@@ -337,7 +337,7 @@ test('seoRoutesRegistry and toolsRegistry enforce legal-only non-cannibalizing r
     );
     assert.ok(
       rendered.includes(
-        `<h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${def.h1.replace(/&/g, '&amp;')}</h1>`
+        `<h1 class="text-3xl sm:text-4xl lg:text-[42px] font-semibold text-zinc-950 tracking-tight leading-[1.12]">${def.h1.replace(/&/g, '&amp;')}</h1>`
       )
     );
     if (route === '/' || route === '/bates-stamp-pdf' || route === '/redact-pdf') {
@@ -690,14 +690,17 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
     assert.ok(!/legalbates/i.test(d.description));
   }
 
-  // Verify index.html keeps GTM/Clarity deferred, includes unmodified AdSense snippet in <head>, unified LegalBates title, and preloads hero SVG
+  // Verify index.html keeps GTM/Clarity/AdSense deferred until after paint/interaction, includes AdSense ownership meta, unified LegalBates title, and preloads hero SVG
   const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
   const headSection = indexHtml.slice(0, indexHtml.indexOf('</head>'));
   assert.ok(!headSection.includes('googletagmanager.com/gtm.js'));
   assert.ok(
-    headSection.includes(
-      '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1411723901337472" crossorigin="anonymous"></script>'
-    )
+    !headSection.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),
+    'AdSense script must be deferred via deferred-init.js rather than loaded in <head>'
+  );
+  assert.ok(
+    headSection.includes('<meta name="google-adsense-account" content="ca-pub-1411723901337472" />'),
+    'index.html must include AdSense ownership verification meta tag'
   );
   const adsTxtContent = fs.readFileSync(path.resolve(process.cwd(), 'public/ads.txt'), 'utf-8').trim();
   assert.equal(adsTxtContent, 'google.com, pub-1411723901337472, DIRECT, f08c47fec0942fa0');
@@ -726,8 +729,12 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
   );
   assert.ok(
     deferredInitJs.includes("getElementById('google-fonts-preload')") &&
-      deferredInitJs.includes("setAttribute('rel', 'stylesheet')"),
-    'deferred-init.js must activate the preloaded Google Fonts stylesheet'
+      deferredInitJs.includes("setAttribute('rel', 'stylesheet')") &&
+      deferredInitJs.includes('adsbygoogle.js?client=ca-pub-1411723901337472') &&
+      deferredInitJs.includes('GTM-WKK282MZ') &&
+      deferredInitJs.includes('clarity.ms/tag/') &&
+      deferredInitJs.includes('zprbeldhrt'),
+    'deferred-init.js must activate Google Fonts and lazy-load GTM, Clarity, and AdSense after paint/interaction'
   );
   const notFoundHtml = fs.readFileSync(path.resolve(process.cwd(), 'public/404.html'), 'utf-8');
   assert.ok(
@@ -762,14 +769,28 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
   assert.ok(globalHeaders.some((h) => h.key === 'Strict-Transport-Security' && h.value.includes('max-age=63072000')));
   const cspHeader = globalHeaders.find((h) => h.key === 'Content-Security-Policy')?.value || '';
   assert.ok(cspHeader.includes("worker-src 'self' blob:"));
-  assert.ok(!cspHeader.includes('unsafe-inline'), 'Tightened CSP must not contain unsafe-inline');
+  assert.ok(cspHeader.includes("object-src 'none'"), "CSP must lock object-src to 'none'");
+  const scriptSrcDirective = cspHeader.split(';').find((d) => d.trim().startsWith('script-src')) || '';
+  assert.ok(
+    !scriptSrcDirective.includes('unsafe-inline') && !scriptSrcDirective.includes('unsafe-eval'),
+    'Tightened script-src must not contain unsafe-inline or unsafe-eval'
+  );
   assert.ok(!cspHeader.includes('unsafe-eval'), 'Tightened CSP must not contain unsafe-eval');
+  assert.ok(
+    cspHeader.includes("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"),
+    'CSP style-src must permit AdSense inline styles safely'
+  );
+  assert.ok(
+    globalHeaders.some((h) => h.key === 'Cross-Origin-Opener-Policy' && h.value === 'same-origin-allow-popups'),
+    'vercel.json must configure Cross-Origin-Opener-Policy: same-origin-allow-popups'
+  );
   const publicHeadersFile = fs.readFileSync(path.resolve(process.cwd(), 'public/_headers'), 'utf-8');
   assert.ok(
     publicHeadersFile.includes('Content-Security-Policy:') &&
-      !publicHeadersFile.includes('unsafe-inline') &&
+      publicHeadersFile.includes("object-src 'none'") &&
+      publicHeadersFile.includes('Cross-Origin-Opener-Policy: same-origin-allow-popups') &&
       !publicHeadersFile.includes('unsafe-eval'),
-    'public/_headers must define tightened CSP without unsafe-inline or unsafe-eval'
+    'public/_headers must define tightened CSP (object-src none, no unsafe-eval) and COOP header'
   );
   assert.ok(globalHeaders.some((h) => h.key === 'X-Frame-Options' && h.value === 'DENY'));
   assert.ok(globalHeaders.some((h) => h.key === 'Cache-Control' && h.value.includes('stale-while-revalidate=86400')));
@@ -812,41 +833,62 @@ test('GEO / AEO / LLMO verification: robots.txt AI bots, 100% legal route parity
     assert.equal(manifest.canonical_url, 'https://www.legalbates.com/', `${label} canonical_url`);
     assert.equal(manifest.resources.ard_manifest, 'https://www.legalbates.com/.well-known/ard.json', `${label} ard_manifest`);
     assert.equal(manifest.resources.llms_txt, 'https://www.legalbates.com/llms.txt', `${label} llms_txt`);
-    assert.ok(Array.isArray(manifest.entries) && manifest.entries.length === 17, `${label} must have 17 ARD entries`);
+    assert.ok(Array.isArray(manifest.entries) && manifest.entries.length === 5, `${label} must list 5 machine-consumable ARD entries`);
+    assert.ok(Array.isArray(manifest.human_pages) && manifest.human_pages.length === 15, `${label} must separate 15 text/html pages into human_pages`);
     assert.ok(!JSON.stringify(manifest).includes('LegalPDFTools'), `${label} must not reference legacy brand`);
     assert.ok(!JSON.stringify(manifest).includes('/ocr-pdf'), `${label} must not reference removed /ocr-pdf route`);
 
     const seenIdentifiers = new Set<string>();
-    manifest.entries.forEach((entry: Record<string, unknown>, idx: number) => {
-      assert.equal(typeof entry.identifier, 'string', `${label} entry[${idx}] missing identifier`);
-      assert.match(entry.identifier as string, urnIdentifierPattern, `${label} entry[${idx}] identifier must be a domain-anchored URN`);
-      assert.ok(!seenIdentifiers.has(entry.identifier as string), `${label} entry[${idx}] duplicate identifier ${entry.identifier}`);
-      seenIdentifiers.add(entry.identifier as string);
+    const allowedAgentMediaTypes = new Set([
+      'application/mcp-server-card+json',
+      'text/markdown',
+      'text/plain',
+      'application/json',
+    ]);
+    for (const [groupName, items] of [
+      ['entries', manifest.entries as Array<Record<string, unknown>>],
+      ['human_pages', manifest.human_pages as Array<Record<string, unknown>>],
+    ] as const) {
+      items.forEach((entry, idx) => {
+        assert.equal(typeof entry.identifier, 'string', `${label} ${groupName}[${idx}] missing identifier`);
+        assert.match(entry.identifier as string, urnIdentifierPattern, `${label} ${groupName}[${idx}] identifier must be a domain-anchored URN`);
+        assert.ok(!seenIdentifiers.has(entry.identifier as string), `${label} ${groupName}[${idx}] duplicate identifier ${entry.identifier}`);
+        seenIdentifiers.add(entry.identifier as string);
 
-      assert.ok(
-        typeof entry.displayName === 'string' && (entry.displayName as string).trim().length > 0,
-        `${label} entry[${idx}] missing displayName`
-      );
-      assert.equal(typeof entry.type, 'string', `${label} entry[${idx}] missing type`);
-      assert.match(entry.type as string, ianaMediaTypePattern, `${label} entry[${idx}] invalid IANA type: ${entry.type}`);
-      assert.equal(typeof entry.mediaType, 'string', `${label} entry[${idx}] missing mediaType`);
-      assert.match(entry.mediaType as string, ianaMediaTypePattern, `${label} entry[${idx}] invalid IANA mediaType: ${entry.mediaType}`);
-      assert.equal(entry.type, entry.mediaType, `${label} entry[${idx}] type and mediaType must match`);
+        assert.ok(
+          typeof entry.displayName === 'string' && (entry.displayName as string).trim().length > 0,
+          `${label} ${groupName}[${idx}] missing displayName`
+        );
+        assert.equal(typeof entry.type, 'string', `${label} ${groupName}[${idx}] missing type`);
+        assert.match(entry.type as string, ianaMediaTypePattern, `${label} ${groupName}[${idx}] invalid IANA type: ${entry.type}`);
+        assert.equal(typeof entry.mediaType, 'string', `${label} ${groupName}[${idx}] missing mediaType`);
+        assert.match(entry.mediaType as string, ianaMediaTypePattern, `${label} ${groupName}[${idx}] invalid IANA mediaType: ${entry.mediaType}`);
+        assert.equal(entry.type, entry.mediaType, `${label} ${groupName}[${idx}] type and mediaType must match`);
 
-      assert.ok(
-        typeof entry.url === 'string' && (entry.url as string).startsWith('https://www.legalbates.com/'),
-        `${label} entry[${idx}] invalid url`
-      );
-      assert.equal('data' in entry, false, `${label} entry[${idx}] must not define data alongside url`);
+        if (groupName === 'entries') {
+          assert.ok(
+            allowedAgentMediaTypes.has(entry.mediaType as string) && entry.mediaType !== 'text/html',
+            `${label} entries[${idx}] must use a machine-consumable mediaType, got ${entry.mediaType}`
+          );
+        } else {
+          assert.equal(entry.mediaType, 'text/html', `${label} human_pages[${idx}] must use text/html`);
+        }
 
-      assert.ok(
-        Array.isArray(entry.representativeQueries) &&
-          entry.representativeQueries.length >= 3 &&
-          entry.representativeQueries.length <= 5 &&
-          entry.representativeQueries.every((q) => typeof q === 'string' && q.trim().length > 8),
-        `${label} entry[${idx}] must include 3-5 non-empty representativeQueries`
-      );
-    });
+        assert.ok(
+          typeof entry.url === 'string' && (entry.url as string).startsWith('https://www.legalbates.com/'),
+          `${label} ${groupName}[${idx}] invalid url`
+        );
+        assert.equal('data' in entry, false, `${label} ${groupName}[${idx}] must not define data alongside url`);
+
+        assert.ok(
+          Array.isArray(entry.representativeQueries) &&
+            entry.representativeQueries.length >= 3 &&
+            entry.representativeQueries.length <= 5 &&
+            entry.representativeQueries.every((q) => typeof q === 'string' && q.trim().length > 8),
+          `${label} ${groupName}[${idx}] must include 3-5 non-empty representativeQueries`
+        );
+      });
+    }
   }
 
   // 5. Validate WebMCP tool registration via navigator.modelContext.registerTool()

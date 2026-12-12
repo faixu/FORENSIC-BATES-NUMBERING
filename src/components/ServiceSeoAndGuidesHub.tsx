@@ -137,15 +137,17 @@ export const ProofAndTrustSection: React.FC<ProofAndTrustSectionProps> = ({
         {!hideComparisonImage && (
           <figure className="mt-6 pt-6 border-t border-slate-100">
             <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#F8FAFC] p-2">
-              <img
-                src={proof.comparisonImage.src}
-                alt={proof.comparisonImage.alt}
-                width={proof.comparisonImage.width}
-                height={proof.comparisonImage.height}
-                loading="eager"
-                fetchPriority="high"
-                className="w-full h-auto rounded-lg block"
-              />
+              <div className="aspect-[920/360] w-full overflow-hidden rounded-lg">
+                <img
+                  src={proof.comparisonImage.src}
+                  alt={proof.comparisonImage.alt}
+                  width={proof.comparisonImage.width}
+                  height={proof.comparisonImage.height}
+                  loading="eager"
+                  fetchPriority="high"
+                  className="w-full h-full object-contain rounded-lg block"
+                />
+              </div>
             </div>
             <figcaption className="mt-2.5 text-xs text-[#475569] leading-relaxed">
               {proof.comparisonImage.caption}

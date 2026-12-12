@@ -5535,7 +5535,9 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
               ${proof.checklistItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
             </ul>
             <figure class="mt-6">
-              <img src="${escapeHtml(proof.comparisonImage.src)}" alt="${escapeHtml(proof.comparisonImage.alt)}" width="${proof.comparisonImage.width}" height="${proof.comparisonImage.height}" loading="eager" fetchpriority="high" class="w-full h-auto rounded-xl border border-slate-200" />
+              <div class="aspect-[920/360] w-full overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                <img src="${escapeHtml(proof.comparisonImage.src)}" alt="${escapeHtml(proof.comparisonImage.alt)}" width="${proof.comparisonImage.width}" height="${proof.comparisonImage.height}" loading="eager" fetchpriority="high" class="w-full h-full object-contain block" />
+              </div>
               <figcaption class="text-xs text-slate-600 mt-2">${escapeHtml(proof.comparisonImage.caption)}</figcaption>
             </figure>
           </div>
@@ -5766,6 +5768,33 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
 
   const serviceOverviewHtml = matchedGuide
     ? ''
+    : def.route === '/'
+    ? `<section id="workspace" aria-label="PDF Processing Workspace" class="scroll-mt-20">
+          <div class="bg-white border border-zinc-200 rounded-2xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px] lg:min-h-[640px]">
+            <div class="lg:col-span-7 flex flex-col min-w-0 p-6 sm:p-10 justify-center bg-zinc-50/40 space-y-4">
+              <h2 class="text-lg font-semibold text-zinc-950 tracking-tight">Drop a legal PDF here to begin</h2>
+              <div class="space-y-3 text-sm text-zinc-600 leading-relaxed">
+                ${def.introParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n                ')}
+              </div>
+              <div class="pt-2 flex flex-wrap items-center gap-3 text-sm font-semibold text-blue-700">
+                <a href="/bates-stamp-pdf">Bates stamp PDF</a>
+                <a href="/redact-pdf">Permanent PDF redaction</a>
+                <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
+                <a href="/merge-court-exhibits">Merge court exhibits</a>
+                <a href="/privilege-watermark-pdf">Privilege watermark PDF</a>
+              </div>
+            </div>
+            <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-zinc-200 bg-zinc-50/50 p-6 flex flex-col justify-between gap-4 min-w-0">
+              <div class="space-y-4">
+                ${whenToUseHtml}
+                ${uniqueWorkflowExampleHtml}
+              </div>
+              <div class="pt-2">
+                <a href="${escapeHtml(def.primaryActionRoute)}" class="inline-flex items-center justify-center px-5 py-2.5 bg-zinc-950 text-white text-sm font-semibold rounded-xl">${escapeHtml(def.primaryActionLabel)}</a>
+              </div>
+            </div>
+          </div>
+        </section>`
     : `<section id="workspace" aria-label="Service Overview" class="max-w-4xl mx-auto space-y-4 text-sm text-slate-700 leading-relaxed">
           ${whenToUseHtml}
           ${def.introParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n          ')}
@@ -5786,31 +5815,37 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           </ul>
         </section>`;
 
-  const rootBodyHtml = `<div id="root">
-      <header class="bg-white border-b border-slate-100">
-        <div class="max-w-[1380px] mx-auto flex items-center justify-between gap-8 px-6 py-3.5">
-          <a href="/" class="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight">
-            <span>LegalBates</span>
-          </a>
-          <nav aria-label="Primary Navigation" class="flex items-center gap-6 text-sm font-medium text-slate-700">
-            <a href="/bates-stamp-pdf">Legal Tools</a>
-            <a href="/redact-pdf">Permanent PDF Redaction</a>
-            <a href="/sanitize-pdf-metadata">Metadata Sanitization</a>
-            <a href="/merge-court-exhibits">Exhibit Merger &amp; Slip-Sheets</a>
-            <a href="/guides">Guides</a>
-            <a href="/sitemap">HTML Sitemap</a>
-            <a href="/about">About</a>
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-            <a href="/contact">Contact</a>
-          </nav>
+  const rootBodyHtml = `<div id="root" class="min-h-screen flex flex-col bg-[#FAFAFA] text-[#09090B]">
+      <header class="sticky top-0 z-40 bg-white border-b border-zinc-200">
+        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+          <div class="flex items-center gap-7 min-w-0">
+            <a href="/" class="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-zinc-950 whitespace-nowrap shrink-0">
+              <span>LegalBates</span>
+            </a>
+            <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1 text-sm font-medium text-zinc-700">
+              <a href="/bates-stamp-pdf" class="px-3 py-2 rounded-lg whitespace-nowrap shrink-0">Legal Tools</a>
+              <a href="/guides" class="px-3 py-2 rounded-lg whitespace-nowrap shrink-0">Guides</a>
+            </nav>
+          </div>
+          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <nav aria-label="Utility Navigation" class="hidden lg:flex items-center gap-1 mr-1 text-sm font-medium text-zinc-600">
+              <a href="/privacy" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">Privacy</a>
+              <a href="/terms" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">Terms</a>
+              <a href="/about" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">About</a>
+              <a href="/sitemap" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0">Sitemap</a>
+            </nav>
+            <a href="/contact" class="hidden sm:inline-flex items-center justify-center bg-blue-600 text-white text-sm font-medium rounded-lg px-4 py-2 whitespace-nowrap shrink-0">Contact</a>
+          </div>
         </div>
       </header>
-      <main class="max-w-[1320px] mx-auto px-6 pt-12 pb-16">
-        <section class="text-center max-w-5xl mx-auto mb-11">
-          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-2">${escapeHtml(def.heroBadge)}</p>
-          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 tracking-tight">${escapeHtml(def.h1)}</h1>
-          <p class="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">${escapeHtml(def.subtitle)}</p>
+      <main class="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-16">
+        <section class="max-w-4xl mx-auto text-center mb-7">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-medium mb-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
+            <span>${escapeHtml(def.heroBadge)}</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-semibold text-zinc-950 tracking-tight leading-[1.12]">${escapeHtml(def.h1)}</h1>
+          <p class="text-sm sm:text-base text-zinc-600 mt-3 max-w-3xl mx-auto leading-relaxed">${escapeHtml(def.subtitle)}</p>
         </section>
         ${serviceOverviewHtml}
         ${aeoDirectAnswersHtml}
@@ -5996,9 +6031,9 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
     `<script id="dynamic-route-jsonld" type="application/ld+json">\n${jsonLdString}\n    </script>`
   );
 
-  // Replace <div id="root">...</div> before <script type="module"
+  // Replace <div id="root" ...>...</div> before <script type="module"
   html = html.replace(
-    /<div id="root">[\s\S]*?<\/footer>\s*<\/div>/i,
+    /<div id="root"[^>]*>[\s\S]*?<\/footer>\s*<\/div>/i,
     rootBodyHtml
   );
 

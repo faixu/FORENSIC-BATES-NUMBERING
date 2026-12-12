@@ -22,16 +22,12 @@ createRoot(document.getElementById('root')!).render(
 // never competes with FCP/LCP). In development, unregister any stale dev SWs that could cache
 // mismatched Vite pre-bundled React dependency hashes.
 if (typeof window !== 'undefined') {
-  if (import.meta.env.PROD) {
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      const scheduleRegister = () => {
-        import('virtual:pwa-register')
-          .then(({ registerSW }) => {
-            registerSW({ immediate: false });
-          })
-          .catch(() => {
-            // Ignore SW registration failure in restricted contexts
-          });
+      const registerWorker = () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+          // Ignore SW registration failure in restricted contexts
+        });
       };
 
       window.setTimeout(() => {
@@ -40,11 +36,11 @@ if (typeof window !== 'undefined') {
             window as unknown as {
               requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void;
             }
-          ).requestIdleCallback(scheduleRegister, { timeout: 2500 });
+          ).requestIdleCallback(registerWorker, { timeout: 3000 });
         } else {
-          scheduleRegister();
+          registerWorker();
         }
-      }, 3500);
+      }, 4000);
     });
   } else if ('serviceWorker' in navigator) {
     navigator.serviceWorker

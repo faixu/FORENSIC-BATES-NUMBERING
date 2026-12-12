@@ -994,14 +994,16 @@ export const HighIntentToolLandingSection: React.FC<HighIntentToolLandingSection
 
         {/* Contextual Before-and-After UI Diagram with Descriptive Alt Text */}
         <figure className="mt-6 rounded-xl bg-[#F9F9F8] border border-[#E2E8F0] p-4 sm:p-5 space-y-2.5">
-          <img
-            src={proofAndTrust.comparisonImage.src}
-            alt={proofAndTrust.comparisonImage.alt}
-            loading="lazy"
-            width={960}
-            height={420}
-            className="w-full h-auto rounded-lg border border-[#E2E8F0] bg-white"
-          />
+          <div className="aspect-[920/360] w-full overflow-hidden rounded-lg border border-[#E2E8F0] bg-white">
+            <img
+              src={proofAndTrust.comparisonImage.src}
+              alt={proofAndTrust.comparisonImage.alt}
+              loading="lazy"
+              width={proofAndTrust.comparisonImage.width}
+              height={proofAndTrust.comparisonImage.height}
+              className="w-full h-full object-contain block"
+            />
+          </div>
           <figcaption className="text-xs text-[#475569] leading-relaxed">
             <strong className="font-semibold text-[#0F172A]">Before &amp; After Verification:</strong>{' '}
             {proofAndTrust.comparisonImage.caption}
