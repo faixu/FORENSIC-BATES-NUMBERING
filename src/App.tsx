@@ -2327,6 +2327,11 @@ export default function App() {
                   </svg>
                 </a>
               </div>
+              <div className="pt-1">
+                <a href="https://postyourstartup.com/startup/legalbates?ref=badge" target="_blank">
+                  <img src="https://postyourstartup.com/api/badge/legalbates?theme=light" alt="Featured on PostYourStartup" width="212" height="55" />
+                </a>
+              </div>
             </div>
 
             {/* Column 2: Core Legal Tools */}
