@@ -288,6 +288,6 @@
     { "source": "/terms", "destination": "/terms/index.html" },
     { "source": "/contact", "destination": "/contact/index.html" },
     { "source": "/sitemap", "destination": "/sitemap/index.html" },
-    { "source": "/tools", "destination": "/sitemap/index.html" }
+    { "source": "/tools", "destination": "/tools/index.html" }
   ]
 }

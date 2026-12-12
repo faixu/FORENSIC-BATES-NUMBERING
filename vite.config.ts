@@ -249,7 +249,8 @@ export default defineConfig(() => {
               route === '/privacy' ||
               route === '/terms' ||
               route === '/contact' ||
-              route === '/sitemap'
+              route === '/sitemap' ||
+              route === '/tools'
             ) {
               return '0.6';
             }
@@ -343,7 +344,6 @@ export default defineConfig(() => {
           const redirectsLines =
             [
               ...retiredStaticRedirects,
-              '/tools /sitemap/index.html 200',
               ...prerenderRoutes
                 .filter((r) => r !== '/')
                 .map((r) => `${r} ${r}/index.html 200`),

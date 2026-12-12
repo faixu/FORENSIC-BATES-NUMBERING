@@ -11,6 +11,7 @@ import { ArrowRight, BookOpen, FileText, Scale, ShieldCheck } from 'lucide-react
 import { GUIDE_HUB_ARTICLES } from '../data/seoRoutesRegistry';
 
 interface HtmlSitemapPageProps {
+  route?: string;
   onNavigateToRoute: (route: string) => void;
 }
 
@@ -106,6 +107,7 @@ export const ALL_SITEMAP_DIRECTORY_GROUPS: DirectoryGroup[] = [
       { label: 'Privacy Policy', route: '/privacy' },
       { label: 'Terms of Use', route: '/terms' },
       { label: 'Contact Support', route: '/contact' },
+      { label: 'All Utilities Directory (/tools)', route: '/tools' },
       { label: 'HTML Sitemap (/sitemap)', route: '/sitemap' },
       { label: 'XML Sitemap (/sitemap.xml)', route: '/sitemap.xml', external: true },
       { label: 'Agentic Resource Discovery (ARD)', route: '/.well-known/ard.json', external: true },
@@ -128,7 +130,12 @@ function renderGroupIcon(icon: DirectoryGroup['icon']) {
   }
 }
 
-export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({ onNavigateToRoute }) => {
+export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({
+  route = '/sitemap',
+  onNavigateToRoute,
+}) => {
+  const isToolsDirectory = route === '/tools';
+
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, link: DirectoryLink) => {
     if (link.external) return;
     e.preventDefault();
@@ -138,21 +145,27 @@ export const HtmlSitemapPage: React.FC<HtmlSitemapPageProps> = ({ onNavigateToRo
 
   return (
     <section
-      aria-label="HTML Sitemap and Complete LegalBates Directory"
+      aria-label={
+        isToolsDirectory
+          ? 'All Legal PDF Utilities and eDiscovery Browser Tools Directory'
+          : 'HTML Sitemap and Complete LegalBates Directory'
+      }
       data-testid="html-sitemap-directory"
       className="space-y-10"
     >
       <div className="text-center max-w-3xl mx-auto">
         <span className="inline-block font-mono text-xs font-medium uppercase tracking-wider text-blue-700 mb-2">
-          Complete Legal Site Directory
+          {isToolsDirectory ? 'Complete Legal Browser Toolset' : 'Complete Legal Site Directory'}
         </span>
         <h1 className="text-3xl sm:text-4xl font-semibold text-zinc-950 tracking-tight">
-          All Legal eDiscovery &amp; Filing Tools — HTML Sitemap
+          {isToolsDirectory
+            ? 'All Legal PDF Utilities & eDiscovery Browser Tools'
+            : 'All Legal Document & e-Discovery Tools — HTML Sitemap'}
         </h1>
         <p className="text-sm sm:text-base text-zinc-600 mt-3 leading-relaxed">
-          Browse every client-side Bates numbering utility, permanent 300-DPI raster redaction
-          workflow, metadata sanitizer, exhibit builder, vendor comparison, and legal practice guide
-          on LegalBates.
+          {isToolsDirectory
+            ? 'Launch any client-side Bates numbering utility, 300-DPI permanent redaction workflow, metadata sanitizer, court exhibit merger, or legal practice guide on LegalBates.'
+            : 'Browse every client-side Bates numbering utility, permanent 300-DPI raster redaction workflow, metadata sanitizer, exhibit builder, vendor comparison, and legal practice guide on LegalBates.'}
         </p>
       </div>
 

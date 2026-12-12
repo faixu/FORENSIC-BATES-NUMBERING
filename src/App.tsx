@@ -951,7 +951,7 @@ export default function App() {
       }}
     >
       {/* Dynamic Route SEO Metadata, Canonical & Schema.org JSON-LD */}
-      <SEOHead route={currentRoutePath === '/tools' ? '/sitemap' : currentRoutePath} />
+      <SEOHead route={currentRoutePath} />
 
       {/* Hidden File Input */}
       <input
@@ -1005,7 +1005,7 @@ export default function App() {
               />
             </>
           ) : isAllUtilitiesRoute ? (
-            <HtmlSitemapPage onNavigateToRoute={navigateToPath} />
+            <HtmlSitemapPage route={currentRoutePath} onNavigateToRoute={navigateToPath} />
           ) : currentRoutePath === '/about' ||
             currentRoutePath === '/privacy' ||
             currentRoutePath === '/terms' ||

@@ -1300,7 +1300,7 @@ test('GSC Image Metadata: every ImageObject across index.html and all published 
   assertValidImageObjects(JSON.parse(indexLdMatches[0][1]), 'index.html');
 
   // 2. Validate every published route's JSON-LD graph and prerendered HTML
-  for (const route of [...ALL_PUBLISHED_SITEMAP_ROUTES, '/tools']) {
+  for (const route of ALL_PUBLISHED_SITEMAP_ROUTES) {
     const graphObj = buildRouteJsonLdGraph(route);
     assertValidImageObjects(graphObj, `graph(${route})`);
 
@@ -1309,4 +1309,28 @@ test('GSC Image Metadata: every ImageObject across index.html and all published 
     assert.equal(matches.length, 1, `Expected exactly 1 JSON-LD script in rendered HTML for ${route}`);
     assertValidImageObjects(JSON.parse(matches[0][1]), `html(${route})`);
   }
+
+  // 3. Regression check: /tools must be self-canonical (never canonicalized to /sitemap)
+  const { getRouteIndexability } = await import('../data/seoRoutesRegistry');
+  const toolsIdx = getRouteIndexability('/tools');
+  assert.equal(toolsIdx.indexable, true);
+  assert.equal(toolsIdx.canonicalUrl, 'https://www.legalbates.com/tools');
+  const toolsRendered = renderStaticRouteHtml('/tools', indexHtml);
+  assert.ok(
+    toolsRendered.includes('<link rel="canonical" id="canonical-url-link" href="https://www.legalbates.com/tools" />'),
+    '/tools static HTML must declare itself as canonical'
+  );
+  assert.ok(
+    !toolsRendered.includes('href="https://www.legalbates.com/sitemap"'),
+    '/tools static HTML canonical/og:url must not point to /sitemap'
+  );
+  const vercelCfg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8'));
+  assert.ok(
+    vercelCfg.rewrites.some(
+      (r: { source?: string; destination?: string }) =>
+        r.source === '/tools' && r.destination === '/tools/index.html'
+    ),
+    'vercel.json must rewrite /tools to /tools/index.html rather than /sitemap/index.html'
+  );
 });
+

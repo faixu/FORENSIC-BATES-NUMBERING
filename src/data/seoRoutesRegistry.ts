@@ -3838,7 +3838,7 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
     description:
       'Complete categorized HTML directory of all LegalBates client-side Bates numbering, permanent PDF redaction, metadata sanitization, and exhibit tools.',
     h1: 'All Legal Document & e-Discovery Tools — HTML Sitemap',
-    heroBadge: 'Complete Categorized Directory • 47 Legal Browser Routes',
+    heroBadge: 'Complete Categorized Directory • 48 Legal Browser Routes',
     subtitle:
       'Browse every Bates stamping workflow, 300-DPI permanent redaction tool, metadata sanitizer, court exhibit utility, vendor comparison, and legal practice guide on LegalBates.',
     primaryKeyword: 'legalbates html sitemap all legal tools',
@@ -3894,6 +3894,73 @@ const SPECIFIC_ROUTE_SEO_DEFINITIONS: Record<string, RouteSeoPageDefinition> = {
         question: 'Does LegalBates also provide an XML sitemap and llms.txt directory?',
         answer:
           'Yes. Search engines can crawl /sitemap.xml and AI/agentic systems can read /llms.txt and /llms-full.txt directly from the site root.',
+      },
+    ],
+    schemaCategory: 'CollectionPage',
+  },
+
+  '/tools': {
+    route: '/tools',
+    title: 'All Legal PDF Tools & Utilities Directory | LegalBates',
+    description:
+      'Browse all free client-side legal PDF utilities: Bates stamping, 300-DPI redaction, metadata sanitization, and exhibit assembly in your browser.',
+    h1: 'All Legal PDF Utilities & eDiscovery Browser Tools',
+    heroBadge: 'Complete Legal Browser Toolset • Zero Server Uploads',
+    subtitle:
+      'Launch any client-side Bates numbering utility, 300-DPI permanent redaction workflow, metadata sanitizer, court exhibit merger, or legal practice guide on LegalBates.',
+    primaryKeyword: 'legal pdf tools utilities directory',
+    secondaryKeywords: [
+      'browser legal ediscovery tools list',
+      'client side pdf utilities for law firms',
+      'offline bates stamp and redaction tools',
+    ],
+    introParagraphs: [
+      'Explore the full catalog of LegalBates browser-native utilities engineered for paralegals, litigation support teams, and privacy-conscious attorneys.',
+      'Every tool processes files locally in workstation memory using pdf-lib, pdfjs-dist, and HTML5 Canvas—with zero file uploads, zero accounts, and zero watermarks.',
+    ],
+    primaryActionLabel: 'Launch Bates & Redaction Workspace',
+    primaryActionRoute: '/',
+    examples: [],
+    contextualLinks: [
+      {
+        roleLabel: 'Sequential Stamping',
+        anchorText: 'Free Bates Numbering Tool',
+        route: '/bates-numbering',
+        description: 'Apply PLTF-000001 sequential Bates identifiers with custom margins and Chain-of-Custody logs.',
+      },
+      {
+        roleLabel: 'Irreversible Redaction',
+        anchorText: 'Permanent 300-DPI PDF Redaction',
+        route: '/redact-pdf',
+        description: 'Flatten sensitive SSNs, PHI, and account numbers into non-searchable 300-DPI raster pages.',
+      },
+      {
+        roleLabel: 'Metadata Hygiene',
+        anchorText: 'PDF Metadata & XMP Sanitizer',
+        route: '/sanitize-pdf-metadata',
+        description: 'Purge /Author, /Creator, XMP XML catalog streams, and hidden form layers before filing.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Do all utilities in the LegalBates tools directory run offline in my browser?',
+        answer:
+          'Yes. Every Bates stamper, 300-DPI redactor, metadata scrubber, exhibit merger, and margin normalizer executes strictly in local browser memory with zero remote uploads.',
+      },
+      {
+        question: 'Which LegalBates utility should I run first before serving opposing counsel?',
+        answer:
+          'Redact confidential information first with Permanent PDF Redaction (/redact-pdf), merge or label exhibits with Court Exhibit Merger (/merge-court-exhibits), stamp sequential IDs (/bates-stamp-pdf), and confirm metadata is stripped (/sanitize-pdf-metadata).',
+      },
+      {
+        question: 'Are there page limits, file watermarks, or daily quotas on these tools?',
+        answer:
+          'No. LegalBates is free with no account wall, no watermarks on exported PDFs, and no daily cap.',
+      },
+      {
+        question: 'How is the LegalBates Tools Directory different from the HTML Sitemap?',
+        answer:
+          'The Tools Directory (/tools) focuses on launching active browser PDF workflows and practice presets, while the HTML Sitemap (/sitemap) indexes every technical reference, guide, and policy page across legalbates.com.',
       },
     ],
     schemaCategory: 'CollectionPage',
@@ -5095,6 +5162,7 @@ export const ALL_PUBLISHED_SITEMAP_ROUTES: string[] = [
   '/guides/bates-numbering-best-practices',
   ...GUIDE_ARTICLE_ROUTES,
   '/tools/redact-medical-records-pdf',
+  '/tools',
   '/about',
   '/privacy',
   '/terms',
@@ -5931,6 +5999,7 @@ export function renderStaticRouteHtml(rawRoute: string, templateHtml: string): s
           <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
             <span>LegalBates · 2026</span>
             <nav aria-label="Footer Legal and Company Links" class="flex flex-wrap items-center gap-4">
+              <a href="/tools">All Utilities Directory</a>
               <a href="/sitemap">HTML Sitemap</a>
               <a href="/llms.txt">llms.txt</a>
               <a href="/llms-full.txt">llms-full.txt</a>

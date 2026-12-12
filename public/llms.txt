@@ -62,6 +62,7 @@ For complete architecture specifications, comparison tables, FAQs, and technical
 - [Privacy Policy](https://www.legalbates.com/privacy): Zero-upload processing guarantee confirming client PDFs never leave browser memory.
 - [Terms of Use](https://www.legalbates.com/terms): Usage terms and disclaimers for LegalBates client-side document tools.
 - [Contact LegalBates](https://www.legalbates.com/contact): Direct support and compliance contact (`contact@legalbates.com`).
+- [All Legal PDF Tools & Utilities Directory](https://www.legalbates.com/tools): Complete launch directory of all LegalBates browser-native Bates, redaction, metadata, and exhibit utilities.
 - [HTML Sitemap (All Legal Tools & Guides)](https://www.legalbates.com/sitemap): Complete categorized HTML directory linking every LegalBates legal tool, workflow, comparison, and guide.
 - [XML Sitemap](https://www.legalbates.com/sitemap.xml): Curated canonical XML sitemap listing LegalBates' indexable legal tools, practice guides, comparisons, and company pages.
 - [Robots Policy](https://www.legalbates.com/robots.txt): Search and AI crawler permissions (`Googlebot`, `GPTBot`, `ClaudeBot`, `PerplexityBot`, `OAI-SearchBot`, `Google-Extended`).

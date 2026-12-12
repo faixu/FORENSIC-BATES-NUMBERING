@@ -680,6 +680,7 @@ export function getBreadcrumbsForRoute(route: string): BreadcrumbItem[] {
     '/privacy': { label: 'Privacy Policy' },
     '/terms': { label: 'Terms of Use' },
     '/contact': { label: 'Contact Support' },
+    '/tools': { label: 'All Legal PDF Tools Directory' },
     '/sitemap': { label: 'HTML Sitemap' },
   };
 
